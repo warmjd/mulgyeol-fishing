@@ -3612,8 +3612,8 @@ function handBonus(ws, me, s, oldSd, e) {
 /* 🙇 자동 낚시 사과 보상 (2026-11-12): 모두에게 반짝 3배 미끼 3개 · 예전 +20 자동 낚시를 못 써 본 친구(+20을 한 번도 못 찍은)에게 골드 3억 · 강화권 1000장 · 반짝 미끼 10개 더 · 칭호 */
 const CMP_END = Date.parse('2026-12-01T00:00:00+09:00');
 const cmpBig = s => ((s.enh && s.enh.max) | 0) < 20 && (((s.stats && s.stats.catches) | 0) >= 200);
-function cmpOffer(ws, s) { if (!s || s.cmp1112 || Date.now() > CMP_END) return; send(ws, { t: 'cmp', big: cmpBig(s) }); }
-function cmpGet(ws, me) { withLock(me.key, async () => { const s = me.save; if (!s || s.cmp1112 || Date.now() > CMP_END) return; const big = cmpBig(s); s.cmp1112 = 1;
+function cmpOffer(ws, s) { if (!s || s.cmp1112 || Date.now() > CMP_END || (V && (V.season | 0) >= 2)) return; send(ws, { t: 'cmp', big: cmpBig(s) }); }
+function cmpGet(ws, me) { withLock(me.key, async () => { const s = me.save; if (!s || s.cmp1112 || Date.now() > CMP_END || (V && (V.season | 0) >= 2)) return; const big = cmpBig(s); s.cmp1112 = 1;
   const delta = big ? { g: 3e8, 'i:b_shx': 13 } : { 'i:b_shx': 3 }, rev = applyInv(s, delta), e = enhOf(s); if (big) e.tk = Math.min(ENH.TK_MAX, e.tk + 1000);
   const cos = big ? giveCos(s, ['t_pioneer']) : []; queueSave(me.key, s);
   send(ws, { t: 'delta', d: delta, rev, why: '🙇 사과 선물을 받았어요' + (big ? ' · 강화권 +1000' : '') }); sendEnh(ws, me); if (cos.length) send(ws, { t: 'cos_got', ids: cos });
