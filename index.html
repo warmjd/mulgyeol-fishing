@@ -189,7 +189,7 @@ body.skyview #qpanel,body.skyview #dkpill,body.skyview #wfpill,body.skyview #mma
 .gmenu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gbtn{border:2px solid var(--line);background:#fffaf2;border-radius:14px;padding:6px 4px;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:1px}
 .gbtn span{font-size:20px}.gbtn b{font-weight:400;font-size:13px}.gbtn small{font-size:10px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #guide{position:fixed;left:0;top:0;z-index:16;display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer}#guide i{font-style:normal;font-size:38px;line-height:1;color:#ff6e9a;text-shadow:0 0 0 #fff,0 2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff;animation:gpulse 1s ease-in-out infinite}
-#guideX{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 200px);z-index:17;border:0;border-radius:999px;background:rgba(74,61,107,.85);color:#fff;font:inherit;font-size:12px;padding:6px 12px}#guideX[hidden]{display:none}
+#guideX{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 158px);z-index:17;border:0;border-radius:999px;background:rgba(74,61,107,.85);color:#fff;font:inherit;font-size:12px;padding:6px 12px}#guideX[hidden]{display:none}
 #guide span{font-size:11px;background:rgba(74,61,107,.8);color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap;margin-top:2px}@keyframes gpulse{50%{opacity:.6}}
 #dexDot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff6e9a;border:2px solid #fff}
 #resultcard{background:var(--paper);border:3px solid #fff;box-shadow:0 0 0 2px var(--line),0 10px 0 rgba(120,100,170,.2);border-radius:24px;padding:20px 22px 18px;width:min(310px,100%);text-align:center;position:relative;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
@@ -3586,6 +3586,10 @@ function eastBuild(T,Z,SOL,prop,buildings){const rnd=RNG(2411),set=(x,y,t,z)=>{i
   /* 🏘️ 마을 땅 (빈 땅 · 큰길에서 들어가는 짧은 길) */
   EAST.VPLOT.forEach(([a,b])=>{const t=eastReg(a).t;for(let y=b-1;y<b+EAST.VPH+1;y++)for(let x=a-1;x<a+EAST.VPW+1;x++){if(!T[y])continue;T[y][x]=t;Z[y][x]=0;SOL[y][x]=false}for(let y=(b>EAST.lane?EAST.lane+1:EAST.road+2);y<b;y++){T[y][a+11]='p';T[y][a+10]='p';SOL[y][a+11]=false;SOL[y][a+10]=false}});
   /* ⛰️ 바위 (산) */
+  /* ⛰️ 물결 산 봉우리 (2026-11-29): 산 느낌 · 3칸 바닥은 못 지나가요 */
+  for(const[px,py]of[[236,7],[242,13],[258,5],[264,12],[237,29],[244,35],[261,31],[265,42],[239,45],[257,45],[247,26],[262,22]]){
+    let ok=true;for(let dx=-1;dx<=1;dx++)for(let dy=-2;dy<=0;dy++){const X=px+dx,Y=py+dy;if(Y<0||!T[Y]||T[Y][X]!=='g'||SOL[Y][X])ok=false}if(!ok)continue;
+    prop('peak',px,py);for(let dx=-1;dx<=1;dx++)SOL[py][px+dx]=true}
   for(let i=0;i<60;i++){const x=234+((rnd()*32)|0),y=2+((rnd()*52)|0);if(Math.abs(y-EAST.road)<4||inPlot(x,y)>=0||inPlot(x+3,y+2)>=0)continue;const n=1+((rnd()*3)|0);for(let j=0;j<n;j++){const X=x+((rnd()*3)|0),Y=y+((rnd()*2)|0);if(T[Y]&&T[Y][X]==='g'&&!SOL[Y][X]&&T[Y+1]&&T[Y+1][X]!=='p')prop('rock',X,Y)}}
   /* 🚏 꽃마차 정류장 */
   EAST.STOPS.forEach(([id,n,x,y],i)=>{let X=x,Y=y;for(let r=0;r<6;r++){let ok=false;for(let dy=-r;dy<=r&&!ok;dy++)for(let dx=-r;dx<=r&&!ok;dx++){const a=x+dx,b=y+dy;if(T[b]&&(T[b][a]==='g'||T[b][a]==='p'||T[b][a]==='c'||T[b][a]==='n')&&!SOL[b][a]){X=a;Y=b;ok=true}}if(ok)break}
@@ -3716,6 +3720,12 @@ function eastPropDraw(p){const x=p.x*TS,y=p.y*TS,c=cx;
   if(p.kind==='scope'){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x+2,y+14,12,2);c.fillStyle='#6a5a4a';c.fillRect(x+4,y+6,2,9);c.fillRect(x+10,y+6,2,9);c.fillRect(x+7,y+4,2,11);c.fillStyle='#4a6a8a';c.fillRect(x+2,y-1,12,5);c.fillStyle='#8ab0d8';c.fillRect(x+11,y,3,3);c.fillStyle='#ffe27a';c.fillRect(x+13,y,1,1);return}
   /* ⛲ 분수 */c.fillStyle='rgba(0,0,0,.15)';c.fillRect(x-10,y+12,36,4);c.fillStyle='#c8c0d8';c.fillRect(x-10,y+2,36,11);c.fillStyle='#7ab8e8';c.fillRect(x-8,y+3,32,8);c.fillStyle='#e0dcea';c.fillRect(x+5,y-8,6,12);c.fillStyle='#bfe4ff';const h=Math.sin(wt*4)*1.5;c.fillRect(x+7,y-16+h,2,9);
   for(let i=0;i<4;i++){const a=(wt*2+i*1.6)%3;c.fillStyle='rgba(220,240,255,'+(1-a/3)+')';c.fillRect(x+8+(i%2?1:-1)*(2+a*3),y-14+a*a*2.5+h,1.5,1.5)}}
+/* ⛰️ 봉우리 그림 (직접 그린 픽셀) */
+function peakDraw(p){const c=cx,bx=p.x*TS+8,by=p.y*TS+16,v=(p.x*7+p.y*3)%3,h=34+v*6,w=26+v*4;
+  c.fillStyle='rgba(0,0,0,.16)';c.fillRect(bx-w,by-3,w*2,4);
+  for(let i=0;i<h;i++){const k=i/h,hw=Math.round(w*(1-k)),y=by-i;c.fillStyle=i<h*.62?(i%5===0?'#8a8f9c':'#9aa0ad'):'#f4f7fb';c.fillRect(bx-hw,y,hw,1);c.fillStyle=i<h*.62?'#7c818e':'#dfe6ef';c.fillRect(bx,y,hw,1)}
+  c.fillStyle='#6f7480';c.fillRect(bx-Math.round(w*.45),by-Math.round(h*.25),3,2);c.fillRect(bx+Math.round(w*.3),by-Math.round(h*.4),2,2);
+  c.fillStyle='#6fae6a';c.fillRect(bx-w+2,by-3,5,3);c.fillRect(bx+w-7,by-3,5,3)}
 /* ✨ 새 땅 공기: 숲은 밤에 반딧불 · 눈꽃 고원은 눈 · 사탕 마을은 별사탕 */
 function eastAir(dt){if(!P||P.x<EAST.x0*TS||P.y>EAST.coast(P.x/TS|0)*TS||HUNT.on)return;const rg=eastReg(P.x/TS).n,ph=dayTint().ph,night=isNight(ph),R=Math.random;
   if(rg.indexOf('숲')>=0&&night&&R()<dt*6)parts.push({x:P.x+(R()-.5)*VW,y:P.y+(R()-.5)*VH,vx:(R()-.5)*8,vy:(R()-.5)*6,life:2.5,t:0,c:'#d8ff8a',g:0,s:2});
@@ -5774,7 +5784,7 @@ function xkFx(nm,x,y){if(!nm)return;const X=Math.round(x),Y=Math.round(y),PR=hon
       if(jp<.012)for(let j=0;j<8;j++)parts.push({x:X+(Math.random()-.5)*14,y:Y-24,vx:(Math.random()-.5)*50,vy:-25-Math.random()*20,life:.9,t:0,c:j%3?'#ffd34d':'#ff4a5a',g:110,s:2})}}}
 /* 📰 업데이트 소식 (메뉴에서 언제든) · 새 항목이 생기면 UPD_VER를 올리면 메뉴에 빨간 점 */
 const UPD_VER='1129a',UPD_LOG=[
- ['11/29 🚪 낚시터 문 값','🚪',[['🚪 문 값이 바뀌었어요','손맛 보너스로 골드가 빨리 모여서, 문이 너무 금방 열렸어요 · 이제 속삭이는 시냇가 50만 · 노을 바닷가 300만 · 먼바다 3천만 · 달빛 호수 1억 골드 (예전 3천 · 1만 5천 · 6만 · 20만)'],['🍎 금빛 열매','열매를 정면으로 바라볼 때만 버튼이 열매로 바뀌어요 (낚시 버튼을 가로채지 않아요)'],['⛵ 내 섬행','꽃배 부두 끝 「내 섬행」 나루터는 누구나 가요'],['🧭 첫 걸음','처음 온 이웃에게 아래 안내 칸이 할 일을 한 줄씩 알려 줘요 · 「길 안내」를 누르면 화살표가 데려다줘요 · 첫 접속엔 가장 가까운 연못까지 화살표'],['🧹 첫 화면 가볍게','처음 30마리를 낚기 전에는 낚시왕 · 주간 대회 줄을 숨기고, 천상계 안내는 용사 Lv20부터 보여요']]],
+ ['11/29 🚪 낚시터 문 값','🚪',[['🚪 문 값이 바뀌었어요','손맛 보너스로 골드가 빨리 모여서, 문이 너무 금방 열렸어요 · 이제 속삭이는 시냇가 50만 · 노을 바닷가 300만 · 먼바다 3천만 · 달빛 호수 1억 골드 (예전 3천 · 1만 5천 · 6만 · 20만)'],['🍎 금빛 열매','열매를 정면으로 바라볼 때만 버튼이 열매로 바뀌어요 (낚시 버튼을 가로채지 않아요)'],['⛵ 내 섬행','꽃배 부두 끝 「내 섬행」 나루터는 누구나 가요'],['🧭 첫 걸음','처음 온 이웃에게 아래 안내 칸이 할 일을 한 줄씩 알려 줘요 · 「길 안내」를 누르면 화살표가 데려다줘요 · 첫 접속엔 가장 가까운 연못까지 화살표'],['🧹 첫 화면 가볍게','처음 30마리를 낚기 전에는 낚시왕 · 주간 대회 줄을 숨기고, 천상계 안내는 용사 Lv20부터 보여요'],['⛰️ 물결 산','물결 산에 눈 덮인 봉우리들이 솟았어요']]],
  ['11/26 🗺️ 지도 정리','🗺️',[['🗺️ 한 마을로','동쪽 새 땅을 걸어서 몇 분 거리로 줄였어요 (예전의 절반 아래) · 숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을이 큰길 하나로 이어져요'],['🏘️ 이웃 마을 땅','큰길 남쪽에 두 줄 (7곳 × 2) · 가운데 골목으로 들어가요'],['🚧 낚시터 울타리','시냇가 · 달빛 호수 · 노을 바닷가 · 먼바다는 문을 열어야 들어가요 (빈틈으로 들어가던 길을 막았어요) · 우리 집은 마을에서 바로 가요'],['📦 첫 화면','처음 접속할 때 예전 재화 안내 창이 저절로 뜨지 않아요']]],
  ['11/24 💰 화폐 정리','💰',[['💰 오른쪽 위는 두 가지만','🎫 강화권 · 💠 꿈의 정수만 보여요 · 예전 🔹 안개 조각 · 🌰 도토리는 가방과 「오늘」에서 볼 수 있어요'],['🌠 별의 조각 (정식 오픈)','정식 오픈부터 +34 이상 강화에 별의 조각 대신 꿈의 정수를 조금 더 써요'],['🌱 메뉴 열리는 수','사냥터 200마리 · 레이드 500마리 · 명품관 400마리 · 경매 300마리부터 (낚시가 먼저!)']]],
  ['11/25 🎉 정식 오픈','🎉',[['🎉 테스트는 여기까지','지금까지는 테스트였어요 · 정식 오픈과 함께 모두 처음부터 다시 시작해요 (골드 · 가방 · 도감 · 장비 · 강화 · 치장 모두) · 이름 · 실명 · 이웃 마을 · 머리/피부/옷 색만 그대로'],['🏷️ 테스트 개척 주민','테스트를 함께 다듬어 준 이웃 몇 명에게 칭호 「테스트 개척 주민」을 드려요'],['🔄 바뀐 계획','예전에 알린 「시즌 2 · 시즌 1 명예 비석」은 없어지고 정식 오픈 · 칭호로 바뀌었어요'],['⚖️ 숨은 배율 없음','정식 오픈부터는 숨은 보너스 없이 모두 같은 규칙으로 시작해요']]],
@@ -8540,7 +8550,7 @@ function render(dt){
   drawFishBoat(drawables);realmFieldTick(dt);if(RLM){realmDraws(drawables,x0,x1,y0,y1);realmHoldDraw(drawables);realmFieldDraws(drawables)}
   W.buildings.forEach(b=>drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(SP.house[b.id],hx,hy);houseLife(b,hx,hy)}}));
   vgDrawables(drawables);
-  W.props.forEach(p=>{if(p.kind==='scope'||p.kind==='fountain'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
+  W.props.forEach(p=>{if(p.kind==='peak'){drawables.push({y:p.y*TS+15,fn:()=>peakDraw(p)});return}if(p.kind==='scope'||p.kind==='fountain'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   drawables.push({y:P.y,fn:drawPlayer});try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
