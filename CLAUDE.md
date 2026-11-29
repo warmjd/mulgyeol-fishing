@@ -5,6 +5,7 @@
 ## 구성
 - `index.html` — 게임 전부 (캔버스 픽셀 월드, 약 1.2만 줄 한 파일). `server.js` — Node(express + ws) 서버, Supabase에 저장 (Render 배포).
 - main에 바로 커밋 · 푸시해요. 커밋 끝에 세션이 알려 주는 Co-Authored-By · Claude-Session 줄을 붙여요.
+- **🤖 자동 점검 (2026-11-30)**: `tests/smoke.py` (혼자 모드 열기 · 새 이웃 봇 낚시 · 강화 · 시냇가 문 · 메뉴 31개 · 저장 거절 0) · GitHub에 올리면 `.github/workflows/check.yml`이 저절로 돌려요 (실패하면 Actions에 빨간 X · 메일). 로컬: 서버 PORT=8790 + `python3 -m http.server 8811` 켜고 `CHROME=/usr/bin/google-chrome python3 tests/smoke.py`. **푸시 전에 꼭 돌려요.** 새 기능을 만들면 smoke.py에 한 줄씩 점검을 더해요.
 - 확인: `<script>`만 뽑아 `node --check`, `node --check server.js`. 화면은 `python3 -m http.server`로 열고 hostname을 `0.0.0.0`으로 접속하면 오프라인 모드(서버 없이)로 Playwright 스크린샷 가능 (localhost면 온라인 모드라 서버 필요).
 
 ## 꼭 지킬 약속 (사용자 규칙)
@@ -194,4 +195,6 @@
 - 🧭 2026-11-29 출시 전 점검: 첫 걸음 FSTEP 6단계 (#hint 자리 · fstepCur/fstepTick · S.fst 99면 끝 · 길 안내 shop/forge/gate2 · hideHint는 단계가 남으면 안 숨김) · firstGuide (첫 접속 가까운 연못 물가 GUIDE · S.g1st) · skyHint는 용사 Lv20(GO.lv-10)부터 · dkpill/wfpill은 30마리부터 · 안내서 start 탭에 첫 걸음 · 문 값.
 - 🗺️ 2026-11-30 동선: 꽃마차 정류장 12곳 (p 축제 광장 · b 노을 바닷가(44,34 · 울타리 밖) · i 섬 나루터 · s 별빛 광장 · g 물결 정원 앞 추가 · 정류장 자리는 모래 's'도 OK · 창의 작은 글은 x≥OLDW면 새 땅) · 큰길 잇기 (31줄 190~196 · 196칸 31~36 · 32줄 65~72) · ⛰️ 물결 산 봉우리 prop 'peak' (peakDraw · 3칸 바닥 SOL) · 보리 (301, road-1) · e3 정류장 (290,58) · 오늘의 마을 일은 첫 걸음 끝난 뒤.
 - 📦 2026-11-30 정리: UPD_LOG 테스트 기간 소식 65개 정리 (11/24 동쪽 새 땅부터만 · 맨 끝에 「정식 오픈 전 소식」 한 줄) · 치장 신제품 알림은 30마리부터 · 첫 걸음은 150마리면 저절로 끝. ⚠️ 큰 블록을 잘라낼 땐 괄호 짝으로 끝을 찾고, `node --check`만 말고 **페이지를 열어 pageerror가 없는지 꼭 확인** (문법은 맞아도 정의가 사라지면 스크립트가 멈춰요).
+- 🛡️ 2026-11-30 오래 운영하기: 🔒 로그인 잠금 LOGIN_LOCK (같은 키 15분 8번 틀리면 15분) · 💤 Supabase 6시간마다 db.ping() · 💾 운영자 시험 탭 「모든 저장 내려받기」 (op bk_tok → /backup?t= · db.all() · code_hash 빼요 · V.bkAt · 7일 넘으면 운영자 접속 때 알림) · 백업에서 되살린 줄(code_hash 없음)은 처음 들어온 코드로 다시 정해요 (db.setCode) · 💰 손맛 보너스 하루 HB_SOFT [300, 800]마리부터 ×.5 · ×.2.
+- 🧊 **기능 동결 (2026-11-30 · 조돌맹 「다 중요하네 · 판단해서 진행」)**: 오픈 뒤엔 새 시스템을 늘리지 말고 있는 것을 다듬어요. 새 기능을 만들자고 하면 먼저 「지금 있는 것 중 무엇을 대신하거나 빼는지」 같이 말해요. 부운영자는 Render 환경 변수 ADMINS에 쉼표로 이름 추가 (코드 고칠 필요 없음).
 - 남은 큰 일: 🗺️ 정식 오픈 맵 새로 짓기 (예전 마을 + 동쪽 새 땅을 한 마을로 재배치 · 시즌 2는 위치 기록 0이라 가능) — 새 대화에서 genWorld부터 차근차근.

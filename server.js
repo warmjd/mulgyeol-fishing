@@ -57,6 +57,11 @@ if (SB_URL && SB_KEY) {
       if (error) throw error;
       return data;
     },
+    async all() {   // 💾 백업용: 모든 줄 (code_hash는 빼요)
+      const out = []; for (let from = 0; ; from += 500) { const { data, error } = await sb.from('players').select('key,name,save,updated_at').range(from, from + 499); if (error) throw error; out.push(...(data || [])); if (!data || data.length < 500) break; } return out;
+    },
+    async setCode(key, codeHash) { const { error } = await sb.from('players').update({ code_hash: codeHash }).eq('key', key); if (error) throw error; },
+    async ping() { const { error } = await sb.from('players').select('key').limit(1); if (error) throw error; },
     async roster() {   // 직업 현황판: 모두의 직업 · 마을 레벨 · 손맛 도감 · 덕분에
       const { data, error } = await sb.from('players').select('key,name,job:save->job,vl:save->vl,boat:save->boat,dex:save->dex,sdex:save->sdex,giant:save->giant,help:save->help,shiny:save->shiny,hu:save->hu,hunt:save->hunt');
       if (error) throw error;
@@ -68,6 +73,9 @@ if (SB_URL && SB_KEY) {
   const mem = new Map();
   db = {
     async get(key) { return mem.get(key) || null; },
+    async all() { return [...mem.entries()].map(([key, r]) => ({ key, name: r.name, save: r.save })); },
+    async setCode(key, codeHash) { const r = mem.get(key); if (r) r.code_hash = codeHash; },
+    async ping() { },
     async create(key, name, codeHash) { mem.set(key, { name, code_hash: codeHash, save: null }); },
     async save(key, save) { const r = mem.get(key); if (r) r.save = save; },
     async posts() { return []; }, async addPost() {}, async delPost() {},
@@ -651,7 +659,9 @@ wss.on('connection', (ws) => {
         const key = name.toLowerCase();
         let row = await db.get(key), isNew = false;
         if (!row) { await db.create(key, name, hashCode(code)); row = { name, save: null }; isNew = true; }
-        else if (!checkCode(code, row.code_hash)) { ws.fails++; await new Promise(r => setTimeout(r, 500)); return send(ws, { t: 'login_fail', msg: '코드가 맞지 않아요.' }); }
+        else if (!row.code_hash) { await db.setCode(key, hashCode(code)); }   /* 💾 백업에서 되살린 줄(code_hash 없음)은 처음 들어온 코드로 다시 정해요 */
+        else if (LOGIN_LOCK.has(key) && LOGIN_LOCK.get(key).until > Date.now()) return send(ws, { t: 'login_fail', msg: '코드를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.' });
+        else if (!checkCode(code, row.code_hash)) { ws.fails++; { const L = LOGIN_LOCK.get(key) || { n: 0, t0: Date.now(), until: 0 }; if (Date.now() - L.t0 > 15 * 60e3) { L.n = 0; L.t0 = Date.now(); } L.n++; if (L.n >= 8) { L.until = Date.now() + 15 * 60e3; L.n = 0; L.t0 = Date.now(); console.warn('🔒 코드 여러 번 틀림:', key); } LOGIN_LOCK.set(key, L); } await new Promise(r => setTimeout(r, 500)); return send(ws, { t: 'login_fail', msg: '코드가 맞지 않아요.' }); }
         // 같은 닉네임이 이미 접속 중이면 예전 접속을 끊음
         for (const [ows, op] of [...players]) if (op.key === key) {
           endTrade(op, op.name + ' 님이 다른 기기로 옮겨 갔어요');
@@ -668,6 +678,7 @@ wss.on('connection', (ws) => {
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
         send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0 });
+        if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
         for (const [ows, op] of players) if (ows !== ws) send(ws, { t: 'join', id: op.id, name: op.name, color: op.color, x: op.x, y: op.y, d: op.d, here: op.here, look: op.look });
         broadcast({ t: 'join', id: p.id, name: p.name, color: p.color, look: p.look }, ws);
@@ -1515,6 +1526,7 @@ function onMsg(ws, me, m) {
         if (v !== 'reset') V.gann = goOpen() ? (v === 'now' ? 0 : 1) : 0; vMark(); broadcast(goPub()); return ok('☁️ 그랜드 오픈: ' + new Date(goAt()).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + (v === 'reset' ? ' · 최초 기록 · 순위를 지웠어요' : '')); }
       if (m.op === 'pk_set') { const p = pkOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.v === 'open') { p.l = p.d = PK_GOAL; p.op = 1; } else { V.pk = null; pkOf(); } vMark(); celCast({ t: 'pk', pk: pkPub() }); return ok(m.v === 'open' ? '⛰️ 가장 높은 곳 문을 열었어요 (이번 주)' : '⛰️ 이번 주 가장 높은 곳을 처음 상태로 돌렸어요'); }   // 🧪 2026-11-17 시험용
       if (m.op === 'season_go') return seasonGo(ws);
+      if (m.op === 'bk_tok') { const t = require('crypto').randomBytes(16).toString('hex'); BK_TOK.set(t, { until: Date.now() + 60e3, by: me.name }); return send(ws, { t: 'bk_tok', tok: t, last: V && V.bkAt || 0 }); }
       if (m.op === 'tst') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tsl = Array.isArray(V.tsl) ? V.tsl : []; const nm = String(m.n || '').trim();
         const names = () => V.tsl.map(k => (rosterCache.get(k) || {}).name || k).join(' · ') || '아직 없어요';
         if (!nm) return ok('🏷️ 테스트 개척 주민: ' + names()); const k = keyByName(nm); if (!k) return send(ws, { t: 'news', text: '그런 이름이 없어요' });
@@ -3595,6 +3607,7 @@ function crownCheck(king, kings) { const c = {}; const add = n => { if (n) c[n] 
 /* 🎣 하루 낚시왕 (2026-11-09): 오늘 직접 낚은 마릿수 · 반짝 50마리 · 신화 100마리로 쳐요 · 한국 자정에 1등에게 1천만 골드 */
 const DAYK_G = 100000000;   // 2026-11-12: 1억
 /* 🖐️ 손맛 보너스 (2026-11-12): 직접 낚은 물고기(손맛 도감에 오른 것)마다 골드 · 가끔 강화권. 자동 낚시엔 없어요 */
+const HB_SOFT = [300, 800];
 const HB_G = [1e5, 2e5, 5e5, 1e6, 3e6], HB_MYTH = 1e7, HB_TK = [.01, .01, .03, .08, .2], HB_TK_DAY = 80;
 /* ❦ 손맛 명예 칭호 (2026-11-12): 손맛 도감 종 수로만 · 돈으로 못 사요 (index.html HON_SD와 같아요) */
 const HON_SD = [[100, 't_sd100'], [200, 't_sd200'], [300, 't_sd300'], [450, 't_sd450'], [600, 't_sd600']];
@@ -3606,6 +3619,7 @@ function handBonus(ws, me, s, oldSd, e) {
   for (const k in nsd) { const dn = Math.min(50, Math.max(0, (nsd[k] | 0) - (oldSd[k] | 0))); if (!dn) continue; const id = +k; if (isGet(id)) continue;
     const my = isMyth(id) || isUlt(id), r = Math.min(4, fishRar(id) | 0); g += dn * (my ? HB_MYTH : HB_G[r]); n += dn; for (let i = 0; i < dn; i++) if (Math.random() < (my ? 1 : HB_TK[r])) tk++; }
   if (!n) return; const d = kstDay(), h = s.hbd && s.hbd.d === d ? s.hbd : (s.hbd = { d, g: 0, n: 0, t: 0 });
+  { const c = h.n | 0; g = Math.round(g * (c >= HB_SOFT[1] ? .2 : c >= HB_SOFT[0] ? .5 : 1)); }   /* 💰 2026-11-30 골드 부풀기 막기: 하루 300마리부터 절반 · 800마리부터 1/5 */
   tk = Math.max(0, Math.min(tk, HB_TK_DAY - (h.t | 0))); h.t = (h.t | 0) + tk; h.g = (h.g || 0) + g; h.n = (h.n | 0) + n;
   if (tk) e.tk = Math.min(ENH.TK_MAX, e.tk + tk); const rev = applyInv(s, { g }); send(ws, { t: 'hb', g, tk, rev, enh: tk ? e : null });
 }
@@ -3707,6 +3721,19 @@ setInterval(() => {
 }, 60000);
 db.roster().then(rows => { for (const r of rows || []) { if (String(r.key).startsWith('__')) continue; if (r.boat && !vBoat) vBoat = { by: r.name }; if (!rosterCache.has(r.key)) rosterCache.set(r.key, { name: r.name, job: r.job && r.job.id || '', lv: vlOf(r.vl), sit: false, legs: legZones({ dex: r.dex }), sd: sdN({ sdex: r.sdex }), gt: gtN({ giant: r.giant }), sh: shN({ shiny: r.shiny }), hl: cpOf({ hu: r.hu, hunt: r.hunt }), hlv: (r.hu && r.hu.lv) | 0, hk: (r.hu && r.hu.kills) | 0, dex: dexIds(r.dex), help: r.help ? r.help.n | 0 : 0, jr: jrOf({ job: r.job }, r.job && r.job.id), jx: (r.job && r.job.xp && r.job.id && r.job.xp[r.job.id]) | 0 }); } sdKingCheck(true); console.log('현황판', rosterCache.size, '명'); }).catch(e => console.error('현황판을 읽지 못했어요', e.message));
 db.ranks().then(rows => { for (const r of (rows || []).filter(r => !String(r.key).startsWith('__'))) rankSet(r.key, r.name, r.enh, cleanLook(r.look, { cos: { own: Array.isArray(r.own) ? r.own : [] }, enh: r.enh }, colorOf(r.key))); champBoot = true; console.log('강화 순위', rankCache.size, '명 · 동상', champ ? champ.name + ' +' + champ.lv : '없음'); }).catch(e => { champBoot = true; console.error('강화 순위를 읽지 못했어요', e.message); });
+
+/* 🔒 같은 이름으로 15분 안에 코드를 8번 틀리면 15분 잠가요 (접속을 새로 해도 같이 세요) */
+const LOGIN_LOCK = new Map();
+setInterval(() => { const n = Date.now(); for (const [k, L] of LOGIN_LOCK) if (L.until < n && n - L.t0 > 30 * 60e3) LOGIN_LOCK.delete(k); }, 10 * 60e3);
+/* 💤 Supabase 무료는 한동안 조용하면 멈춰요 → 6시간마다 가볍게 한 번 읽어요 */
+setInterval(() => { db.ping().catch(e => console.warn('Supabase 깨우기 실패', e.message)); }, 6 * 3600e3);
+/* 💾 백업 (운영자만): 시험 탭 「백업 내려받기」 → 1분짜리 표 → /backup?t=표 로 모든 저장을 JSON 파일로 (code_hash는 빼요) */
+const BK_TOK = new Map();
+app.get('/backup', async (req, res) => { const t = String((req.url.split('t=')[1] || '').split('&')[0]); const k = BK_TOK.get(t); BK_TOK.delete(t);
+  if (!k || k.until < Date.now()) { res.statusCode = 403; return res.end('expired'); }
+  try { const rows = await db.all(); const body = JSON.stringify({ at: new Date().toISOString(), n: rows.length, rows }); if (V) { V.bkAt = Date.now(); vMark(); }
+    res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Disposition', 'attachment; filename="mulgyeol-backup-' + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) + '.json"'); res.end(body); console.log('💾 백업', rows.length, '줄 ·', k.by);
+  } catch (e) { res.statusCode = 500; res.end('fail ' + e.message); } });
 
 // 친구 위치 묶어서 보내기
 /* 2026-11-24 데이터 아끼기: 가까운 사람(화면 근처)에게만 1초 10번 · 먼 사람은 2초마다 한 번 (지도 · 넓어진 맵) */

@@ -1,0 +1,129 @@
+"""물결마을 자동 점검 (2026-11-30)
+
+고친 뒤 올리기 전에, 또는 GitHub에 올릴 때마다(Actions) 저절로 돌아요.
+  1) 혼자 모드로 페이지를 열어 스크립트가 멈추지 않는지 (pageerror 0)
+  2) 서버(메모리 저장)에 새 이웃으로 들어가 봇이 낚시 · 판매 · 강화 · 문 열기를 해 봐요
+  3) 메뉴 타일을 모두 눌러 봐요
+  4) 「가방을 서버 기록에 맞췄어요」(저장 거절)가 한 번도 안 떠야 해요
+
+로컬:  서버를 PORT=8790으로 켠 뒤  python3 tests/smoke.py
+       (python3 -m http.server 8811 도 같이 켜 두면 혼자 모드도 봐요)
+환경 변수: SMOKE_URL (기본 http://localhost:8790/) · SOLO_URL (기본 http://0.0.0.0:8811/index.html, 없으면 건너뜀)
+          CHROME (크롬 실행 파일 경로, 없으면 Playwright 기본) · FISH_SEC (기본 60)
+"""
+import asyncio, os, sys, urllib.request
+from playwright.async_api import async_playwright
+
+URL = os.environ.get('SMOKE_URL', 'http://localhost:8790/')
+SOLO = os.environ.get('SOLO_URL', 'http://0.0.0.0:8811/index.html')
+FISH_SEC = int(os.environ.get('FISH_SEC', '60'))
+fails = []
+
+
+def bad(msg):
+    print('❌', msg)
+    fails.append(msg)
+
+
+BOT = """(()=>{let best=null;const sx=P.x/TS,sy=P.y/TS;for(let y=10;y<40;y++)for(let x=0;x<40;x++){if(isSolid(x,y))continue;
+  for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+d[0],Y=y+d[1];if(W.T[Y]&&W.T[Y][X]==='w'&&W.Z[Y][X]===1){const dd=Math.hypot(x-sx,y-sy);if(!best||dd<best[2])best=[x,y,dd]}}}
+  P.x=best[0]*TS+8;P.y=best[1]*TS+12;window.__bot=setInterval(()=>{try{if(F.mode==='result'){if(F.t>.6)closeResult();return}
+  if(uiOpen){const sw=document.getElementById('sheetwrap');if(sw&&!sw.hidden)closeSheet();return}
+  if(F.mode==='reel'&&F.reel){F.reel.prog=100;return}if(F.mode==='idle'||F.mode==='bite'){pressAct();if(CHG)setTimeout(chgEnd,60)}}catch(e){console.error('bot',e)}},250)})()"""
+
+TOASTS = """window.__ev=[];const iv=setInterval(()=>{if(typeof toast==='function'&&!toast.__w){const o=toast;
+  window.toast=toast=function(m){window.__ev.push(String(m));return o.apply(this,arguments)};toast.__w=1;clearInterval(iv)}},50);"""
+
+
+async def solo(b):
+    try:
+        urllib.request.urlopen(SOLO.replace('0.0.0.0', '127.0.0.1'), timeout=3)
+    except Exception:
+        print('· 혼자 모드 서버가 없어 건너뛰어요')
+        return
+    pg = await b.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    await pg.goto(SOLO)
+    await pg.wait_for_timeout(3000)
+    await pg.evaluate("document.getElementById('tStart').click()")
+    await pg.wait_for_timeout(3000)
+    if errs:
+        bad('혼자 모드 스크립트 오류: ' + ' | '.join(errs[:3]))
+    else:
+        print('✅ 혼자 모드 열림')
+    await pg.close()
+
+
+async def online(b):
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    pg = await ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    await pg.add_init_script(TOASTS)
+    await pg.goto(URL)
+    await pg.wait_for_timeout(3000)
+    if errs:
+        bad('첫 화면 스크립트 오류: ' + ' | '.join(errs[:3]))
+        return
+    await pg.fill('#tName', '점검봇')
+    await pg.fill('#tCode', '1234')
+    await pg.evaluate("document.getElementById('tStart').click()")
+    await pg.wait_for_timeout(5000)
+    if not await pg.evaluate('!!(Net.me&&P)'):
+        bad('로그인이 안 됐어요')
+        return
+    await pg.evaluate('try{closeSheet()}catch(e){}')
+    await pg.evaluate(BOT)
+    await pg.wait_for_timeout(FISH_SEC * 1000)
+    await pg.evaluate('clearInterval(window.__bot)')
+    await pg.wait_for_timeout(1500)
+    st = await pg.evaluate('({c:S.stats.catches|0,g:S.gold,zones:S.zones.slice()})')
+    print('· 낚은 수', st['c'], '· 골드', st['g'])
+    if st['c'] < 3:
+        bad('낚시가 거의 안 됐어요 (%d마리)' % st['c'])
+    # 강화 · 문 열기
+    await pg.evaluate("Net.send({t:'enh_try',mode:'safe',n:1})")
+    await pg.wait_for_timeout(2000)
+    if await pg.evaluate('S.enh.lv') < 1:
+        bad('강화가 안 됐어요')
+    if st['g'] >= 500000:
+        await pg.evaluate("try{closeSheet()}catch(e){};openGate(2)")
+        await pg.wait_for_timeout(800)
+        await pg.evaluate("$('gOpen')&&$('gOpen').click()")
+        await pg.wait_for_timeout(2500)
+        if 2 not in await pg.evaluate('S.zones'):
+            bad('시냇가 문이 안 열렸어요')
+    # 메뉴 타일 모두
+    keys = await pg.evaluate("(()=>{try{closeSheet()}catch(e){};S.stats.catches=Math.max(S.stats.catches,900);openMenu();return [...document.querySelectorAll('#sheetwrap [data-mn],#sheetwrap [data-soc]')].map(e=>e.hasAttribute('data-mn')?['data-mn',e.dataset.mn]:['data-soc',e.dataset.soc])})()")
+    for k, v in keys:
+        await pg.evaluate("(()=>{try{closeSheet()}catch(e){};openMenu();const el=document.querySelector('#sheetwrap [%s=\"%s\"]');if(el)el.click()})()" % (k, v))
+        await pg.wait_for_timeout(350)
+    await pg.evaluate('try{closeSheet()}catch(e){}')
+    await pg.wait_for_timeout(2500)
+    if errs:
+        bad('게임 중 스크립트 오류: ' + ' | '.join(errs[:3]))
+    ev = await pg.evaluate('window.__ev')
+    sync = [e for e in ev if '서버 기록에 맞췄어요' in e]
+    if sync:
+        bad('저장 거절(가방 맞춤)이 %d번: %s' % (len(sync), sync[0][:80]))
+    print('✅ 온라인 점검 끝 · 메뉴', len(keys), '개 · 알림', len(ev), '개')
+    await ctx.close()
+
+
+async def main():
+    async with async_playwright() as p:
+        kw = {'args': ['--no-sandbox']}
+        if os.environ.get('CHROME'):
+            kw['executable_path'] = os.environ['CHROME']
+        b = await p.chromium.launch(**kw)
+        await solo(b)
+        await online(b)
+        await b.close()
+    if fails:
+        print('\n점검 실패', len(fails), '개')
+        sys.exit(1)
+    print('\n모두 통과 🎉')
+
+
+asyncio.run(main())

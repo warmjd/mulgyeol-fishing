@@ -1,0 +1,34 @@
+name: 물결마을 자동 점검
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 문법 검사
+        run: |
+          node --check server.js
+          python3 -c "import re;s=open('index.html').read();open('/tmp/m.js','w').write('\n'.join(re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S)))"
+          node --check /tmp/m.js
+      - run: npm install --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: 서버 켜기 (메모리 저장 · Supabase 없이)
+        run: |
+          PORT=8790 node server.js > server.log 2>&1 &
+          python3 -m http.server 8811 > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8790/health && break; sleep 1; done
+      - name: 봇 점검 (낚시 · 강화 · 문 · 메뉴 · 저장 거절)
+        run: FISH_SEC=60 python3 tests/smoke.py
+      - name: 서버 기록
+        if: always()
+        run: tail -60 server.log
