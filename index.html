@@ -8263,7 +8263,7 @@ const FSTEP=[
   [()=>(S.enh&&S.enh.lv|0)>=1,()=>'⚒️ 강화소에서 낚싯대를 +1로 올려요 · 강화권으로도 돼요 · <u>길 안내</u>','forge'],
   [()=>hasZone(2),()=>'🚪 골드 '+fmt(ZONES[1].gate)+'을 모아 「속삭이는 시냇가」 문을 열어요 ('+fmt(Math.min(S.gold,ZONES[1].gate))+') · <u>길 안내</u>','gate2'],
   [()=>Object.keys(S.dex).filter(k=>S.dex[k].n>0).length>=15,()=>'📖 도감 15종 채우기 ('+Object.keys(S.dex).filter(k=>S.dex[k].n>0).length+'/15) · 새 낚시터엔 새 물고기가 살아요',null]];
-function fstepCur(){if(!S||S.fst===99)return -1;for(let i=0;i<FSTEP.length;i++)if(!FSTEP[i][0]())return i;S.fst=99;return -1}
+function fstepCur(){if(!S||S.fst===99)return -1;if((S.stats.catches|0)>=150){S.fst=99;return -1}   /* 이미 많이 낚은 이웃은 안내 끝 (팔기를 안 해도 계속 남지 않게) */for(let i=0;i<FSTEP.length;i++)if(!FSTEP[i][0]())return i;S.fst=99;return -1}
 function fstepTick(){const h=$('hint');if(!h||!P||!$('title').hidden)return;const i=fstepCur();
   if(i<0){if(!h.hidden){h.hidden=true;S.hinted=true;if(fstepTick.i!=null)toast('🧭 첫 걸음 끝! 이제 마을을 마음껏 둘러봐요 · 메뉴 → 길 안내');saveState()}return}
   if(fstepTick.i!==i){if(fstepTick.i!=null&&fstepTick.i<i){Snd.sfx('page')}fstepTick.i=i}
