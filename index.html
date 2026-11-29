@@ -3560,7 +3560,7 @@ const EAST={x0:200,road:58,lane:76,coast:x=>Math.round(100+3*Math.sin(x/23)+2*Ma
   LAKES:[[213,34,8,8,13],[250,22,6,5,10],[295,26,11,9,5],[341,32,9,8,18],[380,34,8,7,16]],
   VPLOT:[0,1,2,3,4,5,6].map(i=>[208+26*i,62]).concat([0,1,2,3,4,5,6].map(i=>[208+26*i,79])),VPW:22,VPH:13,
   LINKS:[231,257,283,309,335,361],COASTR:[257,335],
-  STOPS:[['v','🏘️ 물결마을',19,26],['f','🌷 꽃밭 언덕',58,26],['e1','🌲 물안개 숲',206,57],['e2','⛰️ 물결 산',262,57],['e3','🏡 새벽 들판',295,61],['e4','❄️ 눈꽃 고원',326,57],['e5','🍭 사탕 마을',386,57]]};
+  STOPS:[['v','🏘️ 물결마을',19,26],['f','🌷 꽃밭 언덕',58,26],['e1','🌲 물안개 숲',206,57],['e2','⛰️ 물결 산',262,57],['e3','🏡 새벽 들판',290,58],['e4','❄️ 눈꽃 고원',326,57],['e5','🍭 사탕 마을',386,57]]};
 const inPlot=(x,y)=>{for(let i=0;i<EAST.VPLOT.length;i++){const[a,b]=EAST.VPLOT[i];if(x>=a&&x<a+EAST.VPW&&y>=b&&y<b+EAST.VPH)return i}return -1};
 const eastReg=tx=>EAST.R.find(r=>tx>=r.x0&&tx<r.x1)||EAST.R[0];
 function eastRegion(tx,ty){if(ty>=EAST.coast(tx|0))return'🌊 '+(ZONES[eastReg(tx).sea-1]||{}).name;return eastReg(tx).n}
@@ -4434,7 +4434,7 @@ const NPCS=[
  {id:'sugar',name:'디저트 요정 슈가',x:117,y:73,look:{h:4,k:0,s:1,hat:'ribbon',o:'tee'},work:['day','dusk'],
   talk:{dawn:'슈가: 쿨쿨… 아직 오븐이 안 데워졌어요… 오후에 와요…',night:'슈가: 밤엔 별사탕을 말려요. 아, 달빛 호수 한가운데… 아주 멀리 던지는 낚싯대가 있다면 비밀을 낚을 수 있대요. 쉿!'},
   q:[{t:'시럽 호수 물고기 5마리! 케이크에 올릴 거예요.',z:[16],r:0,n:5,g:5e6},{t:'반짝반짝한 희귀 물고기가 필요해요. 시럽 호수나 사탕 바다에서!',z:[16,17],r:2,n:1,g:1e7},{t:'사탕 바다의 전설로 세상에서 제일 큰 케이크를 만들 거예요!',z:[17],r:4,n:1,g:5e7,ti:'t_npc2'}]},
- {id:'bori',name:'들판지기 보리',x:299,y:EAST.road+2,look:{h:3,k:0,s:4,hat:'nohat',o:'tee'},work:['dawn','day','dusk'],
+ {id:'bori',name:'들판지기 보리',x:301,y:EAST.road-1,look:{h:3,k:0,s:4,hat:'nohat',o:'tee'},work:['dawn','day','dusk'],
   talk:{night:'보리: 들판은 밤에 별이 제일 잘 보여요. 산 전망대에 올라가 보셨어요?'},
   q:[{t:'달빛 호수 물고기 5마리만요! 들판 잔치에 쓸 거예요.',z:[5],r:0,n:5,g:5e6},{t:'고래 만에서 희귀한 녀석 하나! 바닷바람 냄새가 나는 걸로요.',z:[15],r:2,n:1,g:1.5e7},{t:'달빛 호수의 전설을 보고 싶어요. 평생 소원이에요.',z:[5],r:4,n:1,g:6e7}]},
  {id:'moss',name:'숲지기 이끼',x:216,y:EAST.road-1,look:{h:6,k:1,s:2,hat:'beanie',o:'tee'},work:['dawn','day','dusk','night'],
