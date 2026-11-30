@@ -24,8 +24,9 @@
 - **📖 게임 안내서(gbHtml · 메뉴 → 추억 → 안내서)**: 보이는 기능을 새로 만들거나 바꾸면 안내서의 해당 탭도 같이 고쳐요 (이스터에그 · 잠수함 패치 · 유저가 직접 알아내야 하는 건 쓰지 않아요). 숫자 · 이름은 가능하면 게임 값(ENH · BAIT_SHOP · JOBS · CHAMP 등)을 그대로 써요.
 - 사용자는 「알아서」 진행하는 걸 좋아해요. **질문하지 말고, 우려되는 부분은 내 판단대로 고쳐서 진행** (2026-11-29 조돌맹). 끝나면 한국어로 무엇을 했고 무엇이 남았는지 짧게.
 
-## 🚀 정식 런칭 (2026-12-07 일 20:00 KST · `LAUNCH.md`가 계획표 · 날마다 진행 기록 추가)
-- server LAUNCH_DEF · launchAt() (V.lnAt 덮어쓰기) · openV() 3→4 · 그 시간에 seasonGo 저절로 · seasonReset(s, key)는 V.tsl 지명자에게 t_tester 남김 · client LAUNCH · launchInfo(제목 #tLaunch) · 운영자 op 'launch' {at|'def'|0}. 런칭 뒤엔 새 기능 말고 버그만.
+## 🌅 새 출발 (`LAUNCH.md`가 계획표 · 날마다 진행 기록 추가)
+- **화면 글에 「정식 런칭」 · 「정식 오픈」 말을 쓰지 않아요 · 「🌅 새 출발」** (2026-11-30 조돌맹). **날짜를 미리 정하거나 알리지 않아요** · 조돌맹이 운영자 시험 탭 「🌅 지금 새 출발」(두 번 확인)을 누르는 순간 시작 (op 'launch' at: 지금 → V.lnAt · openV() 3→4 · seasonGo). 제목 화면 · 접속 배너 날짜 안내 없음 (LAUNCH 0).
+- seasonReset(s, key)는 V.tsl 지명자에게 t_tester 남김. 새 출발 뒤엔 새 기능 말고 버그만.
 - 💤 .github/workflows/keepalive.yml: 저장소 변수 SITE_URL이 있으면 10분마다 /version 두드려 Render를 깨워 둬요.
 
 ## 이야기 (보이는 글엔 종교 · 성경 느낌 없이)
