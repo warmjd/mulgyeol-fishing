@@ -334,7 +334,7 @@ const ENH = {
   // 강화 2.0 (2026-11-04): 확률은 높게, 대신 단계마다 별을 여러 개 모아야 올라가요. 안전은 실패해도 별을 안 잃고 K번 연속 실패하면 다음은 확정.
   // 도전은 골드 없이 성공 시 별 3개(대성공 6개), +5부터 실패하면 별 1개를 잃어요. index.html ENH와 같아야 해요
   P: [.95, .90, .85, .80, .75, .70, .65, .60, .55, .50, .46, .43, .40, .37, .34, .31, .29, .27, .25, .23, .21, .20, .19, .18, .17, .16, .15, .14, .13, .12, .11, .10, .095, .09, .085, .08, .075, .07, .065, .06],
-  S: [10, 20, 35, 55, 80, 100, 115, 130, 145, 160, 175, 190, 205, 220, 240, 260, 280, 300, 325, 350, 380, 410, 445, 480, 520, 560, 605, 655, 705, 760, 820, 885, 955, 1030, 1110, 1200, 1295, 1400, 1510, 1630],   /* 2026-11-30: 처음 단계 별을 늘렸어요 (index.html ENH.S와 같아요 · tests/consistency.py가 봐요) */   // 강화 3.0 (2026-11-04): +11부터 별을 줄였어요
+  S: [10, 60, 100, 130, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 365, 390, 415, 445, 475, 510, 545, 585, 625, 670, 715, 765, 820, 875, 935, 1000, 1070, 1145, 1225, 1310, 1400, 1500, 1605, 1715, 1835, 1965],   /* 2026-11-30: 처음 단계 별을 늘렸어요 (index.html ENH.S와 같아요 · tests/consistency.py가 봐요) */   // 강화 3.0 (2026-11-04): +11부터 별을 줄였어요
   cost: L => Math.min(ENH_GCAP, L >= 17 ? Math.round(Math.min(30, 7 * Math.pow(1.5, L - 17)) * ENH.cost0(L) / 1000) * 1000 : ENH.cost0(L)),   /* 2026-11-19: 안전 강화 1번 최대 1억 (ENH_GCAP) */   // 2026-11-09: +17부터 안전 강화 골드를 크게 (7배 → 최대 30배)
   cost0: L => L < 10 ? Math.round(50 * Math.pow(1.28, L) / 10) * 10 : L < 20 ? Math.round(3000 * Math.pow(1.32, L - 10) / 100) * 100 : Math.round(3000 * Math.pow(1.32, L - 10) * Math.pow(1.4, L - 19) / 1000) * 1000,   // +10부터는 골드를 꽤 써요
   DAILY: 5, FISH_CAP: 40, FISH_PER: 25, IDLE_MIN: 40, IDLE_CAP: 15,   /* 2026-11-13: 켜 두기는 하루 15장 (손으로 낚으면 손맛 보상이 훨씬 커요) */ PIECE_CAP: 20, PIECE_PER: 5, TK_MAX: 9999,
@@ -364,7 +364,7 @@ const CATCH_GAP = 5, CATCH_TK = 3;
 const enhCU = L => { const g = champ ? (champ.lv | 0) - (L | 0) : 0, v = cusOf(), m = CUS_M[v]; if (g < 1 || !m) return null; const s0 = Math.min(4, 1 + .6 * g); return { g, p: Math.min(.25, .05 * g) * m, sx: 1 + (s0 - 1) * m, safe: g >= 2 && v >= 2 }; };
 /* 👑 1등의 응원 권한 (2026-11-19 · 조돌맹): 강화 1위가 응원 세기(꺼짐 · 약하게 · 보통 · 크게)를 하루 한 번 바꿔요 · 누가 응원으로 성공하면 1위에게 감사의 별 (하루 CTH_DAY) · 하루 한 번 「축복」 1시간 (1위 빼고 모두 반짝 ×1.3 · 화면: 행운 · 월척) */
 const CUS_M = [0, .35, .65, 1], CUS_NM = ['꺼짐', '약하게', '보통', '크게'], CTH_DAY = 120, CBL_MS = 3600e3;
-function cusOf() { if (typeof V === 'undefined' || !V) return 3; const c = V.cus; return c && c.v >= 0 && c.v <= 3 ? c.v | 0 : 3; }
+function cusOf() { if (typeof V === 'undefined' || !V) return 3; const c = V.cus; return c && c.v >= 0 && c.v <= 3 ? c.v | 0 : 1; }   /* 1위가 아직 안 정했으면 「조금」 (예전엔 「크게」 · 새 이웃이 몇 분 만에 +5가 됐어요) */
 function cblOn() { return typeof V !== 'undefined' && V && V.cbl && Date.now() < V.cbl.u; }
 function cusPub() { return { t: 'cus', v: cusOf(), d: V && V.cus ? V.cus.d || '' : '', bl: cblOn() ? { n: V.cbl.n, u: V.cbl.u } : null, bd: V && V.cbl ? V.cbl.d || '' : '' }; }
 function champThank(n) { if (!champ || !V || n <= 0) return; const d = kstDay(); if (!V.cth || V.cth.d !== d) V.cth = { d, n: 0, p: 0, k: champ.key }; if (V.cth.k !== champ.key) { V.cth.k = champ.key; } const a = Math.min(n, CTH_DAY - V.cth.n); if (a <= 0) return; V.cth.n += a; V.cth.p = (V.cth.p | 0) + a; vMark(); }
@@ -405,7 +405,7 @@ const prizeG = (s, g) => Math.max(1000, Math.round(g * prizeK(s) / 1000) * 1000)
 const zoneDisc = s => { const z = Math.max(1, ...zonesOf(s).filter(x => x <= 5)); return { 1: .2, 2: .35, 3: .5, 4: .7 }[z] || 1; };
 /* 다시 왔어요: 마지막 접속에서 3시간 넘게 지나 다시 오면 강화권 +2 (하루 3번) */
 function enhSession(e, out) { const now = Date.now(), d = kstDay(); if (!e.ses || e.ses.d !== d) e.ses = { d, n: 0 };
-  if (e.lg && now - e.lg >= 3 * 3600e3 && e.ses.n < 3) { e.ses.n++; e.tk = Math.min(ENH.TK_MAX, e.tk + 2); out.push('다시 왔어요! 강화권 +2 (오늘 ' + e.ses.n + '/3)'); } e.lg = now; }
+  if (e.lg && now - e.lg >= 3 * 3600e3 && e.ses.n < 3) { e.ses.n++; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('다시 왔어요! 강화권 +1 (오늘 ' + e.ses.n + '/3)'); } e.lg = now; }
 function enhRoll(e, mode, gold, disc) {
   const L = e.lv; if (L >= ENH.MAX) return { err: '이미 최고 단계예요' };
   if (e.tk < 1) return { err: '강화권이 없어요' };
@@ -1721,7 +1721,7 @@ function onMsg(ws, me, m) {
       const s = me.save, t0 = me.slowAt | 0; me.slowAt = 0; if (!s || !t0) return;
       const min = Math.min(150, (Date.now() - t0) / 60000); if (min < 4) return;   // 손맛 모드는 가장 짧아도 5분이에요
       const id = m.id | 0, rar = Math.max(0, Math.min(4, fishRar(id) | 0)), RM = [1, 1.3, 1.7, 2.4, 3.5][rar];
-      const g = Math.round((Math.min(3e4, fishPrice(id)) * 25 + 200) * min * RM / 10) * 10,   /* 2026-11-30 물고기 값에 맞춰: 연못 흔함 5분 ≈ 2천 · 먼 낚시터 전설 2시간 ≈ 수억 */ tk = Math.floor((2 + min / 5) * RM), es = Math.floor(min / 20) + (rar >= 3 ? 1 : 0);   // 5분 흔한 물고기 ≈ 100만 · 2시간 전설 ≈ 8,400만 · 정수 7
+      const g = Math.round((Math.min(3e4, fishPrice(id)) * 25 + 200) * min * RM / 10) * 10,   /* 2026-11-30 물고기 값에 맞춰: 연못 흔함 5분 ≈ 2천 · 먼 낚시터 전설 2시간 ≈ 수억 */ tk = Math.floor((1 + min / 15) * RM), es = Math.floor(min / 20) + (rar >= 3 ? 1 : 0);   // 5분 흔한 물고기 ≈ 100만 · 2시간 전설 ≈ 8,400만 · 정수 7
       const e = enhOf(s), out = []; enhDaily(e, out); e.tk = Math.min(ENH.TK_MAX, e.tk + tk); if (es) e.es = (e.es | 0) + es;
       s.gold = (Number(s.gold) || 0) + g; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
       out.unshift('🍃 ' + Math.round(min) + '분을 기다려 만난 물고기 · 골드 +' + g.toLocaleString() + ' · 강화권 +' + tk + (es ? ' · 💠 꿈의 정수 +' + es : ''));
@@ -1894,7 +1894,7 @@ const stallPrice = k => Math.round((ITEM_NPC[k] || 0) * .5);
 const aucNext = l => l.bid ? Math.max(l.bid + 100, Math.ceil(l.bid * 1.1 / 10) * 10) : l.min;
 /* 서버가 주는 강화권 · 옷 (잠금 안에서 부르기) */
 /* 🎫 강화 보상 (2026-11-17): 모두 골드보다 낚시 강화를 원해요 → 강화권은 5배 · 💠 꿈의 정수도 함께 · 큰 상은 「강화 상자」 (강화권 · 정수 · 별) */
-const TK_X = 5, PACK = { S: { tk: 300, es: 60, st: 120 }, A: { tk: 120, es: 25, st: 40 }, B: { tk: 40, es: 8, st: 12 }, C: { tk: 12, es: 2, st: 3 } };
+const TK_X = 1, PACK = { S: { tk: 40, es: 60, st: 120 }, A: { tk: 15, es: 25, st: 40 }, B: { tk: 6, es: 8, st: 12 }, C: { tk: 2, es: 2, st: 3 } };   /* 2026-11-30 한 바퀴 점검: 강화권 ×5 · 상자 강화권 120장이 하루 출석의 24배라 줄였어요 (별 · 정수는 그대로) */
 function enhApply(s, tk, es, st) { const E = enhOf(s); if (tk) E.tk = Math.min(ENH.TK_MAX, (E.tk | 0) + tk); if (es) E.es = Math.min(ES_MAX, (E.es | 0) + es); let up = 0; if (st) { E.star = (E.star | 0) + st; while (E.lv < ENH.MAX && E.star >= ENH.S[E.lv]) { E.star -= ENH.S[E.lv]; E.lv++; up++; } E.max = Math.max(E.max | 0, E.lv); } return up; }
 const packTxt = (P, up) => '🎫 강화권 +' + P.tk + ' · 💠 정수 +' + P.es + ' · ⭐ 별 +' + P.st + (up ? ' · 낚싯대 +' + up + '단계!' : '');
 async function enhPack(key, tier, why, n) { const P0 = PACK[tier]; if (!P0) return; n = n || 1; const P = { tk: P0.tk * n, es: P0.es * n, st: P0.st * n };
@@ -2309,6 +2309,7 @@ async function rpgMsg(ws, me, m) {
   const out = x => { queueSave(me.key, s); send(ws, Object.assign({ t: 'rpg', hunt: h }, x)); };
   if (m.t === 'fdrop') {   // 🎣 낚시하다 딸려 올라오는 것들
     if (!m.slow) me.slowAt = 0;   // 🍃 손맛 모드로 기다리던 중 다른 물고기를 낚았으면 기다린 시간은 무효
+    if (m.q) return;   /* 꿈의 문을 찾기 전 (2026-11-30): 주문서 · 장비는 안 딸려 와요 */
     if (now - (me.fdT || 0) < 2500) return; me.fdT = now; const r = Math.max(0, Math.min(4, m.rar | 0)), z = m.z | 0, tier = ZT[z] | 0, hsB = hsBoost(me, 'loot') ? 2 : 1, luk = (1 + Math.min(100, rpgSum(h, (s.hu && s.hu.lv) | 0 || 1).luk) / 100) * hsB, got = [];
     const bq = me.bq || (me.bq = {}), bS = bq.b_scr > 0 ? (bq.b_scr--, 3) : 1, bG = bq.b_gear > 0 ? (bq.b_gear--, 3) : 1;
     const SC = scrMig(h); if (Math.random() < (.07 + r * .015) * luk * bS) { const id = rollScr(); SC[id] = (SC[id] | 0) + 1; got.push({ k: 'scr', id }); }
@@ -2660,7 +2661,7 @@ function trapMsg(ws, me, m) {
     vMark(); trapSoon(); send(ws, { t: 'trap_got', tr: snap, at: now, take: m.t === 'trap_take' });
     /* 🪤 2026-11-17 통발 개편: 직접 걷어 올리면 칸 수만큼 덤 (강화권 · 💤 꿈조각 · 가끔 주문서) — 화면과 같은 식(trapN)으로 셈해요 */
     const n = Math.max(0, Math.min(snap.cap, Math.floor((now - snap.t0) / (snap.min * 60000)))); if (n >= 3 && s) withLock(me.key, () => {
-      const e = enhOf(s), out = [], tk = Math.floor(n / 2 * (snap.bx >= 3.5 ? 1.5 : 1)), dr = n * 30; enhDaily(e, out); e.tk = Math.min(ENH.TK_MAX, e.tk + tk);
+      const e = enhOf(s), out = [], tk = Math.floor(n / 4 * (snap.bx >= 3.5 ? 1.5 : 1)), dr = n * 30; enhDaily(e, out); e.tk = Math.min(ENH.TK_MAX, e.tk + tk);
       const h = s.hunt = s.hunt || {}; h.dr = (h.dr | 0) + dr; let sc = ''; if (Math.random() < n / 40) { const SC = scrMig(h), id = rollScr(); SC[id] = (SC[id] | 0) + 1; sc = ' · 📜 주문서 1장'; }
       s.rev = (s.rev | 0) + 1; queueSave(me.key, s); out.unshift('🪤 통발 덤 · 강화권 +' + tk + ' · 💤 꿈조각 +' + dr + sc); sendEnh(ws, me, { rev: s.rev, note: out }); send(ws, { t: 'rpg', hunt: h });
     }); return;
@@ -2723,7 +2724,7 @@ function vilMsg(ws, me, m) {
 /* 반짝 개체: 직접 낚은(손맛) 물고기마다 서버가 굴려요. 반짝 도감은 끝이 없는 꿈 (누가 먼저 잡아도 내 반짝은 내 것) */
 const SHINY_P = r => r >= 4 ? 1 / 150 : 1 / 300, SHINY_TI = [[1, 't_sh1'], [5, 'sb_pearl'], [10, 't_sh10'], [10, 'sb_prism'], [20, 'sb_rainbow'], [30, 't_sh30'], [30, 'sb_star']];
 /* 도장 보상 (index.html STAMP_TK와 같아요): 🎣 손맛 · ✨ 반짝 도장을 그 물고기에서 처음 찍으면 강화권 */
-const STAMP_TK = { sd: [1, 2, 3, 5, 5], sh: [5, 10, 20, 40, 40] }, STAMP_MYTH = { sd: 10, sh: 80 };
+const STAMP_TK = { sd: [0, 1, 2, 3, 5], sh: [2, 4, 8, 15, 20] }, STAMP_MYTH = { sd: 5, sh: 30 };   /* 2026-11-30 한 바퀴 점검: 첫날 흔한 물고기 20종 도장만으로 강화권 30장이라 줄였어요 (흔함은 도장만) */
 const stampTk = (id, k) => isMyth(id) ? STAMP_MYTH[k] : STAMP_TK[k][fishRar(id)] | 0;
 const objOf = (s, k) => s[k] && typeof s[k] === 'object' ? s[k] : (s[k] = {});
 function stampGive(ws, s, k, ids, rate, label) {   // 아직 보상 안 받은 도장만 · rate: 예전 기록 정산은 절반
@@ -3165,7 +3166,7 @@ function aqMsg(ws, me, m) {
 }
 
 /* ---------- 낚시터 정복 ---------- */
-const ZRW = { tk: [10, 12, 15, 20, 25, 20], g: [5000, 15000, 40000, 100000, 200000, 150000] };   // index.html ZRW와 같아야 해요
+const ZRW = { tk: [2, 3, 4, 5, 6, 5], g: [1000, 3000, 10000, 30000, 100000, 150000] };   /* 2026-11-30 한 바퀴 점검: 낚시터 첫 손님 선물이 강화권 10장 · 골드는 다음 문 값의 절반이라 첫날 강화 +5가 됐어요 */   // index.html ZRW와 같아야 해요
 const ZONE_COS = { 1: ['lotus', 'pondrobe'], 2: ['leaf', 'streamsuit'], 3: ['whalehat', 'sunset'], 4: ['jelly', 'deepsea'], 5: ['mooncrown', 'starcloak'] };
 const ZONE_NAMES = ['잔잔한 연못', '속삭이는 시냇가', '노을 바닷가', '푸른 먼바다', '달빛 호수', '안개 섬'];
 function zoneFishIds(z) { if (z === 6) return Array.from({ length: ISLE_N }, (_, i) => ISLE_FIRST + i); const a = []; for (let i = 0; i < 20; i++) { a.push((z - 1) * 20 + i); a.push(100 + (z - 1) * 20 + i); } return a; }
@@ -3791,5 +3792,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));
