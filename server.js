@@ -672,13 +672,13 @@ wss.on('connection', (ws) => {
         if (pending.has(key)) { const p = pending.get(key); row.save = p.save; }
         if (row.save && row.save.mar && V && V.marEnd && V.marEnd[row.name] > (row.save.mar.d | 0)) { row.save.mar = null; delete V.marEnd[row.name]; vMark(); }   // 💔 상대가 헤어짐을 고른 경우
         let sreset = false;   /* 🌱 시즌 2 새 출발: 예전 시즌 저장이면 이름 · 실명 · 이웃 마을 · 치장만 남기고 처음부터 */
-        if (V && (V.season | 0) >= 2) { if (row.save && (row.save.season | 0) !== V.season) { row.save = seasonReset(row.save); queueSave(key, row.save); sreset = true; } V.s2 = Array.isArray(V.s2) ? V.s2 : []; if (!V.s2.includes(key)) { V.s2.push(key); vMark(); }
+        if (V && (V.season | 0) >= 2) { if (row.save && (row.save.season | 0) !== V.season) { row.save = seasonReset(row.save, key); queueSave(key, row.save); sreset = true; } V.s2 = Array.isArray(V.s2) ? V.s2 : []; if (!V.s2.includes(key)) { V.s2.push(key); vMark(); }
           /* 🏷️ 테스트 개척 주민: 지명 명단(V.tsl)에 없는데 칭호가 있으면 빼요 (자동으로 받았던 것 정리) */ const tsl = Array.isArray(V.tsl) ? V.tsl : [], rs = row.save; if (rs && rs.cos && Array.isArray(rs.cos.own) && rs.cos.own.includes('t_tester') && !tsl.includes(key)) { rs.cos.own = rs.cos.own.filter(x => x !== 't_tester'); if (rs.cos.look && rs.cos.look.ti === 't_tester') rs.cos.look.ti = ''; rs.tst = 0; rs.rev = (rs.rev | 0) + 1; queueSave(key, rs); } }
         const color = colorOf(key);
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
-        send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0 });
+        send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0 });
         if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
         for (const [ows, op] of players) if (ows !== ws) send(ws, { t: 'join', id: op.id, name: op.name, color: op.color, x: op.x, y: op.y, d: op.d, here: op.here, look: op.look });
@@ -920,17 +920,21 @@ function vgMsg(ws, me, m) {
 /* 🎉 정식 오픈 (2026-11-25 · 조돌맹 「시즌 2라고 할 필요 없이 · 시즌 1은 테스트 · 명예의 전당 필요 없고 테스트 참여 멤버만 기록」):
    치장까지 모두 처음부터 · 남는 건 이름 · 실명 · 이웃 마을 · 고장 보상 기록 · 머리/피부/옷 색 · 테스트에 한 번이라도 낚시한 사람은 칭호 「테스트 개척 주민」(tst) */
 /* 2026-11-25 조돌맹: 칭호는 자동 말고 운영자가 대여섯 명 지명 (op 'tst' · V.tsl 명단 키) */
-function seasonReset(s) { const tst = 0, ol = s.cos && s.cos.look || {}, look = {};
+function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', vg: s.vg || '', vgt: s.vgt || 0, cmp: s.cmp || [], tst, cos: { own: tst ? ['t_tester'] : [], look } }; }
 const S2_RESET_V = ['flag', 'fpend', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof'];
-const OPEN_V = 3;   /* 정식 오픈 번호 · 11-25 밤 첫 자동 오픈(2)은 접속 중인 화면 저장이 새 도장을 받아 초기화가 안 됐어요 → 3으로 다시 */
-function seasonGo(ws) { if ((V.season | 0) >= OPEN_V) return send(ws, { t: 'news', text: '이미 정식 오픈했어요' });
-  V.season = OPEN_V; V.s2 = []; for (const k of S2_RESET_V) delete V[k]; rosterCache.clear(); rankCache.clear(); champ = null; vMark();
-  broadcast({ t: 'champ', c: null }); broadcast({ t: 'big', text: '🎉 물결마을 정식 오픈! 모두 처음부터 시작해요 · 테스트에 함께한 이웃에겐 칭호 「테스트 개척 주민」' });
+/* 🚀 정식 런칭 (2026-11-30 · 조돌맹 「1주일 뒤 실제로 정식 런칭」): LAUNCH_AT이 되면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
+   그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
+const LAUNCH_DEF = Date.parse(process.env.LAUNCH_AT || '2026-12-07T20:00:00+09:00');
+const launchAt = () => V && V.lnAt != null ? +V.lnAt : LAUNCH_DEF;
+const openV = () => { const t = launchAt(); return t > 0 && Date.now() >= t ? 4 : 3; };
+function seasonGo(ws) { const OV = openV(); if ((V.season | 0) >= OV) return send(ws, { t: 'news', text: '이미 정식 오픈했어요' });
+  V.season = OV; V.s2 = []; for (const k of S2_RESET_V) delete V[k]; rosterCache.clear(); rankCache.clear(); champ = null; vMark();
+  broadcast({ t: 'champ', c: null }); broadcast({ t: 'big', text: OV >= 4 ? '🚀 물결마을 정식 런칭! 모두 처음부터 새로 시작해요 · 나그네가 마을 어귀에서 기다려요' : '🎉 물결마을 정식 오픈! 모두 처음부터 시작해요' });
   setTimeout(() => { for (const w of [...players.keys()]) { try { w.close(); } catch (e) { } } }, 4000); }
 /* 🎉 2026-11-25 조돌맹 「버튼 누를 필요 없이 그냥 오픈」: 서버가 켜지고 V를 읽으면 저절로 한 번 정식 오픈 */
-setInterval(() => { try { if (V && (V.season | 0) < OPEN_V) { seasonGo(null); console.log('🎉 정식 오픈 (자동)'); } } catch (e) { console.log('정식 오픈 실패', e); } }, 5000);
+setInterval(() => { try { if (V && (V.season | 0) < openV()) { seasonGo(null); console.log('🚀 정식 런칭 (자동)', V.season); } } catch (e) { console.log('정식 오픈 실패', e); } }, 5000);
 /* 오픈 뒤엔 다시 접속한 사람(V.s2)만 현황판 · 강화 순위에 (부팅 때 DB에서 예전 기록이 늦게 들어와도 30초마다 정리) */
 setInterval(() => { try { if (V && (V.season | 0) >= 2) { const ok = new Set(V.s2 || []); let n = 0; for (const k of [...rosterCache.keys()]) if (!ok.has(k)) { rosterCache.delete(k); n++; } for (const k of [...rankCache.keys()]) if (!ok.has(k)) { rankCache.delete(k); n++; } if (n) { champ = null; champCheck(); try { sdKingCheck(true); } catch (e) { } console.log('오픈 명단 정리', n, '→', rosterCache.size); } } } catch (e) { } }, 30000);
 const COMP = { '치킨': ['c1118trap', 'A', 2e7, '🛠️ 통발이 안 걷히던 걸 고쳤어요 · 기다려 줘서 고마워요'], '꼬북린': ['c1118rq', 'A', 1e7, '🛠️ 의뢰 납품 버튼을 고쳤어요 · 기다려 줘서 고마워요'] };
@@ -1533,6 +1537,7 @@ function onMsg(ws, me, m) {
         if (n) { const c = invNew(n, me.name, f); return ok('🎟️ 새 초대 코드 (14일 · 한 번만)' + (f ? ' · ' + f : '') + '\n' + c.join('\n')); }
         const L = Object.entries(V.inv || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 20).map(([k, r]) => k + ' · ' + (r.u ? '✅ ' + r.u : Date.now() - r.at > INV_MS ? '⌛ 지남' : '⏳ 안 씀') + (r.f ? ' (' + r.f + ')' : ''));
         return ok('🎟️ 초대 코드' + (INVITE_OFF ? ' (지금은 꺼져 있어요 · INVITE_OFF)' : '') + '\n' + (L.join('\n') || '아직 없어요')); }
+      if (m.op === 'launch') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); if ((V.season | 0) >= 4) return ok('이미 정식 런칭했어요'); if (m.at === 'def') delete V.lnAt; else V.lnAt = Math.max(0, +m.at || 0); vMark(); broadcast({ t: 'ln', at: launchAt() }); const t = launchAt(); return ok(t ? '🚀 정식 런칭: ' + new Date(t + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + ' (한국 시각)' : '🚀 정식 런칭 꺼짐 (자동으로 처음부터 하지 않아요)'); }
       if (m.op === 'tst') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tsl = Array.isArray(V.tsl) ? V.tsl : []; const nm = String(m.n || '').trim();
         const names = () => V.tsl.map(k => (rosterCache.get(k) || {}).name || k).join(' · ') || '아직 없어요';
         if (!nm) return ok('🏷️ 테스트 개척 주민: ' + names()); const k = keyByName(nm); if (!k) return send(ws, { t: 'news', text: '그런 이름이 없어요' });
