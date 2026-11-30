@@ -95,11 +95,11 @@ async def online(b):
         if 2 not in await pg.evaluate('S.zones'):
             bad('시냇가 문이 안 열렸어요')
     # 낚시터는 차례로: 시냇가 없이 바닷가 문은 안 열려요
-    await pg.evaluate("try{closeSheet()}catch(e){};S.gold+=1e6;openGate(3)")
+    await pg.evaluate("try{closeSheet()}catch(e){};openGate(3)")
     await pg.wait_for_timeout(500)
-    if await pg.evaluate("!$('gOpen').disabled") and 2 not in await pg.evaluate('S.zones'):
-        bad('시냇가를 안 열었는데 바닷가 문이 열려요')
-    await pg.evaluate("S.gold-=1e6;try{closeSheet()}catch(e){}")
+    if 2 not in await pg.evaluate('S.zones') and '차례' not in await pg.evaluate("$('gOpen').textContent"):
+        bad('시냇가를 안 열었는데 바닷가 문이 열릴 것 같아요')
+    await pg.evaluate("try{closeSheet()}catch(e){}")
     # 새 친구 그림
     if not await pg.evaluate("!!(SP.pet.arong&&SP.pet.kero)"):
         bad('아롱이 · 케로 그림이 없어요')
