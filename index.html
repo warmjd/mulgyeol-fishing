@@ -2348,7 +2348,7 @@ const MK_RAW=[['통통고등어','long','#7ab0d8',7,30,'시장에서 제일 잘 
  ['시장삼치','long','#90a8c8',2,60,'살이 부드러워 인기 만점.'],['시장우럭','round','#7a7a88',5,30,'통통하게 살이 오른 우럭.'],['빨간도미','round','#f08888',1,40,'경사스러운 날 상에 오르는 도미.']];
 const MK_IDS=MK_RAW.map((r,i)=>{const f=addFish(7,MK_RAR[i],i,r);f.mk=true;return f.id});
 /* 신화 6종 (247~252): 낚시터마다 1종 · 조건이 겹칠 때 아주 가끔 · 미끼 없이도 걸려요 (server.js MYTH_Z와 같은 순서) */
-const MYTH_PRICE=[300000,500000,800000,1200000,2000000,3000000];   // server.js와 같아요 · 상점에서 '와!'
+const MYTH_PRICE=[20000,80000,300000,1000000,2500000,3000000];   /* 2026-11-30 한 바퀴 점검: 연못 신화 하나(30만 + 손맛 30만)로 문 셋이 한 번에 열려서 낚시터 문 값에 맞췄어요 */   // server.js와 같아요 · 상점에서 '와!'
 const MYTH_RAW=[['연못의 수호 잉어','fancy','#ffd36e',6,120,'비 오는 밤, 연못을 천 년 지켜 온 금빛 잉어가 모습을 드러낸다.',{t:'night',w:'rain',pc:'#ff7a5c'}],
  ['은하수 송어','long','#3a4a9a',3,140,'맑은 새벽, 별빛을 몸에 두르고 시냇물을 거슬러 오른다.',{t:'dawn',w:'clear',pc:'#fff6c8'}],
  ['노을 고래','whale','#f08a6a',0,900,'무지개 뜬 노을 바다에서만 노래한다는 붉은 고래.',{t:'dusk',w:'rainbow',pc:'#ffd08a'}],
@@ -5781,7 +5781,7 @@ let WF=null;
 function wfCatch(id){if(id!==wfId(wfWeek())||!ONLINE||!Net.me)return;Net.send({t:'wf_catch',id,len:F.len|0})}
 function wfHtml(){if(!WF){if(ONLINE&&Net.me)Net.send({t:'wf_get'});return'<div class="muted" style="padding:10px;text-align:center">불러오는 중…</div>'}
   const f=FISH[WF.id],left=Math.max(0,WF.ends-Date.now()),d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),me=Net.me&&Net.me.name,mine=(WF.hist||[]).find(x=>x.n===me&&!((S.wfc||{})[x.w]));
-  let s='<div class="wishc" style="background:linear-gradient(#fff8e0,#fff);border-color:#f0c050;text-align:center;line-height:1.7"><div style="font-size:12px" class="muted">이번 주 대회 물고기</div><img src="'+fishCan(WF.id).toDataURL()+'" style="width:64px;image-rendering:pixelated"><div style="font-size:17px;font-weight:800">'+esc(f?f.name:'?')+'</div><div class="muted" style="font-size:12px">'+(f?'📍 '+zoneNm(f.zone)+(condText(f)?' · '+esc(condText(f)):''):'')+' · 가장 크게 낚은 사람이 우승! · '+d+'일 '+h+'시간 남음</div><div style="font-size:12px">🏆 우승: 상금 '+pzT(5e7)+' 골드 + 칭호 「🏅 주간 낚시 챔피언」</div></div>';
+  let s='<div class="wishc" style="background:linear-gradient(#fff8e0,#fff);border-color:#f0c050;text-align:center;line-height:1.7"><div style="font-size:12px" class="muted">이번 주 대회 물고기</div><img src="'+fishCan(WF.id).toDataURL()+'" style="width:64px;image-rendering:pixelated"><div style="font-size:17px;font-weight:800">'+esc(f?f.name:'?')+'</div><div class="muted" style="font-size:12px">'+(f?'📍 '+zoneNm(f.zone)+(condText(f)?' · '+esc(condText(f)):''):'')+' · 가장 크게 낚은 사람이 우승! · '+d+'일 '+h+'시간 남음</div><div style="font-size:12px">🏆 우승: 상금 '+pzT(1.5e7)+' 골드 + 칭호 「🏅 주간 낚시 챔피언」</div></div>';
   if(mine)s+='<button class="btn pink" style="width:100%;margin:6px 0" data-wfclaim="1">🏅 우승 상 받기 ('+esc(FISH[mine.id]?FISH[mine.id].name:'')+' '+mine.len+'cm)</button>';
   s+='<div class="sec">이번 주 순위</div>'+((WF.top||[]).length?WF.top.map((x,i)=>'<div class="rank'+(x[0]===me?' me':'')+'"><span class="r">'+(MEDAL[i]||i+1)+'</span><span class="n">'+esc(x[0])+'</span><span class="v">'+x[1]+'cm</span></div>').join(''):'<div class="muted" style="padding:8px;text-align:center">아직 아무도 못 낚았어요. 첫 기록의 주인공이 되어 봐요!</div>');
   if((WF.hist||[]).length)s+='<div class="sec">지난 챔피언</div>'+WF.hist.map(x=>'<div class="rank"><span class="r">🏅</span><span class="n">'+esc(x.n)+' <small class="muted">'+esc(FISH[x.id]?FISH[x.id].name:'')+'</small></span><span class="v">'+x.len+'cm</span></div>').join('');
@@ -10084,7 +10084,7 @@ const mdText=md=>(+md.slice(0,2))+'월 '+(+md.slice(3))+'일';
    🐟 만남(통발 · 교환)은 기록만 남고 도감엔 안 올라요 (2026-11-30)
    🎣 손맛: 내 낚싯대로 직접 낚으면 → 처음 한 번 강화권 (server.js STAMP_TK와 같아요)
    ✨ 반짝: 반짝 개체를 낚으면 → 처음 한 번 강화권 왕창 + 반짝 물고기는 가방의 반짝 칸에 (팔면 10배 · 수족관 자랑) */
-const STAMP_TK={sd:[0,1,2,3,5],sh:[2,4,8,15,20]},STAMP_MYTH={sd:5,sh:30};
+const STAMP_TK={sd:[0,0,1,2,4],sh:[2,4,8,15,20]},STAMP_MYTH={sd:5,sh:30};
 const stampTk=(id,k)=>{const f=FISH[id];return f.myth?STAMP_MYTH[k]:STAMP_TK[k][f.rar]};
 const SHB_BOBS=[[5,'sb_pearl'],[10,'sb_prism'],[20,'sb_rainbow'],[30,'sb_star']];
 const shbS=()=>{if(!S.shb||typeof S.shb!=='object')S.shb={};return S.shb};
@@ -11820,7 +11820,7 @@ function gbHtml(k){const C=(t)=>'<div class="gbc">'+t+'</div>',H=t=>'<div class=
     G([['☁️ 구름 Lv','천상계에선 이걸로 힘이 정해져요'],['🗡️ 구름 장비','전용 칸 · 드랍으로만'],['🐟 구름 낚시','48종 · 원래 낚시 그대로'],['💪 마을로','구름의 축복 · 심연엔 하늘빛']])+
     H('🗓️ 날마다 새 땅')+T(['날','곳'],[['오픈','구름 항구 · 새벽빛 들판 · 그림자 숲'],['+3일','💎 크리스탈 골짜기'],['+7일','❄️ 얼음 성'],['+14일','⛰️ 가장 높은 곳 · 수호자'],['+21일','🌌 별바다 · 마지막 조각']])+
     H('🏆 경쟁 · 칭호')+C('🕯️ <b>개척자의 등불</b> 오픈 전에 길을 고르면 · ☁️ <b>첫날의 개척자</b> 1시간 안 · 👣 <b>첫 발자국</b> 처음 3명<br>🏛️ <b>명예의 구름판</b> 최초 기록 · 🏆 <b>4주 시즌</b> 1~3등 · 👑 초대 개척왕<br>🎁 첫 주 드랍 · 숨결 2배 · 2주 뒤 처음 온 친구는 경험치 2배');
-  if(k==='vil')return H('🏆 경쟁')+G([['👑 손맛 왕의 마을','손맛 1등이 마을 주인 · 세금 · 공지 · 축제'],['🏅 대회','어제의 낚시왕 · 주간 대회 · 월척 대회 · 상금은 내가 연 낚시터만큼 (달빛 호수면 1천만 · 5천만)'],['🚩 낚시터 깃발','그 주 손으로 가장 많이 낚은 사람 · 깃발 치장'],['🌟 황금 깃발','매주 한 곳 · 강화 상자(특) + 골드'],['🏛️ 명예의 전당','1등들이 영원히'],['🔨 주간 경매','귀한 상품 · 골드는 사라져요']])+
+  if(k==='vil')return H('🏆 경쟁')+G([['👑 손맛 왕의 마을','손맛 1등이 마을 주인 · 세금 · 공지 · 축제'],['🏅 대회','어제의 낚시왕 · 주간 대회 · 월척 대회 · 상금은 내가 연 낚시터만큼 (달빛 호수면 300만 · 1,500만)'],['🚩 낚시터 깃발','그 주 손으로 가장 많이 낚은 사람 · 깃발 치장'],['🌟 황금 깃발','매주 한 곳 · 강화 상자(특) + 골드'],['🏛️ 명예의 전당','1등들이 영원히'],['🔨 주간 경매','귀한 상품 · 골드는 사라져요']])+
     H('🎪 함께 놀기')+G([['🎰 은비랜드','슬롯 · 룰렛 · 경주 · 하이로우'],['🎪 행사 · 🌰 도토리 상점','마을 광장 게시판'],['🪑 흔들의자','북쪽 끝 · 둘이 박자 맞춰 밀기'],['💒 물결 예식장','리본 요정 · 피아노'],['🏘️ 마을 일 · 기부','강화권 · 도토리 · 선물'],['🎨 치장 상점','옷 · 낚싯대 · 찌 · 통발 · 깃발']])+
     H('👀 마을의 흔적')+C('❄️ 접속을 끊은 자리엔 얼음 동상이 3일에 걸쳐 녹아요<br>🎣 한자리에서 많이 낚으면 의자 · 미끼통, 귀한 물고기를 낚으면 팻말이 하루 동안<br>🌪️ 하늘이 갈라진 밤 이후 생활 거리 가게들이 무너지고 꽃배가 바닷가에 부서졌어요');
   return''}
@@ -12766,7 +12766,7 @@ function mmSheet(){const H=MMH||{f:[],wf:[]},row=(ic,L,fmtx)=>{if(!L.length)retu
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-s1hof]'))Net.send({t:'s1hof'})});
 function flagNear(){if(HUNT.on||CEL.on||inRealm()||!P)return null;const FP=flagPos();for(const z in FP){const[tx,ty]=FP[z];if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<20)return{type:'x',fn:()=>{flagSheet(+z);if(ONLINE&&Net.me)Net.send({t:'flag_get'})},label:'🚩<br>깃발'}}return null}
 function flagSheet(z0){if(z0!=null)flagSheet.z=z0;const me=Net.me&&Net.me.name,FP=flagPos(),zs=Object.keys(FP).map(Number).sort((a,b)=>a-b),B=FLAG_B||{};let mine=0;zs.forEach(z=>{if(FLAGS[z]&&FLAGS[z]===me)mine++});
-  let h='<div class="wishc" style="font-size:12.5px;line-height:1.7">🎨 치장 상점 「🚩 깃발」에서 내 깃발 모양을 고를 수 있어요<br>🚩 이번 주 그 낚시터에서 <b>손으로 가장 많이 낚은 사람</b>의 깃발이 꽂혀요 (자동 낚시는 안 세요)<br>월요일 0시에 새로 · 지난주 깃발 하나마다 🎫 강화권 3 · 💰 '+pzT(5e5)+'</div>'+(FLAG_GZ?'<div class="wishc" style="font-size:13px;line-height:1.7;background:#fff6d0;border-color:#ffd34d">🌟 <b>이번 주 황금 깃발: '+esc(zoneNm(FLAG_GZ))+'</b><br>이 깃발 주인은 다음 주에 👑 강화 상자(특) + 💰 '+pzT(1e7)+'을 더 받아요 · 매주 월요일 다른 곳으로 옮겨 가요</div>':'')+'<div class="sec">내 깃발 <span class="cnt">'+mine+' / '+zs.length+'</span></div>';
+  let h='<div class="wishc" style="font-size:12.5px;line-height:1.7">🎨 치장 상점 「🚩 깃발」에서 내 깃발 모양을 고를 수 있어요<br>🚩 이번 주 그 낚시터에서 <b>손으로 가장 많이 낚은 사람</b>의 깃발이 꽂혀요 (자동 낚시는 안 세요)<br>월요일 0시에 새로 · 지난주 깃발 하나마다 🎫 강화권 3 · 💰 '+pzT(5e5)+'</div>'+(FLAG_GZ?'<div class="wishc" style="font-size:13px;line-height:1.7;background:#fff6d0;border-color:#ffd34d">🌟 <b>이번 주 황금 깃발: '+esc(zoneNm(FLAG_GZ))+'</b><br>이 깃발 주인은 다음 주에 👑 강화 상자(특) + 💰 '+pzT(5e6)+'을 더 받아요 · 매주 월요일 다른 곳으로 옮겨 가요</div>':'')+'<div class="sec">내 깃발 <span class="cnt">'+mine+' / '+zs.length+'</span></div>';
   h+=zs.sort((a,b)=>(b===FLAG_GZ)-(a===FLAG_GZ)).map(z=>{const own=FLAGS[z],top=B[z]||[],hi=z===flagSheet.z;return'<div class="row" style="'+(hi?'background:#fff6e0;border-radius:10px;':z===FLAG_GZ?'background:#fffbe6;border-radius:10px;':'')+'padding:6px 4px">'+(z===FLAG_GZ?'🌟':'')+'<span style="width:12px;height:12px;border-radius:3px;background:'+(own?nameCol(own):'#e0dcd4')+'"></span><div class="nm"><div><b>'+esc(zoneNm(z))+'</b> · '+(own?esc(own)+(own===me?' (나)':''):'<span class="muted">비어 있어요</span>')+'</div>'+(top.length?'<div class="muted" style="font-size:12px">'+top.map((e,i)=>['🥇','🥈','🥉'][i]+' '+esc(e[0])+' '+e[1]+'마리').join(' · ')+'</div>':'')+'</div></div>'}).join('');
   openSheet('🚩 낚시터 깃발',h)}
 function drawOthers(dt,list){

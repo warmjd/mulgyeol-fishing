@@ -11,12 +11,12 @@ from playwright.async_api import async_playwright
 URL = os.environ.get('SMOKE_URL', 'http://localhost:8790/')
 MIN = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 
-# 사람이라면 이 정도가 자연스러워요 (넘으면 「이상해요」)
+# 사람이라면 이 정도가 자연스러워요 (넘으면 「이상해요」) · 봇은 사람보다 약 BOT_X배 빨리 낚아서 봇 시간 × BOT_X = 사람 시간으로 봐요
+BOT_X = 3
 LIMIT = {
-    'enh_by_min': {5: 1, 15: 2, 30: 3, 60: 4},   # n분 안에 강화 단계가 이것보다 높으면 너무 빨라요
-    'zones_by_min': {5: 1, 20: 2, 60: 3},          # n분 안에 열린 낚시터 수
-    'tk_jump': 15,                                  # 1분 사이 강화권이 이만큼 넘게 늘면
-    'gold_jump_x': 20,                              # 1분 사이 골드가 그 전 벌이의 몇 배 넘게 뛰면
+    'enh_by_min': {15: 1, 45: 2, 90: 3, 180: 4, 360: 5},   # 사람 n분 안에 강화 단계가 이것보다 높으면 너무 빨라요
+    'zones_by_min': {10: 1, 60: 2, 150: 3, 300: 4},         # 사람 n분 안에 열린 낚시터 수
+    'tk_jump': 20,                                           # 1분 사이 강화권이 이만큼 넘게 늘면
 }
 
 BOT = """(()=>{window.__fishZone=z=>{const c=[];const sx=P.x/TS,sy=P.y/TS;
@@ -49,18 +49,19 @@ ROUND = """(async()=>{window.__pause=1;const out=[];try{
 
 
 def odd(t, s, prev, log):
-    m = t / 60
+    m = t / 60 * BOT_X
     for k, lim in LIMIT['enh_by_min'].items():
         if m <= k and s['lv'] > lim:
-            log.append('⚠️ %d분 만에 강화 +%d (사람이면 %d분에 +%d 정도)' % (m, s['lv'], k, lim))
+            log.setdefault('enh', '⚠️ 사람 %d분쯤에 강화 +%d (그쯤이면 +%d 정도가 자연스러워요)' % (m, s['lv'], lim))
             break
     for k, lim in LIMIT['zones_by_min'].items():
         if m <= k and s['z'] > lim:
-            log.append('⚠️ %d분 만에 낚시터 %d곳 (사람이면 %d분에 %d곳 정도)' % (m, s['z'], k, lim))
+            log.setdefault('z', '⚠️ 사람 %d분쯤에 낚시터 %d곳 (그쯤이면 %d곳 정도)' % (m, s['z'], lim))
             break
-    if prev:
-        if s['tk'] - prev['tk'] > LIMIT['tk_jump']:
-            log.append('⚠️ 1분 사이 강화권 %d → %d' % (prev['tk'], s['tk']))
+    if prev and s['tk'] - prev['tk'] > LIMIT['tk_jump']:
+        log.setdefault('tk%d' % len(log), '⚠️ 1분 사이 강화권 %d → %d' % (prev['tk'], s['tk']))
+    if prev and prev['g'] > 2000 and s['g'] - prev['g'] > 10 * max(1, prev['g'] - prev.get('g0', 0)) and s['z'] == prev['z']:
+        log.setdefault('g%d' % len(log), '⚠️ 1분 사이 골드 %s → %s (문 연 것 말고)' % (format(prev['g'], ','), format(s['g'], ',')))
 
 
 async def main():
@@ -82,7 +83,7 @@ async def main():
         await pg.evaluate(BOT)
         t0 = time.time()
         prev = s0
-        warn = []
+        warn = {}
         seen = set()
         for i in range(MIN):
             await pg.wait_for_timeout(60000)
@@ -97,11 +98,12 @@ async def main():
                 i + 1, format(s['g'], ','), s['c'], s['dex'], s['z'], s['lv'], s['star'], s['tk'], s['kn'], s['fst'], s['menu'], ' · '.join(did)))
             for e in new[:6]:
                 print('      💬', e[:110])
+            s['g0'] = prev['g']
             odd(time.time() - t0, s, prev, warn)
             prev = s
         rej = [e for e in seen if '맞췄' in e or '거절' in e or '되돌' in e]
         print('\n== 한 바퀴 끝 ==')
-        for w in dict.fromkeys(warn):
+        for w in warn.values():
             print(w)
         if rej:
             print('⚠️ 저장 거절/되돌림:', rej)

@@ -132,7 +132,7 @@ const ISLE_FIRST = FISH_N + SEASON_FISH.length, ISLE_N = 20;   // 2부 안개 �
 const PTY_FIRST = ISLE_FIRST + ISLE_N, PTY_RAR = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 4], BOSS_ID = PTY_FIRST + 12;   // 배낚시 12종 (228~239) + 거대 참다랑어 (240)
 const MK_FIRST = BOSS_ID + 1, MK_RAR = [0, 0, 0, 1, 1, 2];   // 물결 시장 6종 (241~246)
 const MYTH_FIRST = MK_FIRST + MK_RAR.length, MYTH_Z = [1, 2, 3, 4, 5, 6];   // 신화 6종 (247~252) · 낚시터마다 1종 · index.html MYTH_RAW와 같은 순서
-const MYTH_PRICE = [300000, 500000, 800000, 1200000, 2000000, 3000000];
+const MYTH_PRICE = [20000, 80000, 300000, 1000000, 2500000, 3000000];   /* 2026-11-30: 낚시터 문 값에 맞춰 (index.html과 같아요) */
 const isMyth = id => id >= MYTH_FIRST && id < MYTH_FIRST + MYTH_Z.length;
 /* 배낚시 2탄 (2026-11-04): 24종 (253~276) + 보스 2종 (277 왕청새치 · 278 대왕오징어) — index.html PTY2_RAW · BOSS2_RAW와 같은 순서 */
 const PTY2_FIRST = MYTH_FIRST + MYTH_Z.length, PTY2_RAR = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4];
@@ -960,7 +960,7 @@ const SKY_GOLD = [3e4, 8e4, 3e5, 1.5e6, 8e6, 4e7];   /* index.html SKY_PRICE와 
 const FLAG_TK = 3, FLAG_G = 5e5,   /* 2026-11-30: 500만 → 50만 */ SFLAGS = ["sft_dr", "sft_pi", "sft_kn", "sft_st", "sft_sa", "sft_cr", "sft_ga", "sf_star", "sf_heart", "sf_fish", "sf_wave", "sf_rainbow", "sf_moon", "sf_sun", "sf_flower", "sf_clover", "sf_check", "sf_straw", "sf_anchor", "sf_cat", "sf_paw", "sf_snow", "sf_leaf", "sf_cloud", "sf_carp", "sf_fire", "sf_lantern", "sf_galaxy", "sf_crown", "sf_dragon", "sf_aurora"];   /* 🎨 깃발 치장 (index.html SFLAG와 같아요) */
 const sfOf = s => s && SFLAGS.includes(s.sflag) && ownsCos(s, s.sflag) ? s.sflag : '';
 /* 🌟 황금 깃발 (2026-11-18): 매주 낚시터 한 곳 · 그 주 깃발 주인은 강화 상자(특) + 2억 더 (지난주 사람들이 낚은 곳 중에서 뽑아요) */
-const FLAG_GZ0 = [1, 2, 3, 4, 5, 6, 8, 9, 10], FLAG_GG = 1e7;   /* 2026-11-30: 황금 깃발 2억 → 1천만 */
+const FLAG_GZ0 = [1, 2, 3, 4, 5, 6, 8, 9, 10], FLAG_GG = 5e6;   /* 2026-11-30: 황금 깃발 2억 → 1천만 · 12-01 500만 (prizeG로 낚시터만큼) */
 const flagGzPick = zs => { const L = (zs || []).map(Number).filter(z => z && z !== 7 && z <= 30); const A = L.length >= 3 ? L : FLAG_GZ0; return A[Math.floor(Math.random() * A.length)]; };
 function flagOf() { if (!V) return null; const w = wkId(); if (!V.flag || V.flag.w !== w) { const old = V.flag; V.flag = { w, z: {}, o: {}, gz: flagGzPick(old && old.z ? Object.keys(old.z) : []), pv: {} }; vMark();
     if (old && old.o) { for (const z in old.o) V.flag.pv[z] = { k: old.o[z].k, t: old.o[z].t || Date.now() };   /* 🏰 같은 사람이 다시 꽂으면 자라던 깃발 그대로 (숨김) */
@@ -2259,7 +2259,7 @@ async function socMsg(ws, me, m) {
     broadcast(Object.assign({ t: 'wf', live: 1 }, wfPub()));
     return send(ws, Object.assign({ t: 'wf', note: '🏅 주간 대회 기록 ' + len + 'cm 등록!' }, wfPub())); }
   if (m.t === 'wf_claim') { wfState(); const got = s.wfc && typeof s.wfc === 'object' ? s.wfc : (s.wfc = {}); const h = V.wfHist.find(x => x.n === me.name && !got[x.w]); if (!h) return no('받을 우승 상이 없어요');
-    got[h.w] = 1; const cos = giveCos(s, ['t_wfchamp']); queueSave(me.key, s); await flushSave(me.key); await changeBag(me.key, sv => { const g = prizeG(sv, 5e7); return [{ g }, '🏅 주간 낚시 대회 우승 상금 ' + g.toLocaleString() + ' 골드']; });   /* 2026-11-30: 10억 → 5천만 */ enhPack(me.key, 'S', '🏅 주간 낚시 대회 우승 강화 상자'); if (cos.length) send(ws, { t: 'cos_got', ids: cos }); return send(ws, Object.assign({ t: 'wf' }, wfPub())); }
+    got[h.w] = 1; const cos = giveCos(s, ['t_wfchamp']); queueSave(me.key, s); await flushSave(me.key); await changeBag(me.key, sv => { const g = prizeG(sv, WEEK_G); return [{ g }, '🏅 주간 낚시 대회 우승 상금 ' + g.toLocaleString() + ' 골드']; });   /* 2026-11-30: 10억 → 5천만 */ enhPack(me.key, 'S', '🏅 주간 낚시 대회 우승 강화 상자'); if (cos.length) send(ws, { t: 'cos_got', ids: cos }); return send(ws, Object.assign({ t: 'wf' }, wfPub())); }
   V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {};
   if (m.t === 'gift_list') return send(ws, { t: 'gifts', list: V.gifts[me.name] || [] });
   if (m.t === 'gift_send') {   // 골드 · 주문서만 보낼 수 있어요 (물고기는 각자 직접!)
@@ -2724,7 +2724,7 @@ function vilMsg(ws, me, m) {
 /* 반짝 개체: 직접 낚은(손맛) 물고기마다 서버가 굴려요. 반짝 도감은 끝이 없는 꿈 (누가 먼저 잡아도 내 반짝은 내 것) */
 const SHINY_P = r => r >= 4 ? 1 / 150 : 1 / 300, SHINY_TI = [[1, 't_sh1'], [5, 'sb_pearl'], [10, 't_sh10'], [10, 'sb_prism'], [20, 'sb_rainbow'], [30, 't_sh30'], [30, 'sb_star']];
 /* 도장 보상 (index.html STAMP_TK와 같아요): 🎣 손맛 · ✨ 반짝 도장을 그 물고기에서 처음 찍으면 강화권 */
-const STAMP_TK = { sd: [0, 1, 2, 3, 5], sh: [2, 4, 8, 15, 20] }, STAMP_MYTH = { sd: 5, sh: 30 };   /* 2026-11-30 한 바퀴 점검: 첫날 흔한 물고기 20종 도장만으로 강화권 30장이라 줄였어요 (흔함은 도장만) */
+const STAMP_TK = { sd: [0, 0, 1, 2, 4], sh: [2, 4, 8, 15, 20] }, STAMP_MYTH = { sd: 5, sh: 30 };   /* 2026-11-30 한 바퀴 점검: 첫날 흔한 물고기 20종 도장만으로 강화권 30장이라 줄였어요 (흔함은 도장만) */
 const stampTk = (id, k) => isMyth(id) ? STAMP_MYTH[k] : STAMP_TK[k][fishRar(id)] | 0;
 const objOf = (s, k) => s[k] && typeof s[k] === 'object' ? s[k] : (s[k] = {});
 function stampGive(ws, s, k, ids, rate, label) {   // 아직 보상 안 받은 도장만 · rate: 예전 기록 정산은 절반
@@ -3621,7 +3621,8 @@ function crownCheck(king, kings) { const c = {}; const add = n => { if (n) c[n] 
   for (const [ws, p] of players) { const n = c[p.name] | 0; if (n < 2 || !p.save) continue; const ids = ['t_crown2'].concat(n >= 3 ? ['t_crown3'] : []).filter(id => !ownsCos(p.save, id)); if (!ids.length) continue;
     const got = giveCos(p.save, ids); if (got.length) { queueSave(p.key, p.save); send(ws, { t: 'cos_got', ids: got }); } } }
 /* 🎣 하루 낚시왕 (2026-11-09): 오늘 직접 낚은 마릿수 · 반짝 50마리 · 신화 100마리로 쳐요 · 한국 자정에 1등에게 1천만 골드 */
-const DAYK_G = 10000000;   // 2026-11-30 돈 구조 다시: 1억 → 1천만 (물고기 값 경제에 맞춰)
+const WEEK_G = 15000000;   /* 주간 낚시 대회 우승 (달빛 호수 기준 · prizeG로 낚시터만큼) */
+const DAYK_G = 3000000;   /* 2026-12-01 한 바퀴 점검: 시냇가 낚시왕 31만(바닷가 문 셋 값)이라 줄였어요 · 달빛 호수 300만 ≈ 너댓 시간 벌이 */   // 2026-11-30 돈 구조 다시: 1억 → 1천만 (물고기 값 경제에 맞춰)
 /* 🖐️ 손맛 보너스 (2026-11-12): 직접 낚은 물고기(손맛 도감에 오른 것)마다 골드 · 가끔 강화권. 자동 낚시엔 없어요 */
 const HB_SOFT = [300, 800];
 const HB_X = 5, HB_CAP = 5e6, HB_MYTH = 1e7, HB_TK = [.01, .01, .03, .08, .2], HB_TK_DAY = 80;   /* 2026-11-30 돈 구조 다시 (조돌맹 「몇십만 원이 한 번에 벌려서 이상해」): 예전엔 흔한 물고기도 10만 · 이제 그 물고기 값 ×5 (연못 흔함 40 · 달빛 호수 흔함 4,750 · 먼 낚시터 전설은 수백만) */
