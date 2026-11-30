@@ -10181,7 +10181,6 @@ function openAdmin(){
      h+='<div class="sec">💾 백업</div><div class="warps"><button data-adm="bk">💾 모든 저장 내려받기 (JSON)</button></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">일주일에 한 번 내려받아 안전한 곳에 보관해요 · 코드(비밀번호)는 빠져 있어요</div>';
      h+='<div class="sec">🎉 정식 오픈</div><div class="warps"><button data-adm="season">🎉 정식 오픈 (모두 처음부터)</button></div>';
      h+='<div class="sec">👤 실명 고치기</div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admRnN" placeholder="별명" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><input id="admRnV" placeholder="실명" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="rnfix">바꾸기</button></div>';
-     h+='<div class="sec">🟫 도트 UI 미리보기 <span class="cnt">이 기기에서만 · 나만 보여요</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><button data-adm="pxon">켜기</button><button data-adm="pxoff">끄기</button></div>';
      h+='<div class="sec">🏮 물빛 등불 (이야기) <span class="cnt">지금 빛 '+knN()+' / '+KN.length+' · 나만 바뀌어요</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><button data-adm="kn+">빛 +1</button><button data-adm="kn-">빛 -1</button><button data-adm="kn0">처음으로</button><button data-adm="knend">엔딩 보기</button></div>';
      h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">새 이웃은 이 코드가 있어야 가입돼요 · 한 번만 · 14일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
      h+='<div class="sec">🏷️ 테스트 개척 주민 지명</div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admTstN" placeholder="별명 (비우고 누르면 명단)" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="tston">주기</button><button data-adm="tstoff">빼기</button></div>';
@@ -10257,7 +10256,6 @@ function admClick(t){
   if(a==='season'){askConfirm('🎉 정말 정식 오픈할까요?','모두의 진행이 처음부터 시작돼요 (치장 포함) · 테스트 참여자는 칭호 「테스트 개척 주민」 · 되돌릴 수 없어요 · Supabase 백업을 먼저 받아 두세요','오픈',()=>askConfirm('🎉 마지막 확인','지금 바로 모두 다시 접속돼요','정말 오픈',()=>Net.send({t:'adm',op:'season_go'})));return true}
   if(a==='bk'){Net.send({t:'adm',op:'bk_tok'});toast('💾 백업 파일을 만들고 있어요…');return true}
   if(a==='kn+'||a==='kn-'||a==='kn0'){const k=knS();k.n=a==='kn0'?0:Math.max(0,Math.min(KN.length-1,(k.n|0)+(a==='kn+'?1:-1)));k.t=0;nagnePlace.k='';saveState(true);toast('🏮 빛 '+k.n+' / '+KN.length);return true}
-  if(a==='pxon'||a==='pxoff'){pxuiApply(a==='pxon');toast(a==='pxon'?'🟫 도트 UI 켰어요':'도트 UI 껐어요');return true}
   if(a==='knend'){knS().n=KN.length-1;storyEnd();return true}
   if(a==='inv1'||a==='inv5'||a==='invl'){Net.send({t:'adm',op:'inv',n:a==='inv1'?1:a==='inv5'?5:0,f:(($('admInvF')||{}).value||'').trim()});return true}
   if(a==='tston'||a==='tstoff'){Net.send({t:'adm',op:'tst',n:($('admTstN').value||'').trim(),on:a==='tston'?1:0});return true}
@@ -14026,21 +14024,7 @@ function nagnePlace(){const n=NPCS.find(x=>x.id==='nagne');if(!n||!W||!W.SOL)ret
 setInterval(()=>{try{nagnePlace()}catch(e){}},2500);
 setTimeout(()=>{try{nagnePlace();if(P&&!knS().hi&&ONLINE&&Net.me){knS().hi=1;saveState();setTimeout(()=>showSay(ME,'초대장에 적힌 곳이 여기구나… 저 등불 든 사람은 누굴까?'),2600)}}catch(e){}},4000);
 
-/* 🟫 도트 UI (2026-11-30 · 조돌맹 「UI도 도트 느낌으로」) · body.pxui 일 때만 · 운영자 시험 탭에서 미리보기 (localStorage pxui)
-   둥근 모서리 → 계단 모서리 · 그림자는 딱 떨어지게 · 제목 · 버튼 · 숫자만 도트 글씨(갈무리 · OFL · jsDelivr), 긴 글은 그대로 */
-const PXUI={on:false};
-function pxuiApply(on){PXUI.on=!!on;document.body.classList.toggle('pxui',PXUI.on);try{localStorage.setItem('pxui',PXUI.on?'1':'')}catch(e){}
-  if(PXUI.on&&!document.getElementById('pxfont')){const l=document.createElement('link');l.id='pxfont';l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css';document.head.appendChild(l)}
-  if(!document.getElementById('pxcss')){const st=document.createElement('style');st.id='pxcss';const N='polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))';
-    st.textContent='body.pxui *{border-radius:0!important}body.pxui .coin,body.pxui .mdot,body.pxui .mav{border-radius:2px!important}'+
-      'body.pxui .btn,body.pxui .pill,body.pxui .hbtn,body.pxui #toast,body.pxui #hint,body.pxui #region,body.pxui .askbox,body.pxui .wishc,body.pxui .mi,body.pxui #guideX,body.pxui .ntag,body.pxui .bub,body.pxui #act,body.pxui #knob,body.pxui #stick,body.pxui .inp,body.pxui .tab{clip-path:'+N+'}'+
-      'body.pxui #sheet{clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 3px,calc(100% - 6px) 3px,calc(100% - 6px) 6px,calc(100% - 3px) 6px,calc(100% - 3px) 9px,100% 9px,100% 100%,0 100%);box-shadow:none;border:4px solid #6a5a8a;border-bottom:0}'+
-      'body.pxui .btn{box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.28)}body.pxui .btn:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}'+
-      'body.pxui .pill,body.pxui .hbtn{box-shadow:inset 0 -3px 0 rgba(90,70,130,.18);border:3px solid #6a5a8a}'+
-      'body.pxui .btn,body.pxui .pill,body.pxui .hbtn,body.pxui #sheettitle,body.pxui .sec,body.pxui #toast,body.pxui #region,body.pxui .mt b,body.pxui .tab,body.pxui #hint b,body.pxui .lvb,body.pxui #act{font-family:Galmuri11,"Galmuri11",var(--font,inherit);letter-spacing:0;-webkit-font-smoothing:none}'+
-      'body.pxui .mi{box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}body.pxui img{image-rendering:pixelated}';
-    document.head.appendChild(st)}}
-try{if(localStorage.getItem('pxui')==='1')setTimeout(()=>pxuiApply(true),0)}catch(e){}
+try{localStorage.removeItem('pxui')}catch(e){}   /* 🟫 도트 UI 미리보기는 2026-11-30에 해 보고 뺐어요 (조돌맹 「네모만 있고 글씨가 안 읽혀요」) */
 /* 🏮 내 등불: 빛이 하나라도 들어오면 내 곁에 작은 등불이 떠다녀요 · 빛이 많을수록 환해요 */
 function lampDraw(){const n=knN();if(!n||!P||HUNT.on||P.swing)return;const k=n/KN.length,fl=.8+.2*Math.sin(wt*4),x=Math.round(P.x+(P.dir==='left'?7:-7)),y=Math.round(P.y-17+Math.sin(wt*2)*1.5);
   cx.fillStyle='rgba(255,220,130,'+(.08+.22*k)*fl+')';cx.beginPath();cx.arc(x,y,4+6*k,0,6.28);cx.fill();
