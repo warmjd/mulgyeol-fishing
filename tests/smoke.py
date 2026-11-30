@@ -100,6 +100,12 @@ async def online(b):
     if 2 not in await pg.evaluate('S.zones') and '차례' not in await pg.evaluate("$('gOpen').textContent"):
         bad('시냇가를 안 열었는데 바닷가 문이 열릴 것 같아요')
     await pg.evaluate("try{closeSheet()}catch(e){}")
+    # 나그네 이야기: 처음엔 매듭 0 · 나그네가 연못가에 있어요
+    if not await pg.evaluate("knN()===0&&NPCS.find(n=>n.id==='nagne').x<40"):
+        bad('나그네 이야기 시작이 이상해요')
+    await pg.evaluate("storyTalk()")
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("try{closeSheet()}catch(e){}")
     # 새 친구 그림
     if not await pg.evaluate("!!(SP.pet.arong&&SP.pet.kero)"):
         bad('아롱이 · 케로 그림이 없어요')
