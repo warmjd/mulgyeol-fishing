@@ -5,7 +5,7 @@
 ## 구성
 - `index.html` — 게임 전부 (캔버스 픽셀 월드, 약 1.2만 줄 한 파일). `server.js` — Node(express + ws) 서버, Supabase에 저장 (Render 배포).
 - main에 바로 커밋 · 푸시해요. 커밋 끝에 세션이 알려 주는 Co-Authored-By · Claude-Session 줄을 붙여요.
-- **🤖 자동 점검 (2026-11-30)**: `tests/smoke.py` (혼자 모드 열기 · 새 이웃 봇 낚시 · 강화 · 시냇가 문 · 메뉴 31개 · 저장 거절 0) · GitHub에 올리면 `.github/workflows/check.yml`이 저절로 돌려요 (실패하면 Actions에 빨간 X · 메일). 로컬: 서버 PORT=8790 + `python3 -m http.server 8811` 켜고 `CHROME=/usr/bin/google-chrome python3 tests/smoke.py`. **푸시 전에 꼭 돌려요.** 새 기능을 만들면 smoke.py에 한 줄씩 점검을 더해요.
+- **🤖 자동 점검 (2026-11-30)**: `tests/smoke.py` (혼자 모드 열기 · 새 이웃 봇 낚시 · 강화 · 시냇가 문 · 숨은 꿈의 문 찾기 · 메뉴 31개 · 저장 거절 0) · GitHub에 올리면 `.github/workflows/check.yml`이 저절로 돌려요 (실패하면 Actions에 빨간 X · 메일). 로컬: 서버 `INVITE_OFF=1 PORT=8790` + `python3 -m http.server 8811` 켜고 `CHROME=/usr/bin/google-chrome python3 tests/smoke.py`. **푸시 전에 꼭 돌려요.** 새 기능을 만들면 smoke.py에 한 줄씩 점검을 더해요.
 - 확인: `<script>`만 뽑아 `node --check`, `node --check server.js`. 화면은 `python3 -m http.server`로 열고 hostname을 `0.0.0.0`으로 접속하면 오프라인 모드(서버 없이)로 Playwright 스크린샷 가능 (localhost면 온라인 모드라 서버 필요).
 
 ## 꼭 지킬 약속 (사용자 규칙)
@@ -198,3 +198,11 @@
 - 🛡️ 2026-11-30 오래 운영하기: 🔒 로그인 잠금 LOGIN_LOCK (같은 키 15분 8번 틀리면 15분) · 💤 Supabase 6시간마다 db.ping() · 💾 운영자 시험 탭 「모든 저장 내려받기」 (op bk_tok → /backup?t= · db.all() · code_hash 빼요 · V.bkAt · 7일 넘으면 운영자 접속 때 알림) · 백업에서 되살린 줄(code_hash 없음)은 처음 들어온 코드로 다시 정해요 (db.setCode) · 💰 손맛 보너스 하루 HB_SOFT [300, 800]마리부터 ×.5 · ×.2.
 - 🧊 **기능 동결 (2026-11-30 · 조돌맹 「다 중요하네 · 판단해서 진행」)**: 오픈 뒤엔 새 시스템을 늘리지 말고 있는 것을 다듬어요. 새 기능을 만들자고 하면 먼저 「지금 있는 것 중 무엇을 대신하거나 빼는지」 같이 말해요. 부운영자는 Render 환경 변수 ADMINS에 쉼표로 이름 추가 (코드 고칠 필요 없음).
 - 남은 큰 일: 🗺️ 정식 오픈 맵 새로 짓기 (예전 마을 + 동쪽 새 땅을 한 마을로 재배치 · 시즌 2는 위치 기록 0이라 가능) — 새 대화에서 genWorld부터 차근차근.
+
+## 🌿 2026-11-30 처음이 더 가볍게 (조돌맹 「처음부터 너무 많이 보여 · 돈 구조 이상해 · 아는 사람만」)
+- 💰 손맛 보너스 = 물고기 값 × HB_X 5 (최대 HB_CAP 500만 · 신화/초월은 min(1천만, 값)) · 예전 흔함 10만 고정은 없앰. 🍃 손맛 모드 slow_got = (min(3만, 값)×25+200)×분×RM. 문 값은 처음 값 3천 · 1만5천 · 6만 · 20만 (client ZONES · server GATE_PRICE · 혼자 모드 덮어쓰기 없앰). 큰 대회 · 왕 상금(억 단위)은 그대로 — 나중에 손볼 후보.
+- 🌀 꿈의 문은 마을 광장에서 없앰 → 물안개 숲 깊은 곳 hPort() (spotNear(221,9)) · huSeen(200마리부터 보임 · 소문 S.hrum) · 4칸 안에 가면 S.hdisc (huDisc · 사냥 Lv2 이상이거나 운영자도 OK) · 메뉴 사냥터 · 레이드는 찾기 전 「🔒 숲 어딘가…」(data-mlock="hunt") · 길 안내 hunthut은 찾은 뒤만.
+- ☁️ 구름 문은 물결 산 꼭대기 sgPos() (spotNear(251,9)) · sgSeen = 꿈의 문 찾음 + 용사 Lv20 · 가까이 가면 S.sgdisc (sgDisc · S.gin이나 운영자도) · skyHint는 찾기 전엔 산 소문만. 그랜드 오픈 팻말(goSigns 두 번째) · 오픈 배너는 없앰.
+- 📦 재화 동상(cst) 줄 없앰 · 🚪 봉인된 문은 낚싯대 +20부터 (E30이면 늘) · 🎪 행사 게시판 이름표는 60마리부터 · 물빛 포인트 배너(hsTickC)는 30마리부터.
+- 🦋 곤충: bugOn() = S.bugOn(내 화단 첫 활짝 꽃 → 나비가 찾아오는 이야기 창) 또는 이미 잠자리채 · 곤충 기록 있음 · 그 전엔 곤충 · 잠자리채 판매 · 곤충 도감 탭 없음.
+- 🎟️ 초대 코드: server V.inv (invNew · invOk · invMark · 14일 · 한 번만) · 새 이름은 m.inv 필요 (ADMINS 이름은 없이도) · 틀리면 ws.fails · 운영자 시험 탭 「🎟️ 초대 코드」 1장 · 5장 · 목록 (op 'inv' {n, f}) · client 제목 화면 #tInv · Net.login(n,c,inv). 시험 서버 · Actions는 INVITE_OFF=1.

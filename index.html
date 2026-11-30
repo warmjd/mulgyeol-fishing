@@ -695,7 +695,8 @@ details.more summary::-webkit-details-marker{display:none}
   <div id="tLogin" hidden style="display:flex;flex-direction:column;gap:8px;width:min(260px,100%)">
     <input id="tName" maxlength="10" placeholder="닉네임 (2~10글자)" autocomplete="username" aria-label="닉네임">
     <input id="tCode" type="password" inputmode="numeric" maxlength="8" placeholder="코드 (숫자 4~8자리)" autocomplete="current-password" aria-label="코드">
-    <div class="muted" id="tMsg" style="min-height:18px;font-size:12px">처음이면 지금 정한 닉네임과 코드로 가입돼요.</div>
+    <input id="tInv" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="초대 코드 (처음 오는 이웃만)" aria-label="초대 코드" style="text-transform:uppercase">
+    <div class="muted" id="tMsg" style="min-height:18px;font-size:12px">처음이면 초대 코드와 함께 닉네임 · 코드를 정해요.</div>
   </div>
   <button class="btn pink" id="tStart" style="min-width:180px;font-size:17px"></button>
   <button class="btn ghost sm" id="tNew" hidden>처음부터 다시</button>
@@ -1981,10 +1982,10 @@ function buildHouse(o){/* o:{wall,roof,roofD,door,kind} → 48x50 */
 /* ---------- 게임 데이터: 낚시터 · 물고기 · 장비 · 패시브 ---------- */
 const ZONES=[
  {id:1,name:'잔잔한 연못',gate:0},
- {id:2,name:'속삭이는 시냇가',gate:500000},   /* 밸런스: 낚시가 빨라지고 돈벌이가 늘어서 약 3배로 (server.js GATE_PRICE와 같아야 해요) */
- {id:3,name:'노을 바닷가',gate:3000000},
- {id:4,name:'푸른 먼바다',gate:30000000},
- {id:5,name:'달빛 호수',gate:100000000},
+ {id:2,name:'속삭이는 시냇가',gate:3000},   /* 밸런스: 낚시가 빨라지고 돈벌이가 늘어서 약 3배로 (server.js GATE_PRICE와 같아야 해요) */
+ {id:3,name:'노을 바닷가',gate:15000},
+ {id:4,name:'푸른 먼바다',gate:60000},
+ {id:5,name:'달빛 호수',gate:200000},
  {id:6,name:'안개 섬',gate:-1},   /* 2부: 문 대신 물결호로 가요 */
  {id:7,name:'먼바다 배낚시',gate:-1},   /* 4명이 모여야만 나가요 */
  {id:8,name:'물결 시장 선착장',gate:-1},   /* 바닷가를 열면 갈 수 있어요 */
@@ -1992,8 +1993,7 @@ const ZONES=[
  {id:12,name:'꽃배 바다',gate:-1},{id:13,name:'물안개 숲 호수',gate:-1},{id:14,name:'반딧불 개울',gate:-1},{id:15,name:'고래 만',gate:-1},
  {id:16,name:'시럽 호수',gate:-1},{id:17,name:'사탕 바다',gate:-1},{id:18,name:'얼음 호수',gate:-1},{id:19,name:'눈꽃 바다',gate:-1},{id:20,name:'제주 바다',gate:-1},{id:21,name:'깊은 물',gate:-1},{id:22,name:'🌳 정원 연못',gate:-1}   /* 3차-3: 달콤섬 · 소복섬 */   /* 3차-2: 안개 섬 옆 「물안개 숲 섬」 */   /* 안개 섬 안의 새 낚시터 (섬에 가면 바로) */
 ];
-/* 혼자 모드(서버 없음 · 손맛 보너스 없음)에선 예전 문 값 그대로 */
-if(!/\.onrender\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))[[1,3000],[2,15000],[3,60000],[4,200000]].forEach(([i,g])=>{if(ZONES[i])ZONES[i].gate=g});
+/* 2026-11-30: 손맛 보너스가 물고기 값 ×5가 되어 문 값도 처음 값으로 (혼자 모드와 같아요) */
 const RARITY=[
  {name:'흔함',color:'#9aa7b4',base:58,mult:1},
  {name:'보통',color:'#6fc28f',base:26,mult:2.2},
@@ -3838,7 +3838,7 @@ function genWorld(){
   // 축제 광장 소품: 가로등 · 벤치 · 행사 게시판
   [[35,18],[47,18],[36,28],[47,28]].forEach(p=>prop('lamp',p[0],p[1]));[[39,28],[42,28]].forEach(p=>prop('bench',p[0],p[1]));[[46,24],[46,25]].forEach(p=>prop('barrel',p[0],p[1]));
   [[24,20],[24,19],[10,20]].forEach(p=>prop('barrel',p[0],p[1]));
-  [[13,23],[26,23]].forEach(p=>prop('sign',p[0],p[1]));prop('evb',21,23);prop('kst',12,21);[['gold',9],['tk',11],['med',15],['shard',19],['dr',23],['chip',25]].forEach(q=>{prop('cst',q[1],30);props[props.length-1].ck=q[0]});   // 📦 재화 동상 (2026-11-13)   // 👑 손맛 왕 동상   // 🎪 행사 게시판: 마을 광장 오른쪽 (일꾼 현황판 맞은편)
+  [[13,23],[26,23]].forEach(p=>prop('sign',p[0],p[1]));prop('evb',21,23);prop('kst',12,21);/* 📦 재화 동상은 2026-11-30에 치웠어요 (지갑에서 봐요) */   // 👑 손맛 왕 동상   // 🎪 행사 게시판: 마을 광장 오른쪽 (일꾼 현황판 맞은편)
   /* 바다 쪽 소품 */
   [[3,36],[28,37],[8,37],[24,34]].forEach(p=>{if(T[p[1]][p[0]]==='s')prop('rock',p[0],p[1])});
   [[15,72],[19,72]].forEach(p=>prop('lamp',p[0],p[1]));[[9,76],[26,79],[11,92],[24,90],[7,85]].forEach(p=>{if(T[p[1]][p[0]]==='s')prop('rock',p[0],p[1])});
@@ -4253,7 +4253,7 @@ function nearAction0(){
   if(skyCanCast())return{type:'x',fn:skyStart,label:'하늘에<br>던지기'};
   for(const g of W.gates){if(!hasZone(g.zone)&&Math.abs(g.x-tx)+Math.abs(g.y-ty)<=1)return{type:'gate',zone:g.zone,label:'문 열기'}}
   if(P.sit)return{type:'stand',label:'일어나기'};
-  if(Math.abs(P.x-(17*TS+8))<14&&Math.abs(P.y-(20*TS+12))<14)return{type:'hunthut',label:'꿈의 문<br>들어가기'};
+  if(huDisc()&&(()=>{const[hx,hy]=hPort();return Math.abs(P.x-(hx*TS+8))<14&&Math.abs(P.y-(hy*TS+12))<14})())return{type:'hunthut',label:'꿈의 문<br>들어가기'};
   {const bo=boatNear();if(bo)return bo}
   {const pn=painterNear();if(pn)return pn}
   {const xa=wedNear();if(xa)return xa}
@@ -4395,8 +4395,8 @@ const CRIT_TAGS=[];function critTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=(in
 function arriveFx(k){const mel=k==='win'?[72,76,79,84,88,84]:[76,79,83,88,86,91];mel.forEach((m,i)=>setTimeout(()=>Snd.chime(m,.34),300+i*160));
   setTimeout(()=>{showBanner(k==='win'?'⛄🎄 소복마을에 온 걸 환영해요! 발판을 밟아 봐요':'🍰🍩 달콤섬에 온 걸 환영해요! 냠냠');if(P){const cols=k==='win'?['#ffffff','#a0d0ff','#e04a4a','#9fe0a0','#ffd34d']:['#ff9ac0','#ffd34d','#8ad8c0','#c07aff','#ffffff'];for(let i=0;i<60;i++)parts.push({x:P.x+(Math.random()-.5)*160,y:P.y-90-Math.random()*40,vx:(Math.random()-.5)*20,vy:10+Math.random()*30,life:2.2,t:0,c:cols[i%cols.length],g:12,s:2})}},400)}
 
-/* 🌀 꿈의 문 (마을 광장 한가운데): 사냥터로 가는 차원의 포탈 */
-function drawPortal(){const X=17*TS+8,Y=20*TS+10,p=.5+.5*Math.sin(wt*2.4);if(Math.abs(P.x-X)>VW||Math.abs(P.y-Y)>VH)return;
+/* 🌀 꿈의 문 (2026-11-30부터 물안개 숲 깊은 곳 · hPort): 사냥터로 가는 차원의 포탈 */
+function drawPortal(){if(!huSeen())return;const[hx,hy]=hPort(),X=hx*TS+8,Y=hy*TS+10,p=.5+.5*Math.sin(wt*2.4);if(Math.abs(P.x-X)>VW||Math.abs(P.y-Y)>VH)return;
   const g=cx.createRadialGradient(X,Y-14,2,X,Y-14,34);g.addColorStop(0,'rgba(200,170,255,.75)');g.addColorStop(.5,'rgba(120,150,255,.35)');g.addColorStop(1,'rgba(120,150,255,0)');cx.fillStyle=g;cx.fillRect(X-36,Y-50,72,72);
   cx.fillStyle='rgba(60,40,110,.35)';cx.beginPath();cx.ellipse(X,Y+2,16,5,0,0,6.28);cx.fill();
   for(let i=0;i<4;i++){cx.strokeStyle=['rgba(255,255,255,.9)','rgba(190,160,255,.9)','rgba(140,200,255,.85)','rgba(255,170,220,.8)'][i];cx.lineWidth=2;cx.beginPath();cx.ellipse(X,Y-14,13-i*2.4,19-i*3.4,0,wt*(1.6+i*.6)+i,wt*(1.6+i*.6)+i+4.2);cx.stroke()}
@@ -5785,7 +5785,8 @@ function xkFx(nm,x,y){if(!nm)return;const X=Math.round(x),Y=Math.round(y),PR=hon
     const jp=(wt%6)/6;if(jp<.22){const k=jp/.22;cx.save();cx.globalAlpha=Math.min(1,(1-k)*2.2);cx.font='bold 9px sans-serif';cx.textAlign='center';cx.lineWidth=2.5;cx.strokeStyle='#ffe27a';for(let i=0;i<3;i++){const tx=X+(i-1)*9*(.4+k*.6),ty=Y-26-k*12-(i===1?3:0);cx.strokeText('7',tx,ty);cx.fillStyle='#d8102a';cx.fillText('7',tx,ty)}cx.restore();
       if(jp<.012)for(let j=0;j<8;j++)parts.push({x:X+(Math.random()-.5)*14,y:Y-24,vx:(Math.random()-.5)*50,vy:-25-Math.random()*20,life:.9,t:0,c:j%3?'#ffd34d':'#ff4a5a',g:110,s:2})}}}
 /* 📰 업데이트 소식 (메뉴에서 언제든) · 새 항목이 생기면 UPD_VER를 올리면 메뉴에 빨간 점 */
-const UPD_VER='1130b',UPD_LOG=[
+const UPD_VER='1130c',UPD_LOG=[
+ ['11/30 🌿 처음이 더 가볍게','🌿',[['💰 골드 구조를 다시 짰어요','손맛 보너스가 예전엔 흔한 물고기도 10만 골드였는데, 이제 <b>그 물고기 값의 5배</b>예요 · 처음 연못에선 조금씩, 먼 낚시터 · 귀한 물고기일수록 크게 · 🍃 손맛 모드 보상도 물고기 값에 맞췄어요'],['🚪 낚시터 문 값','다시 처음 값으로: 속삭이는 시냇가 3,000 · 노을 바닷가 15,000 · 먼바다 60,000 · 달빛 호수 200,000 골드'],['🌀 꿈의 문이 옮겨 갔어요','마을 한가운데에 있던 꿈의 문(사냥터)이 사라졌어요 · 이제 <b>마을 밖 어딘가</b>에 숨어 있어요 · 물고기를 200마리쯤 낚으면 소문이 들려요'],['☁️ 구름 문도 옮겨 갔어요','마을 광장의 구름 문은 사라졌어요 · 꿈의 문을 찾은 용사에게 새 소문이 들려요'],['📦 재화 동상을 치웠어요','광장 아래 길가의 재화 동상들은 없어졌어요 · 재화는 오른쪽 위 지갑에서 봐요'],['🦋 곤충은 꽃이 피고 나서','이제 처음엔 곤충이 없어요 · 내 화단에 꽃이 처음 활짝 피는 날 나비들이 마을로 찾아오고, 그때부터 잠자리채 · 곤충 도감이 열려요 (이미 잡아 본 이웃은 그대로)'],['🚪 봉인된 문','낚싯대 +20부터 강화소 옆에 보여요'],['🎟️ 초대 코드','새 이웃은 운영자가 준 초대 코드로 가입해요 · 이미 있는 이름은 그대로 들어와요']]],
  ['11/30 🛡️ 오래 즐기려고','🛡️',[['🖐️ 손맛 보너스','하루 300마리까지는 그대로 · 300마리부터 절반 · 800마리부터 1/5 (골드가 너무 부풀면 모든 값이 의미 없어져서요)'],['🔒 코드 보호','같은 이름으로 코드를 15분 안에 8번 틀리면 15분 동안 잠겨요'],['💾 저장 지키기','마을 저장을 정기적으로 따로 보관해요']]],
  ['11/29 🚪 낚시터 문 값','🚪',[['🚪 문 값이 바뀌었어요','손맛 보너스로 골드가 빨리 모여서, 문이 너무 금방 열렸어요 · 이제 속삭이는 시냇가 50만 · 노을 바닷가 300만 · 먼바다 3천만 · 달빛 호수 1억 골드 (예전 3천 · 1만 5천 · 6만 · 20만)'],['🍎 금빛 열매','열매를 정면으로 바라볼 때만 버튼이 열매로 바뀌어요 (낚시 버튼을 가로채지 않아요)'],['⛵ 내 섬행','꽃배 부두 끝 「내 섬행」 나루터는 누구나 가요'],['🧭 첫 걸음','처음 온 이웃에게 아래 안내 칸이 할 일을 한 줄씩 알려 줘요 · 「길 안내」를 누르면 화살표가 데려다줘요 · 첫 접속엔 가장 가까운 연못까지 화살표'],['🧹 첫 화면 가볍게','처음 30마리를 낚기 전에는 낚시왕 · 주간 대회 줄을 숨기고, 천상계 안내는 용사 Lv20부터 보여요'],['⛰️ 물결 산','물결 산에 눈 덮인 봉우리들이 솟았어요'],['📋 오늘의 마을 일','첫 걸음을 다 마친 뒤부터 왼쪽에 보여요 (처음엔 첫 걸음 하나만)'],['🚏 꽃마차 정류장 +5','축제 광장 · 노을 바닷가 · 섬 나루터 · 별빛 광장 · 물결 정원 앞에도 정류장이 생겼어요 (모두 12곳 · 공짜)'],['🛤️ 큰길','물결마을 → 꽃배 부두 → 정원 남쪽 → 동쪽 새 땅까지 끊긴 곳 없이 길이 이어져요']]],
  ['11/26 🗺️ 지도 정리','🗺️',[['🗺️ 한 마을로','동쪽 새 땅을 걸어서 몇 분 거리로 줄였어요 (예전의 절반 아래) · 숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을이 큰길 하나로 이어져요'],['🏘️ 이웃 마을 땅','큰길 남쪽에 두 줄 (7곳 × 2) · 가운데 골목으로 들어가요'],['🚧 낚시터 울타리','시냇가 · 달빛 호수 · 노을 바닷가 · 먼바다는 문을 열어야 들어가요 (빈틈으로 들어가던 길을 막았어요) · 우리 집은 마을에서 바로 가요'],['📦 첫 화면','처음 접속할 때 예전 재화 안내 창이 저절로 뜨지 않아요']]],
@@ -5837,7 +5838,7 @@ function onHsMsg(m){if(m.t==='hs'){HSL=m.list||[];return true}
   if(m.t==='hs_ok'){const K=HS_K[m.k];F.hsK=m.k;floatAt(K[0]+' '+K[1]+'! '+K[2]);toast(K[0]+' '+K[1]+' 효과! '+K[2]+' · 이 포인트 '+m.left+'번 남음');Snd.sfx('sparkle');const b=bobberPos();for(let i=0;i<24;i++){const a=Math.random()*6.28,s2=20+Math.random()*30;parts.push({x:b[0],y:b[1],vx:Math.cos(a)*s2,vy:Math.sin(a)*s2-20,life:.9,t:0,c:['#fff6b0','#ffb0d8','#bfe6ff'][i%3],g:30,s:2})}return true}
   if(m.t==='hs_no'){F.hsK=null;toast('💧 '+m.text);return true}return false}
 function hsCastHook(c){F.hsK=null;if(!ONLINE||!Net.me)return;const h=hsAt(c.x,c.y);if(h)Net.send({t:'hs_cast',id:h.id,x:c.x,y:c.y});else Net.send({t:'hs_cast',off:1})}
-function hsTickC(){if(!P||HUNT.on)return;const now=Date.now(),tx=P.x/TS,ty=P.y/TS;HSL.forEach(h=>{if(h.until<now||HS_SEEN[h.id])return;if(Math.hypot(h.x-tx,h.y-ty)<11){HS_SEEN[h.id]=1;const K=HS_K[h.k];showBanner(K[0]+' 저기 물빛이 이상해요! 「'+K[1]+'」 · '+K[2]+' (꾹 눌러 멀리 던져 봐요)');Snd.sfx('sparkle')}})}
+function hsTickC(){if(!P||HUNT.on||((S.stats&&S.stats.catches)|0)<30)return;const now=Date.now(),tx=P.x/TS,ty=P.y/TS;HSL.forEach(h=>{if(h.until<now||HS_SEEN[h.id])return;if(Math.hypot(h.x-tx,h.y-ty)<11){HS_SEEN[h.id]=1;const K=HS_K[h.k];showBanner(K[0]+' 저기 물빛이 이상해요! 「'+K[1]+'」 · '+K[2]+' (꾹 눌러 멀리 던져 봐요)');Snd.sfx('sparkle')}})}
 setInterval(hsTickC,700);
 function hsDraw(){const now=Date.now(),k=performance.now()/1000;HSL.forEach(h=>{if(h.until<now)return;const X=h.x*TS+8,Y=h.y*TS+8;if(Math.abs(X-P.x)>VW||Math.abs(Y-P.y)>VH)return;const left=(h.until-now)/1000,al=left<20?(.45+.55*Math.abs(Math.sin(k*4))):1;cx.save();cx.globalAlpha=al;
   if(h.k==='shiny'||h.k==='legend'){const g=cx.createRadialGradient(X,Y,2,X,Y,22);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.5,'hsla('+((k*80)%360)+',90%,75%,.35)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.beginPath();cx.ellipse(X,Y,24,13,0,0,6.28);cx.fill();for(let i=0;i<6;i++){const a=k*1.5+i*1.05,r=8+((k*10+i*5)%12);const sx=X+Math.cos(a)*r,sy=Y+Math.sin(a)*r*.5;cx.fillStyle='hsl('+((i*60+k*90)%360)+',90%,80%)';cx.fillRect(Math.round(sx),Math.round(sy)-1,1,3);cx.fillRect(Math.round(sx)-1,Math.round(sy),3,1)}}
@@ -9731,7 +9732,7 @@ const KSTL={el:null};function kstPlace(ox,oy,cX,cY){let el=KSTL.el;if(!el){el=KS
   const k=KING?KING.name+KING.n:'-';if(el.k!==k){el.k=k;el.innerHTML='<span class="kg crown">👑 손맛 왕 동상</span>'+(KING?esc(KING.name)+' · '+KING.n+'종':'주인을 기다려요')}
   el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'}
 const EVBL={el:null};function evbPlace(ox,oy,cX,cY){let el=EVBL.el;if(!el){el=EVBL.el=document.createElement('div');el.className='stsg evbl';$('tags').appendChild(el)}
-  const sx=ox+(21*TS+8-cX)*SC,sy=oy+(23*TS-26-cY)*SC,vis=!HUNT.on&&sx>-120&&sx<innerWidth+120&&sy>-60&&sy<innerHeight+80;if(el.hidden===vis)el.hidden=!vis;if(!vis)return;
+  const sx=ox+(21*TS+8-cX)*SC,sy=oy+(23*TS-26-cY)*SC,vis=!HUNT.on&&((S.stats&&S.stats.catches)|0)>=MENU_GATE.ev&&sx>-120&&sx<innerWidth+120&&sy>-60&&sy<innerHeight+80;if(el.hidden===vis)el.hidden=!vis;if(!vis)return;
   const n=EVS.length,k=n+'';if(el.k!==k){el.k=k;el.style.setProperty('--c','#ff8ab0');el.innerHTML='<b>🎪 행사 게시판</b>'+(n?'<i>'+n+'개 열림</i>':'')}
   el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'}
 const STSG={};function stSignsPlace(ox,oy,cX,cY){const ph=dayTint().ph,eve=ph>.7||ph<.06;(W.buildings||[]).forEach(b=>{if(!b.st)return;let el=STSG[b.id];if(!el){el=STSG[b.id]=document.createElement('div');el.className='stsg';$('tags').appendChild(el)}
@@ -10121,6 +10122,7 @@ function openAdmin(){
      h+='<div class="sec">💾 백업</div><div class="warps"><button data-adm="bk">💾 모든 저장 내려받기 (JSON)</button></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">일주일에 한 번 내려받아 안전한 곳에 보관해요 · 코드(비밀번호)는 빠져 있어요</div>';
      h+='<div class="sec">🎉 정식 오픈</div><div class="warps"><button data-adm="season">🎉 정식 오픈 (모두 처음부터)</button></div>';
      h+='<div class="sec">👤 실명 고치기</div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admRnN" placeholder="별명" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><input id="admRnV" placeholder="실명" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="rnfix">바꾸기</button></div>';
+     h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">새 이웃은 이 코드가 있어야 가입돼요 · 한 번만 · 14일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
      h+='<div class="sec">🏷️ 테스트 개척 주민 지명</div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admTstN" placeholder="별명 (비우고 누르면 명단)" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="tston">주기</button><button data-adm="tstoff">빼기</button></div>';
      h+='<div class="sec">🚪 봉인된 문 (+31~+40) <span class="cnt">'+(E30?'열림 · '+E30.n:'닫힘')+'</span></div><div class="warps"><button data-adm="e30" data-v="open">🚪 문 열기</button><button data-adm="e30" data-v="reset">🔒 다시 닫기</button></div>'}}
   h+='<div class="sec">🧭 길잡이 미끼 (운영자 전용)</div><div class="muted" style="font-size:12px">끼우면 이 낚시터에서 아직 손맛을 못 본 물고기가 꼭 걸려요 · 운영자 모드에서만 효과 · 지금 '+itN('b_compass')+'개</div><div class="warps"><button data-adm="compass" data-v="10">🧭 10개 받기</button></div>';
@@ -10193,6 +10195,7 @@ function admClick(t){
   if(a==='e30'){Net.send({t:'adm',op:'e30',v});return true}
   if(a==='season'){askConfirm('🎉 정말 정식 오픈할까요?','모두의 진행이 처음부터 시작돼요 (치장 포함) · 테스트 참여자는 칭호 「테스트 개척 주민」 · 되돌릴 수 없어요 · Supabase 백업을 먼저 받아 두세요','오픈',()=>askConfirm('🎉 마지막 확인','지금 바로 모두 다시 접속돼요','정말 오픈',()=>Net.send({t:'adm',op:'season_go'})));return true}
   if(a==='bk'){Net.send({t:'adm',op:'bk_tok'});toast('💾 백업 파일을 만들고 있어요…');return true}
+  if(a==='inv1'||a==='inv5'||a==='invl'){Net.send({t:'adm',op:'inv',n:a==='inv1'?1:a==='inv5'?5:0,f:(($('admInvF')||{}).value||'').trim()});return true}
   if(a==='tston'||a==='tstoff'){Net.send({t:'adm',op:'tst',n:($('admTstN').value||'').trim(),on:a==='tston'?1:0});return true}
   if(a==='rnfix'){Net.send({t:'adm',op:'rn',n:($('admRnN').value||'').trim(),v:($('admRnV').value||'').trim()});return true}
   if(a==='goset'){const vv=v==='at'?($('admGo')&&$('admGo').value?$('admGo').value+':00+09:00':''):v;if(!vv)return toast('날짜를 골라요'),true;const go=()=>Net.send({t:'adm',op:'go_set',v:vv});if(v==='now'||v==='reset')askConfirm(v==='now'?'☁️ 지금 열까요?':'🧹 최초 기록 · 순위 지우기',v==='now'?'모두에게 바로 열려요':'명예의 구름판과 시즌 순위를 지워요','네',go);else go();return true}
@@ -11050,8 +11053,14 @@ const BUG={
 const BUG_KEYS=Object.keys(BUG),BUG_CATCH=[.9,.75,.6,.45,.3];
 const bugS=()=>(S.bug&&typeof S.bug==='object')?S.bug:(S.bug={});
 const netLv=()=>S.net|0;
+/* 🦋 곤충은 처음엔 없어요 (2026-11-30 · 조돌맹): 내 화단에 꽃이 처음 활짝 피는 날 나비가 마을로 찾아와요 → 그때부터 잠자리채 · 곤충 도감 */
+const bugOn=()=>!!(S.bugOn||netLv()>0||(S.bug&&Object.keys(S.bug).length));
+setInterval(()=>{if(!P||S.bugOn||!S.gd||bloomCount()<1)return;S.bugOn=1;saveState(true);Snd.sfx('page');
+  for(let i=0;i<6;i++)BUGS.push({k:'yellow',x:P.x+(Math.random()-.5)*120,y:P.y-30-Math.random()*40,a:Math.random()*6.28,ph:Math.random()*9,hx:P.x,hy:P.y-20});
+  showBanner('🦋 꽃이 피자 나비들이 마을로 찾아왔어요!',4200);
+  setTimeout(()=>{if($('sheetwrap').hidden)openSheet('🦋 나비가 찾아왔어요','<div class="wishc" style="font-size:13.5px;line-height:1.8">꽃 한 송이가 활짝 피자, 오랫동안 마을을 떠나 있던 나비들이 돌아왔어요.<br>「꽃이 있는 곳엔 작은 친구들이 모여요. 이제 잠자리채를 써 봐요!」<br><br>🥅 <b>꽃밭 언덕 관리소 가게</b>에서 잠자리채를 살 수 있어요 · 🦋 곤충 도감이 열렸어요<br><span class="muted" style="font-size:12px">꽃을 더 많이 피울수록 귀한 곤충이 찾아와요</span></div>')},1800)},4000);
 let BUGS=[],bugSpawnT=0;
-function bugWhere(x,y){const tx=x/TS,ty=y/TS;if(tx>=OLDW)return'no';if(tx>=72&&ty<32)return'garden';if(tx>=GARDEN.x0&&ty>=GARDEN.y0&&ty<=GARDEN.y1)return'garden';if(ty>=15&&ty<31)return'village';if(ty>=60&&ty<100)return'isle';return'no'}
+function bugWhere(x,y){const tx=x/TS,ty=y/TS;if(tx>=OLDW||!bugOn())return'no';if(tx>=72&&ty<32)return'garden';if(tx>=GARDEN.x0&&ty>=GARDEN.y0&&ty<=GARDEN.y1)return'garden';if(ty>=15&&ty<31)return'village';if(ty>=60&&ty<100)return'isle';return'no'}
 function pickBug(where,night){const pool=BUG_KEYS.filter(k=>{const b=BUG[k];if(b[3]==='tree')return false;if(night)return b[4]==='night';if(b[4]==='night')return false;if(b[4]==='garden')return where==='garden';if(b[4]==='hive')return true;return true});
   const w=pool.map(k=>{const r=BUG[k][1];let v=[30,14,6,3,1][r];if(k==='rainbow')v*=bloomCount()>=10?2:bloomCount()>=4?.6:0;if(where==='garden'&&BUG[k][4]==='garden')v*=2.5;return v});
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[0]}
@@ -11077,7 +11086,7 @@ function catchBug(b){if(!netLv()){toast('🥅 잠자리채가 있어야 잡을 �
   else{b.flee=Math.random()*6.28;Snd.sfx('miss');toast(B[0]+'가 날아가 버렸어요')}}
 function bugReward(){const n=Object.keys(bugS()).length,g=[];if(n>=8&&!owns('t_bug1')){S.cos.own.push('t_bug1');g.push('칭호 「곤충 친구」')}if(n>=BUG_KEYS.length&&!owns('t_bug2')){S.cos.own.push('t_bug2','b_bfly');g.push('칭호 「곤충 박사」 · 나비 찌')}if(g.length)setTimeout(()=>toast('🎁 곤충 도감 보상: '+g.join(' · ')),1500)}
 /* 밤에 숲 나무를 흔들면 가끔 딱정벌레 */
-function shakeBug(t){if(!isNight(dayTint().ph)||Math.random()>.25)return;const k=Math.random()<.5?'stag':'rhino';if(!netLv()){toast('🪲 '+BUG[k][0]+'가 떨어졌다가 도망갔어요 (잠자리채가 있으면 잡을 수 있어요)');return}
+function shakeBug(t){if(!bugOn()||!isNight(dayTint().ph)||Math.random()>.25)return;const k=Math.random()<.5?'stag':'rhino';if(!netLv()){toast('🪲 '+BUG[k][0]+'가 떨어졌다가 도망갔어요 (잠자리채가 있으면 잡을 수 있어요)');return}
   const s=bugS(),first=!s[k];s[k]=(s[k]|0)+1;toast((first?'🆕 ':'')+'🪲 '+BUG[k][0]+'가 떨어졌어요! 잡았다!');Snd.sfx(first?'page':'coin');bugReward();saveState()}
 /* 자연 만들기 (누구나) */
 const NREC=[
@@ -11524,7 +11533,7 @@ function hiveSprite(){const b=Buf(12,14);ell(b,6,8,5,6,[230,180,80]);for(let y=4
 /* 꽃밭 언덕 관리소 */
 let GD_TAB='bed';
 function openGarden(){Snd.sfx('ui');openSheet('🌷 꽃밭 언덕 관리소','');renderGarden()}
-function renderGarden(){const g=gdS(),bc=bloomCount(),tabs=[['ship','🌷 내 정원'],['bed','🌱 화단'],['deco','🪴 꾸미기'],['shop','🛒 가게'],['bug','🦋 곤충 도감']];if(GD_TAB==='bed'&&myShip()<0)GD_TAB='ship';
+function renderGarden(){const g=gdS(),bc=bloomCount(),tabs=[['ship','🌷 내 정원'],['bed','🌱 화단'],['deco','🪴 꾸미기'],['shop','🛒 가게']].concat(bugOn()?[['bug','🦋 곤충 도감']]:[]);if(GD_TAB==='bug'&&!bugOn())GD_TAB='ship';if(GD_TAB==='bed'&&myShip()<0)GD_TAB='ship';
   let h='<div class="tabs scroll">'+tabs.map(t=>'<button class="tab'+(GD_TAB===t[0]?' on':'')+'" data-gdt="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
   if(GD_TAB==='ship')h+=shipHtml();
   else if(GD_TAB==='deco')h+=gdDecoHtml();
@@ -11534,7 +11543,7 @@ function renderGarden(){const g=gdS(),bc=bloomCount(),tabs=[['ship','🌷 내 �
     h+='<div class="sec" style="margin-top:8px">화단 테두리</div><div class="fchips">'+Object.keys(BORDERS).map(k=>{const B=BORDERS[k],own=k==='wood'||(g.bds||[]).indexOf(k)>=0;return'<button class="fchip'+(g.bd===k?' on':'')+'" data-gbd="'+k+'">'+B[0]+(own?'':' · '+fmtK(B[1]))+'</button>'}).join('')+'</div>';
     h+='<div class="sec" style="margin-top:8px">꽃 종류</div>'+FL_KEYS.map(k=>{const F=FLOWERS[k];return'<div class="row"><img src="'+flowerSpr(k,3).toDataURL()+'" alt="" style="width:24px;image-rendering:pixelated"><div class="nm"><div>'+F[0]+(k==='rb'&&!g.rb?' 🔒':'')+'</div><div class="muted" style="font-size:12px">'+fmt(F[2])+'골드 · '+fmtMin(F[3])+' · 가진 것 '+itN(F[1])+'</div></div></div>'}).join('')}
   else if(GD_TAB==='shop'){const item=(k,n,d,c,own)=>'<div class="row"><div class="nm"><div>'+n+'</div><div class="muted" style="font-size:12px">'+d+'</div></div><div class="go">'+(own?'<span class="muted">가짐 ✓</span>':'<button class="btn sm pink" data-gbuy="'+k+'"'+(S.gold>=c?'':' disabled')+'>'+fmtK(c)+'</button>')+'</div></div>';
-    h+=item('axe1','🪓 나무 도끼','숲 나무를 도끼질 3번에 한 그루 · 하루 15그루',5000,axeLv()>=1)+item('axe2','🪓 강철 도끼','통나무 +1 · 하루 25그루',200000,axeLv()>=2)+item('net1','🥅 잠자리채','나비 · 잠자리 · 벌을 잡아요',3000,netLv()>=1)+item('net2','🥅 황금 잠자리채','잡는 확률 +15%',300000,netLv()>=2);
+    h+=item('axe1','🪓 나무 도끼','숲 나무를 도끼질 3번에 한 그루 · 하루 15그루',5000,axeLv()>=1)+item('axe2','🪓 강철 도끼','통나무 +1 · 하루 25그루',200000,axeLv()>=2)+(bugOn()?item('net1','🥅 잠자리채','나비 · 잠자리 · 벌을 잡아요',3000,netLv()>=1)+item('net2','🥅 황금 잠자리채','잡는 확률 +15%',300000,netLv()>=2):'<div class="row"><div class="nm"><div>🔒 ???</div><div class="muted" style="font-size:12px">관리소 아저씨: 「꽃이 활짝 피면… 누군가 찾아올 거예요」</div></div></div>');
     h+='<div class="sec" style="margin-top:8px">🌳 묘목 · 꽃배 갑판 어디든 (한 척에 '+TREE_MAX+'그루)</div><div class="muted" style="font-size:12px;margin-bottom:6px">나무 한 그루는 큰 꿈이에요. 안개 섬에서 모은 🔹 안개 조각이 있어야 묘목을 들여와요.</div>'+SAP_KEYS.map(k=>{const T=SAPLINGS[k],ok=S.gold>=T[1]&&itN('shard')>=T[6];return'<div class="row"><div class="nm"><div>'+T[0]+(itN('sap_'+k)?' <span class="muted">(가진 묘목 '+itN('sap_'+k)+')</span>':'')+'</div><div class="muted" style="font-size:12px">'+fmtMin(T[2])+' 뒤 다 자라요 · '+(T[3]?ITEMS[T[3]].ic+' 열매 '+(FRUIT_MIN/60)+'시간마다':'🪵 베면 통나무 '+T[4]+'개')+'</div></div><div class="go"><button class="btn sm pink" data-gsap="'+k+'"'+(ok?'':' disabled')+'>'+fmtK(T[1])+' · 🔹'+T[6]+'</button></div></div>'}).join('')}
   else if(GD_TAB==='bug'){const s=bugS();h+='<div class="muted" style="font-size:12px;margin-bottom:6px">🥅 잠자리채로 잡아요 · 낮엔 나비 · 물가엔 잠자리 · 꽃밭엔 벌과 무당벌레 · 밤엔 나방과 반딧불이 · 밤에 숲 나무를 흔들면 딱정벌레 · 8종이면 「곤충 친구」 · 다 모으면 「곤충 박사」 + 나비 찌</div><div class="sec">'+Object.keys(s).length+' / '+BUG_KEYS.length+'종</div>'+
     BUG_KEYS.map(k=>{const B=BUG[k],n=s[k]|0;return'<div class="row"><span style="font-size:18px;width:26px;text-align:center">'+(n?(B[3]==='dart'?'🪰':B[3]==='buzz'?'🐝':B[3]==='crawl'?'🐞':B[3]==='tree'?'🪲':'🦋'):'❔')+'</span><div class="nm"><div>'+(n?B[0]:'???')+' <span style="color:'+['#888','#4a90ff','#9a5cff','#f0a020','#ff4f8b'][B[1]]+';font-size:11px">'+['흔함','보통','희귀','영웅','전설'][B[1]]+'</span></div><div class="muted" style="font-size:11px">'+({day:'낮 풀밭',garden:'꽃밭 언덕',night:'밤',water:'물가',hive:'벌집 근처'}[B[4]]||'')+(n?' · 잡은 수 '+n:'')+'</div></div></div>'}).join('')}
@@ -11704,9 +11713,9 @@ setInterval(()=>{if(!P||!$('title')||!$('title').hidden||!$('sheetwrap').hidden|
 /* ===== 길 안내: 메뉴에서 장소를 누르면 화살표가 그 건물 문까지 데려다줘요 ===== */
 const GO_PLACES=[['garden','🌷','꽃밭 언덕',[57,23],()=>{const n=bloomCount();return n?'활짝 '+n+'송이':'꽃 · 나무 · 꿀'}],['shipdock','🏝️','섬 나루터',[63,47],()=>'내 섬으로 가는 배'],['myyard','🌷','내 정원 (부서진 꽃배)',[160,34],()=>{const n=shipBloom(gdS());return n?'활짝 '+n+'송이':'꽃 · 나무 · 꾸미기'}],['forge','🔨','강화소',null,()=>'+'+S.enh.lv+' · 강화권 '+S.enh.tk],['shop','🛒','물결 상점',null,()=>'팔기 · 장비'],['boutique','🎀','치장 상점',null,()=>S.btqSeen!==NEW_DAY?'🆕 신제품!':'옷 · 한정'],['trade','🔁','교환소',null,()=>'게시판 · 교환'],
  ['lib','📚','도감관',null,()=>'도감'],['evboard','🎪','행사 게시판',[21,24],()=>EVS.length?EVS.length+'개 열림':'행사'],['roster','📋','일꾼 현황판',[13,24],()=>'직업 · 예보'],['ebland','🎰','은비랜드',null,()=>'축제 광장'],
- ['aqua','🐠','수족관',null,()=>'축제 광장'],['hunthut','🌀','꿈의 문 (사냥터)',[17,21],()=>'물결 용사 Lv'+huS().lv],['home','🏠','우리 집',null,()=>'다리 옆'],['islport','🏝️','섬 나루터',[116,41],()=>'내 섬 · 친구 섬'],['street','🏙️','물결 생활 거리',[100,37],()=>'라운지 · 무너진 자리'],['party','⚓','물결 어선',[17,46],()=>PTY&&PTY.state==='lobby'?PTY.members.length+'명 탐':PTY&&PTY.state==='sea'?'바다 위':'배낚시'],['boat','⛵','물결호 부두',[17,57],()=>boatReady()?'안개 섬':'배 만들기']];
+ ['aqua','🐠','수족관',null,()=>'축제 광장'],['hunthut','🌀','꿈의 문 (사냥터)',null,()=>'물결 용사 Lv'+huS().lv],['home','🏠','우리 집',null,()=>'다리 옆'],['islport','🏝️','섬 나루터',[116,41],()=>'내 섬 · 친구 섬'],['street','🏙️','물결 생활 거리',[100,37],()=>'라운지 · 무너진 자리'],['party','⚓','물결 어선',[17,46],()=>PTY&&PTY.state==='lobby'?PTY.members.length+'명 탐':PTY&&PTY.state==='sea'?'바다 위':'배낚시'],['boat','⛵','물결호 부두',[17,57],()=>boatReady()?'안개 섬':'배 만들기']];
 let GUIDE=null;
-function goPos(id){const g=GO_PLACES.find(x=>x[0]===id);if(!g)return null;if(g[3])return[g[3][0]*TS+8,g[3][1]*TS+8];const d=W.doors[id];return d?[((d.x0+d.x1)/2)*TS+8,d.y*TS+10]:null}
+function goPos(id){const g=GO_PLACES.find(x=>x[0]===id);if(!g)return null;if(id==='hunthut'){if(!huDisc())return null;const[hx,hy]=hPort();return[hx*TS+8,(hy+1)*TS+8]}if(g[3])return[g[3][0]*TS+8,g[3][1]*TS+8];const d=W.doors[id];return d?[((d.x0+d.x1)/2)*TS+8,d.y*TS+10]:null}
 function goGuide(id){const g=GO_PLACES.find(x=>x[0]===id),p=goPos(id);if(!g||!p)return;
   if(inSea()||onIsle()){toast('먼저 마을로 돌아가야 갈 수 있어요');return}
   GUIDE={id,x:p[0],y:p[1],n:g[2],ic:g[1]};const d=Math.round(Math.hypot(p[0]-P.x,p[1]-P.y)/TS);Snd.sfx('ui');toast(g[1]+' '+g[2]+'까지 '+d+'칸 · 화살표를 따라가요')}
@@ -11732,9 +11741,9 @@ const GB_TABS=[['start','⭐ 처음'],['fish','🎣 낚시'],['cur','💰 재화
 function gbHtml(k){const C=(t)=>'<div class="gbc">'+t+'</div>',H=t=>'<div class="sec">'+t+'</div>',G=a=>'<div class="gbg">'+a.map(x=>'<div class="gbi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>',
   T=(hd,rows)=>'<table class="gbt"><tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
   const ch=ONLINE&&CHAMP?esc(CHAMP.name):'○○',hu=HUTOPN?esc(HUTOPN):'○○';
-  if(k==='start')return C('🧭 <b>첫 걸음</b><br>처음 오면 아래 안내 칸이 할 일을 한 줄씩 알려 줘요 (첫 물고기 → 5마리 → 팔기 → 낚싯대 +1 → 시냇가 문 → 도감 15종) · 「길 안내」를 누르면 화살표가 데려다줘요')+C('🖐️ <b>손맛 보너스</b><br>직접 낚으면 잡을 때마다 골드가 바로 들어와요 · 하루 300마리부터는 절반, 800마리부터는 1/5 (골드가 너무 부풀지 않게)')+C('🚪 <b>낚시터 문</b><br>'+ZONES.slice(1,5).map(z=>z.name+' '+fmt(z.gate)).join(' · ')+' 골드 · 문을 연 사람만 그 물가에 들어가 낚을 수 있어요')+C('🗺️ <b>성장 흐름</b><br>🎣 손으로 낚기 → 📖 손맛 도감 → ⚒️ 낚싯대 강화 → 🌀 꿈의 문 사냥 → ☁️ 천상계 → 🕳️ 꿈의 심연')+C('👤 <b>실명 · 이웃 마을</b><br>이름표는 별명 · 사람을 누르면 실명과 이웃 마을이 보여요 · 실명은 한 번만 정할 수 있어요 (바꾸려면 운영자에게) · 이웃 마을은 1시간에 한 번 바꿀 수 있어요')+C('🏦 <b>마을 금고 · 건물 · 대항</b><br>손님 · 방명록 · 기증으로 금고가 쌓이고, 금고로 꽃 아치(Lv2) · 카페(Lv3) · 무대(Lv4) · 기념비(Lv5) · 무대가 있으면 촌장이 하루 한 번 1시간 잔치 · 주간 마을 대항 1등은 금빛 리본<br>🎆 매일 저녁 8~9시 새 땅 한 지역 축제 (낚시 행운 ↑)')+C('🏘️ <b>우리 마을 땅</b><br>내 정보에서 이웃 마을 이름을 정하고 → 새 땅 큰길 남쪽 빈 땅 입구 팻말에서 「우리 마을 땅으로 정하기」 · 마을 사람은 「🛠️ 꾸미기」로 바라보는 칸에 집 · 꽃 · 나무 · 길을 놓아요 · 다른 마을에 놀러 가면 방문 기록 · 방명록')+C('🏡 <b>새벽 들판 마을</b><br>새 땅 가운데 광장에 상점 · 강화소 · 치장 상점 · 교환소 · 도감관이 있어요 · 🔭 물결 산 전망대에서 온 마을 지도')+C('🚏 <b>꽃마차 정류장</b><br>마을 광장 · 꽃밭 언덕 · 축제 광장 · 노을 바닷가 · 섬 나루터 · 별빛 광장 · 물결 정원 앞에서 동쪽 새 땅(🌲 물안개 숲 · ⛰️ 물결 산 · 🏡 새벽 들판 · ❄️ 눈꽃 고원 · 🍭 사탕 마을)으로 바로 가요 · 공짜<br>새 땅의 물은 예전 낚시터와 같은 물고기 · 그 낚시터를 연 사람만 낚을 수 있어요')+
+  if(k==='start')return C('🧭 <b>첫 걸음</b><br>처음 오면 아래 안내 칸이 할 일을 한 줄씩 알려 줘요 (첫 물고기 → 5마리 → 팔기 → 낚싯대 +1 → 시냇가 문 → 도감 15종) · 「길 안내」를 누르면 화살표가 데려다줘요')+C('🖐️ <b>손맛 보너스</b><br>직접 낚으면 잡을 때마다 <b>그 물고기 값의 5배</b> 골드가 바로 들어와요 (먼 낚시터 · 귀한 물고기일수록 커요) · 하루 300마리부터는 절반, 800마리부터는 1/5')+C('🚪 <b>낚시터 문</b><br>'+ZONES.slice(1,5).map(z=>z.name+' '+fmt(z.gate)).join(' · ')+' 골드 · 문을 연 사람만 그 물가에 들어가 낚을 수 있어요')+C('🗺️ <b>성장 흐름</b><br>🎣 손으로 낚기 → 📖 손맛 도감 → ⚒️ 낚싯대 강화 → 🌀 꿈의 문 (숲 어딘가) → ☁️ 천상계 → 🕳️ 꿈의 심연 · 문들은 마을 밖에서 직접 찾아야 해요')+C('👤 <b>실명 · 이웃 마을</b><br>이름표는 별명 · 사람을 누르면 실명과 이웃 마을이 보여요 · 실명은 한 번만 정할 수 있어요 (바꾸려면 운영자에게) · 이웃 마을은 1시간에 한 번 바꿀 수 있어요')+C('🏦 <b>마을 금고 · 건물 · 대항</b><br>손님 · 방명록 · 기증으로 금고가 쌓이고, 금고로 꽃 아치(Lv2) · 카페(Lv3) · 무대(Lv4) · 기념비(Lv5) · 무대가 있으면 촌장이 하루 한 번 1시간 잔치 · 주간 마을 대항 1등은 금빛 리본<br>🎆 매일 저녁 8~9시 새 땅 한 지역 축제 (낚시 행운 ↑)')+C('🏘️ <b>우리 마을 땅</b><br>내 정보에서 이웃 마을 이름을 정하고 → 새 땅 큰길 남쪽 빈 땅 입구 팻말에서 「우리 마을 땅으로 정하기」 · 마을 사람은 「🛠️ 꾸미기」로 바라보는 칸에 집 · 꽃 · 나무 · 길을 놓아요 · 다른 마을에 놀러 가면 방문 기록 · 방명록')+C('🏡 <b>새벽 들판 마을</b><br>새 땅 가운데 광장에 상점 · 강화소 · 치장 상점 · 교환소 · 도감관이 있어요 · 🔭 물결 산 전망대에서 온 마을 지도')+C('🚏 <b>꽃마차 정류장</b><br>마을 광장 · 꽃밭 언덕 · 축제 광장 · 노을 바닷가 · 섬 나루터 · 별빛 광장 · 물결 정원 앞에서 동쪽 새 땅(🌲 물안개 숲 · ⛰️ 물결 산 · 🏡 새벽 들판 · ❄️ 눈꽃 고원 · 🍭 사탕 마을)으로 바로 가요 · 공짜<br>새 땅의 물은 예전 낚시터와 같은 물고기 · 그 낚시터를 연 사람만 낚을 수 있어요')+
     H('꼭 알아 둘 세 가지')+C('✋ <b>손으로 낚는 게 자동 낚시보다 훨씬 유리해요.</b> 손맛 보상 · 강화권 · 깃발 점수는 직접 낚을 때 크게 들어와요.')+C('👑 <b>손맛 도감 1등 = 손맛 왕(마을 주인).</b> 직접 낚은 물고기 종류 수가 이 게임의 진짜 순위예요.')+C('📅 <b>매일 조금씩이 제일 세요.</b> 출석 강화권 · 오늘의 마을 일 · 반려동물 기분 · 깃발처럼 꾸준히 들르는 사람이 앞서가요.')+
-    H('어디서 볼까요')+G([['📋 오늘','메뉴 · 오른쪽 위 재화'],['📦 재화 동상','마을 남쪽 길가'],['📰 업데이트','메뉴 → 추억'],['🧭 길 안내','메뉴 → 모험']]);
+    H('어디서 볼까요')+G([['📋 오늘','메뉴 · 오른쪽 위 재화'],['💰 재화','오른쪽 위 지갑을 눌러요'],['📰 업데이트','메뉴 → 추억'],['🧭 길 안내','메뉴 → 모험']]);
   if(k==='fish')return H('✋ 손으로 vs 🤖 자동 (+8부터)')+T(['','✋ 손으로','🤖 자동'],[['손맛 도감','✅','❌'],['강화권','손맛 보상 · 낚시 점수','켜 두기 하루 15장'],['깃발 · 대회','✅','❌'],['물고기','모든 희귀도','주로 흔한 것']])+
     H('🌤️ 언제 · 어디서')+C('🕐 <b>진짜 서울 시간 하늘</b> · 새벽 · 낮 · 노을 · 밤마다 나오는 물고기가 달라요<br>🌧️ <b>날씨</b> 맑음 · 비 · 안개 · 눈 / 🌊 <b>물때</b> 밀물 · 썰물 · 조건이 맞아야 나오는 물고기도 있어요<br>🏝️ <b>낚시터 20여 곳</b> · 새 낚시터는 골드로 열어요')+
     C('희귀도: 흔함 · 보통 · 희귀 · 영웅 · 전설 · 신화 · 초월<br>✨ <b>반짝</b> 아주 가끔 빛나는 개체 (반짝 도감 따로) · 👑 <b>월척</b> 크기 1.3배')+
@@ -11750,11 +11759,11 @@ function gbHtml(k){const C=(t)=>'<div class="gbc">'+t+'</div>',H=t=>'<div class=
     H('🌊 1위의 응원')+C('🎣 <b>낚시 강화 1위 '+ch+' 님의 지원</b> · 1위보다 낮을수록 성공 +5%p씩 (최대 +25%p) · 성공하면 별 최대 ×4 · 2단계 이상 낮으면 실패해도 별 · 정수를 안 잃어요<br>⚔️ <b>용사 1위 '+hu+' 님의 격려</b> · 사냥 경험치 최대 ×4<br>⚔️ <b>이번 주 응원 상자</b> · 전투력이 1위의 절반 미만이면 강화 상자(대), 3/4 미만이면 (중)')+
     H('👔 직업 7가지 (메뉴 → 직업)')+G(Object.keys(JOBS).map(j=>[JOBS[j].ic+' '+JOBS[j].name,JOBS[j].who||'']))+
     H('🐾 반려동물 (물결 분양센터)')+C('늘 따라다니며 행운 · 판매가 · 입질 · 자동 낚시를 도와요 · Lv50부터 대물<br>😆 <b>기분</b>이 있어야 자라요 · 🐾 쓰다듬기 20분마다 +25 · 🍖 간식 하루 2번 가득 · 기분 80 이상 경험치 1.5배<br>🎁 <b>레벨 선물</b> Lv10 · 20 · … · 99마다 강화 상자 + 골드<br>🐶 <b>짝꿍</b> 마을 동물과 쌓는 사이 · 선물 물어오기');
-  if(k==='hunt')return H('🌀 꿈의 문 (마을 광장 한가운데)')+C(HFIELDS.filter(f=>!f.raid&&!f.abyss).map(f=>f.n).join(' → ')+'<br>쉬움 · 보통 · 어려움 · 악몽 난이도 · 우두머리를 쓰러뜨리면 다음 사냥터 · 그 낚시터 도감을 채울수록 몬스터가 약해져요')+
+  if(k==='hunt')return H('🌀 꿈의 문 (물안개 숲 어딘가 · 물고기 200마리부터 소문이 돌아요)')+C(HFIELDS.filter(f=>!f.raid&&!f.abyss).map(f=>f.n).join(' → ')+'<br>쉬움 · 보통 · 어려움 · 악몽 난이도 · 우두머리를 쓰러뜨리면 다음 사냥터 · 그 낚시터 도감을 채울수록 몬스터가 약해져요')+
     G([['⚔️ 용사 레벨 · 전투력','레벨 + 장비 · 1위는 용사 왕'],['🛡️ 장비 8부위','등급 · 랜덤 옵션 · 태초 · 무한 · 창세'],['📜 주문서 · 별 강화','분해하면 💤 꿈조각'],['🧪 힐링포션 · 구르기','회복 · 공격 피하기']])+
     H('🌑 주간 레이드')+C('마을이 함께 · 보스 5마리 ('+RAID_BK.map(r=>r.e+' '+r.n).join(' · ')+') · 합동 공격 · 쓰러진 친구 일으키기 · 혼자도 가능')+
     H('🕳️ 꿈의 심연 1 · 2 · 3')+C('가라앉은 숲 · 별 없는 바다 · 마지막 악몽 · 가장 깊은 사냥터<br>☁️ <b>천상계의 하늘빛(구름 Lv)</b>이 있어야 깊이 닿아요 · 구름 Lv마다 심연 피해 +10%<br>📖 도감에 빈 물고기가 있으면 우두머리가 더 단단해요');
-  if(k==='sky')return C('하늘이 갈라진 밤, 마을 광장에 <b>☁️ 구름 문</b>이 내려앉았어요. 문 너머는 천상계 · <b>새 서버처럼 모두 0부터</b> 시작해요.<br>🗓️ <b>그랜드 오픈 '+goWhen()+'</b>'+(goOpenC()?' · 열렸어요!':' · '+goLeft(GO.at)))+
+  if(k==='sky')return C('하늘이 갈라진 밤, 물결 산 어딘가에 <b>☁️ 구름 문</b>이 내려앉았대요. 꿈의 문을 찾은 용사에게만 소문이 들려요 · 문 너머는 천상계예요.')+
     H('🚪 가는 길 (구름 문을 누르면 안내)')+C('① 용사 Lv30 → ② 🕯️ 별빛 광장 나그네의 부탁 3가지 → ③ 빛 ☀️ 또는 그림자 🌙 고르기 → ④ 열리는 날 구름 문으로')+
     G([['☁️ 구름 Lv','천상계에선 이걸로 힘이 정해져요'],['🗡️ 구름 장비','전용 칸 · 드랍으로만'],['🐟 구름 낚시','48종 · 원래 낚시 그대로'],['💪 마을로','구름의 축복 · 심연엔 하늘빛']])+
     H('🗓️ 날마다 새 땅')+T(['날','곳'],[['오픈','구름 항구 · 새벽빛 들판 · 그림자 숲'],['+3일','💎 크리스탈 골짜기'],['+7일','❄️ 얼음 성'],['+14일','⛰️ 가장 높은 곳 · 수호자'],['+21일','🌌 별바다 · 마지막 조각']])+
@@ -11767,11 +11776,11 @@ function openGuideBook(k){if(k)GB_TAB=k;Snd.sfx('page');openSheet('📖 안내�
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-gbt]');if(!t)return;e.stopPropagation();GB_TAB=t.dataset.gbt;Snd.sfx('tap');const b=$('sheetbody');openGuideBook();if(b)b.scrollTop=0},true);
 /* 🌱 새내기 메뉴 (2026-11-24 정리): 낚은 물고기 수에 따라 메뉴가 하나씩 열려요 (오래 한 사람은 처음부터 다 열려 있어요) */
 const MENU_GATE={tree:30,craft:30,lux:400,pets:60,isl:100,cp:20,hunt:200,raid:500,ev:60,dayk:30,fest:60,skyd:150,auc:300,wh:30,kt:300};
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mlock]');if(!t)return;e.stopPropagation();toast('🔒 물고기 '+t.dataset.mlock+'마리를 낚으면 열려요 (지금 '+((S.stats&&S.stats.catches)|0)+'마리)')},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mlock]');if(!t)return;e.stopPropagation();if(t.dataset.mlock==='hunt'){toast('🌲 물안개 숲 깊은 곳 어딘가에서 보랏빛이 번진대요 · 직접 찾아가 봐요');return}toast('🔒 물고기 '+t.dataset.mlock+'마리를 낚으면 열려요 (지금 '+((S.stats&&S.stats.catches)|0)+'마리)')},true);
 function openMenu(){
   /* 메뉴 (2026-11-12 정리): 아이콘 타일 4줄 · 성장 · 모험 · 추억 · 화면 — 이름은 짧게, 아이콘은 하나만 */
   Snd.sfx('ui');const mt=myTrap(),pt=partnerId(),j=jobId(),c=cpS(),nl=NLOG.some(n=>n.k!=='me'&&n.at>(+S.nlogSeen||0)),ml=(GIFTS||[]).length>0,nu=S.updSeen!==UPD_VER;
-  const cc=(S.stats&&S.stats.catches)|0,T=(k,ic,bg,name,dot,soc,id)=>{const need=MENU_GATE[k]|0;if(need>cc)return'<button class="mt mlock" data-mlock="'+need+'"><span class="mi" style="--b:#eeeaf2;filter:grayscale(1);opacity:.5">'+ic+'</span><b style="opacity:.55">'+name+'</b><small style="font-size:10px;color:#9a8aa8;margin-top:-4px">🔒 '+need+'마리</small></button>';return T0(k,ic,bg,name,dot,soc,id)},T0=(k,ic,bg,name,dot,soc,id)=>'<button class="mt" '+(soc?'data-soc':'data-mn')+'="'+k+'"><span class="mi" style="--b:'+bg+'">'+ic+'</span><b>'+name+'</b>'+(id?'<i class="mdot" id="'+id+'"'+(dot?'':' hidden')+'></i>':dot?'<i class="mdot"></i>':'')+'</button>';
+  const cc=(S.stats&&S.stats.catches)|0,T=(k,ic,bg,name,dot,soc,id)=>{const need=MENU_GATE[k]|0;if((k==='hunt'||k==='raid')&&need<=cc&&!huDisc())return'<button class="mt mlock" data-mlock="hunt"><span class="mi" style="--b:#eeeaf2;filter:grayscale(1);opacity:.5">'+ic+'</span><b style="opacity:.55">'+name+'</b><small style="font-size:10px;color:#9a8aa8;margin-top:-4px">🔒 숲 어딘가…</small></button>';if(need>cc)return'<button class="mt mlock" data-mlock="'+need+'"><span class="mi" style="--b:#eeeaf2;filter:grayscale(1);opacity:.5">'+ic+'</span><b style="opacity:.55">'+name+'</b><small style="font-size:10px;color:#9a8aa8;margin-top:-4px">🔒 '+need+'마리</small></button>';return T0(k,ic,bg,name,dot,soc,id)},T0=(k,ic,bg,name,dot,soc,id)=>'<button class="mt" '+(soc?'data-soc':'data-mn')+'="'+k+'"><span class="mi" style="--b:'+bg+'">'+ic+'</span><b>'+name+'</b>'+(id?'<i class="mdot" id="'+id+'"'+(dot?'':' hidden')+'></i>':dot?'<i class="mdot"></i>':'')+'</button>';
   let h='<div class="mhead"><button class="mme" data-mn="me"><span class="mav">'+esc((ONLINE&&Net.me?Net.me.name:'나').slice(0,1))+'</span><span><b>'+esc(ONLINE&&Net.me?Net.me.name:'내 정보')+'</b><small>내 정보 · 기록 보기</small></span></button>'+
     '<div class="mq">'+T('nlog','🔔','#fff1d6','소식함',nl,0,'nlogDot')+T('mail','🎁','#ffe6ef','우편함',ml,1,'mailDot')+T('set','⚙️','#eceaf4','설정')+'</div></div>';
   h+='<div class="msec">성장</div><div class="mgrid">'+T('tree','⭐','#e6edff',j?JOBS[j].name:'직업')+T('pets','🐾','#ffe9f2','동물 친구')+T('cp','🐶','#fff0e0',c?'반려동물':'분양센터')+T('isl','🏝️','#dff3ff','내 섬')+T('craft','🔨','#fff1df','공방')+T('lux','✨','#fff2c8','명품관')+T('today','📋','#e6f7e6','오늘 할 일')+'</div>';
@@ -12088,7 +12097,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){clearTimeout(wakeT);this.later();return}
     this.ws=ws;
     ws.onopen=()=>{clearTimeout(wakeT);this.waking=false;this.retry=0;this.state='open';netBanner();
-      if(this.creds)this.send({t:'login',name:this.creds.name,code:this.creds.code})};
+      if(this.creds)this.send({t:'login',name:this.creds.name,code:this.creds.code,inv:this.creds.inv})};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}this.onMsg(m)};
     ws.onclose=()=>{clearTimeout(wakeT);if(this.ws!==ws)return;this.ws=null;
       others.forEach(o=>{o.tag.remove();if(o.bub)o.bub.remove()});others.clear();
@@ -12097,7 +12106,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
   },
   later(){this.state='retry';netBanner();const d=Math.min(10000,1000*Math.pow(2,this.retry++));setTimeout(()=>this.connect(),d)},
   send(o){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(o))},
-  login(name,code){this.creds={name:name,code:code};if(this.state==='open')this.send({t:'login',name:name,code:code})},
+  login(name,code,inv){this.creds={name:name,code:code,inv:inv||undefined};if(this.state==='open')this.send({t:'login',name:name,code:code,inv:inv||undefined})},
   posKey:'',
   onMsg(m){
     if(onEvMsg(m)||onEbMsg(m)||onVilMsg(m)||celOnMsg(m))return;
@@ -12105,7 +12114,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
       try{localStorage.setItem(LOGIN_KEY,JSON.stringify(this.creds))}catch(e){}
       this.lastPos='';netBanner();if(first&&this.onLogin)this.onLogin(m);else this.flushSave(true);
       if(typeof cpLookStr==='function')S.cos.look.cp=cpLookStr();this.send({t:'look',look:S.cos.look});refreshMe()}
-    else if(m.t==='login_fail'){if(!this.me){this.creds=null;loginMsg(m.msg,true)}else toast(m.msg)}
+    else if(m.t==='login_fail'){if(!this.me){this.creds=null;loginMsg(m.msg,true);if(m.inv&&$('tInv'))$('tInv').focus()}else toast(m.msg)}
     else if(m.t==='kicked'){this.kicked=true;netBanner()}
     else if(m.t==='join')addOther(m);
     else if(m.t==='ice'||m.t==='ice_add'||m.t==='ice_off')iceMsg(m);
@@ -12130,7 +12139,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     /* 4단계: 교환 · 가방 동기화 */
     else if(m.t==='delta'){if(m.shd&&typeof m.shd==='object')S.shd=m.shd;applyDelta(m.d,m.rev,m.why)}
     else if(m.t==='gift')onGift(m);
-    else if(m.t==='adm_ok'){if(String(m.text).indexOf('\n')>=0||String(m.text).indexOf('[')>=0)openSheet('🐞 최근 화면 오류','<pre style="white-space:pre-wrap;font-size:11.5px;line-height:1.5;user-select:text;-webkit-user-select:text">'+esc(m.text)+'</pre>');else toast('🛠️ '+m.text)}
+    else if(m.t==='adm_ok'){if(String(m.text).indexOf('\n')>=0||String(m.text).indexOf('[')>=0)openSheet(/^🎟️/.test(m.text)?'🎟️ 초대 코드':'🐞 최근 화면 오류','<pre style="white-space:pre-wrap;font-size:11.5px;line-height:1.5;user-select:text;-webkit-user-select:text">'+esc(m.text)+'</pre>');else toast('🛠️ '+m.text)}
     else if(m.t==='adq'){ADM.q=m.list||[];if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='운영자 도구')openAdmin()}
     else if(m.t==='cos_back'){S.cos.own=S.cos.own.filter(x=>x!==m.id);const L=S.cos.look;for(const k in L)if(L[k]===m.id)L[k]=k==='hat'?'nohat':k==='o'?'tee':'';refreshMe();saveState()}
     else if(m.t==='tp'){if(m.to==='spawn')forceTp(W.spawn.x,W.spawn.y,m.why);else if(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>0)forceTp(m.x,m.y,m.why)}
@@ -12675,7 +12684,7 @@ function mmDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const[tx,
     R(X-7,Y-5,2,2,'#7ab060');R(X+5,Y-4,2,1,'#7ab060');R(X+6,Y-5,1,1,'#ff9ac8')}})}
 /* 🚪 봉인된 문 (2026-11-18): 강화소 오른쪽 · +25부터 빛이 새고 · 처음 +30이 나오면 열려요 */
 const DOOR_P=[28,27];
-function doorDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const[tx,ty]=DOOR_P;if(tx<x0-2||tx>x1+2||ty<y0-3||ty>y1+2)return;const X=tx*TS+8,Y=ty*TS+15,lv=ENH_LV(),open=!!E30;
+function doorDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm()||(!E30&&ENH_LV()<20))return;const[tx,ty]=DOOR_P;if(tx<x0-2||tx>x1+2||ty<y0-3||ty>y1+2)return;const X=tx*TS+8,Y=ty*TS+15,lv=ENH_LV(),open=!!E30;
   list.push({y:Y,fn:()=>{const c=cx,R=(a,b,w,h,cl)=>{c.fillStyle=cl;c.fillRect(Math.round(a),Math.round(b),w,h)};c.fillStyle='rgba(40,40,60,.25)';c.beginPath();c.ellipse(X,Y,13,3,0,0,6.283);c.fill();
     R(X-12,Y-30,24,30,'#6a6478');R(X-12,Y-30,24,2,'#8a8498');c.fillStyle='#6a6478';c.beginPath();c.arc(X,Y-30,12,Math.PI,0);c.fill();c.fillStyle='#8a8498';c.beginPath();c.arc(X,Y-30,12,Math.PI,Math.PI*1.5);c.lineTo(X,Y-30);c.fill();
     for(let i=0;i<5;i++){R(X-12,Y-26+i*5,3,1,'#4a4458');R(X+9,Y-24+i*5,3,1,'#4a4458')}
@@ -12687,7 +12696,7 @@ function doorDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const[t
       if(lv>=25){const k=Math.min(1,(lv-24)/6),f=.5+.5*Math.sin(wt*3);c.fillStyle='rgba(255,240,180,'+(k*(.4+.4*f))+')';c.fillRect(X-1,iy-6,2,ih+6);const g=c.createRadialGradient(X,Y-14,0,X,Y-14,18);g.addColorStop(0,'rgba(255,240,180,'+(k*.35)+')');g.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=g;c.fillRect(X-18,Y-32,36,36);
         if(Math.random()<.06*k)parts.push({x:X+(Math.random()-.5)*2,y:iy+Math.random()*ih,vx:(Math.random()-.5)*8,vy:-4,life:.8,t:0,c:'#fff6c0',g:0,s:1})}}
     if(Math.hypot(X-P.x,Y-P.y)<TS*3)worldTag([[open?'🚪 별의 대장간':'🚪 봉인된 문','#4a3d6b']],X,Y-46)}})}
-function doorNear(){if(HUNT.on||CEL.on||inRealm()||!P)return null;const[tx,ty]=DOOR_P;if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<18)return{type:'x',label:'🚪<br>'+(E30?'들어가기':'살펴보기'),fn:doorSheet};return null}
+function doorNear(){if(HUNT.on||CEL.on||inRealm()||!P||(!E30&&ENH_LV()<20))return null;const[tx,ty]=DOOR_P;if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<18)return{type:'x',label:'🚪<br>'+(E30?'들어가기':'살펴보기'),fn:doorSheet};return null}
 function doorSheet(){Snd.sfx('ui');const lv=ENH_LV();
   if(!E30){openSheet('🚪 봉인된 문','<div style="text-align:center;padding:14px 6px;line-height:1.8"><div style="font-size:40px">🚪</div>'+(lv>=25?'<b>문틈으로 따뜻한 별빛이 새어 나와요…</b><br>낚싯대가 문에 가까워질수록 빛이 밝아져요':'<b>아주 오래된 돌문이에요.</b><br>꿈쩍도 하지 않아요')+'<div class="muted" style="margin-top:10px;font-size:13px">「+30… 그다음이 있어요」</div><div class="muted" style="font-size:12px">이 마을에서 누군가 처음 +30에 닿으면 열린대요</div></div>');return}
   let h='<div style="text-align:center;margin-bottom:6px"><div style="font-size:30px">🌠</div><b>별의 대장간</b><div class="muted" style="font-size:12px">'+esc(E30.n)+' 님이 처음 문을 열었어요 · 이제 +40까지</div></div>';
@@ -12851,11 +12860,11 @@ function loginMsg(t,bad){const el=$('tMsg');el.textContent=t;el.style.color=bad?
 function doLogin(){
   if($('tStart').disabled)return;
   Snd.init();Snd.resume();
-  const n=$('tName').value.trim(),c=$('tCode').value.trim();
+  const n=$('tName').value.trim(),c=$('tCode').value.trim(),iv=(($('tInv')||{}).value||'').trim();
   if(n.length<2||n.length>10)return loginMsg('닉네임은 2~10글자로 해 주세요.',true);
   if(!/^\d{4,8}$/.test(c))return loginMsg('코드는 숫자 4~8자리예요.',true);
   $('tStart').disabled=true;loginMsg(Net.state==='open'?'마을로 가는 중…':'서버에 연결하는 중… 잠시만요');
-  Net.login(n,c);
+  Net.login(n,c,iv);
 }
 function onLoggedIn(m){
   S=m.save?fromSave(m.save):defaultState();
@@ -13777,12 +13786,23 @@ const goLeft=t=>{const ms=Math.max(0,t-goNow()),D=Math.floor(ms/864e5),h=Math.fl
 const goLeftTxt=()=>goOpenC()?'열렸어요!':'오픈까지 '+goLeft(GO.at);
 const goLandWhen=k=>{const t=GO.at+(GO.land[k]||0)*864e5;return goNow()>=t?'열렸어요':goFmt(t)+'에 열려요 ('+goLeft(t)+')'};
 function goMsg(m){if(m.now)GO.off=m.now-Date.now();if(m.at)GO.at=m.at;if(m.land)GO.land=m.land;if(m.season)GO.season=m.season;if(m.gf)GO.gf=m.gf;if(m.rank)GO.rank=m.rank;GO.gse=m.gse|0;
-  if(!GO.ann){GO.ann=1;if(S.gin)setTimeout(()=>{if(!goOpenC())showBanner('☁️ 구름 위 나라 그랜드 오픈 · '+goWhen(),3600)},4000)}   /* 아직 안 가 본 사람은 skyHint가 알려 줘요 */
+  if(!GO.ann){GO.ann=1}   /* 아직 안 가 본 사람은 skyHint가 알려 줘요 */
   if(!$('sheetwrap').hidden&&/그랜드 오픈/.test($('sheettitle').textContent))goSheet()}
+/* 🧭 숨은 문 (2026-11-30 · 조돌맹 「마을 밖에서 우연히 발견」): 🌀 꿈의 문은 물안개 숲 깊은 곳 · ☁️ 구름 문은 물결 산 꼭대기
+   물고기 200마리(꿈) · 용사 Lv20(구름)이 되면 문이 보이기 시작하고, 가까이 가면 「찾았어요」 · 그 전엔 소문만 */
+function spotNear(x,y){for(let r=0;r<9;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const a=x+dx,b=y+dy;if(W.inb(a,b)&&!W.SOL[b][a]&&W.T[b][a]!=='w'&&W.T[b][a]!=='k'&&(!W.SOL[b+1]||!W.SOL[b+1][a]))return[a,b]}return[x,y]}
+const hPort=()=>hPort.c||(hPort.c=spotNear(221,9)),sgPos=()=>sgPos.c||(sgPos.c=spotNear(251,9));
+const opNow=()=>ONLINE&&Net.me&&Net.me.admin;
+const huDisc=()=>!!(S.hdisc||(S.hunt&&(S.hunt.lv|0)>1)||opNow()),huSeen=()=>huDisc()||((S.stats&&S.stats.catches)|0)>=MENU_GATE.hunt;
+const sgDisc=()=>!!(S.sgdisc||S.gin||opNow()),sgSeen=()=>sgDisc()||(huDisc()&&huS().lv>=GO.lv-10);
+setInterval(()=>{if(!P||HUNT.on||inRealm()||CEL.on||(ONLINE&&!Net.me))return;const near=(p,r)=>Math.hypot(p[0]*TS+8-P.x,p[1]*TS+12-P.y)<r*TS;
+  if(!huDisc()&&huSeen()){if(!S.hrum&&F.mode==='idle'&&$('sheetwrap').hidden){S.hrum=1;saveState();showSay(ME,'숲에서 밤마다 보랏빛이 번진다는 소문을 들었어…');setTimeout(()=>{showBanner('🌲 물안개 숲 깊은 곳에서 보랏빛이 번진대요',4000);Snd.sfx('page')},1000)}
+    if(near(hPort(),4)){S.hdisc=1;saveState(true);Snd.sfx('gate');sparkFx(hPort()[0]*TS+8,hPort()[1]*TS-6,40,['#d8c0ff','#a0e0ff','#ffffff']);showBanner('🌀 숲 속에서 이상한 문을 찾았어요! · 꿈의 문',4200);showSay(ME,'이게… 소문의 그 빛이구나!')}}
+  if(!sgDisc()&&sgSeen()&&near(sgPos(),4)){S.sgdisc=1;saveState(true);Snd.sfx('gate');sparkFx(sgPos()[0]*TS+8,sgPos()[1]*TS-10,40,['#ffffff','#c8c0f0','#ffd34d']);showBanner('☁️ 산꼭대기에서 구름 문을 찾았어요!',4200);showSay(ME,'구름이… 문 모양이야!')}},1500);
 function goSigns(){if(goSigns.c)return goSigns.c;const out=[],pick=(bx,by,cands)=>{for(const[dx,dy]of cands){const x=bx+dx,y=by+dy;if(W.inb(x,y)&&!W.SOL[y][x]&&W.T[y][x]!=='w'){out.push([x,y]);return}}};
-  pick((W.spawn.x/TS)|0,(W.spawn.y/TS)|0,[[-2,1],[2,-1],[3,-1],[-2,-1],[2,1]]);pick(PLAZA.nagne[0],PLAZA.nagne[1],[[2,1],[-2,1],[2,0],[0,2],[3,2]]);return goSigns.c=out}
+  out.push(sgPos());return goSigns.c=out}   /* 2026-11-30: 구름 문은 물결 산 꼭대기 하나만 (그랜드 오픈 팻말은 끝났어요) */
 function goSignDraw(list,x0,x1,y0,y1){if(inRealm()||HUNT.on||CEL.on)return;
-  goSigns().forEach(([tx,ty],gi)=>{if(tx<x0-3||tx>x1+3||ty<y0-3||ty>y1+3)return;const X=tx*TS+8,Y=ty*TS+14;if(gi===0){list.push({y:Y,fn:()=>skyGateDraw(X,Y)});return}if(GO.gse&&goDayC()>GO.season+7)return;list.push({y:Y,fn:()=>{const c=cx,op=goOpenC(),t=wt;
+  goSigns().forEach(([tx,ty],gi)=>{if(tx<x0-3||tx>x1+3||ty<y0-3||ty>y1+3)return;const X=tx*TS+8,Y=ty*TS+14;if(gi===0){if(sgSeen())list.push({y:Y,fn:()=>skyGateDraw(X,Y)});return}if(GO.gse&&goDayC()>GO.season+7)return;list.push({y:Y,fn:()=>{const c=cx,op=goOpenC(),t=wt;
     c.fillStyle='rgba(40,30,60,.2)';c.beginPath();c.ellipse(X,Y,11,2.4,0,0,6.283);c.fill();
     c.fillStyle='#8a6040';c.fillRect(X-9,Y-14,2,14);c.fillRect(X+7,Y-14,2,14);
     c.fillStyle='#fff8ec';c.fillRect(X-12,Y-28,24,15);c.fillStyle='#c8a0e8';c.fillRect(X-12,Y-28,24,2);c.fillRect(X-12,Y-15,24,2);c.fillRect(X-12,Y-28,2,15);c.fillRect(X+10,Y-28,2,15);
@@ -13790,7 +13810,7 @@ function goSignDraw(list,x0,x1,y0,y1){if(inRealm()||HUNT.on||CEL.on)return;
     if(!op){c.fillStyle='#ff8ab0';c.fillRect(X-7,Y-17,1,1);c.fillRect(X+6,Y-25,1,1)}else for(let i=0;i<3;i++){const a=t*2+i*2.1;c.fillStyle=['#ffd34d','#ff8ab0','#8ad0ff'][i];c.fillRect(Math.round(X+Math.cos(a)*14),Math.round(Y-21+Math.sin(a)*8),2,2)}
     if((t*2|0)%2===0&&!op){c.fillStyle='rgba(255,220,140,.5)';c.fillRect(X-12,Y-30,24,1)}
     worldTag(op?[['☁️ 구름 위 나라 ','#4a3d6b'],['열렸어요!','#d0407a',true]]:[['☁️ 그랜드 오픈 ','#4a3d6b'],[goLeft(GO.at),'#d0407a',true]],X,Y-32)}})})}
-function goNear(){if(inRealm()||HUNT.on||CEL.on||!P)return null;const G=goSigns();for(let gi=0;gi<G.length;gi++){const[tx,ty]=G[gi];if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<(gi?22:26))return gi===0?{type:'x',label:'☁️<br>구름 문',fn:skyGateSheet}:{type:'x',label:'☁️<br>오픈',fn:()=>{goSheet();if(ONLINE&&Net.me)Net.send({t:'go_get'})}}}return null}
+function goNear(){if(inRealm()||HUNT.on||CEL.on||!P)return null;const G=goSigns();for(let gi=0;gi<G.length;gi++){const[tx,ty]=G[gi];if(gi===0&&!sgDisc())continue;if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<(gi?22:26))return gi===0?{type:'x',label:'☁️<br>구름 문',fn:skyGateSheet}:{type:'x',label:'☁️<br>오픈',fn:()=>{goSheet();if(ONLINE&&Net.me)Net.send({t:'go_get'})}}}return null}
 /* ☁️ 구름 문 (2026-11-18): 마을 광장 · 천상계로 가는 문 · 누르면 「가는 길」 4단계를 쉽게 알려 주고, 다 되면 바로 들어가요 */
 function skyGateDraw(X,Y){const c=cx,t=wt,op=goOpenC(),a=(CEL.info&&CEL.info.al)||{},mine=op&&a.pick;
   c.fillStyle='rgba(60,50,110,.22)';c.beginPath();c.ellipse(X,Y,15,3.5,0,0,6.283);c.fill();
@@ -13805,9 +13825,9 @@ function skyGateDraw(X,Y){const c=cx,t=wt,op=goOpenC(),a=(CEL.info&&CEL.info.al)
 function skyGateSheet(){const I=CEL.info||{},a=I.al||{},lv=huS().lv,op=goOpenC(),ok1=lv>=GO.lv,ch=Math.min(3,a.ch|0),ok2=ch>=3||!!a.pick,ok3=!!a.pick,all=ok1&&ok3&&op;
   const st=(n,ok,t,sub,btn)=>'<div class="row" style="padding:8px 4px;align-items:flex-start'+(ok?'':';background:#fff6e0;border-radius:10px')+'"><span style="width:26px;font-size:18px">'+(ok?'✅':n)+'</span><div class="nm"><b>'+t+'</b><div class="muted" style="font-size:12.5px;line-height:1.6">'+sub+'</div>'+(btn||'')+'</div></div>';
   const cur=!ok1?1:!ok3?2:!op?4:0;
-  let h='<div class="wishc" style="font-size:13px;line-height:1.75">하늘이 갈라진 밤, 마을 광장에 <b>구름 문</b>이 내려앉았어요.<br>문 너머는 구름 위 나라 <b>천상계</b> · 그곳에서 모은 <b>하늘빛(구름 Lv)</b>이 있어야 꿈의 심연 깊은 곳까지 닿을 수 있대요.</div>'+
+  let h='<div class="wishc" style="font-size:13px;line-height:1.75">하늘이 갈라진 밤, 물결 산 꼭대기에 <b>구름 문</b>이 내려앉았어요.<br>문 너머는 구름 위 나라 <b>천상계</b> · 그곳에서 모은 <b>하늘빛(구름 Lv)</b>이 있어야 꿈의 심연 깊은 곳까지 닿을 수 있대요.</div>'+
     '<div class="sec">☁️ 천상계 가는 길 <span class="cnt">'+[ok1,ok2,ok3,op].filter(Boolean).length+' / 4</span></div>'+
-    st('①',ok1,'용사 Lv'+GO.lv+' 되기',ok1?'지금 Lv'+lv:'지금 Lv'+lv+' · 바로 옆 🌀 꿈의 문에서 사냥하면 올라요')+
+    st('①',ok1,'용사 Lv'+GO.lv+' 되기',ok1?'지금 Lv'+lv:'지금 Lv'+lv+' · 숲 속 🌀 꿈의 문에서 사냥하면 올라요')+
     st('②',ok2,'🕯️ 나그네의 부탁 3가지',ok2?'다 들어줬어요':(cur===2?'별빛 광장에 있는 나그네에게 말을 걸어요 · 지금 '+ch+' / 3':'①을 먼저 해요'),!ok2&&ok1?'<button class="btn xs pink" style="margin-top:6px" data-skyg="nag">📍 나그네에게 길 안내</button>':'')+
     st('③',ok3,'빛 ☀️ 또는 그림자 🌙 고르기',ok3?(a.pick==='l'?'☀️ 빛의 길':'🌙 그림자의 길')+(op?'':' · 🕯️ 개척자의 등불 예약 완료'):'부탁을 다 들어주면 나그네가 물어봐요',ok2&&!ok3?'<button class="btn xs pink" style="margin-top:6px" data-skyg="nag">📍 나그네에게 길 안내</button>':'')+
     st('④',op,'구름 문이 열리는 날',op?'열렸어요!':goWhen()+' · <b style="color:#d0407a">'+goLeft(GO.at)+'</b>');
@@ -13833,10 +13853,11 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vgok]');if(!t)return;Net.send({t:'prof_set',vg:($('vgIn2').value||'').trim()})});
 function skyHint(){rnAsk();if(skyHint.done||!P||HUNT.on||inRealm()||S.gin)return;const I=CEL.info;if(!I)return;skyHint.done=1;const a=I.al||{},lv=huS().lv,op=goOpenC();
   if(lv<GO.lv-10&&!a.pick)return;   /* 2026-11-29 새 이웃에겐 천상계 안내를 안 해요 (용사 Lv20부터) */
-  const line=lv<GO.lv?['광장에 구름 문이 내려앉았대… 용사 Lv'+GO.lv+'이 되면 지나갈 수 있대!','☁️ 마을 광장 「구름 문」을 눌러 보세요 · 천상계 가는 길을 알려 줘요']
-    :!a.pick?['구름 문 옆에서 등불 냄새가 나… 별빛 광장 나그네를 찾아가 볼까?','🕯️ 마을 광장 「구름 문」을 누르면 나그네에게 길 안내를 해 줘요']
+  if(!sgDisc()){if(!huDisc())return;setTimeout(()=>{if(!P||HUNT.on)return;showSay(ME,'물결 산 꼭대기에 구름 한 덩이가 내려앉았대… 가 볼까?');setTimeout(()=>{showBanner('⛰️ 물결 산 가장 높은 곳에서 구름이 내려오지 않는대요',3800);Snd.sfx('page')},1100)},2500);return}
+  const line=lv<GO.lv?['산꼭대기 구름 문… 용사 Lv'+GO.lv+'이 되면 지나갈 수 있대!','☁️ 물결 산 「구름 문」을 눌러 보세요 · 천상계 가는 길을 알려 줘요']
+    :!a.pick?['구름 문 옆에서 등불 냄새가 나… 별빛 광장 나그네를 찾아가 볼까?','🕯️ 물결 산 「구름 문」을 누르면 나그네에게 길 안내를 해 줘요']
     :!op?['구름 문이 '+goWhen()+'에 열린대! 두근두근…','☁️ 준비 끝! 구름 문이 열리면 바로 들어갈 수 있어요']
-    :['구름 문이 열렸어! 천상계로 가 보자!','☁️ 마을 광장 「구름 문」을 눌러 천상계로 들어가요'];
+    :['구름 문이 열렸어! 천상계로 가 보자!','☁️ 물결 산 「구름 문」을 눌러 천상계로 들어가요'];
   setTimeout(()=>{if(!P||HUNT.on)return;showSay(ME,line[0]);setTimeout(()=>{showBanner(line[1],3800);Snd.sfx('page')},1100)},2500)}
 function goSheet(){const op=goOpenC(),F=GO.gf||{},me=Net.me&&Net.me.name,row=(ic,nm,k)=>{const t=GO.at+(GO.land[k]||0)*864e5,on=goNow()>=t;return'<div class="row" style="padding:6px 2px"><span style="width:22px">'+ic+'</span><div class="nm"><b>'+nm+'</b><div class="muted" style="font-size:12px">'+(k==='0'?goFmt(GO.at):goFmt(t))+' · '+(on?'✅ 열렸어요':'⏳ '+goLeft(t))+'</div></div></div>'};
   const rec=(ic,nm,v)=>'<div style="font-size:13px;line-height:1.9">'+ic+' '+nm+' · '+(v?'<b>'+esc(Array.isArray(v[0])?v.map(x=>x[0]).join(' · '):v[0])+'</b>':'<span class="muted">아직 아무도</span>')+'</div>';
@@ -13847,7 +13868,7 @@ function goSheet(){const op=goOpenC(),F=GO.gf||{},me=Net.me&&Net.me.name,row=(ic
     '<div class="sec">🏆 오픈 시즌 순위 <span class="cnt">'+(GO.gse?'끝났어요':op?'끝까지 '+goLeft(GO.at+GO.season*864e5):GO.season+'일')+'</span></div><div class="muted" style="font-size:12px;margin-bottom:4px">구름 경험치 순 · 시즌이 끝나면 🥇 👑 초대 개척왕 + 강화 상자(특) ×3 · 🥈 ×2 · 🥉 ×1</div>'+
     (GO.rank&&GO.rank.length?GO.rank.map((r,i)=>'<div class="row" style="padding:4px 2px'+(r[0]===me?';background:#fff6e0;border-radius:8px':'')+'"><span style="width:26px">'+(['🥇','🥈','🥉'][i]||(i+1)+'.')+'</span><div class="nm">'+esc(r[0])+' · ☁️ Lv'+(r[2]|0)+'</div></div>').join(''):'<div class="muted" style="text-align:center;padding:6px">'+(op?'아직 기록이 없어요':'오픈하면 시작해요')+'</div>');
   openSheet('☁️ 그랜드 오픈',h)}
-setInterval(()=>{if(goOpenC()&&!goSheet.done&&GO.ann){goSheet.done=1;if(goDayC()<.01&&ONLINE&&Net.me){showBanner('☁️🎉 하늘이 열렸어요! 구름 위 나라 그랜드 오픈',4200);Snd.sfx('gate');if(P)sparkFx(P.x,P.y-20,40,['#ffd34d','#ff8ab0','#8ad0ff','#ffffff'])}}if(!$('sheetwrap').hidden&&/그랜드 오픈/.test($('sheettitle').textContent)){const b=$('sheetbody'),st=b.scrollTop;goSheet();b.scrollTop=st}},1000);
+setInterval(()=>{if(goOpenC()&&!goSheet.done&&GO.ann){goSheet.done=1;if(goDayC()<.01&&ONLINE&&Net.me&&sgDisc()){showBanner('☁️🎉 하늘이 열렸어요! 구름 위 나라 그랜드 오픈',4200);Snd.sfx('gate');if(P)sparkFx(P.x,P.y-20,40,['#ffd34d','#ff8ab0','#8ad0ff','#ffffff'])}}if(!$('sheetwrap').hidden&&/그랜드 오픈/.test($('sheettitle').textContent)){const b=$('sheetbody'),st=b.scrollTop;goSheet();b.scrollTop=st}},1000);
 /* ===== 🪑 하늘 보는 흔들의자 (2026-11-18 · server.js SW_와 같아요) =====
    마을 북쪽 끝 · 둘이 나란히 앉아 하늘을 봐요 · 「밀기」를 끝에 닿을 때 맞춰 누르면 더 높이 (둘이 박자를 맞추면 그네처럼) */
 const SWG=[[70,2],[84,2]],SW_W=2*Math.PI/3.2,SW_TAU=20000,SW_MAX=1.15,SWS=SWG.map(()=>({s:[0,0],A0:0,tA:0,t0:0}));let SW_OFF=0;

@@ -276,7 +276,7 @@ function cleanLook(l, save, color) {
    3) 도감 마릿수는 줄지 않고, 실제 낚시가 가능한 빠르기까지만 늘어남
    4) 골드는 판(줄어든) 물고기 값만큼만 늘어남 */
 /* 낚시터 문: 연 사람만 들어가요. 새로 연 문은 그 값만큼 골드가 줄어야 해요 (index.html ZONES의 gate와 같아야 해요) */
-const GATE_PRICE = { 2: 500000, 3: 3000000, 4: 30000000, 5: 100000000 };   /* 2026-11-29 정식 오픈: 손맛 보너스(흔함 10만)에 맞춰 올림 · index.html ZONES gate와 같아요 */
+const GATE_PRICE = { 2: 3000, 3: 15000, 4: 60000, 5: 200000 };   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
 const GATE_SD = {};   // 앞 낚시터 손맛 조건 (예: { 2: 12 }). 지금은 골드만 내면 열려요 · index.html GATE_SD와 같아야 해요
 /* 이번 저장까지 '직접 낚은' 종 수: 서버가 이미 아는 손맛 + 이번에 도감이 늘어난 종만 (checkSdex와 같은 기준) */
 function sdCountZone(old, neu, z) { const os = (old && old.sdex) || {}, ns = (neu && neu.sdex) || {}, od = (old && old.dex) || {}, nd = (neu && neu.dex) || {}; let n = 0;
@@ -658,7 +658,8 @@ wss.on('connection', (ws) => {
         if (ws.fails >= 5) return send(ws, { t: 'login_fail', msg: '잠시 뒤에 다시 시도해 주세요.' });
         const key = name.toLowerCase();
         let row = await db.get(key), isNew = false;
-        if (!row) { await db.create(key, name, hashCode(code)); row = { name, save: null }; isNew = true; }
+        if (!row) { if (!ADMINS.has(key) && !invOk(m.inv)) { ws.fails++; return send(ws, { t: 'login_fail', msg: m.inv ? '초대 코드가 맞지 않거나 이미 쓰였어요.' : '처음 오는 이웃은 초대 코드가 필요해요 · 운영자에게 받아 주세요.', inv: 1 }); }
+          await db.create(key, name, hashCode(code)); invMark(m.inv, name); row = { name, save: null }; isNew = true; }
         else if (!row.code_hash) { await db.setCode(key, hashCode(code)); }   /* 💾 백업에서 되살린 줄(code_hash 없음)은 처음 들어온 코드로 다시 정해요 */
         else if (LOGIN_LOCK.has(key) && LOGIN_LOCK.get(key).until > Date.now()) return send(ws, { t: 'login_fail', msg: '코드를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.' });
         else if (!checkCode(code, row.code_hash)) { ws.fails++; { const L = LOGIN_LOCK.get(key) || { n: 0, t0: Date.now(), until: 0 }; if (Date.now() - L.t0 > 15 * 60e3) { L.n = 0; L.t0 = Date.now(); } L.n++; if (L.n >= 8) { L.until = Date.now() + 15 * 60e3; L.n = 0; L.t0 = Date.now(); console.warn('🔒 코드 여러 번 틀림:', key); } LOGIN_LOCK.set(key, L); } await new Promise(r => setTimeout(r, 500)); return send(ws, { t: 'login_fail', msg: '코드가 맞지 않아요.' }); }
@@ -1527,6 +1528,10 @@ function onMsg(ws, me, m) {
       if (m.op === 'pk_set') { const p = pkOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.v === 'open') { p.l = p.d = PK_GOAL; p.op = 1; } else { V.pk = null; pkOf(); } vMark(); celCast({ t: 'pk', pk: pkPub() }); return ok(m.v === 'open' ? '⛰️ 가장 높은 곳 문을 열었어요 (이번 주)' : '⛰️ 이번 주 가장 높은 곳을 처음 상태로 돌렸어요'); }   // 🧪 2026-11-17 시험용
       if (m.op === 'season_go') return seasonGo(ws);
       if (m.op === 'bk_tok') { const t = require('crypto').randomBytes(16).toString('hex'); BK_TOK.set(t, { until: Date.now() + 60e3, by: me.name }); return send(ws, { t: 'bk_tok', tok: t, last: V && V.bkAt || 0 }); }
+      if (m.op === 'inv') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); const n = Math.max(0, Math.min(10, m.n | 0)), f = String(m.f || '').trim().slice(0, 10);
+        if (n) { const c = invNew(n, me.name, f); return ok('🎟️ 새 초대 코드 (14일 · 한 번만)' + (f ? ' · ' + f : '') + '\n' + c.join('\n')); }
+        const L = Object.entries(V.inv || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 20).map(([k, r]) => k + ' · ' + (r.u ? '✅ ' + r.u : Date.now() - r.at > INV_MS ? '⌛ 지남' : '⏳ 안 씀') + (r.f ? ' (' + r.f + ')' : ''));
+        return ok('🎟️ 초대 코드' + (INVITE_OFF ? ' (지금은 꺼져 있어요 · INVITE_OFF)' : '') + '\n' + (L.join('\n') || '아직 없어요')); }
       if (m.op === 'tst') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tsl = Array.isArray(V.tsl) ? V.tsl : []; const nm = String(m.n || '').trim();
         const names = () => V.tsl.map(k => (rosterCache.get(k) || {}).name || k).join(' · ') || '아직 없어요';
         if (!nm) return ok('🏷️ 테스트 개척 주민: ' + names()); const k = keyByName(nm); if (!k) return send(ws, { t: 'news', text: '그런 이름이 없어요' });
@@ -1706,7 +1711,7 @@ function onMsg(ws, me, m) {
       const s = me.save, t0 = me.slowAt | 0; me.slowAt = 0; if (!s || !t0) return;
       const min = Math.min(150, (Date.now() - t0) / 60000); if (min < 4) return;   // 손맛 모드는 가장 짧아도 5분이에요
       const id = m.id | 0, rar = Math.max(0, Math.min(4, fishRar(id) | 0)), RM = [1, 1.3, 1.7, 2.4, 3.5][rar];
-      const g = Math.round((200000 + fishPrice(id) * 20) * min * RM / 1000) * 1000, tk = Math.floor((2 + min / 5) * RM), es = Math.floor(min / 20) + (rar >= 3 ? 1 : 0);   // 5분 흔한 물고기 ≈ 100만 · 2시간 전설 ≈ 8,400만 · 정수 7
+      const g = Math.round((Math.min(3e4, fishPrice(id)) * 25 + 200) * min * RM / 10) * 10,   /* 2026-11-30 물고기 값에 맞춰: 연못 흔함 5분 ≈ 2천 · 먼 낚시터 전설 2시간 ≈ 수억 */ tk = Math.floor((2 + min / 5) * RM), es = Math.floor(min / 20) + (rar >= 3 ? 1 : 0);   // 5분 흔한 물고기 ≈ 100만 · 2시간 전설 ≈ 8,400만 · 정수 7
       const e = enhOf(s), out = []; enhDaily(e, out); e.tk = Math.min(ENH.TK_MAX, e.tk + tk); if (es) e.es = (e.es | 0) + es;
       s.gold = (Number(s.gold) || 0) + g; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
       out.unshift('🍃 ' + Math.round(min) + '분을 기다려 만난 물고기 · 골드 +' + g.toLocaleString() + ' · 강화권 +' + tk + (es ? ' · 💠 꿈의 정수 +' + es : ''));
@@ -3608,7 +3613,7 @@ function crownCheck(king, kings) { const c = {}; const add = n => { if (n) c[n] 
 const DAYK_G = 100000000;   // 2026-11-12: 1억
 /* 🖐️ 손맛 보너스 (2026-11-12): 직접 낚은 물고기(손맛 도감에 오른 것)마다 골드 · 가끔 강화권. 자동 낚시엔 없어요 */
 const HB_SOFT = [300, 800];
-const HB_G = [1e5, 2e5, 5e5, 1e6, 3e6], HB_MYTH = 1e7, HB_TK = [.01, .01, .03, .08, .2], HB_TK_DAY = 80;
+const HB_X = 5, HB_CAP = 5e6, HB_MYTH = 1e7, HB_TK = [.01, .01, .03, .08, .2], HB_TK_DAY = 80;   /* 2026-11-30 돈 구조 다시 (조돌맹 「몇십만 원이 한 번에 벌려서 이상해」): 예전엔 흔한 물고기도 10만 · 이제 그 물고기 값 ×5 (연못 흔함 40 · 달빛 호수 흔함 4,750 · 먼 낚시터 전설은 수백만) */
 /* ❦ 손맛 명예 칭호 (2026-11-12): 손맛 도감 종 수로만 · 돈으로 못 사요 (index.html HON_SD와 같아요) */
 const HON_SD = [[100, 't_sd100'], [200, 't_sd200'], [300, 't_sd300'], [450, 't_sd450'], [600, 't_sd600']];
 function honCheck(ws, me, s) { const n = sdN(s), own = (s.cos && s.cos.own) || [], ids = HON_SD.filter(h => n >= h[0] && !own.includes(h[1])).map(h => h[1]); if (!ids.length) return;
@@ -3617,7 +3622,7 @@ function honCheck(ws, me, s) { const n = sdN(s), own = (s.cos && s.cos.own) || [
 function handBonus(ws, me, s, oldSd, e) {
   const nsd = s.sdex || {}; let g = 0, n = 0, tk = 0;
   for (const k in nsd) { const dn = Math.min(50, Math.max(0, (nsd[k] | 0) - (oldSd[k] | 0))); if (!dn) continue; const id = +k; if (isGet(id)) continue;
-    const my = isMyth(id) || isUlt(id), r = Math.min(4, fishRar(id) | 0); g += dn * (my ? HB_MYTH : HB_G[r]); n += dn; for (let i = 0; i < dn; i++) if (Math.random() < (my ? 1 : HB_TK[r])) tk++; }
+    const my = isMyth(id) || isUlt(id), r = Math.min(4, fishRar(id) | 0); g += dn * (my ? Math.min(HB_MYTH, fishPrice(id)) : Math.min(HB_CAP, Math.round(fishPrice(id) * HB_X))); n += dn; for (let i = 0; i < dn; i++) if (Math.random() < (my ? 1 : HB_TK[r])) tk++; }
   if (!n) return; const d = kstDay(), h = s.hbd && s.hbd.d === d ? s.hbd : (s.hbd = { d, g: 0, n: 0, t: 0 });
   { const c = h.n | 0; g = Math.round(g * (c >= HB_SOFT[1] ? .2 : c >= HB_SOFT[0] ? .5 : 1)); }   /* 💰 2026-11-30 골드 부풀기 막기: 하루 300마리부터 절반 · 800마리부터 1/5 */
   tk = Math.max(0, Math.min(tk, HB_TK_DAY - (h.t | 0))); h.t = (h.t | 0) + tk; h.g = (h.g || 0) + g; h.n = (h.n | 0) + n;
@@ -3724,6 +3729,14 @@ db.ranks().then(rows => { for (const r of (rows || []).filter(r => !String(r.key
 
 /* 🔒 같은 이름으로 15분 안에 코드를 8번 틀리면 15분 잠가요 (접속을 새로 해도 같이 세요) */
 const LOGIN_LOCK = new Map();
+/* 🎟️ 초대 코드 (2026-11-30 · 조돌맹 「내가 아는 사람만」): 새 이름은 운영자가 만든 코드가 있어야 가입돼요 · 한 번만 · 14일
+   V.inv {코드: {at, by, f(누구 몫 메모), u(쓴 이름), ut}} · 이미 있는 이름은 그대로 들어와요 · 시험 서버는 INVITE_OFF=1 */
+const INVITE_OFF = process.env.INVITE_OFF === '1', INV_MS = 14 * 864e5, INV_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const invKey = c => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+function invOk(c) { if (INVITE_OFF) return true; if (!V || !V.inv) return false; const r = V.inv[invKey(c)]; return !!(r && !r.u && Date.now() - r.at < INV_MS); }
+function invMark(c, name) { if (INVITE_OFF || !V || !V.inv) return; const r = V.inv[invKey(c)]; if (!r) return; r.u = name; r.ut = Date.now(); vMark(); }
+function invNew(n, by, f) { V.inv = V.inv && typeof V.inv === 'object' ? V.inv : {}; const now = Date.now(); for (const k of Object.keys(V.inv)) if (!V.inv[k].u && now - V.inv[k].at > INV_MS) delete V.inv[k];
+  const out = []; for (let i = 0; i < n; i++) { let k; do { k = ''; for (let j = 0; j < 6; j++) k += INV_CH[require('crypto').randomInt(INV_CH.length)]; } while (V.inv[k]); V.inv[k] = { at: now, by, f: f || '' }; out.push(k); } vMark(); return out; }
 setInterval(() => { const n = Date.now(); for (const [k, L] of LOGIN_LOCK) if (L.until < n && n - L.t0 > 30 * 60e3) LOGIN_LOCK.delete(k); }, 10 * 60e3);
 /* 💤 Supabase 무료는 한동안 조용하면 멈춰요 → 6시간마다 가볍게 한 번 읽어요 */
 setInterval(() => { db.ping().catch(e => console.warn('Supabase 깨우기 실패', e.message)); }, 6 * 3600e3);

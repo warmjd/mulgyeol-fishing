@@ -87,13 +87,22 @@ async def online(b):
     await pg.wait_for_timeout(2000)
     if await pg.evaluate('S.enh.lv') < 1:
         bad('강화가 안 됐어요')
-    if st['g'] >= 500000:
+    if st['g'] >= 3000:
         await pg.evaluate("try{closeSheet()}catch(e){};openGate(2)")
         await pg.wait_for_timeout(800)
         await pg.evaluate("$('gOpen')&&$('gOpen').click()")
         await pg.wait_for_timeout(2500)
         if 2 not in await pg.evaluate('S.zones'):
             bad('시냇가 문이 안 열렸어요')
+    # 숨은 문: 처음엔 곤충 · 꿈의 문이 없어요 → 200마리 + 숲 깊은 곳에 가면 꿈의 문을 찾아요
+    if await pg.evaluate('bugOn()||huDisc()'):
+        bad('새 이웃인데 곤충이나 꿈의 문이 벌써 열려 있어요')
+    await pg.evaluate("(()=>{try{closeSheet()}catch(e){};S.stats.catches=Math.max(S.stats.catches,900);const[x,y]=hPort();P.x=x*TS+8;P.y=(y+1)*TS+12})()")
+    await pg.wait_for_timeout(3500)
+    if not await pg.evaluate('!!S.hdisc'):
+        bad('숲 속 꿈의 문을 못 찾았어요')
+    await pg.evaluate("forceTp(W.spawn.x,W.spawn.y,'')")
+    await pg.wait_for_timeout(800)
     # 메뉴 타일 모두
     keys = await pg.evaluate("(()=>{try{closeSheet()}catch(e){};S.stats.catches=Math.max(S.stats.catches,900);openMenu();return [...document.querySelectorAll('#sheetwrap [data-mn],#sheetwrap [data-soc]')].map(e=>e.hasAttribute('data-mn')?['data-mn',e.dataset.mn]:['data-soc',e.dataset.soc])})()")
     for k, v in keys:
