@@ -4107,6 +4107,7 @@ function recalc(){
   if(VIL&&VIL.tog&&VIL.tog.on)ST.luck*=1+(VIL.tog.p||.05);   // 함께 접속 보너스
   if(S.combo)ST.luck*=1+.02*Math.min(5,S.combo);   // 완벽한 손맛 연속
   if((S.rest|0)>0)ST.luck*=1.3;
+  try{const e=S.ed;if(e&&e.d===edKey()&&e.wk){ST.luck*=1.15;ST.wait*=.9}}catch(_){}   /* 🌿 정원지기와 함께 걸은 날: 행운 +15% · 입질 조금 빨리 (열매를 먹으면 판매 +20%와 맞바꾸는 선택) */
   if(typeof rodPerk==='function')rodPerk();   // 돌아온 친구의 휴식 행운 (직접 낚을 때마다 1씩 줄어요)
   ST.luck*=1+cheerLuck()+(amKing()?.1:0);ST.luck*=cuX('sd',2);ST.sell*=cuX('sd',2);   /* 🌊 따라잡기 (말 안 해요) */   // 👑 손맛 왕: 행운 +10%   // 마을의 응원: 손맛 도감이 마을 1등보다 많이 뒤처지면
   jobMods();try{fortMods()}catch(e){}jobBadge();
@@ -5836,8 +5837,8 @@ function xkFx(nm,x,y){if(!nm)return;const X=Math.round(x),Y=Math.round(y),PR=hon
     const jp=(wt%6)/6;if(jp<.22){const k=jp/.22;cx.save();cx.globalAlpha=Math.min(1,(1-k)*2.2);cx.font='bold 9px sans-serif';cx.textAlign='center';cx.lineWidth=2.5;cx.strokeStyle='#ffe27a';for(let i=0;i<3;i++){const tx=X+(i-1)*9*(.4+k*.6),ty=Y-26-k*12-(i===1?3:0);cx.strokeText('7',tx,ty);cx.fillStyle='#d8102a';cx.fillText('7',tx,ty)}cx.restore();
       if(jp<.012)for(let j=0;j<8;j++)parts.push({x:X+(Math.random()-.5)*14,y:Y-24,vx:(Math.random()-.5)*50,vy:-25-Math.random()*20,life:.9,t:0,c:j%3?'#ffd34d':'#ff4a5a',g:110,s:2})}}}
 /* 📰 업데이트 소식 (메뉴에서 언제든) · 새 항목이 생기면 UPD_VER를 올리면 메뉴에 빨간 점 */
-const UPD_VER='1130h',UPD_LOG=[
- ['11/30 🕯️ 나그네와 물결 그물','🕯️',[['🕯️ 나그네','마을 어귀 연못가에 등불을 든 나그네가 서 있어요 · 말을 걸면 이 마을의 이야기를 들려줘요 · 이야기가 흘러가면 나그네도 자리를 옮겨요'],['🕸️ 물결 그물','하늘이 갈라진 밤에 찢어진 그물을 열두 매듭으로 천천히 엮어요 · 한 해에 걸쳐 가는 이야기예요 · 그물이 다 엮이는 날 무슨 일이 생길까요'],['🌍 온 세상의 반지는 없어졌어요','반지 공방의 「온 세상의 반지」(24조각)는 이제 없어요 · 이야기의 끝은 물결 그물이 대신해요 · 결혼반지는 그대로 만들 수 있어요'],['💝 마을 사람 부탁 답례','파도 할멈 · 보리 같은 마을 사람 부탁의 답례 골드를 물고기 값 경제에 맞춰 줄였어요 (칭호는 그대로)']]],
+const UPD_VER='1130i',UPD_LOG=[
+ ['11/30 🕯️ 나그네와 물빛 등불','🕯️',[['🕯️ 나그네','마을 어귀에 등불을 든 나그네가 서 있어요 · 말을 걸면 이 마을의 이야기를 들려주고 <b>빈 등불</b>을 건네줘요 · 이야기가 흘러가면 나그네도 자리를 옮겨요'],['🏮 물빛 등불','하늘이 갈라진 밤에 흩어진 물빛을 손으로 낚아 등불에 모아요 · 열두 개의 빛 · 한 해에 걸쳐 가는 이야기예요 · 빛이 들어오면 내 곁에 작은 등불이 떠다녀요'],['🌿 정원지기와 걷는 날','열매를 그냥 두고 정원지기와 함께 걸은 날은 하루 종일 행운 +15% · 입질이 조금 빨라요 (열매를 먹으면 판매 +20% · 고르는 건 언제나 나)'],['🌍 온 세상의 반지는 없어졌어요','반지 공방의 「온 세상의 반지」(24조각)는 이제 없어요 · 이야기의 끝은 물빛 등불이 대신해요 · 결혼반지는 그대로 만들 수 있어요'],['💝 마을 사람 부탁 답례','파도 할멈 · 보리 같은 마을 사람 부탁의 답례 골드를 물고기 값 경제에 맞춰 줄였어요 (칭호는 그대로)']]],
  ['11/30 🌳 정원 연못','🌳',[['🌳 정원 연못이 잠잠해졌어요','물결 정원의 작은 연못에선 이제 낚시를 할 수 없어요 · 물고기들이 누군가를 기다리는 것 같대요 · 「모든 물가의 주인」 깃발 조건에서도 정원 연못은 빠졌어요']]],
  ['11/30 💰 상금 다시 맞춤','💰',[['💰 상금 · 보상 골드를 줄였어요','물고기 값 경제에 맞춰 바꿨어요 · 어제의 낚시왕 1억 → 1천만 · 주간 낚시 대회 10억 → 5천만 · 낚시터 깃발 500만 → 50만 · 황금 깃발 2억 → 1천만 · 성실 보상과 반려동물 레벨 선물의 골드도 줄었어요 (강화권 · 상자는 그대로)']]],
  ['11/30 🐶 아롱이 · 케로','🐶',[['🐶 새 친구 아롱이','하얀 털뭉치 아기 강아지 · 동그랗게 말린 꼬리가 귀여워요'],['🐱 새 친구 케로','하얀 턱과 양말의 치즈냥이'],['💞 「레벨」 → 「우정」','마을을 돌아다니는 동물 친구들의 레벨은 이제 <b>우정</b>이라고 불러요 · 짝꿍으로 고른 친구의 우정이 쌓이면 선물 · 행운 혜택이 있어요 · 🏠 분양센터의 <b>내 반려동물</b>은 따로 Lv로 자라고, 오르면 「🐾 내 반려동물 Lv」 알림이 떠요'],['🚪 낚시터는 차례로','이제 낚시터 문은 앞에서부터 차례로 열어요 · 앞 낚시터에서 손으로 낚은 종도 조금 필요해요 (시냇가 5 · 바닷가 8 · 먼바다 10 · 달빛 호수 12종) · 안개 섬은 달빛 호수까지 연 뒤에 · 새 땅의 섬 물고기 물가(전에는 잠겨 있던 곳)는 안개 섬을 다녀오면 열려요'],['⏳ 온 세상의 반지','조각을 하나 새기면 반지가 식을 때까지 2주를 기다려요 · 한 해에 걸쳐 천천히 완성하는 반지예요'],['특기 글 정리','동물 친구 창의 「특기 (다음 업데이트)」 글은 아직 없는 기능이라 뺐어요']]],
@@ -8551,7 +8552,7 @@ function render(dt){
   vgDrawables(drawables);
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){drawables.push({y:p.y*TS+15,fn:()=>peakDraw(p)});return}if(p.kind==='scope'||p.kind==='fountain'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
-  drawables.push({y:P.y,fn:drawPlayer});try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
+  drawables.push({y:P.y,fn:drawPlayer});drawables.push({y:P.y+.1,fn:lampDraw});try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
   updatePets(dt);updateSparks(dt);
   drawables.push({y:-1e9,fn:hsDraw});drawables.push({y:1e7-2,fn:chgDraw});
@@ -10180,7 +10181,7 @@ function openAdmin(){
      h+='<div class="sec">💾 백업</div><div class="warps"><button data-adm="bk">💾 모든 저장 내려받기 (JSON)</button></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">일주일에 한 번 내려받아 안전한 곳에 보관해요 · 코드(비밀번호)는 빠져 있어요</div>';
      h+='<div class="sec">🎉 정식 오픈</div><div class="warps"><button data-adm="season">🎉 정식 오픈 (모두 처음부터)</button></div>';
      h+='<div class="sec">👤 실명 고치기</div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admRnN" placeholder="별명" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><input id="admRnV" placeholder="실명" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="rnfix">바꾸기</button></div>';
-     h+='<div class="sec">🕸️ 물결 그물 (이야기) <span class="cnt">지금 매듭 '+knN()+' / '+KN.length+' · 나만 바뀌어요</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><button data-adm="kn+">매듭 +1</button><button data-adm="kn-">매듭 -1</button><button data-adm="kn0">처음으로</button><button data-adm="knend">엔딩 보기</button></div>';
+     h+='<div class="sec">🏮 물빛 등불 (이야기) <span class="cnt">지금 빛 '+knN()+' / '+KN.length+' · 나만 바뀌어요</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><button data-adm="kn+">빛 +1</button><button data-adm="kn-">빛 -1</button><button data-adm="kn0">처음으로</button><button data-adm="knend">엔딩 보기</button></div>';
      h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">새 이웃은 이 코드가 있어야 가입돼요 · 한 번만 · 14일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
      h+='<div class="sec">🏷️ 테스트 개척 주민 지명</div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admTstN" placeholder="별명 (비우고 누르면 명단)" style="flex:1;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="tston">주기</button><button data-adm="tstoff">빼기</button></div>';
      h+='<div class="sec">🚪 봉인된 문 (+31~+40) <span class="cnt">'+(E30?'열림 · '+E30.n:'닫힘')+'</span></div><div class="warps"><button data-adm="e30" data-v="open">🚪 문 열기</button><button data-adm="e30" data-v="reset">🔒 다시 닫기</button></div>'}}
@@ -10254,7 +10255,7 @@ function admClick(t){
   if(a==='e30'){Net.send({t:'adm',op:'e30',v});return true}
   if(a==='season'){askConfirm('🎉 정말 정식 오픈할까요?','모두의 진행이 처음부터 시작돼요 (치장 포함) · 테스트 참여자는 칭호 「테스트 개척 주민」 · 되돌릴 수 없어요 · Supabase 백업을 먼저 받아 두세요','오픈',()=>askConfirm('🎉 마지막 확인','지금 바로 모두 다시 접속돼요','정말 오픈',()=>Net.send({t:'adm',op:'season_go'})));return true}
   if(a==='bk'){Net.send({t:'adm',op:'bk_tok'});toast('💾 백업 파일을 만들고 있어요…');return true}
-  if(a==='kn+'||a==='kn-'||a==='kn0'){const k=knS();k.n=a==='kn0'?0:Math.max(0,Math.min(KN.length-1,(k.n|0)+(a==='kn+'?1:-1)));k.t=0;nagnePlace.k='';saveState(true);toast('🕸️ 매듭 '+k.n+' / '+KN.length);return true}
+  if(a==='kn+'||a==='kn-'||a==='kn0'){const k=knS();k.n=a==='kn0'?0:Math.max(0,Math.min(KN.length-1,(k.n|0)+(a==='kn+'?1:-1)));k.t=0;nagnePlace.k='';saveState(true);toast('🏮 빛 '+k.n+' / '+KN.length);return true}
   if(a==='knend'){knS().n=KN.length-1;storyEnd();return true}
   if(a==='inv1'||a==='inv5'||a==='invl'){Net.send({t:'adm',op:'inv',n:a==='inv1'?1:a==='inv5'?5:0,f:(($('admInvF')||{}).value||'').trim()});return true}
   if(a==='tston'||a==='tstoff'){Net.send({t:'adm',op:'tst',n:($('admTstN').value||'').trim(),on:a==='tston'?1:0});return true}
@@ -11339,7 +11340,7 @@ function edPage(kind){const e=edS(),nm=edNm(),n=e.n,d=e.d;
   if(t==='dawn')return'이른 아침에 와 주었구나. 이슬 맺힌 길을 함께 걸어서 좋았단다.';
   if(t==='dusk')return'노을 아래를 함께 걸었지. 하늘이 우리 둘을 위해 물든 것 같았단다.';
   return['오늘은 '+edSlotWord()+'에 함께 걸었구나. 같이 걸어 줘서 고맙다.','아무 말 없이 걸어도 좋은 날이었단다.','네가 꽃 앞에서 멈춰 섰을 때, 나도 같이 멈춰 섰단다. 그 꽃, 내가 심은 거란다.'][n%3]}
-function edMark(){const e=edS();if(e.wk)return;e.wk=1;e.n++;e.hist[e.d]='w';e.pg[e.d]=edPage('w');saveState(true);
+function edMark(){const e=edS();if(e.wk)return;e.wk=1;e.n++;try{recalc()}catch(_){}setTimeout(()=>showBanner('🌿 정원지기와 걸은 날 · 오늘은 물고기들이 더 가까이 와요 (행운 +15% · 입질이 조금 빨라요)',4200),1500);e.hist[e.d]='w';e.pg[e.d]=edPage('w');saveState(true);
   if(e.n===3)edSay(edVoc(edNm())+'.',4)}
 function edWalkStart(){const e=edS();if(edAte()||KP.mode==='walk')return;KP.mode='walk';KP.next=12+Math.random()*10;KP.greet=1;Snd.chime(79,.3);
   edSay(e.n>=2?edVoc(edNm())+', 왔구나. 같이 걷자꾸나.':'(반갑게 웃으며 등불을 들어요)',5);edPill()}
@@ -11802,7 +11803,7 @@ const GB_TABS=[['start','⭐ 처음'],['fish','🎣 낚시'],['cur','💰 재화
 function gbHtml(k){const C=(t)=>'<div class="gbc">'+t+'</div>',H=t=>'<div class="sec">'+t+'</div>',G=a=>'<div class="gbg">'+a.map(x=>'<div class="gbi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>',
   T=(hd,rows)=>'<table class="gbt"><tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
   const ch=ONLINE&&CHAMP?esc(CHAMP.name):'○○',hu=HUTOPN?esc(HUTOPN):'○○';
-  if(k==='start')return C('🕯️ <b>나그네</b><br>마을 어귀 연못가의 등불 든 나그네에게 말을 걸어 보세요 · 이 마을의 이야기와 찢어진 <b>물결 그물</b>을 엮는 길을 들려줘요 · 한 해에 걸쳐 천천히 흘러가는 이야기예요')+C('🧭 <b>첫 걸음</b><br>처음 오면 아래 안내 칸이 할 일을 한 줄씩 알려 줘요 (첫 물고기 → 5마리 → 팔기 → 낚싯대 +1 → 시냇가 문 → 도감 15종) · 「길 안내」를 누르면 화살표가 데려다줘요')+C('🖐️ <b>손맛 보너스</b><br>직접 낚으면 잡을 때마다 <b>그 물고기 값의 5배</b> 골드가 바로 들어와요 (먼 낚시터 · 귀한 물고기일수록 커요) · 하루 300마리부터는 절반, 800마리부터는 1/5')+C('🚪 <b>낚시터 문</b><br>'+ZONES.slice(1,5).map(z=>z.name+' '+fmt(z.gate)).join(' · ')+' 골드 · <b>앞 낚시터부터 차례로</b> 열고, 앞 낚시터에서 손으로 낚은 종이 '+ZONES.slice(1,5).map(z=>GATE_SD[z.id]+'종').join(' · ')+' 있어야 해요 · 달빛 호수까지 연 낚시꾼만 물결호로 안개 섬에 가고, 안개 섬을 다녀오면 새 땅의 섬 물고기 물가도 열려요')+C('🗺️ <b>성장 흐름</b><br>🎣 손으로 낚기 → 📖 손맛 도감 → ⚒️ 낚싯대 강화 → 🌀 꿈의 문 (숲 어딘가) → ☁️ 천상계 → 🕳️ 꿈의 심연 · 문들은 마을 밖에서 직접 찾아야 해요')+C('👤 <b>실명 · 이웃 마을</b><br>이름표는 별명 · 사람을 누르면 실명과 이웃 마을이 보여요 · 실명은 한 번만 정할 수 있어요 (바꾸려면 운영자에게) · 이웃 마을은 1시간에 한 번 바꿀 수 있어요')+C('🏦 <b>마을 금고 · 건물 · 대항</b><br>손님 · 방명록 · 기증으로 금고가 쌓이고, 금고로 꽃 아치(Lv2) · 카페(Lv3) · 무대(Lv4) · 기념비(Lv5) · 무대가 있으면 촌장이 하루 한 번 1시간 잔치 · 주간 마을 대항 1등은 금빛 리본<br>🎆 매일 저녁 8~9시 새 땅 한 지역 축제 (낚시 행운 ↑)')+C('🏘️ <b>우리 마을 땅</b><br>내 정보에서 이웃 마을 이름을 정하고 → 새 땅 큰길 남쪽 빈 땅 입구 팻말에서 「우리 마을 땅으로 정하기」 · 마을 사람은 「🛠️ 꾸미기」로 바라보는 칸에 집 · 꽃 · 나무 · 길을 놓아요 · 다른 마을에 놀러 가면 방문 기록 · 방명록')+C('🏡 <b>새벽 들판 마을</b><br>새 땅 가운데 광장에 상점 · 강화소 · 치장 상점 · 교환소 · 도감관이 있어요 · 🔭 물결 산 전망대에서 온 마을 지도')+C('🚏 <b>꽃마차 정류장</b><br>마을 광장 · 꽃밭 언덕 · 축제 광장 · 노을 바닷가 · 섬 나루터 · 별빛 광장 · 물결 정원 앞에서 동쪽 새 땅(🌲 물안개 숲 · ⛰️ 물결 산 · 🏡 새벽 들판 · ❄️ 눈꽃 고원 · 🍭 사탕 마을)으로 바로 가요 · 공짜<br>새 땅의 물은 예전 낚시터와 같은 물고기 · 그 낚시터를 연 사람만 낚을 수 있어요')+
+  if(k==='start')return C('🕯️ <b>나그네</b><br>마을 어귀 연못가의 등불 든 나그네에게 말을 걸어 보세요 · 이 마을의 이야기를 들려주고 <b>빈 등불</b>을 건네줘요 · 손으로 낚아 흩어진 물빛을 열두 개 모으는, 한 해에 걸친 이야기예요')+C('🌿 <b>정원지기</b><br>매일 아침 발밑에 금빛 열매가 굴러와요 · 먹으면 하루 동안 판매 +20% · 그냥 두면 정원 문이 열리고 정원지기와 함께 걸을 수 있어요 · 함께 걸은 날은 하루 종일 행운 +15% · 입질이 조금 빨라요 · 어느 쪽이든 내가 골라요')+C('🧭 <b>첫 걸음</b><br>처음 오면 아래 안내 칸이 할 일을 한 줄씩 알려 줘요 (첫 물고기 → 5마리 → 팔기 → 낚싯대 +1 → 시냇가 문 → 도감 15종) · 「길 안내」를 누르면 화살표가 데려다줘요')+C('🖐️ <b>손맛 보너스</b><br>직접 낚으면 잡을 때마다 <b>그 물고기 값의 5배</b> 골드가 바로 들어와요 (먼 낚시터 · 귀한 물고기일수록 커요) · 하루 300마리부터는 절반, 800마리부터는 1/5')+C('🚪 <b>낚시터 문</b><br>'+ZONES.slice(1,5).map(z=>z.name+' '+fmt(z.gate)).join(' · ')+' 골드 · <b>앞 낚시터부터 차례로</b> 열고, 앞 낚시터에서 손으로 낚은 종이 '+ZONES.slice(1,5).map(z=>GATE_SD[z.id]+'종').join(' · ')+' 있어야 해요 · 달빛 호수까지 연 낚시꾼만 물결호로 안개 섬에 가고, 안개 섬을 다녀오면 새 땅의 섬 물고기 물가도 열려요')+C('🗺️ <b>성장 흐름</b><br>🎣 손으로 낚기 → 📖 손맛 도감 → ⚒️ 낚싯대 강화 → 🌀 꿈의 문 (숲 어딘가) → ☁️ 천상계 → 🕳️ 꿈의 심연 · 문들은 마을 밖에서 직접 찾아야 해요')+C('👤 <b>실명 · 이웃 마을</b><br>이름표는 별명 · 사람을 누르면 실명과 이웃 마을이 보여요 · 실명은 한 번만 정할 수 있어요 (바꾸려면 운영자에게) · 이웃 마을은 1시간에 한 번 바꿀 수 있어요')+C('🏦 <b>마을 금고 · 건물 · 대항</b><br>손님 · 방명록 · 기증으로 금고가 쌓이고, 금고로 꽃 아치(Lv2) · 카페(Lv3) · 무대(Lv4) · 기념비(Lv5) · 무대가 있으면 촌장이 하루 한 번 1시간 잔치 · 주간 마을 대항 1등은 금빛 리본<br>🎆 매일 저녁 8~9시 새 땅 한 지역 축제 (낚시 행운 ↑)')+C('🏘️ <b>우리 마을 땅</b><br>내 정보에서 이웃 마을 이름을 정하고 → 새 땅 큰길 남쪽 빈 땅 입구 팻말에서 「우리 마을 땅으로 정하기」 · 마을 사람은 「🛠️ 꾸미기」로 바라보는 칸에 집 · 꽃 · 나무 · 길을 놓아요 · 다른 마을에 놀러 가면 방문 기록 · 방명록')+C('🏡 <b>새벽 들판 마을</b><br>새 땅 가운데 광장에 상점 · 강화소 · 치장 상점 · 교환소 · 도감관이 있어요 · 🔭 물결 산 전망대에서 온 마을 지도')+C('🚏 <b>꽃마차 정류장</b><br>마을 광장 · 꽃밭 언덕 · 축제 광장 · 노을 바닷가 · 섬 나루터 · 별빛 광장 · 물결 정원 앞에서 동쪽 새 땅(🌲 물안개 숲 · ⛰️ 물결 산 · 🏡 새벽 들판 · ❄️ 눈꽃 고원 · 🍭 사탕 마을)으로 바로 가요 · 공짜<br>새 땅의 물은 예전 낚시터와 같은 물고기 · 그 낚시터를 연 사람만 낚을 수 있어요')+
     H('꼭 알아 둘 세 가지')+C('✋ <b>손으로 낚는 게 자동 낚시보다 훨씬 유리해요.</b> 손맛 보상 · 강화권 · 깃발 점수는 직접 낚을 때 크게 들어와요.')+C('👑 <b>손맛 도감 1등 = 손맛 왕(마을 주인).</b> 직접 낚은 물고기 종류 수가 이 게임의 진짜 순위예요.')+C('📅 <b>매일 조금씩이 제일 세요.</b> 출석 강화권 · 오늘의 마을 일 · 반려동물 기분 · 깃발처럼 꾸준히 들르는 사람이 앞서가요.')+
     H('어디서 볼까요')+G([['📋 오늘','메뉴 · 오른쪽 위 재화'],['💰 재화','오른쪽 위 지갑을 눌러요'],['📰 업데이트','메뉴 → 추억'],['🧭 길 안내','메뉴 → 모험']]);
   if(k==='fish')return H('✋ 손으로 vs 🤖 자동 (+8부터)')+T(['','✋ 손으로','🤖 자동'],[['손맛 도감','✅','❌'],['강화권','손맛 보상 · 낚시 점수','켜 두기 하루 15장'],['깃발 · 대회','✅','❌'],['물고기','모든 희귀도','주로 흔한 것']])+
@@ -13993,57 +13994,62 @@ function realmChapter(a){const sg=a.sg|0,d=CEL.celd||{},cnt=(i0,n)=>{let c=0;for
   if(sg===3){const ok=!!d[47];return p('🕯️ 나그네: 이제 구름 나루 아래로 길이 열렸어요. 밤보다 깊은 <b>별바다</b>예요.')+p('거기 별빛 웅덩이 어딘가에 <b>마지막 조각</b>이 잠겨 있대요. 아주 오래 기다려야 할지도 몰라요.')+m('🌌 별빛 웅덩이에서 「별바다의 마지막 조각」 · '+(ok?'만났어요!':'아직'))+(ok?b(9,'🕊️ 조각을 건넬게요'):'')}
   return p('🕯️ 나그네: …고마워요. 이제 이 조각은 당신 거예요.')+p('빛도 그림자도, 결국 같은 곳으로 이어져 있대요. 그물을 엮을 때 잊지 말아요.')}
 
-/* ===================== 🕸️ 물결 그물 · 나그네 이야기 (2026-11-30 · STORY.md 「물결이 돌아오는 길」) =====================
-   하늘이 갈라진 밤에 찢어진 그물 · 열두 매듭 (S.knot {n, t}) · 처음 세 매듭은 7일 간격, 그 뒤는 35일 간격 (≈ 11개월)
-   나그네(NPCS 'nagne')가 막마다 자리를 옮기며 이야기해요 · 마지막 매듭은 정원지기와 함께 걸은 날 저절로 (edWalkEnd → storyEnd) */
-const KN_ACT=['초대장','안개 너머','갈라진 하늘','돌아오는 물결'];
+/* ===================== 🏮 물빛 등불 · 나그네 이야기 (2026-11-30 · STORY.md 「물빛이 돌아오는 길」 · 성경을 떠올리게 하는 장치는 쓰지 않아요) =====================
+   정원의 샘이 마을 모든 물에 빛을 주던 곳 · 하늘이 갈라진 밤에 샘이 흐려지고 물빛이 흩어졌어요 · 물고기들이 그 빛을 조금씩 품고 있어요
+   처음 온 날 나그네가 빈 등불을 건네줘요 · 손으로 낚아 빛을 모아 열두 칸을 채우면(S.knot {n, t}) 정원의 샘으로 가져가요
+   처음 세 빛은 7일 간격, 그 뒤는 35일 (≈ 11개월) · 마지막 빛은 정원지기와 함께 걸은 날 샘에 등불을 비추면 (edWalkEnd → storyEnd) */
+const KN_ACT=['빈 등불','안개 너머','갈라진 하늘','샘으로'];
 const KN=[
- ['첫 손맛','손으로 낚은 물고기 10종',()=>sdTotal()>=10,'초대장을 들고 왔구나. 누가 보냈는지는… 때가 되면 알게 될 거야.<br>저기 찢어진 그물이 보이니? 하늘이 갈라진 밤에 찢어졌단다. 그날 흩어진 빛은 물속으로 가라앉았고, 물고기들이 그 빛을 조금씩 품고 있어.<br><b>손으로 직접 건져 올리면, 빛이 네 손에 남지.</b> 연못에서 열 가지만 만나 보렴.'],
- ['흐르는 물','「노을 바닷가」 문 열기',()=>hasZone(3),'물은 늘 아래로, 더 넓은 곳으로 흘러가지. 시냇가를 지나 바닷가까지 가 보렴.<br>노을이 물에 비치는 곳에서 다음 매듭을 짓자.'],
- ['달빛','「달빛 호수」 문 열기',()=>hasZone(5),'밤에도 길은 있어. 달은 스스로 빛나지 않지만, 받은 빛을 비춰 주지.<br>달빛 호수에 닿거든 다시 오렴.'],
- ['건너감','물결호를 타고 안개 섬에 가 보기',()=>hasZone(6),'안개 너머가 무섭니? 배는 혼자 띄우는 게 아니란다.<br>마을 사람들이 함께 지은 물결호를 타 보렴. 나는 나루터에서 기다릴게.'],
- ['마음의 그림자','숲 속 🌀 꿈의 문을 찾고 용사 Lv10',()=>huDisc()&&huS().lv>=10,'숲 깊은 곳 어딘가에 꿈의 문이 있대. 그 너머엔 누구나 하나씩 가진 그림자가 있어.<br>이기라는 게 아니야. 피하지 않고 마주 보는 거지.'],
- ['새 땅','손으로 낚은 물고기 200종',()=>sdTotal()>=200,'길이 넓어졌구나. 동쪽 땅의 물가들도 이제 너를 기다려.<br>이백 가지의 빛이면, 그물이 제법 단단해질 거야.'],
+ ['첫 빛','손으로 낚은 물고기 10종',()=>sdTotal()>=10,'어서 와. 초대장을 받고 왔구나.<br>이 마을의 물은 원래 밤에도 은은하게 빛났단다. 정원의 샘이 모든 물에 빛을 나눠 주었거든. 그런데 하늘이 갈라진 밤, 샘이 흐려지고 물빛이 흩어져 버렸어. 흩어진 빛은 물고기들이 조금씩 품고 있지.<br>자, 이 <b>빈 등불</b>을 받으렴. <b>손으로 직접 낚아 올리면</b> 물고기가 품은 빛이 등불에 옮겨 와. 우선 연못에서 열 가지만 만나 보렴.'],
+ ['흐르는 빛','「노을 바닷가」 문 열기',()=>hasZone(3),'등불에 첫 빛이 들어왔구나! 물은 늘 더 넓은 곳으로 흘러가지.<br>시냇가를 지나 바닷가까지 가 보렴. 노을이 물에 비치는 곳에서 두 번째 빛이 기다려.'],
+ ['달빛','「달빛 호수」 문 열기',()=>hasZone(5),'밤에도 길은 있어. 달빛 호수의 물고기들은 달빛을 품고 산단다.<br>호수에 닿거든 다시 오렴.'],
+ ['건너감','물결호를 타고 안개 섬에 가 보기',()=>hasZone(6),'안개 너머에도 빛이 흩어져 있어. 배는 혼자 띄우는 게 아니란다.<br>마을 사람들이 함께 지은 물결호를 타 보렴. 나는 나루터에서 기다릴게.'],
+ ['마음의 그림자','숲 속 🌀 꿈의 문을 찾고 용사 Lv10',()=>huDisc()&&huS().lv>=10,'숲 깊은 곳 어딘가에 꿈의 문이 있대. 빛이 흩어진 자리엔 그림자도 생기는 법이지.<br>무서워도 괜찮아. 등불을 들고 가면 길이 보일 거야.'],
+ ['새 땅','손으로 낚은 물고기 200종',()=>sdTotal()>=200,'동쪽 땅의 물가들도 이제 너를 기다려.<br>이백 가지 물고기를 만나면 등불이 제법 환해질 거야.'],
  ['구름 문','물결 산 꼭대기의 ☁️ 구름 문 찾기',()=>sgDisc(),'하늘이 갈라진 자리는 산 위에 있어. 가장 높은 곳에서 구름이 내려오지 않는대.<br>나는 별빛 광장으로 먼저 가 있을게.'],
- ['구름 위','천상계에 들어가 보기',()=>!!S.gin,'갈라진 하늘 너머에도 물이 흐른단다. 그 물에 손을 담가 보렴.'],
- ['두 갈래 길','빛과 그림자 가운데 길 고르기',()=>!!(CEL.info&&CEL.info.al&&CEL.info.al.pick),'빛의 길, 그림자의 길. 어느 쪽이 정답이냐고?<br>…둘 다 결국 같은 정원으로 이어진단다. 중요한 건 <b>네가 고른다</b>는 거야. 누구도 대신 골라 주지 않아.'],
- ['별바다','하늘 도감 30가지',()=>Object.keys(S.skyd||{}).length>=30,'밤하늘도 바다란다. 별을 낚아 본 적 있니?<br>하늘의 빛 서른 가지를 모으면 그물에 별빛이 스밀 거야. 나는 정원 문 앞으로 갈게.'],
- ['깊은 물','손으로 낚은 물고기 400종',()=>sdTotal()>=400,'거의 다 왔어. 깊은 물일수록 천천히 올라와.<br>서두르지 마. 그물은 늘 천천히 엮는 거란다.'],
- ['마지막 매듭','열매를 그냥 두고, 정원지기와 함께 걷기',()=>{const e=S.ed;return!!(e&&e.d===edKey()&&e.wk)},'마지막 매듭은… 나도 묶어 줄 수가 없단다.<br>정원에 계신 분이 묶어 주실 거야. 그분은 억지로 데려가지 않으셔. 늘 문 앞에서 등불을 켜고 기다리시지.<br>열매를 그냥 두고, 그분과 함께 걸어 보렴. <b>가고 안 가고는 늘 네 마음이란다.</b>']];
+ ['구름 위','천상계에 들어가 보기',()=>!!S.gin,'갈라진 하늘 너머에도 물이 흐른단다. 그 물에도 빛이 숨어 있어.'],
+ ['두 갈래 길','빛과 그림자 가운데 길 고르기',()=>!!(CEL.info&&CEL.info.al&&CEL.info.al.pick),'빛의 길, 그림자의 길. 어느 쪽이 정답이냐고?<br>…둘 다 결국 같은 곳으로 이어진단다. 중요한 건 <b>네가 고른다</b>는 거야.'],
+ ['별바다','하늘 도감 30가지',()=>Object.keys(S.skyd||{}).length>=30,'밤하늘에도 빛이 흩어졌어. 하늘낚시로 서른 가지를 만나 보렴.<br>나는 정원 문 앞으로 갈게.'],
+ ['깊은 물','손으로 낚은 물고기 400종',()=>sdTotal()>=400,'거의 다 왔어. 깊은 물일수록 빛도 천천히 올라와.<br>서두르지 않아도 돼.'],
+ ['샘으로','열매를 그냥 둔 날, 정원지기와 함께 걷기',()=>{const e=S.ed;return!!(e&&e.d===edKey()&&e.wk)},'등불이 거의 다 찼구나. 마지막 빛은 물고기에게서 오지 않아.<br>정원의 샘은 정원지기와 함께 가야만 닿을 수 있는 곳이란다. 그분은 너를 억지로 부르지 않아. 열매를 먹는 날도, 안 먹는 날도 늘 네가 고르지.<br>열매를 그냥 둔 날, 정원지기와 함께 걸어 보렴.']];
 const knS=()=>{if(!S.knot||typeof S.knot!=='object')S.knot={n:0,t:0};return S.knot};
 const knN=()=>Math.min(KN.length,knS().n|0),knCd=n=>n<1?0:n<3?7*864e5:35*864e5;
 const knLeft=()=>{const k=knS(),n=knN();if(!n||isAdmin())return 0;return Math.max(0,(k.t|0)+knCd(n)-Date.now())};
 const knReady=i=>knN()===i&&!knLeft()&&KN[i]&&KN[i][2]();
-/* 나그네 자리: 1막 연못가 · 2막 나루터 · 3막 별빛 광장 · 4막 정원 문 앞 · 다 엮으면 떠나요 */
+/* 나그네 자리: 1막 마을 어귀 · 2막 섬 나루터 · 3막 별빛 광장 · 4막 정원 문 앞 · 다 채우면 길을 떠나요 */
 function nagnePlace(){const n=NPCS.find(x=>x.id==='nagne');if(!n||!W||!W.SOL)return;const a=Math.floor(knN()/3);
   if(knN()>=KN.length&&S.wend){n.x=-50;n.y=-50;return}
   const t=a<=0?[14,26]:a===1?[19,56]:a===2?[79,10]:[EDEN.x0-3,EDEN.cy];const k=t.join(',');if(nagnePlace.k===k)return;nagnePlace.k=k;
   const q=a===2?t:spotNear(t[0],t[1]);n.x=q[0];n.y=q[1];PLAZA.nagne=[n.x,n.y];n.spr=null}
 setInterval(()=>{try{nagnePlace()}catch(e){}},2500);
 setTimeout(()=>{try{nagnePlace();if(P&&!knS().hi&&ONLINE&&Net.me){knS().hi=1;saveState();setTimeout(()=>showSay(ME,'초대장에 적힌 곳이 여기구나… 저 등불 든 사람은 누굴까?'),2600)}}catch(e){}},4000);
+/* 🏮 내 등불: 빛이 하나라도 들어오면 내 곁에 작은 등불이 떠다녀요 · 빛이 많을수록 환해요 */
+function lampDraw(){const n=knN();if(!n||!P||HUNT.on||P.swing)return;const k=n/KN.length,fl=.8+.2*Math.sin(wt*4),x=Math.round(P.x+(P.dir==='left'?7:-7)),y=Math.round(P.y-17+Math.sin(wt*2)*1.5);
+  cx.fillStyle='rgba(255,220,130,'+(.08+.22*k)*fl+')';cx.beginPath();cx.arc(x,y,4+6*k,0,6.28);cx.fill();
+  cx.fillStyle='#5a4636';cx.fillRect(x-1,y-4,3,1);cx.fillRect(x-1,y+3,3,1);cx.fillStyle='rgba(255,230,150,'+(.35+.65*k)*fl+')';cx.fillRect(x-1,y-3,3,6);cx.fillStyle='#fffbe6';cx.fillRect(x,y-1,1,2)}
 function storyTalk(){const n=knN(),k=KN[Math.min(n,KN.length-1)],act=Math.min(3,Math.floor(Math.min(n,KN.length-1)/3)),done=n>=KN.length;
-  const dots='<div style="display:flex;gap:5px;justify-content:center;margin:2px 0 10px">'+KN.map((q,i)=>'<span title="'+esc(q[0])+'" style="width:15px;height:15px;border-radius:50%;'+(i<n?'background:#e8b84a;box-shadow:0 0 0 2px #fff3c8':'background:#ece6f4')+'"></span>').join('')+'</div>';
-  let h='<div style="text-align:center;font-size:12px;color:#8a7aa8">'+(done?'🕸️ 그물이 다 엮였어요':'🕸️ '+(act+1)+'막 「'+KN_ACT[act]+'」 · 매듭 '+n+' / '+KN.length)+'</div>'+dots;
-  if(done){h+='<p style="line-height:1.9;font-size:14px">🕯️ 나그네: (등불이 따뜻하게 흔들려요)<br>…이제 알겠지? 처음부터 끝까지, 너는 혼자 걷지 않았단다.</p>';openSheet('🕯️ 나그네',h);return}
+  const dots='<div style="display:flex;gap:5px;justify-content:center;margin:2px 0 10px">'+KN.map((q,i)=>'<span title="'+esc(q[0])+'" style="width:15px;height:15px;border-radius:50%;'+(i<n?'background:#ffd46a;box-shadow:0 0 6px #ffd46a':'background:#ece6f4')+'"></span>').join('')+'</div>';
+  let h='<div style="text-align:center;font-size:12px;color:#8a7aa8">'+(done?'🏮 등불이 다 찼어요':'🏮 '+(act+1)+'막 「'+KN_ACT[act]+'」 · 빛 '+n+' / '+KN.length)+'</div>'+dots;
+  if(done){h+='<p style="line-height:1.9;font-size:14px">🕯️ 나그네: 샘이 다시 흐르는구나. 이제 이 마을의 물은 밤에도 빛날 거야.<br>나는 또 다른 곳으로 길을 떠나야겠다. 정원지기께 안부 전해 주렴.</p>';openSheet('🕯️ 나그네',h);return}
   const ok=k[2](),left=knLeft();
   h+='<p style="line-height:1.9;font-size:14px;margin:0 0 10px">🕯️ 나그네: '+k[3]+'</p>';
-  h+='<div class="wishc" style="font-size:13px;line-height:1.7">🪢 <b>'+(n+1)+'번째 매듭 「'+esc(k[0])+'」</b><br>'+(ok?'✅':'⬜')+' '+esc(k[1])+'</div>';
-  if(n===KN.length-1)h+='<p class="muted" style="font-size:12px;text-align:center">이 매듭은 정원에서 묶여요</p>';
-  else if(ok&&left)h+='<p class="muted" style="font-size:12.5px;text-align:center;line-height:1.6">나그네: 그물이 아직 젖어 있구나. 조금 쉬었다 하자.<br>⏳ '+Math.ceil(left/864e5)+'일 뒤에 매듭을 지을 수 있어요</p>';
-  else h+='<button class="btn '+(ok?'pink':'ghost')+'" style="width:100%" data-knot="1"'+(ok?'':' disabled')+'>'+(ok?'🪢 매듭 짓기':'아직이에요')+'</button>';
+  h+='<div class="wishc" style="font-size:13px;line-height:1.7">🏮 <b>'+(n+1)+'번째 빛 「'+esc(k[0])+'」</b><br>'+(ok?'✅':'⬜')+' '+esc(k[1])+'</div>';
+  if(n===KN.length-1)h+='<p class="muted" style="font-size:12px;text-align:center">이 빛은 정원의 샘에서 채워져요</p>';
+  else if(ok&&left)h+='<p class="muted" style="font-size:12.5px;text-align:center;line-height:1.6">나그네: 등불이 아직 새 빛에 익숙해지는 중이구나. 조금 기다리자.<br>⏳ '+Math.ceil(left/864e5)+'일 뒤에 다음 빛을 담을 수 있어요</p>';
+  else h+='<button class="btn '+(ok?'pink':'ghost')+'" style="width:100%" data-knot="1"'+(ok?'':' disabled')+'>'+(ok?'🏮 등불에 빛 담기':'아직이에요')+'</button>';
   if(n>=6)h+='<button class="btn sm" style="width:100%;margin-top:8px" data-knot="cel">☁️ 구름 위 이야기 듣기</button>';
   openSheet('🕯️ 나그네',h)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-knot]');if(!t)return;
   if(t.dataset.knot==='cel'){closeSheet();nagneTalk();if(ONLINE&&Net.me)Net.send({t:'cel_get'});return}
   const n=knN();if(n>=KN.length-1||!knReady(n))return;const k=knS();k.n=n+1;k.t=Date.now();saveState(true);Snd.sfx('page');
-  if(P)sparkFx(P.x,P.y-14,26,['#ffe9a8','#ffffff','#d8c8ff']);showBanner('🪢 '+(n+1)+'번째 매듭 「'+KN[n][0]+'」을 지었어요',3800);
+  if(P)sparkFx(P.x,P.y-14,26,['#ffe9a8','#ffffff','#ffd46a']);showBanner('🏮 등불에 '+(n+1)+'번째 빛 「'+KN[n][0]+'」이 들어왔어요',3800);
   if((n+1)%3===0&&n+1<KN.length)setTimeout(()=>showBanner('🕯️ '+(Math.floor((n+1)/3)+1)+'막 「'+KN_ACT[Math.floor((n+1)/3)]+'」 · 나그네가 자리를 옮겼어요',4200),4200);
   storyTalk()});
-/* 🌅 엔딩: 새벽 바닷가 · 숯불 위 물고기와 빵 · 나그네의 등불 · 처음 받은 초대장 · 찢어지지 않은 그물 */
+/* 🌅 엔딩: 정원지기와 함께 샘에 등불을 비추면 샘이 다시 흘러요 · 정원 연못에 물결 · 마을 소식 */
 function storyEnd(){if(knN()!==KN.length-1)return;const k=knS();k.n=KN.length;k.t=Date.now();S.wend=S.wend||Date.now();saveState(true);
   if(ONLINE&&Net.me)Net.send({t:'story_end'});try{AURORA=Date.now()+15*60e3}catch(e){}Snd.sfx('meteor');
   const p=t=>'<p style="line-height:2;font-size:14.5px;margin:0 0 12px">'+t+'</p>';
-  openSheet('🌅 새벽 바닷가',p('정원지기와 함께 걷다 보니, 어느새 새벽 바닷가예요.<br>모래 위에 숯불이 피어 있고, 그 위에 물고기와 빵이 놓여 있어요.')+p('「와서 아침 먹으렴.」')+p('정원지기가 빵을 떼어 건네는 순간 — 그 손에 들린 등불이 눈에 익어요.<br>지금까지 길을 일러 주던 <b>나그네의 등불</b>이에요.')+p('주머니 속 초대장을 다시 펴 보니, 보낸 이의 자리에 작은 잎사귀 하나가 그려져 있어요.')+p('마지막 매듭을 정원지기가 묶어 주고, 그물을 던지자 — 찢어지지 않은 그물 가득 물고기가 올라와요.<br><span class="muted">세어 보니 백쉰세 마리.</span>')+'<div class="wishc" style="text-align:center;line-height:1.8">🕸️ 물결 그물이 다 엮였어요<br>🌳 정원 연못에 다시 물결이 일어요</div>')}
+  openSheet('🌿 정원의 샘',p('정원지기와 나란히 걷다 보니 정원 깊은 곳, 오래 잠들어 있던 샘 앞에 닿았어요.')+p('등불을 샘 위에 비추자, 열한 개의 빛이 하나씩 물 위로 내려앉아요.<br>정원지기가 샘에 손을 담그자 마지막 빛이 피어올라요.')+p('「기다리고 있었단다. 와 줘서 고맙다.」')+p('샘물이 다시 흐르기 시작하고, 물길을 따라 빛이 마을의 모든 물로 퍼져 나가요.<br>잠잠하던 정원 연못에도 작은 물결이 일어요.')+'<div class="wishc" style="text-align:center;line-height:1.8">🏮 등불이 다 찼어요<br>🌳 정원 연못에서 낚시할 수 있어요</div>')}
 
 function nagneTalk(){PLAZA.talkOpen=true;const I=CEL.info,a=I&&I.al||{ch:0},ready=I&&I.ready,ch=a.ch|0,b=(s,txt,c)=>'<button class="btn '+(c||'pink')+'" style="width:100%;margin-top:8px" data-nagne="'+s+'">'+txt+'</button>',p=t=>'<p style="line-height:1.85;font-size:14px;margin:0 0 6px">'+t+'</p>';let h='';
   if(!ready&&ch===0)h=p('🕯️ 나그네: 오래 걸어왔어요. 저 하늘 너머에 구름 위 나라가 있대요.')+p('…아직은 때가 아니에요. <b>용사 Lv30</b>이 되면, 그때 부탁 하나 들어줄래요?')+p('구름 위 나라는 <b>'+goWhen()+'</b>에 모두에게 한꺼번에 열려요.')+'<div class="muted" style="font-size:12px">지금 용사 Lv'+huS().lv+'</div>';
