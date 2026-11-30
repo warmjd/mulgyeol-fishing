@@ -30,6 +30,7 @@ CLIENT = """(()=>{const o={};
  o.GATE_SD=GATE_SD;o.ZONE_PRICE=ZONE_PRICE;o.MYTH_PRICE=MYTH_PRICE;o.ULT_PRICE=ULT_PRICE;o.ULT_G=ULT_G;o.GDN_R=GDN_R;
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
  o.CP_RW=CP_RW.map(r=>r[0]);o.CEL_FISH=CEL_FISH.map(f=>f[0]);
+ o.ENH_S=ENH.S;o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
  o.COS=COS.filter(c=>c&&c.id).map(c=>[c.id,c.k]);
  return o})()"""
 
@@ -76,6 +77,8 @@ async def main():
     same('하늘 물고기 값 SKY_PRICE ↔ SKY_GOLD', C['SKY_PRICE'], S['SKY_GOLD'])
     same('반려동물 레벨 선물 CP_RW ↔ CP_RWS', C['CP_RW'], S['CP_RWS'])
     same('구름 물고기 CEL_FISH', C['CEL_FISH'], S['CEL_FISH'])
+    for k in ['ENH_S', 'ENH_P', 'ENH_DAILY', 'ENH_FISH']:
+        same('강화 ' + k, C[k], S[k])
     L = S['LOOK_IDS']
     lm = {}
     for cid, k in C['COS']:
