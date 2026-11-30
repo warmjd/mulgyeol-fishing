@@ -6,6 +6,7 @@
 - `index.html` — 게임 전부 (캔버스 픽셀 월드, 약 1.2만 줄 한 파일). `server.js` — Node(express + ws) 서버, Supabase에 저장 (Render 배포).
 - main에 바로 커밋 · 푸시해요. 커밋 끝에 세션이 알려 주는 Co-Authored-By · Claude-Session 줄을 붙여요.
 - **🤖 자동 점검 (2026-11-30)**: `tests/smoke.py` (혼자 모드 열기 · 새 이웃 봇 낚시 · 강화 · 시냇가 문 · 숨은 꿈의 문 찾기 · 메뉴 31개 · 저장 거절 0) · GitHub에 올리면 `.github/workflows/check.yml`이 저절로 돌려요 (실패하면 Actions에 빨간 X · 메일). 로컬: 서버 `INVITE_OFF=1 PORT=8790` + `python3 -m http.server 8811` 켜고 `CHROME=/usr/bin/google-chrome python3 tests/smoke.py`. **푸시 전에 꼭 돌려요.** 새 기능을 만들면 smoke.py에 한 줄씩 점검을 더해요.
+- **🧪 짝 맞추기 (2026-11-30)**: `tests/consistency.py` — 화면과 서버에 따로 적힌 값(문 값 · GATE_SD · 물고기 값 · 미끼 · 동물 · ITEM_IDS · LOOK_IDS · 하늘 값 · 구름 물고기 · 반려 선물)을 서버 `DUMP_CONSTS=1`과 페이지에서 꺼내 비교 + `//` 주석 뒤에 묻힌 코드 찾기 (Actions에서도 돌아요). 두 곳에 같은 표를 새로 만들면 여기에 한 줄 더해요. smoke는 메뉴를 열 때마다 같은 id 두 개도 봐요.
 - 확인: `<script>`만 뽑아 `node --check`, `node --check server.js`. 화면은 `python3 -m http.server`로 열고 hostname을 `0.0.0.0`으로 접속하면 오프라인 모드(서버 없이)로 Playwright 스크린샷 가능 (localhost면 온라인 모드라 서버 필요).
 
 ## 꼭 지킬 약속 (사용자 규칙)

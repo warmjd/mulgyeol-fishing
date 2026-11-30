@@ -29,6 +29,8 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:8790/health && break; sleep 1; done
       - name: 봇 점검 (낚시 · 강화 · 문 · 메뉴 · 저장 거절)
         run: FISH_SEC=90 python3 tests/smoke.py
+      - name: 짝 맞추기 (화면 ↔ 서버 값 · 주석에 묻힌 코드)
+        run: python3 tests/consistency.py
       - name: 서버 기록
         if: always()
         run: tail -60 server.log

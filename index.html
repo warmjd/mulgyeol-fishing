@@ -4036,7 +4036,7 @@ function saveState(now){if(P){S.px=Math.round(P.x);S.py=Math.round(P.y)}if(ONLIN
 function hasSave(){try{return!!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
 const hasZone=z=>S.zones.indexOf(z)>=0;
 /* 💰 상금은 내 낚시터 차례에 맞춰요 (server prizeK와 같아요 · 달빛 호수까지 연 사람 = 적힌 값) */
-const PZ_P=[8,30,90,280,950];function pzK(){const z=Math.min(5,Math.max(1,...(S.zones||[1]).filter(x=>x<=5)));return PZ_P[z-1]/950}
+function pzK(){const z=Math.min(5,Math.max(1,...(S.zones||[1]).filter(x=>x<=5)));return ZONE_PRICE[z-1]/ZONE_PRICE[4]}
 function pzG(g){return Math.max(1000,Math.round(g*pzK()/1000)*1000)}
 function pzT(g){const v=pzG(g);return v>=1e8?(v/1e8).toLocaleString()+'억':v>=1e4?(Math.round(v/1e3)/10).toLocaleString()+'만':v.toLocaleString()}
 const owns=id=>{const c=COS_BY[id];return!!c&&(c.price===0||S.cos.own.indexOf(id)>=0)};

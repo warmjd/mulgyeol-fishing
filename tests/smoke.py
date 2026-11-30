@@ -85,7 +85,7 @@ async def online(b):
     # 강화 · 문 열기
     await pg.evaluate("Net.send({t:'enh_try',mode:'safe',n:1})")
     await pg.wait_for_timeout(2000)
-    if await pg.evaluate('S.enh.lv') < 1 and st['g'] >= 100:   # 골드가 너무 적으면(낚시가 늦은 날) 건너뛰어요
+    if not await pg.evaluate('S.enh.lv>=1||(S.enh.fl|0)>=1') and st['g'] >= 100:   # 안전 강화도 확률이라 실패(fl+1)도 통과 · 골드가 너무 적으면 건너뛰어요
         bad('강화가 안 됐어요')
     if st['g'] >= 10000 and await pg.evaluate('sdZoneN(1)>=(GATE_SD[2]||0)'):
         await pg.evaluate("try{closeSheet()}catch(e){};openGate(2)")
@@ -120,9 +120,15 @@ async def online(b):
     await pg.wait_for_timeout(800)
     # 메뉴 타일 모두
     keys = await pg.evaluate("(()=>{try{closeSheet()}catch(e){};S.stats.catches=Math.max(S.stats.catches,900);openMenu();return [...document.querySelectorAll('#sheetwrap [data-mn],#sheetwrap [data-soc]')].map(e=>e.hasAttribute('data-mn')?['data-mn',e.dataset.mn]:['data-soc',e.dataset.soc])})()")
+    dups = set()
     for k, v in keys:
         await pg.evaluate("(()=>{try{closeSheet()}catch(e){};openMenu();const el=document.querySelector('#sheetwrap [%s=\"%s\"]');if(el)el.click()})()" % (k, v))
         await pg.wait_for_timeout(350)
+        d = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
+        if d:
+            dups.add('%s=%s: %s' % (k, v, ','.join(d[:5])))
+    if dups:   # 같은 id가 두 개면 버튼이 엉뚱한 걸 눌러요 (askNo 사고)
+        bad('화면에 같은 id가 두 개: ' + ' | '.join(sorted(dups)[:5]))
     await pg.evaluate('try{closeSheet()}catch(e){}')
     await pg.wait_for_timeout(2500)
     if errs:
