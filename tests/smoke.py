@@ -85,7 +85,7 @@ async def online(b):
     # 강화 · 문 열기
     await pg.evaluate("Net.send({t:'enh_try',mode:'safe',n:1})")
     await pg.wait_for_timeout(2000)
-    if await pg.evaluate('S.enh.lv') < 1:
+    if await pg.evaluate('S.enh.lv') < 1 and st['g'] >= 100:   # 골드가 너무 적으면(낚시가 늦은 날) 건너뛰어요
         bad('강화가 안 됐어요')
     if st['g'] >= 3000 and await pg.evaluate('sdZoneN(1)>=(GATE_SD[2]||0)'):
         await pg.evaluate("try{closeSheet()}catch(e){};openGate(2)")
