@@ -208,3 +208,7 @@
 - 🎟️ 초대 코드: server V.inv (invNew · invOk · invMark · 14일 · 한 번만) · 새 이름은 m.inv 필요 (ADMINS 이름은 없이도) · 틀리면 ws.fails · 운영자 시험 탭 「🎟️ 초대 코드」 1장 · 5장 · 목록 (op 'inv' {n, f}) · client 제목 화면 #tInv · Net.login(n,c,inv). 시험 서버 · Actions는 INVITE_OFF=1.
 - 👤 실명 · 이웃 마을 묻기 없앰 (2026-11-30 · 조돌맹): rnAsk()는 바로 return · 내 정보(profileHtml)에서 실명/이웃 마을 줄 · 버튼 뺌 · 마을 이름(S.vg)은 빈 마을 땅 창에서만 정해요 (data-vgset). 서버 s.rn · 운영자 실명 고치기는 그대로.
 - 🏃 버벅임 (2026-11-30): render에서 W.gates · W.buildings · W.props는 화면 밖이면 안 그려요 (예전엔 400칸 맵 전부를 매 장면 그림) · 글자 층 TDPR 최대 2 (3배 폰에서 1170×2532 캔버스를 매 장면 지우고 다시 그렸어요) · flushText는 글자가 없으면 한 번만 지워요 · npcTags는 바뀔 때만 DOM 고쳐요. **새로 그리는 것은 꼭 화면 안(x0~x1, y0~y1)인지 먼저 보기.**
+- 🐶 아롱이 · 🐱 케로 (2026-11-30 · 조돌맹): PETS에 arong(kind 'pup' · PET_MAPS.pup 하얀 강아지 · 말린 꼬리 · 티셔츠 s · 목줄 p) · kero(cat · 진한 치즈 · 하얀 턱/양말) · server PET_IDS · 칭호 t_pet_arong/t_pet_kero (LOOK_IDS.ti) · catBoatCol · 쓰다듬기 말 · PET_SKILL. 새 마을 동물을 더할 땐 이 목록들 다 같이.
+- 💞 마을 동물 「레벨」 → 「우정」 (헷갈림): onPetLevel 알림 · 동물 친구 창 · 펫 창 · LV_RW 표시를 우정으로 · 「특기 (다음 업데이트)」 줄은 없는 기능이라 뺌. 🏠 분양센터 반려동물(S.cp)은 Lv 그대로 + 오를 때 「🐾 내 반려동물 ○○ Lv」 알림.
+- 🚪 낚시터 차례 (2026-11-30): GATE_SD {2:5, 3:8, 4:10, 5:12} (client · server) · 앞 문을 안 열면 다음 문 막힘 (openGate okPv · server checkSave z 3~5) · 안개 섬 배는 달빛 호수(5) 연 뒤 (boardBoat · 운영자 예외) · 새 땅(x≥OLDW) 물의 zone 7 이상은 hasZone(6)이면 열려요 (예전엔 영영 잠김 · 13/10/18/16 호수 등).
+- ⏳ 온 세상의 반지: WR_CD 14일 · 조각 하나 새기면 S.wr.t · wrLeft() 동안 다음 조각 못 새겨요 (24조각 ≈ 1년). 화면에만 있는 제한 (서버 검사 없음).

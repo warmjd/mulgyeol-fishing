@@ -87,13 +87,22 @@ async def online(b):
     await pg.wait_for_timeout(2000)
     if await pg.evaluate('S.enh.lv') < 1:
         bad('강화가 안 됐어요')
-    if st['g'] >= 3000:
+    if st['g'] >= 3000 and await pg.evaluate('sdZoneN(1)>=(GATE_SD[2]||0)'):
         await pg.evaluate("try{closeSheet()}catch(e){};openGate(2)")
         await pg.wait_for_timeout(800)
         await pg.evaluate("$('gOpen')&&$('gOpen').click()")
         await pg.wait_for_timeout(2500)
         if 2 not in await pg.evaluate('S.zones'):
             bad('시냇가 문이 안 열렸어요')
+    # 낚시터는 차례로: 시냇가 없이 바닷가 문은 안 열려요
+    await pg.evaluate("try{closeSheet()}catch(e){};S.gold+=1e6;openGate(3)")
+    await pg.wait_for_timeout(500)
+    if await pg.evaluate("!$('gOpen').disabled") and 2 not in await pg.evaluate('S.zones'):
+        bad('시냇가를 안 열었는데 바닷가 문이 열려요')
+    await pg.evaluate("S.gold-=1e6;try{closeSheet()}catch(e){}")
+    # 새 친구 그림
+    if not await pg.evaluate("!!(SP.pet.arong&&SP.pet.kero)"):
+        bad('아롱이 · 케로 그림이 없어요')
     # 숨은 문: 처음엔 곤충 · 꿈의 문이 없어요 → 200마리 + 숲 깊은 곳에 가면 꿈의 문을 찾아요
     if await pg.evaluate('bugOn()||huDisc()'):
         bad('새 이웃인데 곤충이나 꿈의 문이 벌써 열려 있어요')
