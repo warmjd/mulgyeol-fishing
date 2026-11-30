@@ -399,8 +399,8 @@ function enhAddPiece(e, n, out) {
 }
 /* 강화 3.0: 판매가 단계마다 +25% (index.html enhSell과 같아요) · 안전 강화 골드는 가 본 가장 먼 낚시터가 가까울수록 싸게 */
 const enhSell = lv => 1 + .25 * (lv | 0);
-/* 💰 2026-11-30 상금은 내 낚시터 차례에 맞춰 (달빛 호수까지 연 사람 = 적힌 값 · 처음 연못이면 2%) · 한 번에 문이 다 뚫리지 않게 */
-const prizeK = s => { const z = Math.min(5, Math.max(1, ...zonesOf(s).filter(x => x <= 5))); return Math.max(.02, ZONE_PRICE[z - 1] / ZONE_PRICE[4]); };
+/* 💰 2026-11-30 상금은 내 낚시터 차례에 맞춰 (달빛 호수까지 연 사람 = 적힌 값 · 낚시터 흔한 물고기 값 비율) · 한 번에 문이 다 뚫리지 않게 */
+const prizeK = s => { const z = Math.min(5, Math.max(1, ...zonesOf(s).filter(x => x <= 5))); return ZONE_PRICE[z - 1] / ZONE_PRICE[4]; };   /* 처음 연못이면 0.8% (어제의 낚시왕 8만 · 연못 두세 시간 벌이) */
 const prizeG = (s, g) => Math.max(1000, Math.round(g * prizeK(s) / 1000) * 1000);
 const zoneDisc = s => { const z = Math.max(1, ...zonesOf(s).filter(x => x <= 5)); return { 1: .2, 2: .35, 3: .5, 4: .7 }[z] || 1; };
 /* 다시 왔어요: 마지막 접속에서 3시간 넘게 지나 다시 오면 강화권 +2 (하루 3번) */
@@ -3397,7 +3397,7 @@ function clvAdd(ws, p, s, n) { if (!(n > 0) || !s) return; if (p && p.key && !cu
   if (ws) send(ws, { t: 'clv', xp: s.clv, up: L > b ? L : 0 });
   if (L > b && L >= 30 && p && !p.admin) goFirst('lv30', p.name, '☁️👑 ' + p.name + ' 님이 처음으로 구름 Lv30에 닿았어요!'); }
 setInterval(() => { if (!V) return;   /* 오픈 순간 · 시즌 끝 */
-  if (goOpen() && !V.gann) { V.gann = 1; vMark(); broadcast({ t: 'big', g: 4, text: '☁️🎉 하늘이 열렸어요! 구름 위 나라 그랜드 오픈 · 용사 Lv30이면 누구나 · 모두 0부터 시작해요' }); broadcast(goPub()); }
+  if (goOpen() && !V.gann) { V.gann = 1; vMark(); broadcast(goPub()); }   /* 2026-11-30: 구름 문은 찾는 곳이 되어 온 마을 큰 알림은 안 해요 (새 서버 · 런칭 뒤 처음 온 사람 화면을 가렸어요) */
   if (goOpen() && goDay() >= GO_SEASON && !V.gse) { V.gse = 1; vMark(); const top = Object.entries(V.gr || {}).sort((a, b) => b[1][1] - a[1][1]).slice(0, 3);
     top.forEach(([key, r], i) => { enhPack(key, 'S', '☁️ 오픈 시즌 ' + (i + 1) + '등', 3 - i); giveCosTo(key, ['t_gking' + (i + 1)]).catch(() => { }); });
     broadcast({ t: 'big', g: 4, text: '☁️🏆 구름 위 나라 오픈 시즌이 끝났어요! ' + top.map((e, i) => ['🥇', '🥈', '🥉'][i] + ' ' + e[1][0]).join(' · ') }); broadcast(goPub()); } }, 15e3);

@@ -224,5 +224,5 @@
 
 ## 💰 2026-11-30 저녁 경제 다시 (조돌맹 「대회 한 번에 다 뚫리지 않나?」)
 - 문 값 1만 · 10만 · 50만 · 300만 (client ZONES · server GATE_PRICE) · 모두 여는 데 손으로 4~5시간 + 손맛 도감 조건(GATE_SD).
-- 상금은 내 낚시터만큼: server prizeK(s) = max(.02, 내가 연 가장 먼 낚시터(≤5) 흔함 값 / 950) · prizeG(s, g) · changeBag(key, sv => [delta, why]) 함수형도 돼요. 쓰는 곳: 어제의 낚시왕 DAYK_G · 주간 대회 5천만 · 깃발 FLAG_G · 황금 깃발 FLAG_GG · 성실 보상 WH g · 반려 선물 CP_RWS · 반려 탐험 CPX. client pzK/pzG/pzT (화면 글자). 새 골드 상금은 prizeG로 감싸요.
+- 상금은 내 낚시터만큼: server prizeK(s) = 내가 연 가장 먼 낚시터(≤5) 흔함 값 / 950 (연못 0.8%) · prizeG(s, g) · changeBag(key, sv => [delta, why]) 함수형도 돼요. 쓰는 곳: 어제의 낚시왕 DAYK_G · 주간 대회 5천만 · 깃발 FLAG_G · 황금 깃발 FLAG_GG · 성실 보상 WH g · 반려 선물 CP_RWS · 반려 탐험 CPX. client pzK/pzG/pzT (화면 글자). 새 골드 상금은 prizeG로 감싸요.
 - 💬 나그네 「이번 주 이야기」 KN_WAIT (막마다 5줄 · 주마다 바뀜 · storyTalk 아래) · 35일 기다리는 동안에도 이야기가 이어지게.
