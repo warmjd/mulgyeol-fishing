@@ -966,7 +966,7 @@ const flagPub = () => { const F = flagOf(), o = {}; if (F) for (const z in F.o) 
 const flagTs = () => { const F = flagOf(), o = {}; if (F) for (const z in F.o) o[z] = F.o[z].t || 0; return o; };
 /* ⚡ 라이벌: 한 주에 같은 깃발을 5번 넘게 주고받은 두 사람 (숨김) */
 const flagRv = () => { const F = flagOf(), L = []; if (F && F.sw) for (const k in F.sw) if (F.sw[k] >= 5 && F.swn && F.swn[k]) L.push(F.swn[k]); return L; };
-const FLAG_ZN = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 22];
+const FLAG_ZN = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20];   /* 2026-11-30: 정원 연못(22)은 엔딩 날까지 잠잠해서 뺐어요 */
 const flagCs = () => { const F = flagOf(), o = {}; if (F) for (const z in F.o) if (F.o[z].cs) o[z] = F.o[z].cs; return o; };
 const flagsMsg = () => ({ t: 'flags', o: flagPub(), f: flagSf(), ft: flagTs(), rv: flagRv(), cs: flagCs(), gz: (flagOf() || {}).gz || 0 });
 const flagSf = () => { const F = flagOf(), o = {}; if (F) for (const z in F.o) if (F.o[z].sf) o[z] = F.o[z].sf; return o; };
