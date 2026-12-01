@@ -1272,7 +1272,7 @@ function onMsg(ws, me, m) {
       const s = me.save; if (!s) return; const r = rideOf(s), out = [];
       if (m.t === 'ride_on') { const id = String(m.id || ''); r.on = id && r.own[id] ? id : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }
       if (m.t === 'ride_gift') {   /* 손맛 도감 30 · 100 · 200 · 400종 선물 (한 번씩) */
-        const fl = s.farm ? s.farm.lv | 0 : 0, hl = s.hu ? s.hu.lv | 0 : 0, n = Math.max(sdN(s), fl >= 3 || hl >= 5 ? 30 : 0);   /* 🌾 농장 Lv3 · ⚔️ 용사 Lv5도 첫 탈것 (낚시만 길이 아니에요 · 2026-12-01) */ for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
+        const fl = s.farm ? s.farm.lv | 0 : 0, hl = s.hu ? s.hu.lv | 0 : 0, n = Math.max(sdN(s), fl >= 6 || hl >= 8 ? 30 : 0);   /* 🌾 농장 Lv6 · ⚔️ 용사 Lv8도 첫 탈것 (낚시만 길이 아니에요 · 2026-12-01) */ for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
           if (v === 'tk') { r.tk++; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +1'); } else if (v === 'tk3') { r.tk += 3; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +3'); }
           else { r.own[v] = Math.max(1, r.own[v] | 0); out.push('🐌 손맛 도감 ' + k + '종! 첫 탈것 「달팽이 껍질차」가 찾아왔어요 · 느리지만 건물도 넘어가요'); } }
         const cn = Object.keys(s.celd || {}).filter(k => s.celd[k] > 0).length;
@@ -3419,9 +3419,9 @@ const CF_SC = { l: [.1, .17], d: [.1, .17], x: [.25, .3], i: [.4, .4], s: [.55, 
    w 숲속 빈터(용사 Lv1~) · m 산기슭 언덕(Lv10~) · v 눈꽃 언덕(Lv25~) · [이름, 체력, 공격, 칩, 정수 확률, 장비 확률, 골드] · index.html CF_K와 같아요 · 스케일 없이 그대로 */
 const VF_KEYS = ['w', 'm', 'v'], VF_TIER = { w: 0, m: 3, v: 6 }, VF_XL = { w: 1, m: 3, v: 6 };
 Object.assign(CF_KINDS, {
-  w: [['솜털 양', 32, 5, 100, 0, .02, 20], ['햇살 나비', 28, 6, 100, 0, .02, 20], ['무지개 달팽이', 60, 8, 250, 0, .03, 40], ['금빛 종달새', 220, 14, 600, .02, .12, 150], ['숲의 큰 고래구름', 5000, 26, 20000, 1, 1, 3000]],
-  m: [['그림자 박쥐', 320, 28, 250, 0, .03, 120], ['안개 여우', 300, 26, 250, 0, .03, 120], ['번개 해파리', 520, 36, 600, .01, .04, 240], ['보랏빛 도깨비불', 1800, 55, 1500, .04, .15, 700], ['천둥 거북', 45000, 85, 50000, 1, 1, 30000]],
-  v: [['눈송이 정령', 1100, 62, 450, .01, .04, 400], ['서리 여우', 1000, 60, 450, .01, .04, 400], ['얼음 펭귄 기사', 1600, 74, 1100, .02, .05, 800], ['눈보라 늑대', 6000, 105, 2600, .06, .18, 2500], ['얼음 왕의 그림자', 150000, 150, 90000, 1, 1, 100000]] });
+  w: [['솜털 양', 32, 4, 100, 0, .02, 20], ['햇살 나비', 28, 5, 100, 0, .02, 20], ['무지개 달팽이', 60, 7, 250, 0, .03, 40], ['금빛 종달새', 220, 12, 600, .02, .12, 150], ['숲의 큰 고래구름', 5000, 22, 20000, 1, 1, 3000]],
+  m: [['그림자 박쥐', 110, 14, 250, 0, .03, 120], ['안개 여우', 100, 13, 250, 0, .03, 120], ['번개 해파리', 180, 18, 600, .01, .04, 240], ['보랏빛 도깨비불', 650, 28, 1500, .04, .15, 700], ['천둥 거북', 16000, 42, 50000, 1, 1, 30000]],
+  v: [['눈송이 정령', 280, 26, 450, .01, .04, 400], ['서리 여우', 260, 25, 450, .01, .04, 400], ['얼음 펭귄 기사', 420, 32, 1100, .02, .05, 800], ['눈보라 늑대', 1600, 46, 2600, .06, .18, 2500], ['얼음 왕의 그림자', 40000, 66, 90000, 1, 1, 100000]] });
 const CF_N = 14, CF_RESPAWN = 25e3, CF_BOSS_RESPAWN = 10 * 60e3;
 const CF = { l: null, d: null, x: null, i: null, s: null, w: null, m: null, v: null };
 let cfSeq = 1;
@@ -3479,10 +3479,10 @@ const CEL_RQ = [1, 2, 5, 10, 16, 24, 34, 46, 60];   /* 구름 장비 착용: 구
 function celGear(s, g, sl) { const h = s.hunt = s.hunt || {}; h.inv = Array.isArray(h.inv) ? h.inv : []; const it = mkItem(10, g, sl); it.rq = CEL_RQ[it.g | 0]; it.n = 16; it.cs = alOf(s).pick === 'd' ? 'd' : 'l'; invPut(h, it); return it; }
 /* 🌾 새벽 들녘 농장 (2026-12-01 조돌맹 「낚시도 사냥도 안 하고 싶은 사람도 · 심고 팔고 돈 벌기」): 골드는 서버가 직접 (심을 때 빼고 · 거둘 때 더해요)
    FARM_C [이름, 씨앗 값, 거둔 값, 자라는 분, 농장 Lv, (나무면) 첫 열매 분] · index.html FARM_C와 같아요 · 나무는 한 번 심으면 열매가 계속 (3개까지 모여요) */
-const FARM_C = { radish: ['무', 20, 70, 5, 1], potato: ['감자', 60, 220, 15, 1], rice: ['벼', 150, 600, 30, 2], carrot: ['당근', 400, 1600, 60, 3], corn: ['옥수수', 900, 3600, 120, 4], straw: ['딸기', 2000, 8000, 180, 5],
-  pump: ['호박', 5000, 20000, 360, 7], melon: ['수박', 12000, 50000, 600, 9], sunf: ['해바라기', 30000, 120000, 900, 11], apple: ['사과나무', 100000, 30000, 240, 13, 720], peach: ['복숭아나무', 300000, 90000, 360, 16, 1080] };
+const FARM_C = { radish: ['무', 20, 120, 5, 1], potato: ['감자', 60, 400, 15, 1], rice: ['벼', 150, 1000, 30, 2], carrot: ['당근', 400, 2600, 60, 3], corn: ['옥수수', 900, 5600, 120, 4], straw: ['딸기', 2000, 11000, 180, 5],
+  pump: ['호박', 5000, 26000, 360, 7], melon: ['수박', 12000, 62000, 600, 9], sunf: ['해바라기', 30000, 150000, 900, 11], apple: ['사과나무', 100000, 40000, 240, 13, 720], peach: ['복숭아나무', 300000, 110000, 360, 16, 1080] };
 const FARM_K = process.env.TEST_FARM ? 1 / 300 : 1;   /* 시험 서버만 빨리 자라요 */
-const FARM_MAX = 16, FARM_N0 = 3, farmSlotCost = n => Math.round(2000 * Math.pow(2.2, n - FARM_N0)), farmNeed = L => Math.round(60 * Math.pow(L, 1.8));
+const FARM_MAX = 16, FARM_N0 = 3, farmSlotCost = n => Math.round(1000 * Math.pow(2, n - FARM_N0)), farmNeed = L => Math.round(60 * Math.pow(L, 1.8));
 function farmOf(s) { const f = s.farm && typeof s.farm === 'object' ? s.farm : (s.farm = { lv: 1, xp: 0, n: FARM_N0, p: [] }); f.lv = Math.max(1, Math.min(99, f.lv | 0)); f.xp = Math.max(0, Math.floor(+f.xp || 0)); f.n = Math.max(FARM_N0, Math.min(FARM_MAX, f.n | 0)); if (!Array.isArray(f.p)) f.p = []; if (f.p.length > FARM_MAX) f.p.length = FARM_MAX; return f; }
 function farmTree(q, C, now) { if (!C[5] || !q) return; q.f = Math.max(0, Math.min(3, q.f | 0)); if (!q.nx) q.nx = q.t + C[5] * 60e3 * FARM_K; while (q.f < 3 && now >= q.nx) { q.f++; q.nx += C[3] * 60e3 * FARM_K; } }
 function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now(); if (m.t !== 'farm_get' && now - (me.fmT || 0) < 250) return; me.fmT = now; const F = farmOf(s); let dg = 0; const out = [];

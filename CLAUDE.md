@@ -21,7 +21,7 @@
 - 노가다 · 귀찮은 일 만들지 않기. **손으로 낚는 게 자동 낚시보다 훨씬 유리**하게.
 - **손맛 도감**(직접 낚은 종)이 핵심 콘텐츠. 손맛 1등 = 손맛 왕(마을 주인).
 - 귀엽고 아기자기한 모바일 게임 퀄리티. UI는 화면을 가리지 않게.
-- **📖 게임 안내서(gbHtml · 메뉴 → 추억 → 안내서)**: 보이는 기능을 새로 만들거나 바꾸면 안내서의 해당 탭도 같이 고쳐요 (이스터에그 · 잠수함 패치 · 유저가 직접 알아내야 하는 건 쓰지 않아요). 숫자 · 이름은 가능하면 게임 값(ENH · BAIT_SHOP · JOBS · CHAMP 등)을 그대로 써요.
+- **📖 게임 안내서**: 2026-12-01 메뉴에서 없앴어요 (조돌맹 「복잡해서 없는 게 나아요」 · 코드 gbHtml은 남김 · 더 고칠 필요 없음). 예전 규칙: 보이는 기능을 새로 만들거나 바꾸면 안내서의 해당 탭도 같이 고쳐요 (이스터에그 · 잠수함 패치 · 유저가 직접 알아내야 하는 건 쓰지 않아요). 숫자 · 이름은 가능하면 게임 값(ENH · BAIT_SHOP · JOBS · CHAMP 등)을 그대로 써요.
 - 사용자는 「알아서」 진행하는 걸 좋아해요. **질문하지 말고, 우려되는 부분은 내 판단대로 고쳐서 진행** (2026-11-29 조돌맹). 끝나면 한국어로 무엇을 했고 무엇이 남았는지 짧게.
 
 ## 🌅 새 출발 (`LAUNCH.md`가 계획표 · 날마다 진행 기록 추가)
@@ -254,3 +254,11 @@
   - ⚔️ 마을 들판 몬스터: EAST.VF {w 숲속 빈터 [214,86] Lv1 · m 산기슭 언덕 [250,86] Lv10 · v 눈꽃 언덕 [341,86] Lv25} · 구름 위 들판 엔진 그대로(CFM · cfPos VQ 분기 · celFieldUpdate · celAttack · rcHurt → vfDown) · client VFX.f (VF는 이미 다른 표 이름이라 VFX) · vfTick(render) · vfHud(#vfHud) · vfXp(용사 경험치 화면) · 그림은 VF_ART {w:l, m:d, v:i}. server VF_KEYS · CF_KINDS w/m/v [이름, 체력, 공격, 칩, 정수, 장비, 골드] · cf_join(구름 위 아니어도) · vfHit(용사 무기 cap · 칩 · 보통 장비 mkItem(VF_TIER) · 골드는 VFG에 모아 20초마다 dgold) · consistency VFK.
   - 🌾 새벽 들녘 농장: EAST.FARM [295,85] · 밭 16칸 prop fbed(사람마다 자기 밭으로 그려요 · farmBedDraw) · 팻말 fsign · farmNear(nearAction0 맨 앞) · farmSheet · server farmMsg (farm_get/plant/harv/slot/cut · 골드는 서버가 dgold · s.farm 보존 목록) · FARM_C 11종 (client · server 같게 · consistency) · 나무는 열매 3개까지 모여요 · 밭 3칸 → 16칸 farmSlotCost 2000×2.2^(n-3) · 농장 Lv farmNeed 60L^1.8 · 시험 서버 TEST_FARM=1이면 300배 빨리.
   - 첫 걸음 FSTEP 한 단계(낚시 · 사냥 · 농사 무엇이든 1번) · firstGuide 끔 · actN() = 낚은 수 + 들판 처치 + 농장 Lv×20 (메뉴 · 장소 칩 열림) · huSeen 용사 Lv5도 · hfOpen HF_LV [1,5,10…40] 용사 Lv으로도 사냥터 열림 · 첫 탈것 달팽이는 용사 Lv5 · 농장 Lv3도 (server ride_gift).
+- ⚖️ 12-01 밤 밸런스 (조돌맹 「판단해서 조절」): 농사는 한 칸 시간당 무 1.2천 → 복숭아 1.8만 (FARM_C 판값 올림 · 밭 칸 값 1000×2^(n-3) · 16칸 410만) · 들판 경험치 [8,8,12,40,400]×{w1 · m4 · v8} · 첫 탈것 달팽이 기준은 용사 Lv8 · 농장 Lv6 (손맛 도감 30종과 비슷한 시간). 기준: 손 낚시 연못 시간당 ~1만 · 달빛 호수 ~100만 · 농사는 놓아 두는 만큼 그보다 낮게 · 들판 사냥은 같은 단계 낚시와 비슷하게.
+
+## 🔇 2026-12-01 밤 (조돌맹)
+- 누를 때 소리 없앰: Snd.sfx에서 tap · page · ui · back · no는 바로 return (게임 소리만). 새 UI 소리 만들지 않기.
+- 탈것 창 소리 반복: rideSheet가 ride_get → 대답 → rideSheet → ride_get 끝없이 → rideSheet(re)면 안 물어요.
+- 📚 도감은 도감관(PLACES lib)에서만 · 화면 아래 #bDex 숨김.
+- 🐾 마을 동물 길 찾기: catBfs(칸 BFS · 물 · SOL 피함) → catNewDest가 갈 수 있는 칸만 골라 a.path · catPathStep. 배 타기는 이제 거의 안 해요.
+- ⚔️ 들판 몬스터 m · v 체력 · 공격 낮춤 (Lv10 / Lv25로 1분에 13마리 · 죽음 3번쯤) · w 공격 조금 낮춤.
