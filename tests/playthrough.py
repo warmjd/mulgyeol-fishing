@@ -3,7 +3,8 @@
 새 이웃 하나가 처음부터 들어와서 사람처럼 놀아요: 낚고 → 팔고 → 문 열고 → 강화하고 → 나그네와 이야기.
 1분마다 상태를 적고, 「이상한 점프」(골드 · 강화권 · 강화 단계 · 열린 낚시터가 너무 빨리 느는 것)를 찾아 알려 줘요.
 
-로컬 (메모리 서버를 새로 켠 뒤):  python3 tests/playthrough.py [분 · 기본 20]
+로컬 (메모리 서버를 새로 켠 뒤):  python3 tests/playthrough.py [분 · 기본 20] [late]
+ late: 운영자가 360만을 줘서 뒤쪽까지 · 안개 섬까지 보려면 서버를 TEST_BOAT=1로 켜요 (마을 배가 있는 셈)
 """
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
@@ -95,6 +96,8 @@ async def main():
         s0 = await pg.evaluate(STATE)
         print('처음', json.dumps(s0, ensure_ascii=False))
         await pg.evaluate(BOT)
+        if LATE:
+            await pg.evaluate('window.__late=1')
         t0 = time.time()
         prev = s0
         warn = {}

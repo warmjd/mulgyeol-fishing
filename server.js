@@ -309,7 +309,7 @@ function checkSave(old, neu, elapsedMs, extra, gx) {
     if (dn < da) return '도감 기록이 줄었어요';
     caught += dn - da;
     if (b - a > dn - da) return '잡지 않은 물고기가 가방에 늘었어요';
-    if (b < a) soldValue += (a - b) * fishPrice(+k);
+    const sold = a + (dn - da) - b; if (sold > 0) soldValue += sold * fishPrice(+k);   /* 2026-12-01 한 바퀴에서 찾음: 저장 사이에 낚고 바로 판 물고기(가방엔 0 → 0)를 판 값에 안 쳐서 「판 것보다 골드가 많이 늘었어요」로 되돌렸어요 */
   }
   if (caught > 32 + elapsedMs / 1000 + (extra | 0)) return '너무 빨리 많이 잡혔어요'; // 빠른 낚시 · 두 마리 · 통발(한 번에 최대 30마리) 기준
   const oz = zonesOf(old), nz = zonesOf(neu);
@@ -3317,7 +3317,7 @@ async function ptEnd() {
 
 /* ---------- 직업 현황판 · 예보 ---------- */
 const rosterCache = new Map();   // key -> {name, job, lv, sit}
-let vNote = null, rosterSig = '', rosterT = 0, vBoat = null;
+let vNote = null, rosterSig = '', rosterT = 0, vBoat = process.env.TEST_BOAT ? { by: '점검' } : null;   /* TEST_BOAT: 시험 서버에서만 마을 배가 있는 셈 (tests/playthrough.py late) */
 function rosterSet(key, name, save) {
   const j = save && save.job, job = j && ['fish', 'sch', 'cra', 'tam', 'mer'].includes(j.id) ? j.id : '';
   rosterCache.set(key, { name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
