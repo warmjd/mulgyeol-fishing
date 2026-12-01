@@ -10,6 +10,7 @@ from playwright.async_api import async_playwright
 
 URL = os.environ.get('SMOKE_URL', 'http://localhost:8790/')
 MIN = int(sys.argv[1]) if len(sys.argv) > 1 else 20
+LATE = 'late' in sys.argv   # 운영자가 처음에 골드 360만 (문 넷 값)을 줘서 뒤쪽 단계까지 빨리 가 봐요
 
 # 사람이라면 이 정도가 자연스러워요 (넘으면 「이상해요」) · 봇은 사람보다 약 BOT_X배 빨리 낚아서 봇 시간 × BOT_X = 사람 시간으로 봐요
 BOT_X = 3
@@ -43,6 +44,8 @@ ROUND = """(async()=>{window.__pause=1;const out=[];try{
   let g0=S.gold;for(const id in S.inv){if(FISH[id]&&S.inv[id]>0&&!(S.lock&&S.lock[id]))sell(+id,S.inv[id])}
   if(S.gold>g0)out.push('팔기 +'+Math.round(S.gold-g0));
   for(const z of [2,3,4,5]){if(hasZone(z))continue;const zz=ZONES.find(q=>q.id===z);if(S.gold>=zz.gate){openGate(z);await new Promise(r=>setTimeout(r,400));const b=document.getElementById('gOpen');if(b&&!b.disabled){b.click();await new Promise(r=>setTimeout(r,1200));if(hasZone(z)){out.push('문 '+z+' 열림');__fishZone(z)}}try{closeSheet()}catch(e){}}break}
+  if(hasZone(5)&&!hasZone(6)&&typeof boardBoat==='function'){try{boardBoat(true);await new Promise(r=>setTimeout(r,1500));try{closeSheet()}catch(e){}if(hasZone(6)){out.push('안개 섬 도착');__fishZone(6)}}catch(e){out.push('배 '+e.message)}}
+  if(huSeen()&&!huDisc()){const ox=P.x,oy=P.y,h=hPort();P.x=h[0]*TS+8;P.y=(h[1]+2)*TS+12;await new Promise(r=>setTimeout(r,2500));if(huDisc())out.push('꿈의 문 찾음');P.x=ox;P.y=oy}
   if(S.enh.tk>0){Net.send({t:'enh_try',mode:'gamble',n:Math.min(10,S.enh.tk)});await new Promise(r=>setTimeout(r,1500))}
   if(typeof storyTalk==='function'){storyTalk();await new Promise(r=>setTimeout(r,300));const b=document.querySelector('[data-knot]');if(b&&!/cel/.test(b.dataset.knot)){b.click();await new Promise(r=>setTimeout(r,500))}try{closeSheet()}catch(e){}}
   }catch(e){out.push('ERR '+e.message)}window.__pause=0;return out})()"""
@@ -78,6 +81,17 @@ async def main():
         await pg.fill('#tCode', '1234')
         await pg.evaluate("document.getElementById('tStart').click()")
         await pg.wait_for_timeout(5000)
+        if LATE:
+            ad = await (await b.new_context(viewport={'width': 390, 'height': 844})).new_page()
+            await ad.goto(URL)
+            await ad.wait_for_timeout(2000)
+            await ad.fill('#tName', '조돌맹')
+            await ad.fill('#tCode', '1234')
+            await ad.evaluate("document.getElementById('tStart').click()")
+            await ad.wait_for_timeout(4000)
+            await ad.evaluate("Net.send({t:'adm',op:'give',to:%s,k:'g',n:3610000})" % json.dumps(name))
+            await ad.wait_for_timeout(3000)
+            await ad.context.close()
         s0 = await pg.evaluate(STATE)
         print('처음', json.dumps(s0, ensure_ascii=False))
         await pg.evaluate(BOT)

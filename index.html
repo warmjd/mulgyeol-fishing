@@ -5096,7 +5096,7 @@ const WR_PC=[
  ['last','🕊️','마지막 조각',null,()=>realmSg()>=4,'별바다의 마지막 조각']];
 const WR_NEED={knack:500},WR_G=1e8;
 /* ⏳ 2026-11-30 조돌맹 「엔딩은 1년은 묵묵히」: 조각 하나를 새기면 반지가 식을 때까지 WR_CD 14일 · 24조각이면 거의 한 해 (S.wr.t 마지막으로 새긴 때) */
-const WR_OFF=true,WR_CD=14*864e5,wrLeft=()=>{const t=(S.wr&&S.wr.t)|0;return t?Math.max(0,t+WR_CD-Date.now()):0};
+const WR_OFF=true,WR_CD=14*864e5,wrLeft=()=>{const t=+(S.wr&&S.wr.t)||0;return t?Math.max(0,t+WR_CD-Date.now()):0};
 const wrS=()=>{if(!S.wr||typeof S.wr!=='object')S.wr={d:[]};if(!Array.isArray(S.wr.d))S.wr.d=[];return S.wr};
 const ringCan={};
 function ringIcon(id,sz){const k=id+'_'+(sz||28);if(ringCan[k])return ringCan[k];const R=RING_REC.find(r=>r[0]===id),c=document.createElement('canvas'),n=18;c.width=c.height=n;const g=c.getContext('2d');
@@ -14012,7 +14012,7 @@ const KN_WAIT=[
 const knWait=act=>{const L=KN_WAIT[Math.max(0,Math.min(3,act))],w=Math.floor(Date.now()/(7*864e5));return L[w%L.length]};
 const knS=()=>{if(!S.knot||typeof S.knot!=='object')S.knot={n:0,t:0};return S.knot};
 const knN=()=>Math.min(KN.length,knS().n|0),knCd=n=>n<1?0:n<3?7*864e5:35*864e5;
-const knLeft=()=>{const k=knS(),n=knN();if(!n||isAdmin())return 0;return Math.max(0,(k.t|0)+knCd(n)-Date.now())};
+const knLeft=()=>{const k=knS(),n=knN();if(!n||isAdmin())return 0;return Math.max(0,(+k.t||0)+knCd(n)-Date.now())}   /* ⚠️ 2026-12-01 한 바퀴에서 찾음: (k.t|0)은 날짜(ms)가 32비트를 넘어 망가져서 기다림 없이 빛이 다 들어왔어요 */;
 const knReady=i=>knN()===i&&!knLeft()&&KN[i]&&KN[i][2]();
 /* 나그네 자리: 1막 마을 어귀 · 2막 섬 나루터 · 3막 별빛 광장 · 4막 정원 문 앞 · 다 채우면 길을 떠나요 */
 function nagnePlace(){const n=NPCS.find(x=>x.id==='nagne');if(!n||!W||!W.SOL)return;const a=Math.floor(knN()/3);

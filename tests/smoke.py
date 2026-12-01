@@ -107,6 +107,9 @@ async def online(b):
     await pg.wait_for_timeout(400)
     await pg.evaluate("try{closeSheet()}catch(e){}")
     # 새 친구 그림
+    # 등불 빛 사이 기다림 (2026-12-01: 날짜를 |0 해서 기다림 없이 다 들어왔어요)
+    if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()>6*864e5&&!knReady(1);S.knot=o;return ok})()"):
+        bad('등불 빛 사이 7일 기다림이 안 돼요 (knLeft)')
     if not await pg.evaluate("!!(SP.pet.arong&&SP.pet.kero)"):
         bad('아롱이 · 케로 그림이 없어요')
     # 숨은 문: 처음엔 곤충 · 꿈의 문이 없어요 → 200마리 + 숲 깊은 곳에 가면 꿈의 문을 찾아요
