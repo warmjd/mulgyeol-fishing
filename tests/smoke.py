@@ -134,6 +134,14 @@ async def online(b):
         d = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
         if d:
             dups.add('%s=%s: %s' % (k, v, ','.join(d[:5])))
+    # ⚔️ 들판 몬스터 · 🌾 농장 (2026-12-01): 숲속 빈터에 들어가면 몬스터가 오고 · 밭을 불러와요
+    await pg.evaluate("(()=>{try{closeSheet()}catch(e){};const q=EAST.VF.w;P.x=q[0]*TS+8;P.y=(q[1]+2)*TS+8})()")
+    await pg.wait_for_timeout(2500)
+    vf = await pg.evaluate("({f:VFX.f,n:(CFM.w||[]).length,farm:!!FARM})")
+    if vf['f'] != 'w' or vf['n'] < 5 or not vf['farm']:
+        bad('들판 몬스터나 농장이 안 와요 %s' % vf)
+    await pg.evaluate("(()=>{const f=EAST.FARM;P.x=f[0]*TS+8;P.y=(f[1]-6)*TS+8})()")
+    await pg.wait_for_timeout(800)
     # 🏘️ 장소 칩 (2026-12-01: 메뉴에서 뺀 것들은 건물 · 게시판에서): 장소마다 칩을 모두 눌러 봐요
     plc = await pg.evaluate("Object.keys(PLACES)")
     for pk in plc:

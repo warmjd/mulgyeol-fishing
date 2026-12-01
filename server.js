@@ -780,7 +780,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['tst', 'fortd', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1062,6 +1062,7 @@ function onMsg(ws, me, m) {
           if (tgt[1] !== me && (fk === 'dg' || fk === 'dh')) broadcast({ t: 'news', text: (fk === 'dg' ? '🌟 ' : '⛈️ ') + me.name + ' 님이 ' + tgt[1].name + ' 님의 운세를 봤더니… 【' + FORT_NM[fk] + '】!' }); } }
       queueSave(me.key, s); send(ws, out);
     }).catch(e => console.error('skill', e.message)); break;
+    case 'farm_get': case 'farm_plant': case 'farm_harv': case 'farm_slot': case 'farm_cut': withLock(me.key, async () => farmMsg(ws, me, m)).catch(e => console.error('farm', e.message)); break;
     case 'fort_npc': withLock(me.key, async () => {   /* 🔮 파도 할멈의 오늘의 운세 (2026-12-01 · 예전 별빛 예언자 대신 · 하루 한 번 · 나만) */
       const s = me.save; if (!s) return; const d = kstDay(); if (s.fortd === d) return send(ws, { t: 'news', text: '🔮 파도 할멈: 오늘 운세는 벌써 봤단다. 내일 또 오렴' });
       s.fortd = d; s.fort = { k: fortRoll([12, 28, 40, 15, 5]), until: Date.now() + FORT_MS, by: '파도 할멈', bo: 0 }; queueSave(me.key, s); send(ws, { t: 'fort', fort: s.fort, by: '파도 할멈' });   /* fortGive는 안에서 같은 잠금을 또 걸어서 여기선 바로 */
@@ -1271,7 +1272,7 @@ function onMsg(ws, me, m) {
       const s = me.save; if (!s) return; const r = rideOf(s), out = [];
       if (m.t === 'ride_on') { const id = String(m.id || ''); r.on = id && r.own[id] ? id : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }
       if (m.t === 'ride_gift') {   /* 손맛 도감 30 · 100 · 200 · 400종 선물 (한 번씩) */
-        const n = sdN(s); for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
+        const fl = s.farm ? s.farm.lv | 0 : 0, hl = s.hu ? s.hu.lv | 0 : 0, n = Math.max(sdN(s), fl >= 3 || hl >= 5 ? 30 : 0);   /* 🌾 농장 Lv3 · ⚔️ 용사 Lv5도 첫 탈것 (낚시만 길이 아니에요 · 2026-12-01) */ for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
           if (v === 'tk') { r.tk++; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +1'); } else if (v === 'tk3') { r.tk += 3; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +3'); }
           else { r.own[v] = Math.max(1, r.own[v] | 0); out.push('🐌 손맛 도감 ' + k + '종! 첫 탈것 「달팽이 껍질차」가 찾아왔어요 · 느리지만 건물도 넘어가요'); } }
         const cn = Object.keys(s.celd || {}).filter(k => s.celd[k] > 0).length;
@@ -3414,13 +3415,20 @@ const CF_KINDS = {   // 필드 몬스터: [이름, 체력, 공격, 칩, 정수 �
   d: [['그림자 박쥐', 2400, 80, 22000, .01, .05], ['안개 여우', 2800, 75, 24000, .01, .05], ['번개 해파리', 4400, 110, 32000, .015, .07], ['보랏빛 도깨비불', 16000, 175, 95000, .08, .3], ['천둥 거북', 340000, 280, 950000, 1, 1]] };
 /* 2026-11-18 구름 Lv에 맞춰 몬스터 체력 · 공격 (새벽 · 그림자 Lv1~20 · 수정 20~35 · 얼음 35~50 · 별바다 50~) · index.html CF_SC와 같아요 */
 const CF_SC = { l: [.1, .17], d: [.1, .17], x: [.25, .3], i: [.4, .4], s: [.55, .48] }; for (const f in CF_KINDS) for (const r of CF_KINDS[f]) { r[1] = Math.round(r[1] * CF_SC[f][0]); r[2] = Math.round(r[2] * CF_SC[f][1]); }
+/* 🌲 마을 들판 몬스터 (2026-12-01 조돌맹 「사냥만 하고 싶은 사람도 · 천상계처럼 필드에」): 동쪽 새 땅 남쪽 빈터 셋 · 꿈의 문 없이도 바로 사냥
+   w 숲속 빈터(용사 Lv1~) · m 산기슭 언덕(Lv10~) · v 눈꽃 언덕(Lv25~) · [이름, 체력, 공격, 칩, 정수 확률, 장비 확률, 골드] · index.html CF_K와 같아요 · 스케일 없이 그대로 */
+const VF_KEYS = ['w', 'm', 'v'], VF_TIER = { w: 0, m: 3, v: 6 }, VF_XL = { w: 1, m: 3, v: 6 };
+Object.assign(CF_KINDS, {
+  w: [['솜털 양', 32, 5, 100, 0, .02, 20], ['햇살 나비', 28, 6, 100, 0, .02, 20], ['무지개 달팽이', 60, 8, 250, 0, .03, 40], ['금빛 종달새', 220, 14, 600, .02, .12, 150], ['숲의 큰 고래구름', 5000, 26, 20000, 1, 1, 3000]],
+  m: [['그림자 박쥐', 320, 28, 250, 0, .03, 120], ['안개 여우', 300, 26, 250, 0, .03, 120], ['번개 해파리', 520, 36, 600, .01, .04, 240], ['보랏빛 도깨비불', 1800, 55, 1500, .04, .15, 700], ['천둥 거북', 45000, 85, 50000, 1, 1, 30000]],
+  v: [['눈송이 정령', 1100, 62, 450, .01, .04, 400], ['서리 여우', 1000, 60, 450, .01, .04, 400], ['얼음 펭귄 기사', 1600, 74, 1100, .02, .05, 800], ['눈보라 늑대', 6000, 105, 2600, .06, .18, 2500], ['얼음 왕의 그림자', 150000, 150, 90000, 1, 1, 100000]] });
 const CF_N = 14, CF_RESPAWN = 25e3, CF_BOSS_RESPAWN = 10 * 60e3;
-const CF = { l: null, d: null, x: null, i: null, s: null };
+const CF = { l: null, d: null, x: null, i: null, s: null, w: null, m: null, v: null };
 let cfSeq = 1;
 function cfMon(f, k) { const K = CF_KINDS[f][k]; return { id: cfSeq++, k, s: (Math.random() * 1e9) | 0, b: Date.now(), hp: K[1], mhp: K[1], dm: new Map() }; }
 function cfKind() { const r = Math.random(); return r < .34 ? 0 : r < .68 ? 1 : r < .93 ? 2 : 3; }
 function cfField(f) { if (!CF[f]) { CF[f] = { mons: [], boss: 0, bossAt: Date.now() + 60e3 }; for (let i = 0; i < CF_N; i++) CF[f].mons.push(cfMon(f, cfKind())); } const F = CF[f];
-  if (!F.boss && Date.now() >= F.bossAt) { const m = cfMon(f, 4); F.mons.push(m); F.boss = m.id; cfCast(f, { t: 'cfn', f, m: cfPub(m) }); cfCast(f, { t: 'news', text: ({ l: '🐋 새벽빛 들판에 「새벽 구름고래」', d: '🐢 그림자 숲에 「천둥 거북」', x: '🐉 크리스탈 골짜기에 「수정 용」', i: '👑 얼음 성에 「잠든 얼음 왕의 그림자」', s: '🐳 별바다에 「별바다의 고래」' })[f] + '가 나타났어요! 함께 쓰러뜨려요' }); }
+  if (!F.boss && Date.now() >= F.bossAt) { const m = cfMon(f, 4); F.mons.push(m); F.boss = m.id; cfCast(f, { t: 'cfn', f, m: cfPub(m) }); cfCast(f, { t: 'news', text: ({ l: '🐋 새벽빛 들판에 「새벽 구름고래」', d: '🐢 그림자 숲에 「천둥 거북」', x: '🐉 크리스탈 골짜기에 「수정 용」', w: '🐋 숲속 빈터에 「숲의 큰 고래구름」', m: '🐢 산기슭 언덕에 「천둥 거북」', v: '👑 눈꽃 언덕에 「얼음 왕의 그림자」', i: '👑 얼음 성에 「잠든 얼음 왕의 그림자」', s: '🐳 별바다에 「별바다의 고래」' })[f] + '가 나타났어요! 함께 쓰러뜨려요' }); }
   return F; }
 const cfPub = m => [m.id, m.k, m.s, m.b, m.hp, m.mhp];
 function cfMembers(f) { const L = []; for (const [w, p] of players) if (p.cf === f) L.push([w, p]); return L; }
@@ -3469,6 +3477,45 @@ const csN = h => { let n = 0; const inv = Array.isArray(h && h.inv) ? h.inv : []
 const CEL_SHOP = { breath: 60, es: 40, tk: 25 }   /* 2026-11-17: 장비는 상점에서 안 팔아요 (구름 위 장비는 드랍으로만) */, CEL_BUY_MIN = 20;
 const CEL_RQ = [1, 2, 5, 10, 16, 24, 34, 46, 60];   /* 구름 장비 착용: 구름 Lv */
 function celGear(s, g, sl) { const h = s.hunt = s.hunt || {}; h.inv = Array.isArray(h.inv) ? h.inv : []; const it = mkItem(10, g, sl); it.rq = CEL_RQ[it.g | 0]; it.n = 16; it.cs = alOf(s).pick === 'd' ? 'd' : 'l'; invPut(h, it); return it; }
+/* 🌾 새벽 들녘 농장 (2026-12-01 조돌맹 「낚시도 사냥도 안 하고 싶은 사람도 · 심고 팔고 돈 벌기」): 골드는 서버가 직접 (심을 때 빼고 · 거둘 때 더해요)
+   FARM_C [이름, 씨앗 값, 거둔 값, 자라는 분, 농장 Lv, (나무면) 첫 열매 분] · index.html FARM_C와 같아요 · 나무는 한 번 심으면 열매가 계속 (3개까지 모여요) */
+const FARM_C = { radish: ['무', 20, 70, 5, 1], potato: ['감자', 60, 220, 15, 1], rice: ['벼', 150, 600, 30, 2], carrot: ['당근', 400, 1600, 60, 3], corn: ['옥수수', 900, 3600, 120, 4], straw: ['딸기', 2000, 8000, 180, 5],
+  pump: ['호박', 5000, 20000, 360, 7], melon: ['수박', 12000, 50000, 600, 9], sunf: ['해바라기', 30000, 120000, 900, 11], apple: ['사과나무', 100000, 30000, 240, 13, 720], peach: ['복숭아나무', 300000, 90000, 360, 16, 1080] };
+const FARM_K = process.env.TEST_FARM ? 1 / 300 : 1;   /* 시험 서버만 빨리 자라요 */
+const FARM_MAX = 16, FARM_N0 = 3, farmSlotCost = n => Math.round(2000 * Math.pow(2.2, n - FARM_N0)), farmNeed = L => Math.round(60 * Math.pow(L, 1.8));
+function farmOf(s) { const f = s.farm && typeof s.farm === 'object' ? s.farm : (s.farm = { lv: 1, xp: 0, n: FARM_N0, p: [] }); f.lv = Math.max(1, Math.min(99, f.lv | 0)); f.xp = Math.max(0, Math.floor(+f.xp || 0)); f.n = Math.max(FARM_N0, Math.min(FARM_MAX, f.n | 0)); if (!Array.isArray(f.p)) f.p = []; if (f.p.length > FARM_MAX) f.p.length = FARM_MAX; return f; }
+function farmTree(q, C, now) { if (!C[5] || !q) return; q.f = Math.max(0, Math.min(3, q.f | 0)); if (!q.nx) q.nx = q.t + C[5] * 60e3 * FARM_K; while (q.f < 3 && now >= q.nx) { q.f++; q.nx += C[3] * 60e3 * FARM_K; } }
+function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now(); if (m.t !== 'farm_get' && now - (me.fmT || 0) < 250) return; me.fmT = now; const F = farmOf(s); let dg = 0; const out = [];
+  const gold = () => Number(s.gold) || 0, fin = () => { if (dg) { s.gold = gold() + dg; s.rev = (s.rev | 0) + 1; } queueSave(me.key, s); if (dg) sendEnh(ws, me, { dgold: dg, rev: s.rev }); send(ws, { t: 'farm', farm: F, now, note: out.join(' · ') || undefined }); };
+  if (m.t === 'farm_get') return fin();
+  if (m.t === 'farm_slot') { if (F.n >= FARM_MAX) return fin(); const c = farmSlotCost(F.n); if (gold() < c) return send(ws, { t: 'news', text: '🌾 골드가 모자라요 (' + c.toLocaleString() + ')' }); dg -= c; F.n++; out.push('🌾 밭 ' + F.n + '칸이 됐어요'); return fin(); }
+  const i = m.i | 0;
+  if (m.t === 'farm_plant') { const C = FARM_C[m.c]; if (!C || i < 0 || i >= F.n || F.p[i]) return fin(); if (F.lv < C[4]) return send(ws, { t: 'news', text: '🌾 농장 Lv' + C[4] + '부터 심을 수 있어요' }); if (gold() < C[1]) return send(ws, { t: 'news', text: '🌾 씨앗 값이 모자라요 (' + C[1].toLocaleString() + ')' }); dg -= C[1]; F.p[i] = { c: m.c, t: now }; return fin(); }
+  if (m.t === 'farm_cut') { if (i >= 0 && i < F.n && F.p[i]) { F.p[i] = null; out.push('🪓 비웠어요'); } return fin(); }
+  if (m.t === 'farm_harv') { let n = 0, xp = 0; for (let j = 0; j < F.n; j++) { if (m.i != null && m.i >= 0 && j !== i) continue; const q = F.p[j]; if (!q) continue; const C = FARM_C[q.c]; if (!C) { F.p[j] = null; continue; }
+      if (C[5]) { const full = (q.f | 0) >= 3; farmTree(q, C, now); if (q.f > 0) { dg += q.f * C[2]; xp += q.f * Math.ceil(C[2] / 10); n += q.f; if (full || q.f >= 3) q.nx = Math.max(q.nx, now + C[3] * 60e3 * FARM_K); q.f = 0; } continue; }
+      if (now >= q.t + C[3] * 60e3 * FARM_K) { dg += C[2]; xp += Math.ceil(C[2] / 10); n++; F.p[j] = null; } }
+    if (!n) return fin(); F.xp += xp; out.push('🌾 ' + n + '개 거뒀어요 · 골드 +' + dg.toLocaleString() + ' · 농장 경험치 +' + xp);
+    while (F.xp >= farmNeed(F.lv) && F.lv < 99) { F.xp -= farmNeed(F.lv); F.lv++; out.push('🌱 농장 Lv' + F.lv + '!'); if (F.lv === 5 || F.lv === 10 || F.lv === 20) broadcast({ t: 'news', text: '🌾 ' + me.name + ' 님의 들녘이 농장 Lv' + F.lv + '이 됐어요' }); }
+    return fin(); }
+}
+/* 🌲 마을 들판 처치: 용사 무기로 · 칩 · 골드(20초씩 모아서) · 정수 · 보통 사냥 장비 · 용사 경험치는 화면이 (보통 사냥과 같아요) */
+const VFG = new Map();   // key → 모은 골드
+function vfHit(ws, me, m, now) { const s = me.save, f = me.cf; if (!s || !CF[f]) return; if (now - (me.cfhT || 0) < 240) return; me.cfhT = now; const F = CF[f], mo = F.mons.find(x => x.id === (m.id | 0)); if (!mo || mo.hp <= 0) return;
+  const h = s.hunt || {}, lv = Math.max(1, Math.min(200, (s.hu && s.hu.lv) | 0)), R = rpgSum(h, lv), cap = Math.round((2 + lv + 3 + R.atk) * 1.1 * 2.2 * 1.4 * 1.6 * 1.3 + 30), d = Math.max(1, Math.min(cap, m.d | 0));
+  mo.hp -= d; mo.dm.set(me.key, (mo.dm.get(me.key) || 0) + d);
+  if (mo.hp > 0) return cfCast(f, { t: 'cfh', f, id: mo.id, hp: mo.hp, by: me.id, d });
+  F.mons = F.mons.filter(x => x !== mo); const K = CF_KINDS[f][mo.k], boss = mo.k === 4; if (boss) { F.boss = 0; F.bossAt = now + CF_BOSS_RESPAWN; }
+  cfCast(f, { t: 'cfd', f, id: mo.id, by: me.name, k: mo.k });
+  for (const [key, dmg] of mo.dm) { if (dmg < mo.mhp * (boss ? .03 : .15) && key !== me.key) continue; const l = liveByKey(key); if (!l) continue; const [w2, p2] = l, s2 = p2.save; if (!s2 || p2.cf !== f) continue;
+    withLock(key, () => { const e = ebOf(s2), E = enhOf(s2), share = boss ? 1 : key === me.key ? 1 : .5, c = Math.round(K[3] * share); e.c = (e.c | 0) + c; VFG.set(key, (VFG.get(key) || 0) + Math.round(K[6] * share));
+      let es = Math.random() < K[4] ? (boss ? 2 + ((Math.random() * 3) | 0) : 1) : 0; if (es) E.es = (E.es | 0) + es; const note = [(boss ? '🏆 ' : '') + K[0] + ' · 칩 +' + c.toLocaleString() + (es ? ' · 💠 +' + es : '')];
+      const h2 = s2.hunt = s2.hunt || {}; h2.inv = Array.isArray(h2.inv) ? h2.inv : [];
+      if (Math.random() < K[5] && h2.inv.length < 60) { const gw = boss ? [0, 4, 20, 34, 26, 12, 3.5, .5, 0] : [30, 34, 22, 10, 3, .8, .2, 0, 0]; let r = Math.random() * gw.reduce((x, y) => x + y, 0), g = 0; for (; g < 8; g++) { r -= gw[g]; if (r <= 0) break; } const it = mkItem(VF_TIER[f], g); invPut(h2, it); note.push('🎁 【' + RPG_GN[g] + '】 ' + RPG_SN[it.t]); }
+      queueSave(key, s2); send(w2, { t: 'rpg', hunt: s2.hunt, c: e.c, note: note.join(' · ') }); if (es) sendEnh(w2, p2, {}); }).catch(() => { }); }
+  setTimeout(() => { if (!CF[f]) return; if (!boss) { const nm = cfMon(f, cfKind()); CF[f].mons.push(nm); cfCast(f, { t: 'cfn', f, m: cfPub(nm) }); } }, boss ? 1000 : 15e3);
+  if (boss) broadcast({ t: 'news', text: '🏆 ' + K[0] + '을(를) 쓰러뜨렸어요! (' + [...mo.dm.keys()].length + '명이 함께)' }); }
+setInterval(() => { for (const [key, g] of VFG) { VFG.delete(key); if (!(g > 0)) continue; const l = liveByKey(key); if (!l) continue; const [w2, p2] = l; withLock(key, () => { const s2 = p2.save; if (!s2) return; s2.gold = (Number(s2.gold) || 0) + g; s2.rev = (s2.rev | 0) + 1; queueSave(key, s2); sendEnh(w2, p2, { dgold: g, rev: s2.rev }); }).catch(() => { }); } }, 20e3);
 function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now();
   if (m.t === 'cel_get') return send(ws, celPub(s, me));
   if (m.t === 'al_go') return withLock(me.key, () => {   // 나그네의 부탁: 1장 등불 · 2장 별 조각(돌려주기 l / 갖기 d) · 3장 갈림길(l / d) · 돌아오는 길(바꾸기 · 7일에 한 번)
@@ -3505,6 +3552,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
     out.unshift('☁️ ' + F[0] + (first ? ' · 🆕 구름 도감!' : '') + ' · 골드 +' + g.toLocaleString() + ' · 강화권 +' + tk + (es ? ' · 💠 +' + es : '') + ' · 💧 +' + cc);
     clvAdd(ws, me, s, [6, 10, 18, 35, 70][rar]); sendEnh(ws, me, { dgold: g, rev: s.rev, note: out }); send(ws, { t: 'celd', celd: s.celd, celc: s.celc });
     if (rar >= 4) broadcast({ t: 'news', text: '☁️✨ ' + me.name + ' 님이 구름 위에서 전설 「' + F[0] + '」을(를) 낚았어요!' }); });
+  if (m.t === 'cf_join' && VF_KEYS.includes(m.f)) { const f = m.f; cfLeave(me); me.cf = f; const F = cfField(f); send(ws, { t: 'cf', f, now, list: F.mons.map(cfPub) }); return cfCast(f, { t: 'cfp', f, n: cfMembers(f).length }); }   /* 🌲 마을 들판: 구름 위가 아니어도 */
   if (m.t === 'cf_join') { const f = ['l', 'd', 'x', 'i', 's'].includes(m.f) ? m.f : 'l'; if ('xis'.includes(f) && ((alOf(s).sg | 0) < { x: 1, i: 2, s: 3 }[f] || !goLand(f)) && !me.admin) return; if (!me.celAt) return; cfLeave(me); me.cf = f; const F = cfField(f); send(ws, { t: 'cf', f, now, list: F.mons.map(cfPub) }); return cfCast(f, { t: 'cfp', f, n: cfMembers(f).length }); }
   if (m.t === 'cf_leave') return cfLeave(me);
   if (m.t === 'pk_join') { if (!me.celAt) return; const p = pkOf(); if (!p) return; if (!p.op && p.l >= PK_GOAL && p.d >= PK_GOAL && goLand('p')) { p.op = 1; vMark(); } if (!p.op && !me.admin) return send(ws, { t: 'news', text: '⛰️ 아직 문이 닫혀 있어요' }); cfLeave(me); me.cf = 'p'; return send(ws, { t: 'pkj', now, pk: pkPub() }); }
@@ -3527,6 +3575,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
     else if (k === 'tk') { if (E.tk >= ENH.TK_MAX) return send(ws, { t: 'news', text: '강화권이 이미 가득해요' }); E.tk = Math.min(ENH.TK_MAX, E.tk + 5); note = '🎫 강화권 +5'; }
     s.celc = have - cost; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
     send(ws, { t: 'celc', n: s.celc, note }); if (k === 'gear') send(ws, { t: 'rpg', hunt: s.hunt }); if (k === 'es' || k === 'tk') sendEnh(ws, me, { rev: s.rev }); if (k === 'breath') send(ws, { t: 'cel_left', left: celPub(s, me).left }); });
+  if (m.t === 'cf_hit' && VF_KEYS.includes(me.cf)) return vfHit(ws, me, m, now);
   if (m.t === 'cf_hit') { const f = me.cf; if (!f || !CF[f]) return; if (now - (me.cfhT || 0) < 240) return; me.cfhT = now; const F = CF[f], mo = F.mons.find(x => x.id === (m.id | 0)); if (!mo || mo.hp <= 0) return;
     const h = s.hunt || {}, lv = clvOf(s), R = rpgSum(h, lv, true), cap = Math.round(((8 + lv * 3 + R.atk) * 1.1 * 2.2 * 1.3 + 60) * (1 + .04 * csN(h)) * 1.45), d = Math.max(1, Math.min(cap, m.d | 0));   /* 2026-11-17 3단 베기 ×1.4 */
     mo.hp -= d; mo.dm.set(me.key, (mo.dm.get(me.key) || 0) + d);
@@ -3844,5 +3893,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));
