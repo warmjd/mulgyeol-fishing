@@ -823,7 +823,7 @@ wss.on('connection', (ws) => {
     if (p.save && !p.admin) { p.save.lo = Date.now(); queueSave(p.key, p.save); }
     if (p.save && p.save.cpx && p.save.cpx.on) { const x = p.save.cpx; x.got = (x.got | 0) + Math.max(0, Date.now() - x.on); x.on = 0; queueSave(p.key, p.save); }   /* 🎒 펫 탐험: 끄면 멈춰요 */   /* 🌸 오래 떠났다 돌아오면 (숨김) */
     endTrade(p, p.name + ' 님이 마을을 떠났어요');
-    try { cfLeave(p); } catch (e) { }
+    try { cfLeave(p); } catch (e) { } p.hf = null;
     try { swLeave(p); } catch (e) { }
     players.delete(ws);
     if (LOUNGE.delete(p.key)) broadcast({ t: 'lounge', list: [...LOUNGE.values()] });
@@ -1475,7 +1475,7 @@ function onMsg(ws, me, m) {
     case 'rrec_get': case 'rrec_new': case 'rrec_join': case 'rrec_leave': rrecMsg(ws, me, m); break;
     case 'hs_get': send(ws, { t: 'hs', list: hsPub() }); break;
     case 'hs_cast': hsCast(ws, me, m); break;
-    case 'hpos': { const f = m.f | 0; me.hp_ = f < 0 ? null : { f: Math.min(20, f), x: m.x | 0, y: m.y | 0, at: Date.now() }; broadcast({ t: 'hpos', n: me.name, f: f < 0 ? -1 : Math.min(20, f), x: m.x | 0, y: m.y | 0, lv: m.lv | 0, hp: Math.max(0, m.hp | 0), mh: Math.max(1, m.mh | 0), pg: Math.max(0, Math.min(100, m.pg | 0)), cp: Math.max(0, m.cp | 0), d: ['down', 'up', 'left', 'right'].includes(m.d) ? m.d : 'down', mv: m.mv ? 1 : 0, sw: m.sw ? 1 : 0, wt: cleanText(m.wt, 6) }, ws); break; }   // ⚔️ 같은 사냥터 친구 보기   // ⚔️ 같은 사냥터 친구 보기
+    case 'hpos': { const f = m.f | 0; me.hp_ = f < 0 ? null : { f: Math.min(20, f), x: m.x | 0, y: m.y | 0, at: Date.now() }; { const pm = JSON.stringify({ t: 'hpos', n: me.name, f: f < 0 ? -1 : Math.min(20, f), x: m.x | 0, y: m.y | 0, lv: m.lv | 0, hp: Math.max(0, m.hp | 0), mh: Math.max(1, m.mh | 0), pg: Math.max(0, Math.min(100, m.pg | 0)), cp: Math.max(0, m.cp | 0), d: ['down', 'up', 'left', 'right'].includes(m.d) ? m.d : 'down', mv: m.mv ? 1 : 0, sw: m.sw ? 1 : 0, wt: cleanText(m.wt, 6) }); const pf = me.hpf; me.hpf = f; for (const [w, p] of players) if (w !== ws && w.readyState === 1 && p.hp_ && (p.hp_.f === f || (f < 0 && p.hp_.f === pf))) w.send(pm); }; break; }   // ⚔️ 같은 사냥터 친구 보기   // ⚔️ 같은 사냥터 친구 보기
     case 'story_end': { if (!V || !me.save) break; V.wend = V.wend && typeof V.wend === 'object' ? V.wend : {}; if (V.wend[me.key]) break; V.wend[me.key] = Date.now(); vMark(); broadcast({ t: 'news', text: '🌿 ' + me.name + ' 님의 등불로 정원의 샘이 다시 흘러요 · 오늘 밤 마을의 물빛이 조금 더 환해요' }); break; }   /* 🏮 물빛 등불 엔딩 (STORY.md) · 사람마다 한 번 */
     case 'npc_done': withLock(me.key, async () => {   // 👵🍰⛄ NPC 부탁 (3차-5): 단계마다 한 번만
       const s = me.save; if (!s) return; const N = { grand: [3e5, 8e5, 3e6, 't_npc1'], sugar: [5e5, 1e6, 5e6, 't_npc2'], sobok: [5e5, 1.5e6, 8e6, 't_npc3'], bori: [5e5, 1.5e6, 6e6, 't_npc4'], moss: [5e5, 1.5e6, 6e6, 't_npc5'], dol: [5e5, 1.5e6, 6e6, 't_npc6'], haru: [5e5, 1.5e6, 6e6, 't_npc7'], lolly: [5e5, 1.5e6, 6e6, 't_npc8'] }[m.id];   /* 2026-11-30: 답례 골드 1/10 (index.html NPCS q.g와 같이) */ const st = m.st | 0; if (!N || st < 0 || st > 2) return;
@@ -1518,8 +1518,8 @@ function onMsg(ws, me, m) {
         if ((e.c | 0) < c) return send(ws, { t: 'news', text: '칩이 모자라요 (은비랜드에서 골드를 칩으로 바꿔요)' });
         e.c -= c; h[k] = nx; queueSave(me.key, s); return send(ws, { t: 'hunt', hunt: h, c: e.c, note: '장비를 샀어요!' });
       }
-      const now = Date.now(); if (now - (me.hkT || 0) < 250) return; me.hkT = now; const r = Math.max(0, Math.min(4, m.rar | 0)), tier = Math.max(0, Math.min(16, m.tr | 0)), red = !!m.red, df = Math.max(0, Math.min(2, m.df == null ? 1 : m.df | 0)), dfC = [.6, 1, 2.2][df], dfI = [.6, 1, 1][df], hfi = Math.max(0, Math.min(13, m.fi | 0));   // 2026-11-16: 🕳️ 꿈의 심연 (fi 11~13 · tier 12~16)
-      const el = !!m.el; let bo = !!m.boss; if (bo) { if (now - (me.hbT || 0) < 40000) bo = false; else me.hbT = now; }   // 우두머리 처치는 40초에 한 번까지 (조작 방지)
+      const now = Date.now(), hfi = Math.max(0, Math.min(13, m.fi | 0)), cr = hsOk(hfi) ? hsCredit(me.key, hfi) : null; if (hsOk(hfi) && !cr) return; /* ⚔️ 함께 보는 사냥터: 서버가 센 처치 몫만 */ if (!cr && now - (me.hkT || 0) < 250) return; me.hkT = now; const r = cr ? cr.r : Math.max(0, Math.min(4, m.rar | 0)), tier = cr ? HF_T[hfi] : Math.max(0, Math.min(16, m.tr | 0)), red = !!m.red, df = Math.max(0, Math.min(2, m.df == null ? 1 : m.df | 0)), dfC = [.6, 1, 2.2][df], dfI = [.6, 1, 1][df];   // 2026-11-16: 🕳️ 꿈의 심연 (fi 11~13 · tier 12~16)
+      const el = cr ? !!cr.el : !!m.el; let bo = cr ? !!cr.b : !!m.boss; if (bo && !cr) { if (now - (me.hbT || 0) < 40000) bo = false; else me.hbT = now; }   // 우두머리 처치는 40초에 한 번까지 (조작 방지)
       /* ⏳ 하루 사냥 보상 (2026-11-16): 처음 온 사람 · 따라잡는 사람은 제한 없어요. 용사 Lv40부터만 하루 보상 처치 1,000 · 우두머리 12번 (그 뒤엔 싸울 순 있어도 보상이 없어요) */
       { const hl = (s.hu && s.hu.lv) | 0, d = kstDay(); if (!h.dk || h.dk.d !== d) h.dk = { d, n: 0, b: 0 };
         if (hl >= HUNT_CAP_LV) { if (bo ? h.dk.b >= HUNT_CAP_B : h.dk.n >= HUNT_CAP_N) { if (!me.capT || now - me.capT > 600000) { me.capT = now; send(ws, { t: 'news', text: '⏳ 오늘 사냥 보상은 다 받았어요 (용사 Lv' + HUNT_CAP_LV + '부터 하루 처치 ' + HUNT_CAP_N + ' · 우두머리 ' + HUNT_CAP_B + '번) · 내일 다시 와요' }); } return; } if (bo) h.dk.b++; else h.dk.n++; } }
@@ -1555,6 +1555,7 @@ function onMsg(ws, me, m) {
     /* ----- 은비랜드 ----- */
     case 'eb_info': case 'eb_buy': case 'eb_shop': case 'eb_slot': case 'eb_race': case 'eb_hilo': case 'eb_wheel': case 'eb_egg': case 'eb_vip': ebMsg(ws, me, m); break;
     case 'ebn_pick': case 'ebn_get': ebnMsg(ws, me, m); break;   /* ⚠️ 11/16에 위 줄을 덮어써서 은비랜드가 멈췄었어요 (11/17 고침) */
+    case 'hs_join': case 'hs_leave': case 'hs_who': case 'hs_hit': case 'hs_boss': hsMsg(ws, me, m); break;
     case 'al_go': case 'cel_get': case 'cel_in': case 'cel_t': case 'cel_out': case 'cel_fish': case 'cel_eat': case 'cf_join': case 'cf_leave': case 'cf_hit': case 'pk_join': case 'pk_hit': case 'cel_buy': celMsg(ws, me, m); break;
     case 'shf_go': shfMsg(ws, me); break;
     case 'eb_hilo': case 'eb_wheel': case 'eb_egg': case 'eb_vip': ebMsg(ws, me, m); break;
@@ -3504,7 +3505,7 @@ const VFG = new Map();   // key → 모은 골드
 function vfHit(ws, me, m, now) { const s = me.save, f = me.cf; if (!s || !CF[f]) return; if (now - (me.cfhT || 0) < 240) return; me.cfhT = now; const F = CF[f], mo = F.mons.find(x => x.id === (m.id | 0)); if (!mo || mo.hp <= 0) return;
   const h = s.hunt || {}, lv = Math.max(1, Math.min(200, (s.hu && s.hu.lv) | 0)), R = rpgSum(h, lv), cap = Math.round((2 + lv + 3 + R.atk) * 1.1 * 2.2 * 1.4 * 1.6 * 1.3 + 30), d = Math.max(1, Math.min(cap, m.d | 0));
   mo.hp -= d; mo.dm.set(me.key, (mo.dm.get(me.key) || 0) + d);
-  if (mo.hp > 0) return cfCast(f, { t: 'cfh', f, id: mo.id, hp: mo.hp, by: me.id, d });
+  if (mo.hp > 0) return cfQ(f, mo, me.id, d);
   F.mons = F.mons.filter(x => x !== mo); const K = CF_KINDS[f][mo.k], boss = mo.k === 4; if (boss) { F.boss = 0; F.bossAt = now + CF_BOSS_RESPAWN; }
   cfCast(f, { t: 'cfd', f, id: mo.id, by: me.name, k: mo.k });
   for (const [key, dmg] of mo.dm) { if (dmg < mo.mhp * (boss ? .03 : .15) && key !== me.key) continue; const l = liveByKey(key); if (!l) continue; const [w2, p2] = l, s2 = p2.save; if (!s2 || p2.cf !== f) continue;
@@ -3516,6 +3517,46 @@ function vfHit(ws, me, m, now) { const s = me.save, f = me.cf; if (!s || !CF[f])
   setTimeout(() => { if (!CF[f]) return; if (!boss) { const nm = cfMon(f, cfKind()); CF[f].mons.push(nm); cfCast(f, { t: 'cfn', f, m: cfPub(nm) }); } }, boss ? 1000 : 15e3);
   if (boss) broadcast({ t: 'news', text: '🏆 ' + K[0] + '을(를) 쓰러뜨렸어요! (' + [...mo.dm.keys()].length + '명이 함께)' }); }
 setInterval(() => { for (const [key, g] of VFG) { VFG.delete(key); if (!(g > 0)) continue; const l = liveByKey(key); if (!l) continue; const [w2, p2] = l; withLock(key, () => { const s2 = p2.save; if (!s2) return; s2.gold = (Number(s2.gold) || 0) + g; s2.rev = (s2.rev | 0) + 1; queueSave(key, s2); sendEnh(w2, p2, { dgold: g, rev: s2.rev }); }).catch(() => { }); } }, 20e3);
+/* ⚔️ 꿈의 문 사냥터 함께 보기 (2026-12-01 · 조돌맹 「사냥터 몬스터는 모두 같은 걸 · 서버 데이터는 가성비 있게」)
+   서버는 몬스터 목록 · 체력만 들고 있어요 (위치는 안 보내요 · 씨앗으로 화면마다 같은 자리에서 태어나요)
+   때리기는 화면이 0.4초씩 모아 'hs_hit' 한 번 · 바뀐 체력 · 쓰러짐 · 새로 태어남도 0.5초마다 한 묶음 'hsu'로만 */
+const HF_T = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 10, 12, 14, 16], HS_ABY = { 11: 3.3, 12: 10, 13: 30 }, HSF_N = 9, HS_RESP = 12e3, HS_BOSS_CD = 60e3;
+const HSF = {}; let hsfSeq = 1; const HKC = new Map();   /* HKC: 키 → 처치 몫 [{fi,r,el,b}] (hunt_kill은 몫이 있어야 보상) */
+function hsfMon(fi, b) { const t = HF_T[fi]; let r = 0; if (b) r = Math.random() < .5 ? 3 : 4; else { const w = [50, 28, 14, 5, 2]; let q = Math.random() * 99; for (; r < 4; r++) { q -= w[r]; if (q <= 0) break; } }
+  const my = !b && Math.random() < .003 ? 1 : 0, el = !b && !my && Math.random() < .08 ? 1 : 0;
+  const hp = Math.round((5 + r * 6) * (1 + t * 1.3) * 2.5 * (my ? 6 : 1) * (el ? 2.5 : 1) * (b ? 5 : 1) * (HS_ABY[fi] || 1));
+  return { id: hsfSeq++, s: (Math.random() * 1e9) | 0, r, el, my, b: b ? 1 : 0, hp, mhp: hp, dm: new Map() }; }
+const hsfPub = m => [m.id, m.s, m.r, m.el, m.my, m.b, m.hp, m.mhp];
+function hsField(fi) { if (!HSF[fi]) { HSF[fi] = { mons: [], boss: 0, bossAt: 0, q: new Map(), k: [], n: [], idle: 0 }; for (let i = 0; i < HSF_N; i++) HSF[fi].mons.push(hsfMon(fi, 0)); } return HSF[fi]; }
+const hsOk = fi => Number.isInteger(fi) && fi >= 0 && fi <= 13 && fi !== 10;
+function hsMembers(fi) { const L = []; for (const [w, p] of players) if (p.hf === fi) L.push(w); return L; }
+function hsMsg(ws, me, m) { const now = Date.now(), fi = m.f | 0;
+  if (m.t === 'hs_join') { if (!hsOk(fi)) { me.hf = null; return; } me.hf = fi; const F = hsField(fi); F.idle = 0; return send(ws, { t: 'hsj', f: fi, m: F.mons.map(hsfPub) }); }
+  if (m.t === 'hs_leave') { me.hf = null; return; }
+  if (m.t === 'hs_who') { if (now - (me.hwT || 0) < 2000) return; me.hwT = now; const w = {}; for (const [, p] of players) if (p.hp_ && p.hp_.f >= 0 && now - p.hp_.at < 6000) (w[p.hp_.f] = w[p.hp_.f] || []).push(p.name); return send(ws, { t: 'hsw', w }); }
+  if (me.hf !== fi || !HSF[fi]) return; const F = HSF[fi], s = me.save; if (!s) return;
+  if (m.t === 'hs_boss') { if (F.boss || now < F.bossAt) return; const b = hsfMon(fi, 1); F.mons.push(b); F.boss = b.id; F.n.push(b); return; }
+  if (m.t === 'hs_hit') { if (now - (me.hsT || 0) < 300) return; const gap = Math.min(1500, now - (me.hsT || now - 400)); me.hsT = now;
+    const h = s.hunt || {}, lv = Math.max(1, Math.min(200, (s.hu && s.hu.lv) | 0)), R = rpgSum(h, lv), sky = fi >= 11 ? 1 + Math.max(0, clvOf(s) - 1) * .1 : 1;
+    const one = (2 + lv + 3 + R.atk) * 1.1 * 1.15 * 1.5 * 2 * 1.3 * sky * 1.2, cap = Math.round(one * Math.max(2, gap / 160) + 20);   /* 한 몬스터에 0.16초마다 한 대 넘게는 안 쳐요 */
+    for (const q of (Array.isArray(m.d) ? m.d : []).slice(0, 8)) { const mo = F.mons.find(x => x.id === (q[0] | 0)); if (!mo || mo.hp <= 0) continue; const d = Math.max(0, Math.min(cap, q[1] | 0)); if (!d) continue;
+      mo.hp -= d; mo.dm.set(me.key, (mo.dm.get(me.key) || 0) + d); if (mo.hp > 0) { F.q.set(mo.id, mo.hp); continue; }
+      F.q.delete(mo.id); F.mons = F.mons.filter(x => x !== mo); const ids = [];
+      for (const [key, dmg] of mo.dm) { if (!mo.b && dmg < mo.mhp * .12 && key !== me.key) continue; const l = liveByKey(key); if (!l || l[1].hf !== fi) continue; ids.push(l[1].id); const c = HKC.get(key) || []; c.push({ fi, r: mo.r, el: mo.el, b: mo.b, my: mo.my, at: now }); while (c.length > 30) c.shift(); HKC.set(key, c); }
+      F.k.push([mo.id, ids]);
+      if (mo.b) { F.boss = 0; F.bossAt = now + HS_BOSS_CD; } else setTimeout(() => { const G = HSF[fi]; if (!G) return; const nm = hsfMon(fi, 0); G.mons.push(nm); G.n.push(nm); }, HS_RESP); }
+    return; } }
+/* 처치 몫 꺼내기 (hunt_kill에서): 30초 안 · 같은 사냥터 · 없으면 null */
+function hsCredit(key, fi) { const c = HKC.get(key); if (!c) return null; const now = Date.now(); while (c.length && now - c[0].at > 30e3) c.shift(); const i = c.findIndex(x => x.fi === fi); if (i < 0) return null; return c.splice(i, 1)[0]; }
+setInterval(() => { for (const k in HSF) { const F = HSF[k], fi = +k, W = hsMembers(fi);
+    if (!W.length) { if ((F.idle = (F.idle || 0) + 1) > 600) delete HSF[k]; F.q.clear(); F.k = []; F.n = []; continue; } F.idle = 0;
+    if (!F.q.size && !F.k.length && !F.n.length) continue;
+    const msg = JSON.stringify({ t: 'hsu', f: fi, h: [...F.q], k: F.k, n: F.n.map(hsfPub) }); F.q.clear(); F.k = []; F.n = [];
+    for (const w of W) if (w.readyState === 1) w.send(msg); } }, 500);
+/* ☁️ 들판 체력도 0.4초마다 한 묶음 (예전엔 한 대마다 모두에게) */
+const CFQ = {};
+function cfQ(f, mo, by, d) { const q = CFQ[f] || (CFQ[f] = new Map()); q.set(mo.id, [mo.id, mo.hp, by, d]); }
+setInterval(() => { for (const f in CFQ) { const q = CFQ[f]; if (!q.size) continue; const b = [...q.values()].filter(x => CF[f] && CF[f].mons.some(m => m.id === x[0])); q.clear(); if (b.length) cfCast(f, { t: 'cfh', f, b }); } }, 400);
 function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now();
   if (m.t === 'cel_get') return send(ws, celPub(s, me));
   if (m.t === 'al_go') return withLock(me.key, () => {   // 나그네의 부탁: 1장 등불 · 2장 별 조각(돌려주기 l / 갖기 d) · 3장 갈림길(l / d) · 돌아오는 길(바꾸기 · 7일에 한 번)
@@ -3579,7 +3620,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
   if (m.t === 'cf_hit') { const f = me.cf; if (!f || !CF[f]) return; if (now - (me.cfhT || 0) < 240) return; me.cfhT = now; const F = CF[f], mo = F.mons.find(x => x.id === (m.id | 0)); if (!mo || mo.hp <= 0) return;
     const h = s.hunt || {}, lv = clvOf(s), R = rpgSum(h, lv, true), cap = Math.round(((8 + lv * 3 + R.atk) * 1.1 * 2.2 * 1.3 + 60) * (1 + .04 * csN(h)) * 1.45), d = Math.max(1, Math.min(cap, m.d | 0));   /* 2026-11-17 3단 베기 ×1.4 */
     mo.hp -= d; mo.dm.set(me.key, (mo.dm.get(me.key) || 0) + d);
-    if (mo.hp > 0) return cfCast(f, { t: 'cfh', f, id: mo.id, hp: mo.hp, by: me.id, d });
+    if (mo.hp > 0) return cfQ(f, mo, me.id, d);
     F.mons = F.mons.filter(x => x !== mo); const K = CF_KINDS[f][mo.k], boss = mo.k === 4; if (boss) { F.boss = 0; F.bossAt = now + CF_BOSS_RESPAWN; }
     cfCast(f, { t: 'cfd', f, id: mo.id, by: me.name, k: mo.k }); pkAdd(f, mo.k);
     for (const [key, dmg] of mo.dm) { if (dmg < mo.mhp * (boss ? .03 : .15) && key !== me.key) continue; const l = liveByKey(key); if (!l) continue; const [w2, p2] = l, s2 = p2.save; if (!s2 || p2.cf !== f) continue;
@@ -3893,5 +3934,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

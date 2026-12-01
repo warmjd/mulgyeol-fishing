@@ -262,3 +262,5 @@
 - 📚 도감은 도감관(PLACES lib)에서만 · 화면 아래 #bDex 숨김.
 - 🐾 마을 동물 길 찾기: catBfs(칸 BFS · 물 · SOL 피함) → catNewDest가 갈 수 있는 칸만 골라 a.path · catPathStep. 배 타기는 이제 거의 안 해요.
 - ⚔️ 들판 몬스터 m · v 체력 · 공격 낮춤 (Lv10 / Lv25로 1분에 13마리 · 죽음 3번쯤) · w 공격 조금 낮춤.
+- ⚔️ **꿈의 문 사냥터 함께 보기** (2026-12-01 · 조돌맹 「언제나 같은 몬스터 · 서버 데이터 가성비」): server HSF[fi] (HSF_N 9마리 · 12초 뒤 다시 · 체력 공식은 HF_T · HS_ABY · red/난이도는 체력에 안 들어가요) · hsMsg hs_join/leave/hit/boss/who · 'hsj' 목록 · 'hsu' 0.5초 묶음 {h 체력, k 쓰러짐+몫 id, n 새로} · 처치 몫 HKC → hunt_kill은 몫이 있어야 보상 (r · el · b는 서버 것). client HSX · hsOn(온라인 · 레이드 아님) · hsMk(씨앗으로 자리 · 물고기) · onHfMsg · hsTick(피해 0.4초 묶음 · 목표 채우면 hs_boss) · 쉴 땐 hx/hy 둘레를 시각(Date.now)으로 돌아요(화면마다 같게). 혼자 모드 · 레이드는 예전 그대로. hpos는 이제 같은 사냥터 사람에게만 · 0.5초 (예전엔 모두에게 0.3초). 들판 cfh도 0.4초 묶음(b). 점검 tests/hunt_share.py (Actions에서도) · consistency HF_T. 서버 이름 HS/hsPub/onHsMsg는 예전 핫스팟이라 hsf*/onHfMsg로.
+- 혼자 모드 = 서버 없이 그 기기에서만 (0.0.0.0으로 열거나 연결이 안 될 때) · 사용자에겐 거의 안 보여요.

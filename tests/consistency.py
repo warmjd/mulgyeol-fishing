@@ -27,7 +27,7 @@ def server_consts():
 
 CLIENT = """(()=>{const o={};
  o.gates={};ZONES.forEach(z=>{if(z.gate>0)o.gates[z.id]=z.gate});
- o.GATE_SD=GATE_SD;o.ZONE_PRICE=ZONE_PRICE;o.MYTH_PRICE=MYTH_PRICE;o.ULT_PRICE=ULT_PRICE;o.ULT_G=ULT_G;o.GDN_R=GDN_R;o.SEA2_R=SEA2_R;o.FARM_C=FARM_C;o.VFK={w:CF_K.w,m:CF_K.m,v:CF_K.v};o.FISH_N=FISH.length;
+ o.GATE_SD=GATE_SD;o.ZONE_PRICE=ZONE_PRICE;o.MYTH_PRICE=MYTH_PRICE;o.ULT_PRICE=ULT_PRICE;o.ULT_G=ULT_G;o.GDN_R=GDN_R;o.SEA2_R=SEA2_R;o.FARM_C=FARM_C;o.VFK={w:CF_K.w,m:CF_K.m,v:CF_K.v};o.FISH_N=FISH.length;o.HF_T=HFIELDS.map(f=>f.t);
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
  o.CP_RW=CP_RW.map(r=>r[0]);o.CEL_FISH=CEL_FISH.map(f=>f[0]);
  o.ZRW=ZRW;o.RIDES=RIDES.map(q=>[q[0],q[3]]);o.RIDE_RATE=RIDE_RATE;o.RIDE_PRICE=RIDE_PRICE;o.STAMP_TK=STAMP_TK;o.STAMP_MYTH=STAMP_MYTH;o.ENH_S=ENH.S;o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
@@ -70,6 +70,7 @@ async def main():
     for k in ['ZONE_PRICE', 'MYTH_PRICE', 'ULT_PRICE', 'ULT_G', 'GDN_R', 'SEA2_R', 'FARM_C', 'VFK']:
         same(k, C[k], S[k])
     same('물고기 수 FISH.length ↔ FISH_MAX', C['FISH_N'], S['FISH_MAX'])
+    same('사냥터 깊이 HFIELDS.t ↔ HF_T', C['HF_T'], S['HF_T'])
     same('미끼 값 BAIT_SHOP', C['BAIT_SHOP'], S['BAIT_SHOP'])
     same('마을 동물 PETS ↔ PET_IDS', sorted(C['PETS']), sorted(S['PET_IDS']))
     miss = [i for i in C['ITEMS'] if i not in S['ITEM_IDS']]
