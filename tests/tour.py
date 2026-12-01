@@ -53,12 +53,16 @@ async def main():
         await pg.evaluate(CLOSE)
         await pg.evaluate("S.stats.catches=Math.max(S.stats.catches|0,900)")
         keys = await pg.evaluate("(()=>{openMenu();return [...document.querySelectorAll('#sheetwrap [data-mn],#sheetwrap [data-soc]')].map(e=>e.hasAttribute('data-mn')?['data-mn',e.dataset.mn,e.innerText.replace(/\\s+/g,' ').slice(0,14)]:['data-soc',e.dataset.soc,e.innerText.replace(/\\s+/g,' ').slice(0,14)])})()")
+        have = set(v for _, v, _ in keys)   # 🏘️ 장소 칩으로 옮긴 것들도 (2026-12-01)
+        for k2, v2, l2 in await pg.evaluate("Object.values(PLACES).flatMap(p=>p[1].map(c=>['data-mn',c[0],c[2]]))"):
+            if v2 not in have:
+                have.add(v2); keys.append([k2, v2, l2])
         print('메뉴 %d개' % len(keys))
         clicks = 0
         news_seen = set()
         for k, v, label in keys:
             await pg.evaluate(CLOSE)
-            open_js = "(()=>{openMenu();const el=document.querySelector('#sheetwrap [%s=\"%s\"]');if(el)el.click()})()" % (k, v)
+            open_js = "(()=>{openMenu();let el=document.querySelector('#sheetwrap [%s=\"%s\"]');if(!el){el=document.createElement('button');el.setAttribute('%s','%s');el.hidden=true;$('sheetbody').appendChild(el)}el.click()})()" % (k, v, k, v)
             where[:] = [label or v]
             await pg.evaluate(open_js)
             await pg.wait_for_timeout(450)

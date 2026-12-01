@@ -134,6 +134,17 @@ async def online(b):
         d = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
         if d:
             dups.add('%s=%s: %s' % (k, v, ','.join(d[:5])))
+    # 🏘️ 장소 칩 (2026-12-01: 메뉴에서 뺀 것들은 건물 · 게시판에서): 장소마다 칩을 모두 눌러 봐요
+    plc = await pg.evaluate("Object.keys(PLACES)")
+    for pk in plc:
+        n = await pg.evaluate("(()=>{try{closeSheet()}catch(e){};PLACE_K=%s;openMenu();PLACE_K=%s;placeBarFill();return [...document.querySelectorAll('#sheetplace [data-mn]')].map(e=>e.dataset.mn)})()" % (repr(pk), repr(pk)))
+        if not n:
+            bad('장소 칩이 비었어요: ' + pk)
+        for v in n:
+            await pg.evaluate("(()=>{try{closeSheet()}catch(e){};PLACE_K=%s;openMenu();PLACE_K=%s;placeBarFill();const el=document.querySelector('#sheetplace [data-mn=\"%s\"]');if(el)el.click()})()" % (repr(pk), repr(pk), v))
+            await pg.wait_for_timeout(300)
+            if not await pg.evaluate("!document.getElementById('sheetwrap').hidden&&!document.getElementById('sheetplace').hidden"):
+                bad('장소 칩 %s → %s 가 안 열리거나 칩 줄이 사라져요' % (pk, v))
     if dups:   # 같은 id가 두 개면 버튼이 엉뚱한 걸 눌러요 (askNo 사고)
         bad('화면에 같은 id가 두 개: ' + ' | '.join(sorted(dups)[:5]))
     await pg.evaluate('try{closeSheet()}catch(e){}')
