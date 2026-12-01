@@ -520,11 +520,11 @@ const sdN = s => { const d = (s && s.sdex) || {}; let n = 0; for (const k in d) 
 /* 🐾 탈것 (2026-12-01 · 조돌맹 「순간이동은 없애고 탈것으로 · 느린 것부터 엄청 빠른 것까지 · 건물은 뛰어넘어요」)
    index.html RIDES와 같은 순서 · [id, 등급 0~5] · 등급별 속도는 화면이 RIDE_SPD로 · 같은 탈것을 또 뽑으면 ★ (최대 5 · ★마다 +4%) */
 const RIDES = [['snail', 0], ['turtle', 0], ['sheep', 1], ['pig', 1], ['deer', 2], ['frog', 2], ['fox', 3], ['wolf', 3], ['whale', 4], ['tiger', 4], ['dragon', 5], ['cloudw', 5]];
-const RIDE_RATE = [40, 32, 18, 7.5, 2.2, 0.3], RIDE_PRICE = 200000, RIDE_PITY = 30, RIDE_GIFT = { 30: 'snail', 100: 'tk', 200: 'tk', 400: 'tk3' };   /* 뽑기 1번 20만 · 10번 180만 · 30번 안에 영웅 이상 하나는 꼭 · 손맛 도감 30종이면 달팽이 선물 */
+const RIDE_RATE = [55, 30, 11.5, 2.8, 0.6, 0.1], RIDE_PRICE = 200000, RIDE_PITY = 100,   /* 12-01 조돌맹 「확률이 너무 높아」: 영웅 이상 3.5% · 100번 안에 하나 */ RIDE_GIFT = { 30: 'snail', 100: 'tk', 200: 'tk', 400: 'tk3' };   /* 뽑기 1번 20만 · 10번 180만 · 30번 안에 영웅 이상 하나는 꼭 · 손맛 도감 30종이면 달팽이 선물 */
 const rideOf = s => { const r = s.ride && typeof s.ride === 'object' ? s.ride : (s.ride = {}); r.own = r.own && typeof r.own === 'object' ? r.own : {}; r.tk = r.tk | 0; r.p = r.p | 0; r.g = r.g && typeof r.g === 'object' ? r.g : {}; if (r.on && !r.own[r.on]) r.on = ''; return r; };
 function rideRoll(r) {
   let t; r.p++;
-  if (r.p >= RIDE_PITY) t = Math.random() < .85 ? 3 : Math.random() < .9 ? 4 : 5;
+  if (r.p >= RIDE_PITY) t = Math.random() < .95 ? 3 : Math.random() < .9 ? 4 : 5;
   else { let x = Math.random() * 100; t = 0; for (; t < 5; t++) { if (x < RIDE_RATE[t]) break; x -= RIDE_RATE[t]; } }
   if (t >= 3) r.p = 0;
   const pool = RIDES.filter(q => q[1] === t), id = pool[(Math.random() * pool.length) | 0][0];
@@ -886,7 +886,7 @@ function hideOf(n) { const out = []; for (const [a, b] of HIDE_PAIRS.concat((V &
 /* 🏘️ 우리 마을 땅 (2026-11-24 · 조돌맹 「마을마다 들어와서 집 짓고 꾸미고 이름 남기고」)
    V.vgl = { 마을이름: { s: 땅 번호, ch: 촌장 key, chn: 촌장 이름, t, it: [[dx,dy,k,owner이름]...], gb: [[이름, 글, t]...], vis: {d, n:[이름...]}, vn: 누적 방문 } }
    땅은 client EAST.VPLOT[s] (가로 VPW · 세로 VPH) · 칸 좌표는 땅 안 상대값 · 꾸밈 물건 가격 VL_ITEMS (client 같은 표) */
-const VG_BIG = ['house', 'arch', 'cafe', 'stage', 'monu'], VPN = 14, VPW = 22, VPH = 13, VL_MAX = 160, VG_FLW = ['fr', 'fy', 'fp', 'fb', 'fw', 'fg', 'fv'], VG_WDAY = 20, VG_MUS_STEP = 10;
+const VG_BIG = ['house', 'arch', 'cafe', 'stage', 'monu'], VPN = 6, VPW = 22, VPH = 13, VL_MAX = 160, VG_FLW = ['fr', 'fy', 'fp', 'fb', 'fw', 'fg', 'fv'], VG_WDAY = 20, VG_MUS_STEP = 10;
 const VL_ITEMS = { fr: 5e4, fy: 5e4, fp: 5e4, fb: 5e4, fw: 5e4, bush: 2e5, tree: 5e5, bench: 3e5, lamp: 4e5, fence: 5e4, path: 2e4, house: 1e7, well: 8e5, mail: 2e5 };
 function vgL() { if (!V.vgl || typeof V.vgl !== 'object') V.vgl = {}; return V.vgl; }
 function vgWk(v) { const w = wkId(); if (!v.wk || v.wk.w !== w) v.wk = { w, s: 0 }; return v.wk; }
