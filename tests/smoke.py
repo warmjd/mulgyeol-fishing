@@ -110,6 +110,10 @@ async def online(b):
     # 등불 빛 사이 기다림 (2026-12-01: 날짜를 |0 해서 기다림 없이 다 들어왔어요)
     if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()>6*864e5&&!knReady(1);S.knot=o;return ok})()"):
         bad('등불 빛 사이 7일 기다림이 안 돼요 (knLeft)')
+    # 👔 직업 없음 (2026-12-01): 누구나 공방 · 직업 기술 버튼 없음
+    jb = await pg.evaluate("(()=>({j:jobId(),c:canCraft(REC.find(r=>r.id==='b_dough')),m:canCraft(REC.find(r=>r.id==='map')),sk:skMine().length}))()")
+    if jb['j'] != '' or jb['c'] == '잠김' or jb['m'] == '잠김' or jb['sk']:
+        bad('직업이 아직 남아 있어요 %s' % jb)
     if not await pg.evaluate("!!(SP.pet.arong&&SP.pet.kero)"):
         bad('아롱이 · 케로 그림이 없어요')
     # 숨은 문: 처음엔 곤충 · 꿈의 문이 없어요 → 200마리 + 숲 깊은 곳에 가면 꿈의 문을 찾아요

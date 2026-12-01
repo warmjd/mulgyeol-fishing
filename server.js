@@ -204,7 +204,8 @@ const has = (s, id, n) => (invOf(s)[id] | 0) >= n;
 /* 직업 노드 단계 (index.html의 rk와 같아요) */
 const JOB_LOCK_MS = 0;   // 직업 3.0: 바꿔도 마지막 스킬이 꺼지지 않아요
 const jobLocked = s => { const j = s && s.job; return !!(j && j.ch && Date.now() - j.ch < JOB_LOCK_MS); };
-const jobRank = (s, job, node) => { const j = s && s.job; if (!j || j.id !== job || !j.pts || !j.pts[job]) return 0; return j.pts[job][node] | 0; };   // 직업 3.0 (index.html capLocked와 같아요): 바꿔도 마지막 스킬이 꺼지지 않아요
+const jobRank = (s, job, node) => 0;   /* 2026-12-01 조돌맹 「직업은 아예 없는 쪽으로」: 직업 기술 · 패시브는 모두 꺼요 */
+const jobRankOld = (s, job, node) => { const j = s && s.job; if (!j || j.id !== job || !j.pts || !j.pts[job]) return 0; return j.pts[job][node] | 0; };   // 직업 3.0 (index.html capLocked와 같아요): 바꿔도 마지막 스킬이 꺼지지 않아요
 const VL_CUM = [0, 0]; for (let L = 1; L < 30; L++) VL_CUM[L + 1] = VL_CUM[L] + Math.round(40 * Math.pow(L, 1.5));
 const vlOf = v => { const xp = v && Number.isFinite(v.xp) ? v.xp : 0; let L = 1; while (L < 30 && xp >= VL_CUM[L + 1]) L++; return L; };
 const cleanText = (t, max) => String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -461,7 +462,7 @@ const postOk = p => !!(p.give || p.want);
 const MAKER = { knack: 'any', b_shine_p: 'cra', charm_p: 'cra', b_legend_p: 'cra', flesh: 'cra', b_dough: 'cra', soup: 'cra', grill: 'cra', b_shine: 'cra', snack: 'cra', charm: 'cra', b_legend: 'cra', note: 'sch', map: 'sch', shell: 'tam', weed: 'tam', pearl: 'tam', feather: 'tam', scale: 'fish', thread: 'mer', sail: 'mer', toy: 'mer' };   // index.html MAKER와 같아야 해요
 const ITEM_NAME = { knack: '솜씨 재료', b_shine_p: '명품 반짝 미끼', charm_p: '명품 행운 부적', b_legend_p: '명품 전설 미끼', flesh: '생선살', b_dough: '반죽 미끼', soup: '생선 수프', grill: '소금구이', b_shine: '반짝 미끼', snack: '펫 간식', charm: '행운 부적', b_legend: '전설 미끼', note: '연구 노트', map: '항로 지도', shell: '조개껍데기', weed: '해초', pearl: '진주', feather: '반짝 깃털', scale: '대물 비늘', thread: '반짝 실', sail: '수입 돛', toy: '펫 장난감' };
 const JOB_NAME = { fish: '물결 낚시꾼', sch: '도감 박사', cra: '공방 장인', tam: '동물 친구', mer: '떠돌이 상인', pro: '별빛 예언자', hun: '꿈 사냥꾼' };
-const jobOf = s => (s && s.job && MAKER_JOBS.includes(s.job.id)) ? s.job.id : '';
+const jobOf = s => '';   /* 2026-12-01 직업 없음 */
 const MAKER_JOBS = ['fish', 'sch', 'cra', 'tam', 'mer', 'pro', 'hun'];
 const REQ_DAYS = 3, REQ_MAX = 3, JR_MASTER = 4000;
 const reqsOf = s => Array.isArray(s.req) ? s.req : (s.req = []);
@@ -779,7 +780,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['tst', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['tst', 'fortd', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1061,6 +1062,10 @@ function onMsg(ws, me, m) {
           if (tgt[1] !== me && (fk === 'dg' || fk === 'dh')) broadcast({ t: 'news', text: (fk === 'dg' ? '🌟 ' : '⛈️ ') + me.name + ' 님이 ' + tgt[1].name + ' 님의 운세를 봤더니… 【' + FORT_NM[fk] + '】!' }); } }
       queueSave(me.key, s); send(ws, out);
     }).catch(e => console.error('skill', e.message)); break;
+    case 'fort_npc': withLock(me.key, async () => {   /* 🔮 파도 할멈의 오늘의 운세 (2026-12-01 · 예전 별빛 예언자 대신 · 하루 한 번 · 나만) */
+      const s = me.save; if (!s) return; const d = kstDay(); if (s.fortd === d) return send(ws, { t: 'news', text: '🔮 파도 할멈: 오늘 운세는 벌써 봤단다. 내일 또 오렴' });
+      s.fortd = d; s.fort = { k: fortRoll([12, 28, 40, 15, 5]), until: Date.now() + FORT_MS, by: '파도 할멈', bo: 0 }; queueSave(me.key, s); send(ws, { t: 'fort', fort: s.fort, by: '파도 할멈' });   /* fortGive는 안에서 같은 잠금을 또 걸어서 여기선 바로 */
+    }).catch(e => console.error('fort_npc', e.message)); break;
     case 'ark_put': send(ws, { t: 'news', text: '⛵ 물결호 키우기는 끝났어요 · 방주 효과는 이제 모두에게 늘 있어요' }); break;
     case 'ark_put_old': withLocks([me.key, '__ark'], async () => {
       const s = me.save; if (!s || !V) return; if (!vBoat) return send(ws, { t: 'news', text: '먼저 물결호를 만들어야 해요' });
@@ -1355,7 +1360,7 @@ function onMsg(ws, me, m) {
     })().catch(e => { console.error('rq_take', e.message); send(ws, { t: 'rq_err', msg: '처리하지 못했어요' }); }); break;
     case 'rq_npc': withLock(me.key, async () => {
       const q = npcReqs().find(x => x.id === m.id), s = me.save; if (!q || !s) return send(ws, { t: 'rq_err', msg: '오늘 의뢰가 아니에요' });
-      if (jobOf(s) !== q.job) return send(ws, { t: 'rq_err', msg: JOB_NAME[q.job] + '만 해결할 수 있어요' });
+      /* 직업 없이 가진 사람 누구나 (2026-12-01) */
       const nr = s.nrq && s.nrq.d === kstDay() ? s.nrq : (s.nrq = { d: kstDay(), done: [] }); if (nr.done.includes(q.id)) return send(ws, { t: 'rq_err', msg: '이미 해결했어요' });
       if (!hasReqItem(s, q.item, q.n)) return send(ws, { t: 'rq_err', msg: '가진 게 모자라요' });
       nr.done.push(q.id); await changeBag(me.key, reqDelta(q.item, -q.n), null);
@@ -1993,7 +1998,7 @@ const lockDo = (key, fn) => withLock(key, fn).catch(er => console.error('reward'
 function evOpen(ws, me, m) {
   return withLock(me.key, async () => {
     const s = me.save, K = EV_KIND[m.kind], err = text => send(ws, { t: 'ev_err', text });
-    if (!s || !K) return; if (jobOf(s) !== K.job) return err(JOB_NAME[K.job] + '만 열 수 있어요');
+    if (!s || !K) return;   /* 직업 없이 누구나 행사를 열어요 (2026-12-01) */
     if (s.evd === kstDay()) return err('행사는 하루에 한 번 열 수 있어요. 내일 또 열어요!');
     if ([...evs.values()].some(e => e.kind === m.kind)) return err('지금 다른 친구가 ' + K.name + '을(를) 열고 있어요');
     if (evs.size >= EV_MAX) return err('지금 행사가 ' + EV_MAX + '개 열려 있어요. 하나가 끝나면 열어 주세요');
@@ -2025,7 +2030,7 @@ function evOpen(ws, me, m) {
     wkAdd('open', 1);
     const where = me.y >= 60 * 16 ? '안개 섬' : (me.x >= 34 * 16 && me.y < 31 * 16) ? '축제 광장' : '마을';
     const how = { cup: '낚시만 하면 자동 참가!', bounty: '처음 낚는 사람에게 현상금 (강화권 · 도토리)!', stall: '지나가다 사 먹으면 30분 버프!', play: '근처에 있으면 짝꿍이 ♥ · 경험치', auc: '오늘만 나오는 물건을 골드로 겨뤄요' }[m.kind];
-    const text = (e.mega ? '📣 ' : '') + K.ic + ' ' + me.name + ' 님(' + JOB_NAME[K.job] + ')이 ' + where + '에서 「' + K.name + '」을(를) 열었어요! ' + how + (e.fest ? ' 🎉 축제 시간이라 도토리 2배!' : '');
+    const text = (e.mega ? '📣 ' : '') + K.ic + ' ' + me.name + ' 님이 ' + where + '에서 「' + K.name + '」을(를) 열었어요! ' + how + (e.fest ? ' 🎉 축제 시간이라 도토리 2배!' : '');
     broadcast({ t: 'news', text }); if (e.mega) broadcast({ t: 'ev_mega', text, kind: m.kind, host: me.name });
     evSoon(); rosterSoon(); vSoon();
   }).catch(e => console.error('ev_open', e.message));
@@ -2538,7 +2543,7 @@ const ownRing = s => { const own = (s && s.cos && s.cos.own) || []; return RING_
 const wedPub = () => ({ list: ((V && V.wed) || []).slice(0, 60), live: WLIVE && Date.now() - WLIVE.at < WED_LEN ? WLIVE : null });
 const RING_NM = { ring_silver: '은빛 결혼반지', ring_pearl: '진주 결혼반지', ring_dia: '다이아 결혼반지', ring_star: '별빛 결혼반지', ring_rainbow: '무지개 결혼반지', ring_world: '🌍 온 세상의 반지' };
 function ringNews(ws, me, m) {   // 💍 반지 공방 소식 (공방 장인만 · 1분에 한 번)
-  const s = me.save; if (!s || !V || jobOf(s) !== 'cra') return; const now = Date.now(); if (now - (me.rnT || 0) < 60000 && m.k !== 'world') return; me.rnT = now;
+  const s = me.save; if (!s || !V) return; const now = Date.now(); if (now - (me.rnT || 0) < 60000 && m.k !== 'world') return; me.rnT = now;
   if (m.k === 'ring' && RING_NM[m.id]) return broadcast({ t: 'news', text: '💍 공방 장인 ' + me.name + ' 님이 「' + RING_NM[m.id] + '」을(를) 만들었어요!' });
   if (m.k === 'pc') { const n = Math.max(0, Math.min(24, m.n | 0)); if (n % 4 === 0 || n >= 16) broadcast({ t: 'news', text: '🌍 ' + me.name + ' 님의 「온 세상의 반지」에 조각이 ' + n + '/24개 새겨졌어요' }); return; }
   if (m.k === 'world') { const W2 = Array.isArray(s.wr && s.wr.d) ? s.wr.d.length : 0; if (W2 < 24) return; V.wring = V.wring || []; if (!V.wring.some(x => x.by === me.name)) { V.wring.push({ by: me.name, at: now }); vMark(); } return broadcast({ t: 'big', g: 7, text: '🌍✨ 공방 장인 ' + me.name + ' 님이 이 세계 스물네 곳의 조각을 모아 「온 세상의 반지」를 완성했어요!!' }); }
@@ -2748,7 +2753,7 @@ function vilMsg(ws, me, m) {
   }).catch(er => console.error('med_buy', er.message));
   if (m.t === 'ev_rsv') {
     const K = EV_KIND[m.kind], s = me.save, at = Number(m.at) || 0, now = Date.now(); if (!s || !K || !V) return;
-    if (jobOf(s) !== K.job) return err(JOB_NAME[K.job] + '만 예약할 수 있어요');
+    /* 직업 없이 누구나 예약 (2026-12-01) */
     if (at < now + 5 * 60e3 || at > now + 24 * 3600e3) return err('5분 뒤부터 24시간 안으로 예약해 주세요');
     V.rsv = V.rsv.filter(r => r.host !== me.key); V.rsv.push({ kind: m.kind, host: me.key, hostName: me.name, at, w: 0 }); V.rsv.sort((a, b) => a.at - b.at); vMark(); vSoon();
     return broadcast({ t: 'news', text: '⏰ ' + me.name + ' 님이 ' + kstHM(at) + '에 「' + K.name + '」을(를) 예약했어요! 시간 되면 알려 드릴게요' });

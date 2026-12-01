@@ -4358,7 +4358,7 @@ function nearAction0(){
   if((tx===16||tx===17)&&ty>=64&&ty<=65)return{type:'sailhome',label:'물결호<br>· 섬 장비'};
   if(Math.abs(tx-26)+Math.abs(ty-23)<=1)return{type:'party',label:'배낚시<br>모집'};
   if(Math.abs(tx-7)+Math.abs(ty-37)<=1)return{type:'market',label:'시세판'};
-  if(Math.abs(tx-13)+Math.abs(ty-23)<=1)return{type:'roster',label:'일꾼<br>현황판'};
+  if(Math.abs(tx-13)+Math.abs(ty-23)<=1)return{type:'roster',label:'마을<br>현황판'};
   if(Math.abs(tx-12)+Math.abs(ty-21)<=1)return{type:'x',fn:()=>{HOF_TAB='sd';openHof()},label:'손맛 왕<br>동상'};
   if(ty>=29&&ty<=31){const c=W.props.find(p=>p.kind==='cst'&&Math.abs(tx-p.x)+Math.abs(ty-p.y)<=1);if(c){const C=CUR[c.ck];return{type:'x',fn:()=>openCur(c.ck),label:C.ic+' '+C.n+'<br>뭐예요?'}}}
   if(Math.abs(tx-21)+Math.abs(ty-23)<=1)return{type:'evboard',label:'행사<br>게시판'};
@@ -4558,11 +4558,13 @@ function npcExtra(n){const E=NPC_EX[n.id];if(!E)return null;const w=weatherNow()
   if(!k||!E[k])return null;S.npcex=S.npcex||{};const key=n.id+':'+k;if(S.npcex[key]===d)return null;S.npcex[key]=d;return{k,t:E[k]}}
 function npcPress(n){const st=npcStep(n.id),q=n.q[st],slot=timeSlot();Snd.chime(76,.25);
   n.tap=(n.tap||[]).filter(t=>performance.now()-t<3000);n.tap.push(performance.now());if(n.tap.length>=7){n.tap=[];toast(n.name+': 아이고 간지러워! 그만 눌러~ 🤭');Snd.sfx('tap');if(P)heartsAt(n.x*TS+8,n.y*TS-10,4);return}
+  if(n.id==='grand'&&ONLINE&&Net.me&&S.fortd!==kstDay()&&!n.fortSkip){openSheet(n.name,'<div class="npcq"><b>파도 할멈</b><p>바다 냄새를 맡아 보면 그날 하루가 보인단다. 오늘 운세 한번 봐 줄까?</p><div class="muted" style="font-size:12px">하루 한 번 · 2시간 동안 행운 · 판매가 · 입질에 조금씩 (가끔은 흉도 있어요)</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn pink sm" data-fortnpc="1" style="flex:2">🔮 오늘의 운세</button><button class="btn ghost sm" data-fortnpc="0" style="flex:1">다음에</button></div></div>');return}   /* 🔮 2026-12-01 예전 별빛 예언자 대신 파도 할멈이 (하루 한 번 · 나만) */
   {const ex=npcExtra(n);if(ex){toast(ex.t);saveState();return}}
   if(!q){toast(n.name+': 고마워, 덕분에 행복했어. 언제든 놀러 오렴.');return}
   if(!npcWork(n)){toast(n.talk[slot]||n.name+': …');return}
   const ask='<div class="npcq"><b>'+esc(n.name)+'</b><p>'+esc(q.t)+'</p><div class="muted" style="font-size:12px">'+(q.item?ITEMS[q.item].n+' '+q.n+'개':q.z.map(z=>ZONES[z-1].name).join(' · ')+' · '+RARITY[q.r].name+' 이상 '+q.n+'마리')+' → '+fmtShort(q.g)+' 골드'+(q.ti?' · 숨은 선물':'')+' ('+(st+1)+'/'+n.q.length+')</div>'+(npcHave(q)?'<button class="btn pink sm" data-npc="'+n.id+'" style="margin-top:8px">건네주기</button>':'<div class="muted" style="margin-top:8px">아직 없어요. 구해서 다시 와요</div>')+'</div>';
   openSheet(n.name,ask)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fortnpc]');if(!t)return;e.stopPropagation();closeSheet();const n=NPCS.find(x=>x.id==='grand');if(t.dataset.fortnpc==='1'){S.fortd=kstDay();saveState();Net.send({t:'fort_npc'});Snd.sfx('sparkle')}else if(n){n.fortSkip=1;npcPress(n)}},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-npc]');if(!t)return;e.stopPropagation();const n=NPCS.find(x=>x.id===t.dataset.npc),st=npcStep(n.id),q=n.q[st];if(!q||!npcHave(q))return;
   npcTake(q);S.npcq=Object.assign({},S.npcq||{},{[n.id]:st+1});saveState(true);if(ONLINE&&Net.me)setTimeout(()=>Net.send({t:'npc_done',id:n.id,st}),600);closeSheet();showBanner('💝 '+n.name+'의 부탁을 들어줬어요!');Snd.sfx('page')},true);
 function npcDrawables(list){NPCS.forEach(n=>{if(Math.abs(n.x*TS-P.x)>VW||Math.abs(n.y*TS-P.y)>VH)return;list.push({y:n.y*TS+12,fn:()=>{if(!n.spr)n.spr=lookSprites(Object.assign({},S.cos.look,n.look,{ti:'',e:0,rod:'bamboo',bk:'',fa:'',tf:'',ft:''}));const x=n.x*TS+8,y=n.y*TS+12,bob=Math.round(Math.sin(wt*2+n.x)*.6);
@@ -5139,8 +5141,8 @@ const ringOpenNow=()=>!$('sheetwrap').hidden&&/반지 공방/.test($('sheettitle
 const needTxt=o=>Object.entries(o).map(([k,n])=>{const h=itN(k);return'<span class="'+(h>=n?'ok':'')+'">'+(ITEMS[k]?ITEMS[k].ic+' '+ITEMS[k].n:k)+' '+fmtShort(Math.min(h,n))+'/'+fmtShort(n)+'</span>'}).join('');
 const haveAll=o=>Object.entries(o).every(([k,n])=>itN(k)>=n);
 function openRings(){openSheet('💍 반지 공방','');renderRings()}
-function renderRings(){const cra=jobId()==='cra',W_=wrS(),done=W_.d.length,open=WR_PC.filter(p=>p[3]!==0).length;
-  let h='<div class="wishc" style="background:linear-gradient(135deg,#fff4fa,#f4f0ff);border-color:#f0c8e0;font-size:12.5px;line-height:1.7">💍 결혼반지는 <b>공방 장인</b>만 만들 수 있어요. 만든 반지는 <b>상자</b>로 나와서 친구에게 주거나 교환할 수 있어요.'+(cra?'':' <br><small class="muted">재료를 모아 공방 장인 친구에게 부탁해 보세요!</small>')+'</div>';
+function renderRings(){const cra=true,W_=wrS(),done=W_.d.length,open=WR_PC.filter(p=>p[3]!==0).length;
+  let h='<div class="wishc" style="background:linear-gradient(135deg,#fff4fa,#f4f0ff);border-color:#f0c8e0;font-size:12.5px;line-height:1.7">💍 결혼반지는 <b>누구나</b> 공방에서 만들 수 있어요. 만든 반지는 <b>상자</b>로 나와서 친구에게 주거나 교환할 수 있어요.'+(cra?'':' <br><small class="muted">재료를 모아 공방 장인 친구에게 부탁해 보세요!</small>')+'</div>';
   const box=RING_REC.map(r=>r[0]).concat(['ring_world']).filter(id=>itN('mp_'+id)>0);
   if(box.length)h+='<div class="sec">내 반지 상자</div>'+box.map(id=>'<div class="rgrow"><img src="'+ringIcon(id)+'"><div><b>'+esc(COS_BY[id].name)+'</b> × '+itN('mp_'+id)+'</div><button class="btn xs pink" data-ring="open:'+id+'"'+(owns(id)?' disabled':'')+'>'+(owns(id)?'이미 있어요':'🎁 열기')+'</button></div>').join('');
   h+='<div class="sec">결혼반지 만들기</div>'+RING_REC.map(r=>{const[id,nm,,need,g,desc]=r,ok=cra&&haveAll(need)&&S.gold>=g;return'<div class="rgcard"><div class="rghd"><img src="'+ringIcon(id)+'"><div><b>'+nm+'</b>'+(owns(id)?' <small class="own">가지고 있어요</small>':'')+'<small>'+desc+'</small></div></div><div class="rgneed">'+needTxt(need)+'<span class="'+(S.gold>=g?'ok':'')+'">🪙 '+fmtShort(g)+'</span></div>'+(cra?'<button class="btn sm '+(ok?'pink':'ghost')+'" data-ring="make:'+id+'"'+(ok?'':' disabled')+'>🔨 만들기</button>':'')+'</div>'}).join('');
@@ -5152,7 +5154,7 @@ function renderRings(){const cra=jobId()==='cra',W_=wrS(),done=W_.d.length,open=
   $('sheetbody').innerHTML=h+'<style>.rgrow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #eee}.rgrow img,.rghd img{width:34px;height:34px;image-rendering:pixelated}.rgrow>div{flex:1;min-width:0;font-size:13px}.rgrow .btn{flex:none;width:auto}.rgcard{border:1px solid #f0dcea;border-radius:14px;padding:8px 10px;margin:6px 0;background:#fffafd}.rgcard.world{background:linear-gradient(135deg,#fff8e8,#f4f0ff,#eafaff);border-color:#e8d8a0}.rghd{display:flex;gap:8px;align-items:center}.rghd b{font-size:14px}.rghd small{display:block;font-size:11.5px;color:var(--ink-soft)}.rghd small.own{display:inline;color:#2f9a63}.rgneed{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.rgneed span,.wrp small span{font-size:11px;background:#f4f1f8;border-radius:8px;padding:2px 6px;color:#a06070}.rgneed span.ok,.wrp small span.ok{color:#2f8a5a;background:#eaf8ef}.wrbar{height:8px;background:#f0ecf6;border-radius:6px;overflow:hidden;margin-bottom:8px}.wrbar i{display:block;height:100%;background:linear-gradient(90deg,#ff9ad0,#ffd060,#7ac8ff)}.wrgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wrp{border:1px solid #eee;border-radius:12px;padding:6px 8px;background:#fff;display:flex;flex-direction:column;gap:3px}.wrp i{font-style:normal;font-size:20px}.wrp b{font-size:12.5px}.wrp small{font-size:11px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:3px}.wrp.dn{background:#f2fbf4;border-color:#bfe6c8}.wrp.lk{background:#f5f4f8;opacity:.75}.wrp .btn{align-self:flex-start}</style>'}
 function ringClick(t){const v=t.dataset.ring;if(!v)return false;const[a,b]=v.split(':');Snd.sfx('tap');if(a==='see'){openRings();return true}
   if(a==='open'){if(itN('mp_'+b)<1||owns(b))return true;itAdd('mp_'+b,-1);S.cos.own.push(b);saveState(true);Snd.sfx('page');if(P)sparkFx(P.x,P.y-14,40,['#fff6c0','#ffd6e8','#ffffff']);showBanner('💍 「'+COS_BY[b].name+'」을(를) 끼었어요!');renderRings();return true}
-  if(jobId()!=='cra'){toast('공방 장인만 만들 수 있어요');return true}
+  /* 2026-12-01 직업 없음: 누구나 만들어요 */
   if(a==='make'){const r=RING_REC.find(x=>x[0]===b);if(!r||!haveAll(r[3])||S.gold<r[4])return true;askConfirm('🔨 '+r[1],'재료와 '+fmt(r[4])+'골드로 반지 상자 하나를 만들어요.','만들기',()=>{if(!haveAll(r[3])||S.gold<r[4])return;for(const k in r[3])itAdd(k,-r[3][k]);S.gold-=r[4];itAdd('mp_'+b,1);saveState(true);Snd.sfx('buy');if(P)sparkFx(P.x,P.y-14,30,['#ffd34d','#ffffff']);showBanner('💍 '+r[1]+' 완성!');if(ONLINE&&Net.me)Net.send({t:'ring_news',k:'ring',id:b});renderRings()});return true}
   if(a==='pc'){const p=WR_PC.find(x=>x[0]===b),W_=wrS();if(!p||W_.d.includes(b)||p[3]===0||wrLeft())return true;const ok=p[4]?p[4]():haveAll(p[3]);if(!ok)return true;askConfirm(p[1]+' '+p[2],'이 조각을 온 세상의 반지에 새길까요?'+(p[3]?' (재료가 사라져요)':''),'새기기',()=>{if(W_.d.includes(b))return;if(p[3]){if(!haveAll(p[3]))return;for(const k in p[3])itAdd(k,-p[3][k])}W_.d.push(b);W_.t=Date.now();saveState(true);Snd.sfx('page');if(P)sparkFx(P.x,P.y-14,24,['#ffd6e8','#bfe6ff','#ffffff']);toast(p[1]+' 「'+p[2]+'」 조각을 새겼어요 · '+W_.d.length+'/'+WR_PC.length);if(ONLINE&&Net.me)Net.send({t:'ring_news',k:'pc',id:b,n:W_.d.length});renderRings()});return true}
   if(a==='world'){const W_=wrS();if(W_.d.length<WR_PC.length||!haveAll(WR_NEED)||S.gold<WR_G)return true;for(const k in WR_NEED)itAdd(k,-WR_NEED[k]);S.gold-=WR_G;itAdd('mp_ring_world',1);S.wend=S.wend||Date.now();saveState(true);showBanner('🌍 온 세상의 반지가 완성됐어요…!',5000);if(ONLINE&&Net.me)Net.send({t:'ring_news',k:'world',id:'ring_world'});renderRings();return true}
@@ -5870,7 +5872,8 @@ function xkFx(nm,x,y){if(!nm)return;const X=Math.round(x),Y=Math.round(y),PR=hon
     const jp=(wt%6)/6;if(jp<.22){const k=jp/.22;cx.save();cx.globalAlpha=Math.min(1,(1-k)*2.2);cx.font='bold 9px sans-serif';cx.textAlign='center';cx.lineWidth=2.5;cx.strokeStyle='#ffe27a';for(let i=0;i<3;i++){const tx=X+(i-1)*9*(.4+k*.6),ty=Y-26-k*12-(i===1?3:0);cx.strokeText('7',tx,ty);cx.fillStyle='#d8102a';cx.fillText('7',tx,ty)}cx.restore();
       if(jp<.012)for(let j=0;j<8;j++)parts.push({x:X+(Math.random()-.5)*14,y:Y-24,vx:(Math.random()-.5)*50,vy:-25-Math.random()*20,life:.9,t:0,c:j%3?'#ffd34d':'#ff4a5a',g:110,s:2})}}}
 /* 📰 업데이트 소식 (메뉴에서 언제든) · 새 항목이 생기면 UPD_VER를 올리면 메뉴에 빨간 점 */
-const UPD_VER='new5',UPD_LOG=[
+const UPD_VER='new6',UPD_LOG=[
+ ['👔 직업이 없어졌어요','👔',[['👔 직업 7가지 · 직업 기술은 없어졌어요','물결 낚시꾼 · 도감 박사 · 공방 장인 · 동물 친구 · 떠돌이 상인 · 별빛 예언자 · 꿈 사냥꾼과 직업 기술(집중 낚시 · 대박 예보 · 운세 보기 등) · 숙련도 · 명장 ★은 없어졌어요 · 모두 같은 출발선이에요'],['🔨 공방은 누구나','미끼 · 요리 · 부적 · 명품 · 전설 미끼 · 항로 지도 · 결혼반지를 누구나 공방 「만들기」에서 · 🧳 수입 돛 · 반짝 실 · 펫 장난감은 공방 「수입품」에서 누구나 (하루 3개)'],['🔮 오늘의 운세 → 파도 할멈','바닷가 파도 할멈에게 말을 걸면 하루 한 번 운세를 봐 줘요'],['⭐ 메뉴 「직업」 → 「마을 생활」','마을 레벨 스킬 포인트는 걸음 · 통발 · 쓰다듬기 · 경험치 같은 생활 노드에 써요'],['🎪 행사 · 📜 의뢰 · ⛵ 물결호','행사는 누구나 다섯 가지 중 골라 열고, 마을 의뢰는 가진 사람 누구나 납품, 물결호 조립도 누구나 · 📋 일꾼 현황판은 「마을 현황판」이 됐어요']]],
  ['🐚 산호 군도 · 탈것 · 천상계','🐚',[['🐚 남쪽 바다 산호 군도','동쪽 새 땅 남쪽 바다에 섬 셋 (조개섬 · 등대섬 · 고래바위섬) · 조개섬 석호와 둘레 바다에 새 물고기 20종 (도감 「산호 군도」) · 🐢 아기 거북 · 🐋 고래는 헤엄쳐서, 신화 탈것은 날아서 가요'],['🐴 탈것이 더 귀해졌어요','영웅 1.4% · 전설 0.2% · 천장은 150번에 영웅 · <b>신화는 뽑기로 안 나와요</b> (예전 「100번 안에 영웅 이상」은 없어졌어요)'],['🌌 신화 탈것은 이야기 끝에서','☁️ 구름 고래 = 천상계 구름 도감 48종 · 🐉 별빛 용 = 🏮 물빛 등불 열두 빛'],['📋 천상계에서 할 일','천상계 위쪽 숨결 줄을 누르면 할 일 · 보상을 한눈에 · 구름 도감 16 · 32종은 탈것 뽑기권 · 수호자를 쓰러뜨리면 탈것 뽑기권 1']]],
  ['🐴 탈것','🐴',[['🐴 탈것이 생겼어요','메뉴 → 성장 → 🐴 탈것 · 타면 <b>건물 · 나무 · 바위를 넘어</b> 다녀요 (울타리 · 잠긴 문은 못 넘어요)'],['🐌 → 🐉 여섯 등급','느긋(걷는 것보다 느려요) · 일반 · 희귀 · 영웅 · 전설 · 신화 · 🐢 아기 거북 · 🐋 물빛 고래는 물 위를 헤엄 · 신화는 날아서 물 위도 건너요 · 같은 탈것을 또 만나면 ★ (★마다 +4%)'],['🎰 어디서 만나요?','만남 뽑기(골드 · 영웅 1.4% · 전설 0.2% · 150번 안에 영웅 하나는 꼭) · 손맛 도감 30종이면 첫 탈것 🐌 · 100 · 200 · 400종과 주간 낚시 대회 우승 · ☁️ 구름 도감 16 · 32종은 뽑기권'],['🌌 신화는 이야기 끝에서만','신화 탈것은 뽑기로 안 나와요 · ☁️ 구름 고래는 천상계 구름 도감 48종을 모두 채우면 · 🐉 별빛 용은 🏮 물빛 등불 열두 빛을 모두 모으면 찾아와요'],['🚫 순간이동은 없어졌어요','꽃마차 정류장 · 마을로 귀환 · +35 별빛 순간이동이 없어지고, 낚싯대 강화로 빨라지던 걸음도 없어졌어요 · 이제 빠르기는 탈것이 맡아요 (+35는 탈것 빠르기 +10%) · 길에 갇혔을 때만 메뉴에 「갇혔어요 · 마을로」가 보여요']]],   /* 2026-11-30 D-3: 테스트 기간 소식을 새 출발 두 항목으로 정리 (새 소식은 이 위에) */
  ['🌅 새 출발','🌅',[['🌅 모두 처음부터','물결마을이 새로 시작하면 모두의 기록이 처음부터예요 · 이름 · 코드 · 머리/피부/옷 색은 그대로 · 테스트를 함께한 이웃 몇 명에게는 칭호 「테스트 개척 주민」'],['🕯️ 나그네와 물빛 등불','마을 어귀 연못가의 나그네에게 말을 걸면 이 마을 이야기와 <b>빈 등불</b>을 받아요 · 손으로 낚아 흩어진 물빛을 모으는 열두 빛 · 한 해에 걸친 이야기 · 한 주에 하나씩 「이번 주 나그네 이야기」도 들려줘요'],['🌿 정원지기와 걷는 날','물결 정원에 굴러온 열매를 그냥 두고 정원지기와 함께 걸은 날은 행운 +15% · 입질이 조금 빨라요 (열매를 먹으면 판매 +20% · 고르는 건 언제나 나)'],['🚪 낚시터는 차례로','잔잔한 연못 → 속삭이는 시냇가 1만 → 노을 바닷가 10만 → 먼바다 50만 → 달빛 호수 300만 골드 · 앞 낚시터에서 손으로 낚은 종도 조금 필요해요 (5 · 8 · 10 · 12종) · 안개 섬은 달빛 호수 다음'],['💰 상금은 내가 연 낚시터만큼','어제의 낚시왕 · 주간 대회 · 깃발 · 성실 보상 · 반려동물 골드는 내가 연 가장 먼 낚시터에 맞춰 받아요 (달빛 호수면 적힌 그대로)'],['🌱 하나씩 열려요','메뉴는 낚은 물고기 수에 따라 열려요 · 숲과 산 어딘가엔 숨은 문도 있대요'],['🗺️ 넓은 마을','동쪽으로 물안개 숲 · 물결 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을 · 🐴 넓은 땅은 탈것을 타고 · 🏘️ 이웃 마을 땅에 집을 짓고 꽃을 키워요'],['🐶 새 친구','아롱이 · 케로가 마을을 돌아다녀요 · 동물 친구는 「우정」이 쌓여요 (분양센터 반려동물은 Lv)'],['📖 더 알고 싶으면','메뉴 → 추억 → 안내서']]],
@@ -6999,7 +7002,7 @@ function vS(){let v=S.vl;if(!v||typeof v!=='object'||!Number.isFinite(v.xp)){ //
 const vLv=()=>vlOf(vS().xp);
 function vxp(n){if(!(n>0))return;n*=1+.05*rk('com','xp');const v=vS(),b=vlOf(v.xp);v.xp+=Math.round(n);const L=vlOf(v.xp);
   if(L>b){setTimeout(()=>toast('마을 레벨 '+L+'! 테크 포인트 +'+(L-b)+(b<5&&L>=5?' · 이제 직업을 고를 수 있어요 (메뉴 → 직업 · 테크트리)':'')),1300);Snd.sfx('page');rosterSoon()}}
-function jS(){let j=S.job;if(!j||typeof j!=='object')j=S.job={};if(!JOBS[j.id])j.id='';j.t=+j.t||0;if(!j.pts||typeof j.pts!=='object')j.pts={};if(!j.com||typeof j.com!=='object')j.com={};if(j.tv!==3){j.tv=3;if(Object.keys(j.pts).length){j.pts={};setTimeout(()=>showBanner('🛠️ 직업이 새로 바뀌었어요! 찍었던 스킬 포인트를 모두 돌려 드렸어요'),2500)}}return j}
+function jS(){let j=S.job;if(!j||typeof j!=='object')j=S.job={};j.id='';j.t=+j.t||0;if(!j.pts||typeof j.pts!=='object')j.pts={};if(!j.com||typeof j.com!=='object')j.com={};if(j.tv!==3){j.tv=3;if(Object.keys(j.pts).length){j.pts={};setTimeout(()=>showBanner('🛠️ 직업이 새로 바뀌었어요! 찍었던 스킬 포인트를 모두 돌려 드렸어요'),2500)}}return j}
 const jobId=()=>jS().id;
 const capLocked=()=>false;   // 직업 3.0: 바꿔도 마지막 스킬이 꺼지지 않아요
 function rk(job,node){const j=jS();if(job==='com')return j.com[node]|0;if(j.id!==job)return 0;if(node==='cap'&&capLocked())return 0;const v=(j.pts[job]&&j.pts[job][node])|0;return v&&node!=='cap'&&jRank(job)>=2?v+1:v}   // 장인 등급부터 찍은 노드가 한 단계 더
@@ -7229,8 +7232,8 @@ const rqName=k=>k.indexOf('f:')===0?fishName(+k.slice(2)):ITEMS[k]?ITEMS[k].ic+'
 const rqHave=k=>k.indexOf('f:')===0?(S.inv[+k.slice(2)]||0):itN(k);
 function reqHtml(){
   const id=jobId();
-  let h='<div class="muted" style="font-size:13px;margin-bottom:8px">필요한 물건을 부탁하면 <b>가진 사람 누구나</b> 해결할 수 있어요. 해결하면 의뢰비 + 🌰 도토리 (그 물건을 만드는 직업이면 숙련도 +60 · 도토리 2배)</div>';
-  h+='<div class="wishc" style="background:#fff6ea;border-color:#f0d0a0;font-size:12.5px">🌰 부탁을 해결하면 <b>도토리</b>를 받아요 (그 물건을 만드는 직업이면 2배) · 내 도토리 <b>'+MED.n+'</b>개 · 도토리 상점은 <b>메뉴 → 📋 오늘</b>이나 행사 게시판에서</div>';
+  let h='<div class="muted" style="font-size:13px;margin-bottom:8px">필요한 물건을 부탁하면 <b>가진 사람 누구나</b> 해결할 수 있어요. 해결하면 의뢰비 + 🌰 도토리</div>';
+  h+='<div class="wishc" style="background:#fff6ea;border-color:#f0d0a0;font-size:12.5px">🌰 부탁을 해결하면 <b>도토리</b>를 받아요 · 내 도토리 <b>'+MED.n+'</b>개 · 도토리 상점은 <b>메뉴 → 📋 오늘</b>이나 행사 게시판에서</div>';
   if(RQ.draft){const d=RQ.draft,cap=Math.floor((ITEMS[d.item]?ITEMS[d.item].npc:0)*d.n*1.5);
     h+='<div class="post"><div class="sec">무엇이 필요해요?</div><select class="tin" id="rqItem" style="width:100%;margin:4px 0">'+Object.keys(MAKER).filter(k=>!MERGE[k]&&ITEMS[k]).map(k=>'<option value="'+k+'"'+(k===d.item?' selected':'')+'>'+ITEMS[k].ic+' '+ITEMS[k].n+' — '+(JOBS[MAKER[k]]?JOBS[MAKER[k]].ic+' '+JOBS[MAKER[k]].name:'누구나')+'</option>').join('')+'</select>'+
       '<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span>개수</span><input class="tin" id="rqN" type="number" min="1" max="20" value="'+d.n+'" style="width:70px"><span>의뢰비 (골드)</span><input class="tin" id="rqPay" type="number" min="0" value="'+d.pay+'" style="flex:1"></div>'+
@@ -7238,9 +7241,9 @@ function reqHtml(){
       '<div style="display:flex;gap:6px;margin-top:8px"><button class="btn ghost sm" data-rq="cancel" style="flex:1">취소</button><button class="btn pink sm" data-rq="post" style="flex:2">의뢰 올리기</button></div></div>';return h}
   h+='<button class="btn pink sm" data-rq="new" style="width:100%;margin-bottom:8px">+ 의뢰 올리기</button>';
   if(!RQ.list)return h+'<div class="muted" style="text-align:center;padding:16px">의뢰판을 불러오는 중…</div>';
-  h+='<div class="sec">🏘️ 마을 의뢰 (오늘) <span class="muted" style="font-size:12px">· 해결하면 숙련도 +30 · 반짝 조각 +3</span></div>';
-  (RQ.npc||[]).forEach(q=>{const J=JOBS[q.job],done=RQ.ndone.indexOf(q.id)>=0,mine=id===q.job,can=mine&&!done&&rqHave(q.item)>=q.n;
-    h+='<div class="row"><span class="jic" style="font-size:18px">'+J.ic+'</span><div class="nm"><div>'+esc(q.who)+': '+esc(rqName(q.item))+' ×'+q.n+'</div><div class="muted" style="font-size:12px">'+J.name+' 의뢰 · 가진 것 '+rqHave(q.item)+'</div></div><div class="go">'+(done?'<span class="muted">✓ 완료</span>':mine?'<button class="btn sm mint" data-rq="npc" data-v="'+q.id+'"'+(can?'':' disabled')+'>납품</button>':'<span class="muted" style="font-size:12px">'+J.name+'만</span>')+'</div></div>'});
+  h+='<div class="sec">🏘️ 마을 의뢰 (오늘) <span class="muted" style="font-size:12px">· 가진 사람 누구나 · 반짝 조각 +3</span></div>';
+  (RQ.npc||[]).forEach(q=>{const J=JOBS[q.job],done=RQ.ndone.indexOf(q.id)>=0,mine=true,can=!done&&rqHave(q.item)>=q.n;
+    h+='<div class="row"><span class="jic" style="font-size:18px">'+J.ic+'</span><div class="nm"><div>'+esc(q.who)+': '+esc(rqName(q.item))+' ×'+q.n+'</div><div class="muted" style="font-size:12px">가진 것 '+rqHave(q.item)+'</div></div><div class="go">'+(done?'<span class="muted">✓ 완료</span>':mine?'<button class="btn sm mint" data-rq="npc" data-v="'+q.id+'"'+(can?'':' disabled')+'>납품</button>':'<span class="muted" style="font-size:12px">'+J.name+'만</span>')+'</div></div>'});
   h+='<div class="sec" style="margin-top:10px">👥 친구 의뢰</div>';
   if(!RQ.list.length)h+='<div class="muted" style="text-align:center;padding:10px">아직 의뢰가 없어요</div>';
   RQ.list.forEach(q=>{const mk=MAKER[q.item],J=JOBS[mk]||{ic:'✨',name:'누구나'},can=!q.mine&&rqHave(q.item)>=q.n;
@@ -7479,9 +7482,10 @@ function jobNeedHtml(id){const N=JOB_NEEDED[id];if(!N)return'';const mine=Object
   return'<div class="wishc" style="background:#fff3ee;border-color:#ffc8b0;margin-top:8px"><div class="sec" style="margin:0 0 4px">💝 내 직업으로 친구에게 해 줄 수 있는 것</div><div style="font-size:12.5px;line-height:1.6">'+N[0]+'<br><span class="muted">'+N[1]+'</span>'+
     (ONLINE?'<br>📜 지금 내 물건을 찾는 부탁 <b>'+want.length+'개</b>'+(pay?' · 걸린 골드 <b>'+fmt(pay)+'</b>':''):'')+'</div></div>'}
 const recIn=(r,R)=>r.in||{};
-const outN=(r,id)=>{const v=r.out[id];return typeof v==='function'?v(rk(r.job,r.node)):v};
-const noteNeed=()=>[10,8,6,5][rk('sch','note')];
-function canCraft(r){if(rk(r.job,r.node)<(r.minR||1))return'잠김';if(r.jr&&jRank(r.job)<r.jr)return JR[r.jr].n+' 등급부터';if(r.g&&S.gold<r.g)return'골드 부족';for(const k in recIn(r))if(itN(k)<needIn(r,k))return'재료 부족';return''}
+const recR=r=>r.node==='cap'?1:2;   /* 2026-12-01 직업 없음: 공방은 누구나 · 예전 숙련 2단계 솜씨로 */
+const outN=(r,id)=>{const v=r.out[id];return typeof v==='function'?v(recR(r)):v};
+const noteNeed=()=>8;
+function canCraft(r){if(r.g&&S.gold<r.g)return'골드 부족';for(const k in recIn(r))if(itN(k)<needIn(r,k))return'재료 부족';return''}
 function craft(rid,fishId){
   const r=REC.find(x=>x.id===rid);if(!r)return;const why=canCraft(r);if(why){toast(why);Snd.sfx('no');return}
   if(r.inF){
@@ -7495,16 +7499,16 @@ function craft(rid,fishId){
   if(jobId()==='cra'&&!r.inF&&!r.g&&r.id!=='b_legend'&&Math.random()<.12){for(const k in r.out)itAdd(k,outN(r,k));setTimeout(()=>{toast('✨ 대성공! 두 배로 만들어졌어요');if(P)sparkFx(P.x,P.y-14,16,['#ffe27a','#ffffff','#ffb38a'])},900)}
   vxp(r.id==='b_legend'?120:r.inF?2:8);
   /* 명품: 숙련 20% · 장인 40% · 명장 70% 확률로 일반품이 명품이 돼요 */
-  const PREM={b_shine:'b_shine_p',charm:'charm_p',b_legend:'b_legend_p'},jr=jobId()==='cra'?jRank('cra'):0,pc=[0,.2,.4,.7][jr];let prem='';
+  const PREM={b_shine:'b_shine_p',charm:'charm_p',b_legend:'b_legend_p'},jr=0,pc=.2;let prem='';
   if(pc)for(const k in r.out){const pk=PREM[k];if(!pk)continue;let n=0;const tot=outN(r,k);for(let i=0;i<tot;i++)if(Math.random()<pc)n++;if(n&&itN(k)>=n){itAdd(k,-n);itAdd(pk,n);prem=itName(pk)+' ×'+n}}
   Snd.sfx('buy');recalc();saveState(true);
   toast(Object.keys(r.out).map(k=>itName(k)+' +'+outN(r,k)).join(' · '));
-  if(prem)setTimeout(()=>{showBanner('💎 명품이 나왔어요! '+prem+' ('+JR[jr].n+' 솜씨)');if(P)sparkFx(P.x,P.y-14,20,['#ffe27a','#ffffff','#c8b8ff'])},1200);
+  if(prem)setTimeout(()=>{showBanner('💎 명품이 나왔어요! '+prem);if(P)sparkFx(P.x,P.y-14,20,['#ffe27a','#ffffff','#c8b8ff'])},1200);
 }
 /* 잡화점 (NPC): 빈 직업 대체품을 비싸게. 수입품 가게는 떠돌이 상인만 */
-const IMP_DAY=3,impDay=()=>IMP_DAY+2*Math.max(0,jRank('mer')-3),NPC_DAY_LIMIT=['scale','note','pearl','feather','thread','map','sail','b_legend_n']; // 핵심 재료 · 전설 미끼는 한 사람당 하루 1개
+const IMP_DAY=3,impDay=()=>IMP_DAY,NPC_DAY_LIMIT=['scale','note','pearl','feather','thread','map','sail','b_legend_n']; // 핵심 재료 · 전설 미끼는 한 사람당 하루 1개
 function npcBuy(id,imp){const I=ITEMS[id];if(!I)return;const g=imp?I.imp:I.npc;
-  if(imp){if(!rk('mer','cap')){toast('떠돌이 상인만 수입품을 살 수 있어요');return}const ib=S.imp&&S.imp.d===kstDay()?S.imp:(S.imp={d:kstDay()});if((ib[id]|0)>=impDay()){toast('오늘 수입품은 다 샀어요 (하루 '+IMP_DAY+'개)');return}ib[id]=(ib[id]|0)+1}
+  if(imp){const ib=S.imp&&S.imp.d===kstDay()?S.imp:(S.imp={d:kstDay()});if((ib[id]|0)>=impDay()){toast('오늘 수입품은 다 샀어요 (하루 '+IMP_DAY+'개)');return}ib[id]=(ib[id]|0)+1}
   let nd=null;if(!imp&&NPC_DAY_LIMIT.indexOf(id)>=0){nd=S.npcd&&S.npcd.d===kstDay()?S.npcd:(S.npcd={d:kstDay()});if(nd[id]){toast('잡화점 '+ITEMS[id].n+'은(는) 하루 1개만 살 수 있어요');Snd.sfx('no');return}}
   if(S.gold<g){toast('골드가 모자라요');Snd.sfx('no');if(imp)S.imp[id]--;return}
   if(nd)nd[id]=1;
@@ -7528,26 +7532,23 @@ const sitOn=()=>(ONLINE?ROSTER.some(p=>p.on&&p.sit):rk('tam','sit')>0);
 function rosterList(){if(ONLINE&&Net.me)return ROSTER;return[{name:'나',job:jobId(),lv:vLv(),on:true,me:true}]}
 function openRoster(){
   Snd.sfx('ui');const L=rosterList();
-  let h='<div class="muted" style="font-size:12px;margin-bottom:8px">직업이 겹쳐도 괜찮아요. 비어 있는 직업이 있으면 잡화점에서 대체품을 비싸게 살 수 있어요.</div>';
-  if(VNOTE&&VNOTE.d===kstDay())h+='<div class="wishc" style="margin-bottom:8px">📢 '+esc(VNOTE.text)+'<div class="muted" style="font-size:11px">'+esc(VNOTE.by)+' 님의 예보</div></div>';
-  JOB_IDS.forEach(id=>{const J=JOBS[id],ps=L.filter(p=>p.job===id);
-    h+='<div class="jrow" style="border-color:'+J.col+'"><div class="jic">'+J.ic+'</div><div style="flex:1;min-width:0"><div>'+J.name+'</div>'+
-      (ps.length?'<div class="muted" style="font-size:12px">'+ps.map(p=>{const e=evHostOf(p.name);return(p.on?'🟢 ':'')+esc(p.name)+' '+'★'.repeat(Math.min(3,p.jr|0))+((p.jr|0)>3?' '+JR[p.jr].n:'')+(p.help?' 💌'+p.help:'')+(e?' '+EV_KIND[e.kind].ic:'')}).join(' · ')+'</div>':'<div style="font-size:12px;color:#c0506a">지금 '+J.name+'이(가) 없어요</div>')+'</div></div>'});
-  const none=L.filter(p=>!p.job);if(none.length)h+='<div class="muted" style="font-size:12px;margin-top:6px">아직 직업 없음: '+none.map(p=>esc(p.name)+' Lv'+p.lv).join(' · ')+'</div>';
-  if(!ONLINE)h+='<div class="muted" style="font-size:12px;margin-top:8px">혼자 모드예요. 친구들과 하면 모두의 직업이 여기에 보여요.</div>';
+  let h='';   /* 2026-12-01 직업 없음: 마을 사람들 현황판 */
+  if(VNOTE&&VNOTE.d===kstDay())h+='<div class="wishc" style="margin-bottom:8px">📢 '+esc(VNOTE.text)+'<div class="muted" style="font-size:11px">'+esc(VNOTE.by)+' 님의 소식</div></div>';
+  {const on=L.filter(p=>p.on),off=L.filter(p=>!p.on);h+='<div class="sec">🏘️ 마을 사람들 <span class="cnt">지금 '+on.length+'명 · 모두 '+L.length+'명</span></div><div style="font-size:12.5px;line-height:1.8">'+on.map(p=>'🟢 '+esc(p.name)+' <span class="muted">Lv'+(p.lv|0)+'</span>').join(' · ')+(off.length?'<div class="muted" style="font-size:12px">'+off.slice(0,40).map(p=>esc(p.name)).join(' · ')+'</div>':'')+'</div>';}
+  if(!ONLINE)h+='<div class="muted" style="font-size:12px;margin-top:8px">혼자 모드예요. 친구들과 하면 마을 사람들이 여기에 보여요.</div>';
   const sr=L.map(p=>({name:p.name,sd:p.me?sdTotal():p.sd|0,gt:p.me?Object.keys(giantS()).length:p.gt|0})).sort((a,b)=>b.sd-a.sd);
   h+='<div class="sec" style="margin-top:12px">🎣 손맛 순위 <span class="muted" style="font-size:12px">· 직접 낚은 물고기 종 수 · 👑 거대 개체</span></div>'+(KING?'<div class="wishc" style="background:linear-gradient(#fff8d0,#ffeaa0);border-color:#f0b030;font-size:12.5px">👑 <b>지금 손맛 왕: '+esc(KING.name)+'</b> ('+KING.n+'종 · '+Math.max(1,Math.round((Date.now()-KING.since)/36e5))+'시간째)<br>1등만 갖는 혜택: 금빛 왕관 이름표 · 황금 물고기 오라 · 행운 +10%. <b>더 많이 낚으면 빼앗을 수 있어요!</b> (같으면 지금 왕이 지켜요) · 전체 '+FISH.length+'종</div>':'')+sr.map((p,i)=>'<div class="rank"><span class="r">'+(i+1)+'</span><span class="n">'+(isKingName(p.name)?'👑 ':'')+esc(p.name)+'</span><span class="v">'+p.sd+'종</span><span class="muted" style="font-size:11px">👑'+p.gt+'</span></div>').join('');
   if(ONLINE&&Net.me)h+='<div class="muted" style="font-size:12px;margin-top:8px">🏘️ 마을 도감: 우리 마을이 함께 만난 물고기 '+VDEX.length+' / '+FISH.length+'종</div>';
-  openSheet('오늘의 마을 일꾼',h);
+  openSheet('🏘️ 마을 사람들',h);
 }
 
 /* ----- 직업 · 테크트리 화면 ----- */
 let treeView='';
 function openTree(view){
-  treeView=view||jobId()||'pick';const j=jS(),L=vLv(),v=vS(),nx=L>=VL.MAX?1:(v.xp-VL_CUM[L])/(VL_CUM[L+1]-VL_CUM[L]);
+  treeView='com';const j=jS(),L=vLv(),v=vS(),nx=L>=VL.MAX?1:(v.xp-VL_CUM[L])/(VL_CUM[L+1]-VL_CUM[L]);
   let h='<div class="pethead" style="margin-bottom:8px"><div style="flex:1"><div style="font-size:17px">마을 레벨 <b>'+L+'</b>'+(L>=VL.MAX?' (최고)':'')+'</div><div class="bar" style="margin:6px 0 4px"><i style="width:'+Math.round(nx*100)+'%;background:var(--lav)"></i></div>'+
     '<div class="muted" style="font-size:12px">낚시 · 새 물고기 · 제작 · 교환 모두 경험치</div></div><div class="lvb">스킬 포인트<b>'+ptsLeft()+'</b></div></div>';
-  h+='<div class="tabs" style="flex-wrap:wrap">'+['pick','com'].concat(j.id?[j.id]:[]).map(k=>'<button class="tab'+(treeView===k?' on':'')+'" data-jv="'+k+'">'+(k==='pick'?'직업 고르기':k==='com'?'마을 생활':JOBS[k].ic+' '+JOBS[k].name)+'</button>').join('')+'</div>';
+  if(0)h+='<div class="tabs" style="flex-wrap:wrap">'+['pick','com'].concat(j.id?[j.id]:[]).map(k=>'<button class="tab'+(treeView===k?' on':'')+'" data-jv="'+k+'">'+(k==='pick'?'직업 고르기':k==='com'?'마을 생활':JOBS[k].ic+' '+JOBS[k].name)+'</button>').join('')+'</div>';
   if(j.id&&treeView===j.id)h+=jobCard();
   if(treeView==='pick'){
     if(L<5)h+='<div class="muted" style="text-align:center;padding:8px">마을 레벨 5부터 직업을 고를 수 있어요 (지금 Lv'+L+')</div>';
@@ -7557,7 +7558,7 @@ function openTree(view){
       '<div class="muted" style="font-size:12px;margin-top:4px">'+esc(J.who)+'</div><div style="font-size:12px;margin-top:4px">만드는 것: '+esc(J.make)+'</div><div style="font-size:12px">필요한 것: '+esc(J.need)+'</div></div>'});
   }else{
     const job=treeView,tiers=job==='com'?[COMMON]:JOBS[job].t,sp=job==='com'?spentOf(j.com):jobSpentEff(job);
-    if(job==='com')h+='<div class="muted" style="font-size:12px;margin-bottom:6px">누구나 찍는 편의 노드예요. 직업 특성은 건드리지 않아요.</div>';
+    if(job==='com')h+='<div class="muted" style="font-size:12px;margin-bottom:6px">마을 레벨이 오르면 스킬 포인트가 생겨요 · 누구나 찍는 생활 노드예요</div>';
     tiers.forEach((tier,ti)=>{
       if(job!=='com')h+='<div class="sec" style="margin-top:6px">'+['패시브 · 늘 켜져 있어요','누르는 기술','마지막 스킬'][ti]+(TIER_NEED[ti]?' · 스킬 포인트 '+TIER_NEED[ti]+' 쓰면 열려요'+(sp>=TIER_NEED[ti]?' ✓':''):'')+'</div>';
       tier.forEach(nd=>{const r=rk(job,nd.id),why=canUp(job,nd.id),raw=job==='com'?r:((jS().pts[job]&&jS().pts[job][nd.id])|0);
@@ -7567,7 +7568,7 @@ function openTree(view){
     if(job==='sch'&&rk('sch','eye'))h+=wxTable();
     if(job==='sch'&&(rk('sch','fc')||rk('sch','cap')))h+=fcHtml();
   }
-  openSheet('직업 · 테크트리',h);
+  openSheet('⭐ 마을 생활',h);
 }
 function wxTable(){let h='<div class="sec" style="margin-top:8px">구름 읽기 · 앞으로 1시간</div><div class="pas">';
   for(let i=0;i<6;i++){const ms=Date.now()+i*WX_SLOT,d=new Date(ms+9*3600e3);h+='<span>'+String(d.getUTCHours()).padStart(2,'0')+':'+String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0')+' '+WX_NAME[weatherAt(ms)]+'</span>'}return h+'</div>'}
@@ -7582,8 +7583,8 @@ function announceFc(){const t=['오늘 대박 시간 '+fcText('rare')];if(rk('sc
 let craftTab='items',craftPick=null;
 function openCraft(tab){craftTab=tab||craftTab;craftPick=null;Snd.sfx('ui');openSheet('공방 · 아이템','');renderCraft()}
 function renderCraft(){
-  const tabs=[['items','내 아이템'],['make','만들기'],['nat','🌿 자연'],['npc','잡화점']];if(rk('mer','cap'))tabs.push(['imp','수입품']);if(ONLINE)tabs.push(['cons','위탁']);
-  let h='<div class="tabs" style="flex-wrap:wrap">'+tabs.map(t=>'<button class="tab'+(craftTab===t[0]?' on':'')+'" data-ct="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+(craftTab==='make'||jobId()==='cra'?'<button class="btn sm pink" style="width:100%;margin:2px 0 8px" data-ring="see">💍 반지 공방 · 결혼반지</button>':'');
+  const tabs=[['items','내 아이템'],['make','만들기'],['nat','🌿 자연'],['npc','잡화점'],['imp','수입품']];
+  let h='<div class="tabs" style="flex-wrap:wrap">'+tabs.map(t=>'<button class="tab'+(craftTab===t[0]?' on':'')+'" data-ct="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+(craftTab==='make'?'<button class="btn sm pink" style="width:100%;margin:2px 0 8px" data-ring="see">💍 반지 공방 · 결혼반지</button>':'');
   if(craftPick){const r=REC.find(x=>x.id===craftPick),ids=Object.keys(S.inv).map(Number).filter(i=>(S.inv[i]|0)>0&&i<MAIN_N&&(r.inF.same?(S.inv[i]|0)>=noteNeed():r.inF.rar.indexOf(FISH[i].rar)>=0));
     h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn ghost sm" data-cpk="back">◀ 돌아가기</button><div class="muted" style="font-size:13px">'+(r.inF.same?noteNeed()+'마리 이상 있는 물고기':'손질할 물고기')+'</div></div>';
     h+=ids.length?'<div class="dexgrid">'+ids.map(id=>'<button class="cell has" data-cfish="'+id+'"><img src="'+fishURL(id)+'" alt="'+esc(FISH[id].name)+'"><span class="cnt">×'+S.inv[id]+'</span></button>').join('')+'</div>':'<div class="muted" style="text-align:center;padding:16px">맞는 물고기가 없어요</div>';
@@ -7592,22 +7593,21 @@ function renderCraft(){
     const bf=Object.keys(buffS()).filter(buffOn);if(bf.length)h+='<div class="pas">'+bf.map(k=>'<span class="on">'+itName(k)+' '+Math.ceil((buffS()[k]-Date.now())/60000)+'분</span>').join('')+'</div>';
     h+=ks.length?ks.map(k=>{const I=ITEMS[k];return'<div class="row"><span style="font-size:22px;width:30px;text-align:center">'+I.ic+'</span><div class="nm"><div>'+I.n+' ×'+itN(k)+'</div><div class="muted" style="font-size:12px">'+esc(I.d)+'</div></div><div class="go">'+
       (I.bait?'<button class="btn sm '+(S.bait===k?'pink':'ghost')+'" data-use="'+k+'">'+(S.bait===k?'끼움':'끼우기')+'</button>':I.buff?'<button class="btn sm mint" data-use="'+k+'">먹기</button>':k==='snack'||k==='toy'?'<button class="btn sm mint" data-use="'+k+'">주기</button>':'')+'</div></div>'}).join('')
-      :'<div class="muted" style="text-align:center;padding:16px">아직 아이템이 없어요. 공방 장인 친구에게 받거나 잡화점에서 살 수 있어요.</div>';
+      :'<div class="muted" style="text-align:center;padding:16px">아직 아이템이 없어요. 공방 「만들기」에서 만들거나 잡화점 · 수입품에서 살 수 있어요.</div>';
     h+='<div class="muted" style="font-size:12px;margin-top:6px">아이템은 교환소 「직접 교환」에서 친구와 주고받을 수 있어요.</div>'}
   else if(craftTab==='make'){
-    const mine=REC.filter(r=>r.job===jobId());
-    if(!mine.length)h+='<div class="muted" style="text-align:center;padding:12px">'+(jobId()?JOBS[jobId()].name+'은(는) 만드는 일이 없어요. ':'')+'공방 장인 · 도감 박사가 만들 수 있어요.</div>';
-    mine.forEach(r=>{const lock=!rk(r.job,r.node),why=canCraft(r),nd=nodeOf(r.job,r.node);
-      const ins=r.inF?esc(r.d||''):Object.keys(r.in).map(k=>'<span class="mat '+(itN(k)>=needIn(r,k)?'ok':'no')+'">'+ITEMS[k].ic+' '+ITEMS[k].n+' '+itN(k)+'/'+needIn(r,k)+'</span>').join('')+(r.g?'<span class="mat '+(S.gold>=r.g?'ok':'no')+'">🪙 '+fmtK(r.g)+'</span>':'')+(r.jr?'<span class="mat '+(jRank(r.job)>=r.jr?'ok':'no')+'">'+JR[r.jr].n+' 이상</span>':'');
+    const mine=REC;h+='<div class="muted" style="font-size:12px;margin-bottom:6px">🔨 공방은 누구나 써요 · 재료를 모아 미끼 · 요리 · 부적 · 명품을 만들어요</div>';
+    mine.forEach(r=>{const lock=false,why=canCraft(r),nd=nodeOf(r.job,r.node);
+      const ins=r.inF?esc(r.d||''):Object.keys(r.in).map(k=>'<span class="mat '+(itN(k)>=needIn(r,k)?'ok':'no')+'">'+ITEMS[k].ic+' '+ITEMS[k].n+' '+itN(k)+'/'+needIn(r,k)+'</span>').join('')+(r.g?'<span class="mat '+(S.gold>=r.g?'ok':'no')+'">🪙 '+fmtK(r.g)+'</span>':'')+'';
       h+='<div class="gear"><h3>'+Object.keys(r.out).map(k=>itName(k)+(lock?'':' ×'+outN(r,k))).join(' · ')+'</h3>'+(lock?'<div class="muted" style="font-size:12px">「'+esc(nd.n)+'」을(를) 찍으면 열려요</div>':'<div class="mats">'+ins+'</div>')+
         (lock?'':r.inF?'<button class="btn sm" data-cpk="'+r.id+'">물고기 고르기</button>':'<button class="btn sm" data-craft="'+r.id+'"'+(why?' disabled':'')+'>'+(why||'만들기')+'</button>')+'</div>'});
   }
   else if(craftTab==='npc'){
-    h+='<div class="muted" style="font-size:12px;margin-bottom:8px">잡화점은 이제 전설 미끼만 팔아요 (하루 1개). 장인이 만든 전설 미끼가 두 배로 잘 걸려요.</div>';if(0)h+='<div class="muted" style="font-size:12px;margin-bottom:8px">잡화점은 기본 재료만 팔아요. 진주 · 깃털 · 솜씨 재료 · 솜씨 재료 · 솜씨 재료 · 반짝 미끼 · 부적은 그 직업 친구에게 받거나, 교환소에서 사거나, 하루만 그 직업이 돼서 직접 만들어요 (직업 바꾸기 1,000골드).</div>';const nd=S.npcd&&S.npcd.d===kstDay()?S.npcd:{};
+    h+='<div class="muted" style="font-size:12px;margin-bottom:8px">잡화점은 전설 미끼만 팔아요 (하루 1개). 공방에서 직접 만든 전설 미끼가 두 배로 잘 걸려요.</div>';if(0)h+='<div class="muted" style="font-size:12px;margin-bottom:8px">잡화점은 기본 재료만 팔아요. 진주 · 깃털 · 솜씨 재료 · 솜씨 재료 · 솜씨 재료 · 반짝 미끼 · 부적은 그 직업 친구에게 받거나, 교환소에서 사거나, 하루만 그 직업이 돼서 직접 만들어요 (직업 바꾸기 1,000골드).</div>';const nd=S.npcd&&S.npcd.d===kstDay()?S.npcd:{};
     ['b_legend_n'].forEach(k=>{const I=ITEMS[k];
       h+='<div class="row"><span style="font-size:22px;width:30px;text-align:center">'+I.ic+'</span><div class="nm"><div>'+I.n+' <span class="muted" style="font-size:12px">가진 것 '+itN(k)+'</span></div><div class="muted" style="font-size:12px">'+esc(I.d)+'</div></div><div class="go"><button class="btn sm ghost" data-npcb="'+k+'"'+(S.gold<I.npc||nd[k]?' disabled':'')+'>'+(nd[k]?'오늘 삼':fmt(I.npc))+'</button></div></div>'})}
   else if(craftTab==='imp'){const ib=S.imp&&S.imp.d===kstDay()?S.imp:{};
-    h+='<div class="muted" style="font-size:12px;margin-bottom:8px">떠돌이 상인만 들여올 수 있는 물건이에요. 종류마다 하루 '+impDay()+'개. 친구에게 골드를 받고 넘겨 줘요.</div>';
+    h+='<div class="muted" style="font-size:12px;margin-bottom:8px">멀리서 들여온 물건이에요 (누구나) · 종류마다 하루 '+impDay()+'개</div>';
     ['thread','sail','toy'].forEach(k=>{const I=ITEMS[k];h+='<div class="row"><span style="font-size:22px;width:30px;text-align:center">'+I.ic+'</span><div class="nm"><div>'+I.n+' <span class="muted" style="font-size:12px">오늘 '+(ib[k]|0)+'/'+impDay()+'</span></div><div class="muted" style="font-size:12px">'+esc(I.d)+' · 잡화점 '+fmt(I.npc)+'</div></div><div class="go"><button class="btn sm mint" data-imp="'+k+'">'+fmt(I.imp)+'</button></div></div>'})}
   else if(craftTab==='cons')h+=consHtml();
   else if(craftTab==='nat')h+=natCraftHtml();
@@ -7727,7 +7727,6 @@ function donate(k,n){
   if(k==='g')S.gold-=n;else itAdd(k,-n);S.box.tot[k]=(S.box.tot[k]|0)+n;if(S.box.donors.indexOf('나')<0)S.box.donors.push('나');vxp(10);saveState(true);Snd.sfx('coin');toast('기부했어요!');openBoat()}
 function buildBoat(){
   if(boatReady()){toast('물결호는 이미 있어요!');return}const b=boxNow();
-  if(!rk('cra','prep')||capLocked()){toast(capLocked()?'직업을 바꾼 지 2주가 지나야 조립할 수 있어요':'조립은 공방 장인만 할 수 있어요');return}
   if(!boxFull(b)){toast('기부함 재료가 아직 모자라요');return}
   if(!b.solo&&b.donors.length<DONORS_NEED){toast('서로 다른 친구 '+DONORS_NEED+'명이 기부해야 해요 (지금 '+b.donors.length+'명)');return}
   if(ONLINE){Net.send({t:'boat_build'});return}
@@ -7742,9 +7741,9 @@ function boxHtml(){const b=boxNow(),full=boxFull(b),dn=b.donors.length;
     h+='<div class="row"><span style="font-size:20px;width:28px;text-align:center">'+(g?'🪙':ITEMS[k].ic)+'</span><div class="nm"><div>'+(g?'골드':ITEMS[k].n)+' <b>'+fmt(t)+'</b> / '+fmt(nd)+(ok?' ✓':'')+'</div><div class="bar" style="margin-top:4px"><i style="width:'+Math.min(100,t/nd*100)+'%"></i></div></div><div class="go">'+
       (donLeft(b,k)<=0?'<span class="muted" style="font-size:12px">'+(ok?'':'내 몫 끝')+'</span>':g?'<button class="btn sm ghost" data-don="g:10000">+1만</button><button class="btn sm ghost" data-don="g:100000">+10만</button><button class="btn sm ghost" data-don="g:1000000">+100만</button>':'<button class="btn sm ghost" data-don="'+k+':1"'+(itN(k)?'':' disabled')+'>+1 (가진 '+itN(k)+')</button>')+'</div></div>'});
   h+='<div style="margin:6px 0">기부한 친구 <b>'+dn+'</b> / '+DONORS_NEED+'명'+(dn?' · '+b.donors.map(esc).join(', '):'')+(b.solo?' <span class="muted" style="font-size:12px">(혼자 모드라 인원 조건 없음)</span>':'')+'</div>';
-  const canB=rk('cra','prep')&&!capLocked()&&full&&(b.solo||dn>=DONORS_NEED);
-  h+='<button class="btn pink sm" data-bt2="build"'+(canB?'':' disabled')+'>'+(!rk('cra','prep')?'조립은 공방 장인이 해요':capLocked()?'직업을 바꾼 지 2주 뒤에 조립':!full?'재료가 다 모이면 조립':(b.solo||dn>=DONORS_NEED)?'물결호 조립하기!':'친구 '+(DONORS_NEED-dn)+'명이 더 기부해야 해요')+'</button>';
-  return h+'<div class="muted" style="font-size:12px;margin-top:6px">솜씨 재료: 낚시꾼 · 진주: 동물 친구 · 항로 지도: 도감 박사 · 수입 돛: 떠돌이 상인</div></div>'}
+  const canB=full&&(b.solo||dn>=DONORS_NEED);
+  h+='<button class="btn pink sm" data-bt2="build"'+(canB?'':' disabled')+'>'+(!full?'재료가 다 모이면 조립':(b.solo||dn>=DONORS_NEED)?'물결호 조립하기!':'친구 '+(DONORS_NEED-dn)+'명이 더 기부해야 해요')+'</button>';
+  return h+'<div class="muted" style="font-size:12px;margin-top:6px">✨ 솜씨 재료: 대물 · 공방 「연구」 · 🗺️ 항로 지도: 공방 「만들기」 · ⛵ 수입 돛: 공방 「수입품」 · 조립은 누구나</div></div>'}
 function openBoat(){
   Snd.sfx('ui');let h='';
   if(boatReady())h+='<div class="wishc" style="background:#eef6ff;border-color:#bcd8f0"><div style="font-size:16px">⛵ 물결호가 부두에 있어요</div><div class="muted" style="font-size:12px;margin-top:4px">'+(VBOAT?esc(VBOAT.by)+' 님이 만들었어요 · ':'')+'먼바다 부두 끝에서 타면 안개 섬으로 가요.</div>'+
@@ -9840,7 +9839,7 @@ const CUR={
   get:[['🎪','행사 참여','대회 · 장터 · 놀이터'],['🤝','부탁 해결','친구가 필요한 물건'],['🏘️','오늘의 마을 일','3개'],['🗓️','주간 마을 목표','다 같이 채우기']],
   use:[['⭐','강화 별 주머니','별 +40 · 일주일에 1개'],['🏷️','이름표 · 칭호','도토리 상점'],['✨','꾸미기','주마다 바뀌어요']],tip:'하루 '+10+'개까지 · 밤 9시 축제 시간엔 2배',go:['🌰 도토리 상점',()=>{closeSheet();openEvents(null,'shop')}]},
  shard:{ic:'🔹',n:'안개 조각',c:'#5a94e0',one:'안개 섬에서만 나는 조각',have:()=>fmt(itN('shard')),
-  get:[['🏝️','안개 섬 물고기','직접 낚으면 가끔 · 주 120개'],['⭐','명장 ★','직업 명장 별마다 2개']],
+  get:[['🏝️','안개 섬 물고기','직접 낚으면 가끔 · 주 120개']],
   use:[['🛶','섬 장비','등불 · 섬 낚싯대'],['🏮','소원 등불','고래 만 부두'],['👘','섬 한정 옷','섬 상점']]},
  dr:{ic:'💤',n:'꿈조각',c:'#9a80d8',one:'꿈방울에서 풀려난 물고기가 두고 가요',have:()=>fmt((S.hunt&&S.hunt.dr)|0),
   get:[['⚔️','사냥터 몬스터','꿈방울 터뜨리기'],['🔨','장비 분해','좋은 장비일수록 많이']],
@@ -10284,9 +10283,8 @@ function openAdmin(){
    h+=G('cel','☁️ 천상계 (섬 · 틈 · 숨결 · 나그네 단계)',rl);
    h+=G('hu','⚔️ 사냥 (사냥터 · 내 용사)','<div class="warps">'+HFIELDS.map((f,i)=>'<button data-adm="hfgo" data-v="'+i+'"><b>'+(i+1)+'</b> '+esc(f.n)+'</button>').join('')+'</div>'+'<div class="muted" style="font-size:12px;margin-top:6px">🧑 내 용사</div><div style="display:flex;gap:6px;margin:4px 0"><input class="tin" id="admHu" type="number" min="1" max="99" value="'+huS().lv+'" style="flex:1 1 30%"><button class="btn sm" data-adm="hulv" style="flex:1 1 60%">용사 레벨 맞추기</button></div><div class="warps"><button data-adm="huclr">🌟 사냥터 모두 정화 (심연 · 악몽 포함)</button>'+(S.admBak?'<button data-adm="hurest">↩️ 시험 전으로 되돌리기 (Lv'+S.admBak.lv+')</button>':'')+'</div><div class="muted" style="font-size:12px">레벨 · 정화를 처음 바꿀 때 지금 용사를 기억해 둬요 · 되돌리기 한 번이면 원래대로</div>');
    h+=G('st','🏮 이야기 (물빛 등불)','<div class="muted" style="font-size:12px">지금 빛 '+knN()+' / '+KN.length+'</div><div style="display:flex;gap:5px;margin:4px 0 8px"><button data-adm="kn+">빛 +1</button><button data-adm="kn-">빛 -1</button><button data-adm="kn0">처음으로</button><button data-adm="knend">엔딩 보기</button></div>');
-   h+=G('me','🎁 나에게 (재화 · 길잡이 미끼 · 직업)',(ONLINE&&Net.me?'<div class="warps"><button data-adm="gold" data-v="100000000">💰 1억 골드</button><button data-adm="tk" data-v="100">🎫 강화권 100</button><button data-adm="esme" data-v="50">💠 꿈의 정수 50</button><button data-adm="chipme" data-v="1000000">🎰 칩 100만</button><button data-adm="ccme" data-v="1000">💧 구름 방울 1000</button></div>':'')+
-     '<div class="muted" style="font-size:12px;margin-top:6px">🧭 길잡이 미끼: 이 낚시터에서 아직 손맛을 못 본 물고기가 꼭 걸려요 · 운영자 모드에서만 · 지금 '+itN('b_compass')+'개</div><div class="warps"><button data-adm="compass" data-v="10">🧭 10개 받기</button></div>'+
-     '<div class="muted" style="font-size:12px;margin-top:6px">직업 바로 바꾸기</div><div class="warps">'+JOB_IDS.map(id=>'<button data-adm="job" data-v="'+id+'"'+(j.id===id?' disabled':'')+'>'+JOBS[id].ic+' '+JOBS[id].name+'</button>').join('')+'</div>');
+   h+=G('me','🎁 나에게 (재화 · 길잡이 미끼)',(ONLINE&&Net.me?'<div class="warps"><button data-adm="gold" data-v="100000000">💰 1억 골드</button><button data-adm="tk" data-v="100">🎫 강화권 100</button><button data-adm="esme" data-v="50">💠 꿈의 정수 50</button><button data-adm="chipme" data-v="1000000">🎰 칩 100만</button><button data-adm="ccme" data-v="1000">💧 구름 방울 1000</button></div>':'')+
+     '<div class="muted" style="font-size:12px;margin-top:6px">🧭 길잡이 미끼: 이 낚시터에서 아직 손맛을 못 본 물고기가 꼭 걸려요 · 운영자 모드에서만 · 지금 '+itN('b_compass')+'개</div><div class="warps"><button data-adm="compass" data-v="10">🧭 10개 받기</button></div>');
    if(ONLINE&&Net.me)h+=G('bal','🔧 밸런스 시험 (강화 · 펫 · 통발)','<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0"><input class="tin" id="admLv" type="number" min="0" max="40" value="'+ENH_LV()+'" style="flex:1 1 30%"><button class="btn sm" data-adm="setlv" style="flex:1 1 60%">고른 친구 낚싯대 +N으로</button></div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0"><input class="tin" id="admPl" type="number" min="1" max="99" value="'+petLv(partnerId())+'" style="flex:1 1 30%"><button class="btn sm" data-adm="petlv" style="flex:1 1 60%">내 짝꿍 펫 레벨 맞추기</button></div>'+
     '<div class="warps"><button data-adm="traphurry" data-v="3">내 통발 3시간 당기기</button><button data-adm="traphurry" data-v="24">내 통발 24시간 당기기</button></div>');
@@ -10301,8 +10299,7 @@ function openAdmin(){
       if(w){h+='<div class="muted" style="font-size:12px;margin:4px 0">'+(pt?'⚓ 배낚시 '+(pt.state==='sea'?'바다 위 · 어창 '+pt.hold+'/'+pt.need+' · '+Math.floor(pt.left/60)+'분 '+pt.left%60+'초 남음':'모집 중')+' · '+pt.members.map(esc).join(', '):'지금 배낚시 없음')+'</div>'+
         w.list.map(p=>'<div class="trow"><span class="nm">'+esc(p.name)+'</span><span class="muted" style="font-size:12px">'+p.where+' ('+p.tx+','+p.ty+')'+(p.pt?' ⚓':'')+(p.ty>=100&&!p.pt?' <b style="color:#d0644a">갇힘?</b>':'')+'</span></div>').join('')}
       h+='</div>'}
-    h+='<div class="sec">친구 직업 대기 풀기</div><div class="muted" style="font-size:12px;margin:2px 0 6px">14일 기다리지 않고 바로 직업을 바꿀 수 있게 해 줘요 (끝 노드 2주 잠금도 풀려요)</div>'+
-      '<div class="warps">'+names.map(n=>'<button data-adm="unjob" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>';
+    /* 직업 대기 풀기는 직업이 없어져서 뺐어요 (2026-12-01) */
 }
     if(T==='gift'){    h+='<div class="sec">선물 주기 · 빼기 (서버가 바로 넣어 줘요)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0">'+
       '<select class="tin" id="admTo" style="flex:1 1 40%">'+names.map(n=>opt(n,n,ADM.to)).join('')+'</select>'+
@@ -10811,7 +10808,7 @@ function cpSheet(){const c=cpS();
     '<div class="muted" style="font-size:12.5px;margin:8px 0">기분이 있을 때 켜 둔 1분 = 경험치 1 (기분 80 이상이면 1.5배) · 기분은 4분마다 1씩 줄어요 · 다음 레벨까지 약 '+(L>=99?0:fmtMin(need-cur))+'</div>'+
     cpSheetMore(c,L)+
     '<details class="more"><summary>🎁 레벨 선물</summary><div style="font-size:12.5px;line-height:1.9">'+CP_RW.map(r=>(L>=r[0]&&(S.cprw||[]).indexOf(r[0])>=0?'✅':L>=r[0]?'📦':'⬜')+' <b>Lv'+r[0]+'</b> '+r[1]).join('<br>')+'</div></details>'+
-    '<details class="more"><summary>🐾 반려동물 · 짝꿍 · 동물 친구가 뭐가 달라요?</summary><div style="font-size:12.5px;line-height:1.8">· <b>반려동물</b>: 분양센터에서 데려온 나만의 고양이 · 강아지 · 늘 따라다니고 행운 · 판매가 · 입질 · 자동 낚시 · 대물(Lv50부터)<br>· <b>짝꿍</b>: 마을 동물(루비 · 쫑이 · 누릉이 · 깜콩이 · 츄리)과 쌓는 사이 · 선물 물어오기 · 특기<br>· <b>동물 친구</b>: 직업이에요 · 반려동물 효과와 크는 속도가 1.5배</div></details>'+
+    '<details class="more"><summary>🐾 반려동물 · 짝꿍이 뭐가 달라요?</summary><div style="font-size:12.5px;line-height:1.8">· <b>반려동물</b>: 분양센터에서 데려온 나만의 고양이 · 강아지 · 늘 따라다니고 행운 · 판매가 · 입질 · 자동 낚시 · 대물(Lv50부터)<br>· <b>짝꿍</b>: 마을 동물(루비 · 쫑이 · 누릉이 · 깜콩이 · 츄리)과 쌓는 사이 · 선물 물어오기 · 특기</div></details>'+
     '<div class="sec">함께여서 좋은 점</div><div style="font-size:13px;line-height:1.7">행운 +'+(cpLuck()*100).toFixed(1)+'% · 판매가 +'+(cpSell()*100).toFixed(1)+'% · 손맛 입질 '+(cpWait()*100).toFixed(1)+'% 빨리 · 자동 낚시 +'+cpAfk()+'마리'+(cpBig()?' · 대물 +'+(cpBig()*100).toFixed(1)+'%':'')+(L>=50?' · 몸에서 반짝임':'')+(L>=80?' · 은은한 빛':'')+'</div>'+
     '<details class="more"><summary>레벨 혜택 표</summary><div style="font-size:12.5px;line-height:1.8">· 레벨마다 행운 +0.5% · 판매가 +0.3% · 손맛 입질 0.15% 빨리 (최대 20%)'+(jobId()==='tam'?' <b>(동물 친구 직업 ×1.5)</b>':'')+'<br>· 10레벨마다 자동 낚시 +1마리 · Lv50부터 대물 확률도 올라요<br>· '+[[10,'자동 낚시 +1 · 행운 +5%'],[30,'자동 낚시 +3 · 행운 +15% · 판매가 +9%'],[50,'대물 +2.5% · 몸에서 반짝임'],[80,'대물 +10% · 은은한 빛'],[99,'행운 +49.5% · 판매가 +29.7% · 손맛 입질 14.9% 빨리 · 대물 +14.8% · 자동 낚시 +9']].map(r=>(L>=r[0]?'✅ ':'⬜ ')+'Lv'+r[0]+' '+r[1]).join('<br>· ')+'</div></details>'+
     '<div class="sec">장식 <span class="cnt">다른 친구에게도 보여요</span></div><div class="cpgrid">'+Object.keys(CP_ACC).map(id=>{const own=(c.own||[]).indexOf(id)>=0,on=c.acc===id;return'<button class="cpc'+(on?' on':'')+'" data-cpacc="'+id+'"><b>'+CP_ACC[id][0]+'</b><small>'+(on?'하는 중':own?'하기':fmtShort(CP_ACC[id][1])+' 골드')+'</small></button>'}).join('')+'</div>'+(c.acc?'<button class="btn ghost sm" data-cpacc="">장식 빼기</button>':'')+'</div>';
@@ -11804,7 +11801,7 @@ function todayHtml(){const id=jkey(),D=jdS(),dn=D.done[id]||[],b=vdayB(),e=S.enh
   let h='<div class="wishc" style="background:#f0fbf0;border-color:#a8e0b0;font-size:12.5px;line-height:1.6"><div class="sec" style="margin:0 0 4px">🏘️ 오늘의 마을 일 <span class="cnt">쌓인 몫 '+b+'/3</span></div>세 가지 중 <b>두 가지</b>를 하면 강화권 3 · 🌰 도토리 3 · 🎁 선물 하나 · 하루에 한 몫씩 쌓여서 사흘 만에 와도 다 받아요'+
     JTASK[id].map((t,i)=>{const ok=dn.indexOf(i)>=0,pv=Math.min(t.n,jtProg(t));return'<div class="rw'+(ok?' on':'')+'" style="display:flex;gap:8px;margin-top:4px"><b style="min-width:44px">'+(ok?'✓':fmt(pv)+'/'+fmt(t.n))+'</b><span>'+t.t+'</span></div>'}).join('')+
     (dn.length>=2?(b>0?'<button class="btn pink sm" data-today="claim" style="width:100%;margin-top:8px">🎁 받기</button>':'<div class="muted" style="margin-top:6px">✓ 두 가지 했어요 · 내일 한 몫이 쌓이면 바로 받아요</div>'):'')+
-    (jobId()?'':'<div class="muted" style="font-size:12px;margin-top:4px">직업을 고르면 직업에 맞는 일이 나와요</div>')+'</div>';
+    ''+'</div>';
   const shN=S.shd&&S.shd.w===wkId()?S.shd.n|0:0;
   h+='<div class="sec" style="margin-top:10px">🗓️ 이번 주 <span class="cnt">월요일에 다시 · 몰아서 해도 돼요</span></div>'+
     todayRow('⚓','배낚시',((PTY&&PTY.today)|0)+' / '+PT_DAY+'번',PT_MIN+'명이 모이면 출항')+todayRow('🔹','안개 조각 모으기',shN+' / '+SHARD_DAY,'안개 섬 물고기를 직접 낚으면')+todayRow('🏘️','주간 마을 목표','행사 게시판','다 같이 채우고 보상은 각자');
@@ -11877,7 +11874,7 @@ setInterval(()=>{if(!P||!$('title')||!$('title').hidden||!$('sheetwrap').hidden|
 setInterval(()=>{if(!P||!$('title')||!$('title').hidden||!$('sheetwrap').hidden||S.upd1109||!S.cur2)return;if(ONLINE&&!Net.me)return;S.upd1109=1;saveState(true);Snd.sfx('page');openSheet('11월 9일 업데이트',UPD1109)},3000);
 /* ===== 길 안내: 메뉴에서 장소를 누르면 화살표가 그 건물 문까지 데려다줘요 ===== */
 const GO_PLACES=[['garden','🌷','꽃밭 언덕',[57,23],()=>{const n=bloomCount();return n?'활짝 '+n+'송이':'꽃 · 나무 · 꿀'}],['shipdock','🏝️','섬 나루터',[63,47],()=>'내 섬으로 가는 배'],['myyard','🌷','내 정원 (부서진 꽃배)',[160,34],()=>{const n=shipBloom(gdS());return n?'활짝 '+n+'송이':'꽃 · 나무 · 꾸미기'}],['forge','🔨','강화소',null,()=>'+'+S.enh.lv+' · 강화권 '+S.enh.tk],['shop','🛒','물결 상점',null,()=>'팔기 · 장비'],['boutique','🎀','치장 상점',null,()=>S.btqSeen!==NEW_DAY?'🆕 신제품!':'옷 · 한정'],['trade','🔁','교환소',null,()=>'게시판 · 교환'],
- ['lib','📚','도감관',null,()=>'도감'],['evboard','🎪','행사 게시판',[21,24],()=>EVS.length?EVS.length+'개 열림':'행사'],['roster','📋','일꾼 현황판',[13,24],()=>'직업 · 예보'],['ebland','🎰','은비랜드',null,()=>'축제 광장'],
+ ['lib','📚','도감관',null,()=>'도감'],['evboard','🎪','행사 게시판',[21,24],()=>EVS.length?EVS.length+'개 열림':'행사'],['roster','📋','마을 현황판',[13,24],()=>'마을 사람들'],['ebland','🎰','은비랜드',null,()=>'축제 광장'],
  ['aqua','🐠','수족관',null,()=>'축제 광장'],['hunthut','🌀','꿈의 문 (사냥터)',null,()=>'물결 용사 Lv'+huS().lv],['home','🏠','우리 집',null,()=>'다리 옆'],['islport','🏝️','섬 나루터',[116,41],()=>'내 섬 · 친구 섬'],['street','🏙️','물결 생활 거리',[100,37],()=>'라운지 · 무너진 자리'],['party','⚓','물결 어선',[17,46],()=>PTY&&PTY.state==='lobby'?PTY.members.length+'명 탐':PTY&&PTY.state==='sea'?'바다 위':'배낚시'],['boat','⛵','물결호 부두',[17,57],()=>boatReady()?'안개 섬':'배 만들기']];
 let GUIDE=null;
 function goPos(id){const g=GO_PLACES.find(x=>x[0]===id);if(!g)return null;if(id==='hunthut'){if(!huDisc())return null;const[hx,hy]=hPort();return[hx*TS+8,(hy+1)*TS+8]}if(g[3])return[g[3][0]*TS+8,g[3][1]*TS+8];const d=W.doors[id];return d?[((d.x0+d.x1)/2)*TS+8,d.y*TS+10]:null}
@@ -11917,12 +11914,12 @@ function gbHtml(k){const C=(t)=>'<div class="gbc">'+t+'</div>',H=t=>'<div class=
     H('📦 강화 상자')+C('큰 보상은 상자로 와요 · 열면 🎫 강화권 · 💠 정수 · ⭐ 별<br>소 12 · 2 · 3 / 중 40 · 8 · 12 / 대 120 · 25 · 40 / 특 300 · 60 · 120<br><span class="muted">접속해 있지 않을 땐 우편으로 와요</span>');
   if(k==='item')return H('🪱 상점 미끼 (물결 상점 → 💎 미끼)')+T(['미끼','효과','값'],BAIT_SHOP.map(b=>[ITEMS[b[0]].ic+' '+ITEMS[b[0]].n,ITEMS[b[0]].d,fmtShort(b[1])]))+
     H('⚒️ 장인 미끼 (공방 장인 · 덧미끼로 함께)')+G([['🪱 반죽','희귀 이상 1.3배'],['✨ 반짝 · 💫 명품','희귀 이상 1.8 · 2.3배'],['🌟 전설 · 🌠 명품','전설이 잘 걸려요'],['👯 쌍둥이','같은 물고기 한 마리 더'],['🖐️ 손맛','조절 바 1.5배 · 크기 +15%'],['🧿 행운 부적','상점에 좋은 값']])+
-    H('🧺 재료 · 먹거리')+G([['✨ 솜씨 재료 · 🍣 생선살','직업 일 · 공방 재료'],['🪵 통나무 → 🟫 판자','나무 베기 · 공방'],['🍯 꿀 · 🪨 석청','정원 벌집 · 안개 섬 바위'],['🍎 과일 · 🌷 꽃 · ⛄ 눈','정원 · 화단 · 소복섬'],['🍲 수프 · 🥧 꿀파이','요리해서 팔면 좋은 값'],['🦴 간식 · 🧸 장난감','짝꿍 ♥ · 경험치']])+
+    H('🧺 재료 · 먹거리')+G([['✨ 솜씨 재료 · 🍣 생선살','대물 · 공방 「연구」 · 공방 재료'],['🪵 통나무 → 🟫 판자','나무 베기 · 공방'],['🍯 꿀 · 🪨 석청','정원 벌집 · 안개 섬 바위'],['🍎 과일 · 🌷 꽃 · ⛄ 눈','정원 · 화단 · 소복섬'],['🍲 수프 · 🥧 꿀파이','요리해서 팔면 좋은 값'],['🦴 간식 · 🧸 장난감','짝꿍 ♥ · 경험치']])+
     H('✨ 명품관 (메뉴 → 성장 · 치장 상점 위 버튼)')+C('테마 7개 '+TH_K.map(t=>TH[t].ic+' '+TH[t].n).join(' · ')+'<br>테마마다 '+TH_SLOT.length+'칸: '+TH_SLOT.map(s=>s[2]+' '+fmtShort(s[3])).join(' · ')+'<br>같은 테마를 <b>3칸</b> 끼면 걸을 때 오라 · <b>5칸</b>이면 더 화려하게 · <b>7칸</b> 넘게 끼면 칭호와 마을 소식<br>🏰 성 전시장: 테마 성 7 + 새 성 '+Object.keys(CSTX).map(t=>CSTX[t].ic+' '+CSTX[t].n).join(' · ')+'<br>🏰 성 양식: 깃발을 오래 지켜 성이 되면 그 테마 성으로 보여요 (성 크기는 지킨 날로만 자라요 · 21일 해자 · 28일 전설의 성)');
   if(k==='enh')return H('⚒️ 낚싯대 강화 (+'+ENH.MAX+'까지)')+C('<b>안전</b> 강화권 + 골드 · 실패해도 안 잃고, 몇 번 실패하면 다음은 확정 · 골드는 한 번에 최대 1억<br><b>도전</b> 강화권만 · 성공하면 별 3개 (대성공 6) · +5부터 실패하면 별 1개를 잃어요<br>+20부터는 💠 꿈의 정수도 1개씩')+H('👑 1위의 응원')+C('강화 1위보다 낮으면 1위 이름으로 응원이 붙어요 (성공 확률 · 별 배수 · 실패 보호) · 세기는 1위가 하루 한 번 정해요 (꺼짐 · 약하게 · 보통 · 크게)<br>응원으로 성공하면 1위에게 ⭐ 감사의 별 · 1위는 하루 한 번 1시간 「축복」을 내릴 수 있어요 (1위 빼고 모두 반짝 · 월척 ×1.3 · 행운 +20%)')+(E30?H('🚪 별의 대장간 (+31~+40)')+C('강화소 옆 문이 열렸어요 · 💠 정수 2~5개 · +34부터 🌠 <b>별의 조각</b>도 필요해요<br>🌠 별의 조각: 손으로 낚은 반짝 · 신화 · 전설 물고기, 하늘낚시 전설 이상, 구름 위 처음 낚은 물고기<br>단계마다 무엇이 생기는지는 문 앞에서 볼 수 있어요 · 🐴 +35 탈것 빠르기 +10%'):C('🚪 강화소 옆에 오래된 문이 있어요… <b>+30 그다음</b>은 누군가 처음 +30에 닿으면 열린대요'))+
     T(['단계','열리는 것'],ENH_MILE.filter(m=>[3,5,8,10,15,18,20,25,27,30].includes(m[0])).map(m=>['+'+m[0],m[2]+' '+m[1]]))+
     H('🌊 1위의 응원')+C('🎣 <b>낚시 강화 1위 '+ch+' 님의 지원</b> · 1위보다 낮을수록 성공 +5%p씩 (최대 +25%p) · 성공하면 별 최대 ×4 · 2단계 이상 낮으면 실패해도 별 · 정수를 안 잃어요<br>⚔️ <b>용사 1위 '+hu+' 님의 격려</b> · 사냥 경험치 최대 ×4<br>⚔️ <b>이번 주 응원 상자</b> · 전투력이 1위의 절반 미만이면 강화 상자(대), 3/4 미만이면 (중)')+
-    H('👔 직업 7가지 (메뉴 → 직업)')+G(Object.keys(JOBS).map(j=>[JOBS[j].ic+' '+JOBS[j].name,JOBS[j].who||'']))+
+    H('🔨 공방 · 마을 생활 (직업은 없어요 · 모두 같이)')+G([['🔨 공방 (메뉴 → 공방)','누구나 미끼 · 요리 · 부적 · 명품 · 항로 지도 · 결혼반지'],['🧳 수입품','수입 돛 · 반짝 실 · 펫 장난감 · 종류마다 하루 '+IMP_DAY+'개'],['🔮 오늘의 운세','바닷가 파도 할멈 · 하루 한 번'],['⭐ 마을 생활 (메뉴)','마을 레벨 스킬 포인트로 걸음 · 통발 · 쓰다듬기 · 경험치'],['🎪 행사','누구나 다섯 가지 중 골라 열어요'],['📜 의뢰판','가진 사람 누구나 해결']])+
     H('🐾 반려동물 (물결 분양센터)')+C('늘 따라다니며 행운 · 판매가 · 입질 · 자동 낚시를 도와요 · Lv50부터 대물<br>😆 <b>기분</b>이 있어야 자라요 · 🐾 쓰다듬기 20분마다 +25 · 🍖 간식 하루 2번 가득 · 기분 80 이상 경험치 1.5배<br>🎁 <b>레벨 선물</b> Lv10 · 20 · … · 99마다 강화 상자 + 골드<br>🐶 <b>짝꿍</b> 마을 동물과 쌓는 사이 · 선물 물어오기');
   if(k==='hunt')return H('🌀 꿈의 문 (물안개 숲 어딘가 · 물고기 200마리부터 소문이 돌아요)')+C(HFIELDS.filter(f=>!f.raid&&!f.abyss).map(f=>f.n).join(' → ')+'<br>쉬움 · 보통 · 어려움 · 악몽 난이도 · 우두머리를 쓰러뜨리면 다음 사냥터 · 그 낚시터 도감을 채울수록 몬스터가 약해져요')+
     G([['⚔️ 용사 레벨 · 전투력','레벨 + 장비 · 1위는 용사 왕'],['🛡️ 장비 8부위','등급 · 랜덤 옵션 · 태초 · 무한 · 창세'],['📜 주문서 · 별 강화','분해하면 💤 꿈조각'],['🧪 힐링포션 · 구르기','회복 · 공격 피하기']])+
@@ -11949,7 +11946,7 @@ function openMenu(){
   const cc=(S.stats&&S.stats.catches)|0,T=(k,ic,bg,name,dot,soc,id)=>{const need=MENU_GATE[k]|0;if((k==='hunt'||k==='raid')&&need<=cc&&!huDisc())return'<button class="mt mlock" data-mlock="hunt"><span class="mi" style="--b:#eeeaf2;filter:grayscale(1);opacity:.5">'+ic+'</span><b style="opacity:.55">'+name+'</b><small style="font-size:10px;color:#9a8aa8;margin-top:-4px">🔒 숲 어딘가…</small></button>';if(need>cc)return'<button class="mt mlock" data-mlock="'+need+'"><span class="mi" style="--b:#eeeaf2;filter:grayscale(1);opacity:.5">'+ic+'</span><b style="opacity:.55">'+name+'</b><small style="font-size:10px;color:#9a8aa8;margin-top:-4px">🔒 '+need+'마리</small></button>';return T0(k,ic,bg,name,dot,soc,id)},T0=(k,ic,bg,name,dot,soc,id)=>'<button class="mt" '+(soc?'data-soc':'data-mn')+'="'+k+'"><span class="mi" style="--b:'+bg+'">'+ic+'</span><b>'+name+'</b>'+(id?'<i class="mdot" id="'+id+'"'+(dot?'':' hidden')+'></i>':dot?'<i class="mdot"></i>':'')+'</button>';
   let h='<div class="mhead"><button class="mme" data-mn="me"><span class="mav">'+esc((ONLINE&&Net.me?Net.me.name:'나').slice(0,1))+'</span><span><b>'+esc(ONLINE&&Net.me?Net.me.name:'내 정보')+'</b><small>내 정보 · 기록 보기</small></span></button>'+
     '<div class="mq">'+T('nlog','🔔','#fff1d6','소식함',nl,0,'nlogDot')+T('mail','🎁','#ffe6ef','우편함',ml,1,'mailDot')+T('set','⚙️','#eceaf4','설정')+'</div></div>';
-  h+='<div class="msec">성장</div><div class="mgrid">'+T('tree','⭐','#e6edff',j?JOBS[j].name:'직업')+T('pets','🐾','#ffe9f2','동물 친구')+T('ride','🐴','#eaf4ff','탈것')+T('cp','🐶','#fff0e0',c?'반려동물':'분양센터')+T('isl','🏝️','#dff3ff','내 섬')+T('craft','🔨','#fff1df','공방')+T('lux','✨','#fff2c8','명품관')+T('today','📋','#e6f7e6','오늘 할 일')+'</div>';
+  h+='<div class="msec">성장</div><div class="mgrid">'+T('tree','⭐','#e6edff','마을 생활')+T('pets','🐾','#ffe9f2','동물 친구')+T('ride','🐴','#eaf4ff','탈것')+T('cp','🐶','#fff0e0',c?'반려동물':'분양센터')+T('isl','🏝️','#dff3ff','내 섬')+T('craft','🔨','#fff1df','공방')+T('lux','✨','#fff2c8','명품관')+T('today','📋','#e6f7e6','오늘 할 일')+'</div>';
   h+='<div class="msec">모험</div><div class="mgrid">'+T('hunt','⚔️','#ffe4e0','사냥터')+T('raid','🌑','#ebe2ff','레이드',RLOB.n>0)+T('ev','🎪','#ffe9f4','행사',EVS.length>0)+T('dayk','🏆','#fff3cf','낚시왕')+T('fest','🗓️','#e8f4ff','축제 달력')+T('go','🧭','#e4f6ef','길 안내')+T('skyd','☁️','#e6eeff','하늘 도감')+T('auc','🔨','#ffeede','경매')+T('wh','💪','#e6f4ff','성실 보상')+T('kt','👑','#fff6cf',iAmKing()?'내 마을':'왕의 마을',iAmKing()&&KT&&(KT.req||[]).length>0)+'</div>'+
     (mt?'<div class="mtrap"><span>내 통발 · '+esc(ZONES[mt.z-1].name)+' · '+trapN(mt,Date.now())+'/'+mt.cap+'마리</span><button class="btn xs mint" data-mn="trapgo">길 안내</button></div>':'');
   h+='<div class="msec">추억</div><div class="mgrid">'+T('diary','📔','#fff4dc','낚시 일기',0,1)+T('gallery','🖼️','#fff0e4','내 그림',0,1)+T('photo','📷','#e6f0ff','사진 찍기',0,1)+T('upd','📰','#fff4d0','업데이트',nu,1)+T('gbook','📖','#e8f0ff','안내서',0,1)+'</div>';
@@ -13191,7 +13188,7 @@ const evLabel=e=>({cup:'대회판',bounty:'수배지',stall:'포장<br>마차',p
 function openEvents(sel,tab){if(!ONLINE||!Net.me){toast('행사는 친구들과 함께하는 온라인에서 열려요');return}EVU.sel=sel||null;EVU.pick=false;EVU.tab=tab||'ev';Snd.sfx('ui');openSheet('마을 행사','');Net.send({t:'ev_list'});Net.send({t:'vil'});Net.send({t:'rrec_get'});renderEv()}
 function renderEv(){
   if(EVU.pick)return renderBountyPick();
-  let h='';const me=myName(),job=jobId(),kind=job&&EV_OF_JOB[job];
+  let h='';const me=myName(),kind=EV_KIND[EVU.kind]?EVU.kind:'cup',job='';   /* 2026-12-01 직업 없음: 누구나 다섯 행사 중 골라 열어요 */
   if(EVU.sel){const e=EVS.find(x=>x.id===EVU.sel);if(e){$('sheetbody').innerHTML=evDetail(e);return}EVU.sel=null}
   h+=hubTop()+hubTabs();
   if(EVU.tab==='wk'){$('sheetbody').innerHTML=h+renderWk();return}
@@ -13200,15 +13197,15 @@ function renderEv(){
   if(EVU.tab==='raid'){$('sheetbody').innerHTML=h+renderRrec();return}
   if(EVU.tab==='vf'){$('sheetbody').innerHTML=h+renderVf();return}
   if(kind){const K=EV_KIND[kind],mine=EVS.find(e=>e.host===me);
-    h+='<div class="jcard" style="border-color:'+JOBS[job].col+';margin-bottom:10px"><div style="font-size:15px">'+K.ic+' 내가 여는 행사 · '+K.name+'</div><div class="muted" style="font-size:12px;margin:4px 0">'+esc(K.how)+'</div>'+
+    h+='<div class="jcard" style="border-color:#e2d6f0;margin-bottom:10px"><div class="tabs" style="flex-wrap:wrap;margin-bottom:6px">'+Object.keys(EV_KIND).map(k=>'<button class="tab'+(k===kind?' on':'')+'" data-evk="'+k+'">'+EV_KIND[k].ic+' '+EV_KIND[k].name+'</button>').join('')+'</div><div style="font-size:15px">'+K.ic+' 내가 여는 행사 · '+K.name+'</div><div class="muted" style="font-size:12px;margin:4px 0">'+esc(K.how)+'</div>'+
       (mine?'<div style="font-size:13px">지금 열려 있어요 · 남은 시간 '+evLeftTxt(mine)+' · 함께한 친구 '+mine.n+'명</div>':evHostedToday()?'<div class="muted" style="font-size:13px">오늘은 이미 열었어요. 내일 또 열 수 있어요!</div>':
        '<div class="fg-btns" style="margin:6px 0 4px"><button class="btn pink" data-evo="'+kind+'">'+K.ic+' 지금 여기서 열기</button><button class="btn ghost" data-evo="'+kind+'" data-mega="1"'+(S.gold>=50000?'':' disabled')+'>📣 확성기<small style="display:block;font-size:10px">5만 골드</small></button></div>'+rsvHtml(kind)+'<p class="note">지금 서 있는 자리에 생겨요 · 열면 오늘의 일 완료 (강화권 +3) · 친구 2명 이상 오면 강화권 +1 · 3명 이상이면 모두 도토리 +1, 5명 이상이면 +2 · 확성기는 마을 전체에 크게 알리고 참가자 도토리 +1</p>')+'</div>'}
-  else h+='<div class="muted" style="font-size:12px;margin-bottom:8px">직업을 고르면 하루 한 번 행사를 열 수 있어요 (메뉴 → 직업 · 테크트리).</div>';
+  else h+='<div class="muted" style="font-size:12px;margin-bottom:8px">하루 한 번 행사를 열 수 있어요.</div>';
   h+=rsvList()+'<div class="sec">지금 열린 행사</div>';
   if(!EVS.length)h+='<div class="muted" style="padding:6px 0 10px">지금은 열린 행사가 없어요. 축제 광장 게시판이나 여기서 알려 드릴게요!</div>';
-  EVS.forEach(e=>{const K=EV_KIND[e.kind],J=JOBS[K.job];
-    h+='<button class="mbtn" data-evs="'+e.id+'" style="width:100%;margin-bottom:6px;text-align:left;border-color:'+J.col+'">'+K.ic+' '+K.name+' <span class="muted" style="font-size:12px">· '+esc(e.host)+' 님 ('+J.name+')</span><small>남은 시간 '+evLeftTxt(e)+' · 함께한 친구 '+e.n+'명 · '+evWhere(e)+'</small></button>'});
-  h+='<div class="sec" style="margin-top:10px">직업별 행사</div>'+Object.keys(EV_KIND).map(k=>{const K=EV_KIND[k];return'<div style="font-size:12px;margin-bottom:6px"><b>'+K.ic+' '+K.name+'</b> <span class="muted">('+JOBS[K.job].name+')</span><br><span class="muted">'+esc(K.how)+'</span></div>'}).join('');
+  EVS.forEach(e=>{const K=EV_KIND[e.kind],J={col:'#e2d6f0'};
+    h+='<button class="mbtn" data-evs="'+e.id+'" style="width:100%;margin-bottom:6px;text-align:left;border-color:'+J.col+'">'+K.ic+' '+K.name+' <span class="muted" style="font-size:12px">· '+esc(e.host)+' 님</span><small>남은 시간 '+evLeftTxt(e)+' · 함께한 친구 '+e.n+'명 · '+evWhere(e)+'</small></button>'});
+  h+='<div class="sec" style="margin-top:10px">행사 종류 <span class="cnt">누구나 열어요</span></div>'+Object.keys(EV_KIND).map(k=>{const K=EV_KIND[k];return'<div style="font-size:12px;margin-bottom:6px"><b>'+K.ic+' '+K.name+'</b><br><span class="muted">'+esc(K.how)+'</span></div>'}).join('');
   $('sheetbody').innerHTML=h;
 }
 function evWhere(e){const tx=e.x/TS,ty=e.y/TS;return ty>=60?'안개 섬':tx>=34&&ty<31?'축제 광장':ty>=31?'바닷가':'마을'}
@@ -13453,7 +13450,8 @@ function vilClick(t){
   if(t.dataset.wkc!==undefined){Net.send({t:'wk_claim',i:t.dataset.wkc==='all'?'all':+t.dataset.wkc});Snd.sfx('buy');return true}
   if(t.dataset.medb){Net.send({t:'med_buy',id:t.dataset.medb});Snd.sfx('buy');return true}
   if(t.dataset.vf){Net.flushSave(true);Net.send({t:'vf_put',g:+t.dataset.vf});Snd.sfx('coin');return true}
-  if(t.dataset.rsv){if(t.dataset.rsv==='del')Net.send({t:'ev_rsv_del'});else Net.send({t:'ev_rsv',kind:EV_OF_JOB[jobId()],at:+t.dataset.rsv});Snd.sfx('tap');return true}
+  if(t.dataset.evk){EVU.kind=t.dataset.evk;Snd.sfx('tap');renderEv();return true}
+  if(t.dataset.rsv){if(t.dataset.rsv==='del')Net.send({t:'ev_rsv_del'});else Net.send({t:'ev_rsv',kind:EV_KIND[EVU.kind]?EVU.kind:'cup',at:+t.dataset.rsv});Snd.sfx('tap');return true}
   return false}
 
 /* ========== 은비랜드 (축제 광장): 골드 → 칩 · 슬롯 · 거북이 경주 · 하이로우 · 경품 교환소 ==========
