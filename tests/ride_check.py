@@ -76,6 +76,25 @@ async def main():
         print('운영자 화면에서 보인 탈것', seen)
         if not seen:
             bad('다른 사람 화면에 탈것이 안 보여요')
+        tiers = await pg.evaluate("Object.keys(RIDE.own).map(k=>rideDef(k)[3])")
+        if any(t >= 5 for t in tiers):
+            bad('신화 탈것이 뽑기로 나왔어요')
+        # 🐚 산호 군도: 거북은 바다를 헤엄 · 달팽이는 못 가요 · 석호에서 낚으면 산호 군도 물고기
+        sea = await pg.evaluate("""(()=>{const o={own:RIDE.own,on:RIDE.on};const I=EAST.ISLES[0],wx=I[0]*TS+8,wy=(I[1]-I[3]-3)*TS+12;
+          RIDE.own={turtle:1,snail:1};RIDE.on='turtle';const sw=passAt(wx,wy);RIDE.on='snail';const sn=passAt(wx,wy);RIDE.own=o.own;RIDE.on=o.on;
+          return {water:W.T[(wy/TS)|0][(wx/TS)|0],turtle:sw,snail:sn}})()""")
+        print('바다 헤엄', sea)
+        if sea['water'] != 'w' or not sea['turtle'] or sea['snail']:
+            bad('거북 헤엄이 이상해요 %s' % sea)
+        await pg.evaluate("""(()=>{const I=EAST.ISLES[0];for(let y=I[1]-4;y<=I[1]+4;y++)for(let x=I[0]-9;x<=I[0]+9;x++){if(isSolid(x,y))continue;P.x=x*TS+8;P.y=y*TS+12;const a=nearAction();if(a&&a.type==='fish'&&a.cast&&W.Z[a.cast.y][a.cast.x]===23)return}})()""")
+        await pg.evaluate("""window.__bot=setInterval(()=>{try{if(F.mode==='result'){if(F.t>.6)closeResult();return}if(uiOpen){const sw=document.getElementById('sheetwrap');if(sw&&!sw.hidden)closeSheet();return}
+          if(F.mode==='reel'&&F.reel){F.reel.prog=100;return}if(F.mode==='idle'||F.mode==='bite'){pressAct();if(CHG)setTimeout(chgEnd,60)}}catch(e){console.error('bot',e)}},250)""")
+        await pg.wait_for_timeout(45000)
+        await pg.evaluate("clearInterval(window.__bot)")
+        got = await pg.evaluate("SEA2_IDS.filter(id=>S.dex[id]).length")
+        print('산호 군도 물고기', got, '종 · 지역', await pg.evaluate('regionName()'))
+        if got < 1:
+            bad('산호 석호에서 물고기가 안 잡혀요')
         await pg.evaluate("try{closeSheet()}catch(e){};rideSheet()")
         await pg.wait_for_timeout(600)
         await pg.screenshot(path='/tmp/ride_sheet.png')
