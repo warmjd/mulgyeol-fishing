@@ -30,7 +30,7 @@ CLIENT = """(()=>{const o={};
  o.GATE_SD=GATE_SD;o.ZONE_PRICE=ZONE_PRICE;o.MYTH_PRICE=MYTH_PRICE;o.ULT_PRICE=ULT_PRICE;o.ULT_G=ULT_G;o.GDN_R=GDN_R;
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
  o.CP_RW=CP_RW.map(r=>r[0]);o.CEL_FISH=CEL_FISH.map(f=>f[0]);
- o.ZRW=ZRW;o.STAMP_TK=STAMP_TK;o.STAMP_MYTH=STAMP_MYTH;o.ENH_S=ENH.S;o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
+ o.ZRW=ZRW;o.RIDES=RIDES.map(q=>[q[0],q[3]]);o.RIDE_RATE=RIDE_RATE;o.RIDE_PRICE=RIDE_PRICE;o.STAMP_TK=STAMP_TK;o.STAMP_MYTH=STAMP_MYTH;o.ENH_S=ENH.S;o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
  o.COS=COS.filter(c=>c&&c.id).map(c=>[c.id,c.k]);
  return o})()"""
 
@@ -78,6 +78,8 @@ async def main():
     same('반려동물 레벨 선물 CP_RW ↔ CP_RWS', C['CP_RW'], S['CP_RWS'])
     same('구름 물고기 CEL_FISH', C['CEL_FISH'], S['CEL_FISH'])
     same('낚시터 첫 손님 선물 ZRW', C['ZRW'], S['ZRW'])
+    for k in ['RIDES', 'RIDE_RATE', 'RIDE_PRICE']:
+        same('탈것 ' + k, C[k], S[k])
     same('도장 강화권 STAMP_TK', C['STAMP_TK'], S['STAMP_TK'])
     same('도장 강화권 STAMP_MYTH', C['STAMP_MYTH'], S['STAMP_MYTH'])
     for k in ['ENH_S', 'ENH_P', 'ENH_DAILY', 'ENH_FISH']:
