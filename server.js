@@ -1030,8 +1030,7 @@ function supBox(ws, p) { return;   /* 2026-12-02: 1위 대비 응원 상자 없�
   const r = cpOf(s) / top; if (r >= .75) return; enhPack(p.key, r < .5 ? 'A' : 'B', '⚔️ 전투력 1위 ' + K.name + ' 님의 응원 상자 (이번 주)'); }
 function flagPay(ws, me) { if (V && V.fgpend && V.fgpend[me.key]) { delete V.fgpend[me.key]; vMark(); enhPack(me.key, 'S', '🌟 지난주 황금 깃발 강화 상자'); }
   if (!V || !V.fpend || !V.fpend[me.key]) return; const n = V.fpend[me.key] | 0; delete V.fpend[me.key]; vMark();
-  withLock(me.key, () => { const s = me.save; if (!s) return; const E = enhOf(s), fg = prizeG(s, FLAG_G) * n; E.tk = Math.min(ENH.TK_MAX, E.tk + FLAG_TK * n); s.gold = (Number(s.gold) || 0) + fg; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
-    sendEnh(ws, me, { dgold: fg, rev: s.rev, note: ['🚩 지난주 낚시터 깃발 ' + n + '개! 🎫 강화권 +' + FLAG_TK * n] }); }).catch(() => { }); enhPack(me.key, 'B', '🚩 낚시터 깃발 ' + n + '개 강화 상자', n); }
+  enhPack(me.key, 'B', '🚩 지난주 낚시터 깃발 ' + n + '개 강화 상자', n); }
 function flagBoard() { const F = flagOf(), out = {}; if (!F) return out; for (const z in F.z) out[z] = Object.values(F.z[z]).sort((a, b) => b.c - a.c).slice(0, 3).map(e => [e.n, e.c]); return out; }
 
 /* ---------- 3·4단계 메시지: 외형 · 말 · 감정표현 · 교환소 ---------- */
@@ -1987,8 +1986,9 @@ const aucNext = l => l.bid ? Math.max(l.bid + 100, Math.ceil(l.bid * 1.1 / 10) *
 const TK_X = 1, PACK = { S: { tk: 40, es: 60, st: 120 }, A: { tk: 15, es: 25, st: 40 }, B: { tk: 6, es: 8, st: 12 }, C: { tk: 2, es: 2, st: 3 } };   /* 2026-11-30 한 바퀴 점검: 강화권 ×5 · 상자 강화권 120장이 하루 출석의 24배라 줄였어요 (별 · 정수는 그대로) */
 function enhApply(s, tk, es, st) { const E = enhOf(s); if (tk) E.tk = Math.min(ENH.TK_MAX, (E.tk | 0) + tk); if (es) E.es = Math.min(ES_MAX, (E.es | 0) + es); let up = 0; if (st) { E.star = (E.star | 0) + st; while (E.lv < ENH.MAX && E.star >= ENH.S[E.lv]) { E.star -= ENH.S[E.lv]; E.lv++; up++; } E.max = Math.max(E.max | 0, E.lv); } return up; }
 const packTxt = (P, up) => '🎫 강화권 +' + P.tk + ' · 💠 정수 +' + P.es + ' · ⭐ 별 +' + P.st + (up ? ' · 낚싯대 +' + up + '단계!' : '');
-const PACK_G = { S: 1e6, A: 2e5, B: 5e4, C: 1e4 };   /* 💰 2026-12-02 저녁: 강화 상자 = 골드 (강화권 · 정수 · 별 대신) */
-async function enhPack(key, tier, why, n) { const P0 = PACK[tier]; if (!P0) return; n = n || 1; { const g = (PACK_G[tier] || 0) * n; return withLock(key, async () => { const s = await loadSave(key); if (!s) return; s.gold = (Number(s.gold) || 0) + g; s.rev = (s.rev | 0) + 1; queueSave(key, s); const txt = '📦 ' + why + ' · 골드 +' + g.toLocaleString(); const l = liveByKey(key); if (l && l[1].save === s) sendEnh(l[0], l[1], { rev: s.rev, dgold: g, note: [txt] }); else addMail(key, txt); }).catch(e => console.error('pack', e.message)); } const P = { tk: P0.tk * n, es: P0.es * n, st: P0.st * n };
+const PACK_G = { S: 1e6, A: 2e5, B: 5e4, C: 1e4 };   /* 안 써요 */
+const PACK_TK = { S: 3, A: 2, B: 1, C: 1 };   /* 🎟️ 2026-12-03 조돌맹 「이제 돈으로 다 하지 않나」: 상자 = 탈것 뽑기권 (순위 · 대회 보상에 골드를 안 줘요) */   /* 💰 2026-12-02 저녁: 강화 상자 = 골드 (강화권 · 정수 · 별 대신) */
+async function enhPack(key, tier, why, n) { const P0 = PACK[tier]; if (!P0) return; n = n || 1; { const t = (PACK_TK[tier] || 0) * n; return withLock(key, async () => { const s = await loadSave(key); if (!s) return; rideOf(s).tk += t; queueSave(key, s); const txt = '🎟️ ' + why.replace(/강화 상자/g, '선물') + ' · 탈것 뽑기권 +' + t; const l = liveByKey(key); if (l && l[1].save === s) sendEnh(l[0], l[1], { note: [txt] }); else addMail(key, txt); }).catch(e => console.error('pack', e.message)); } const P = { tk: P0.tk * n, es: P0.es * n, st: P0.st * n };
   return withLock(key, async () => { const s = await loadSave(key); if (!s) return; const up = enhApply(s, P.tk, P.es, P.st); s.rev = (s.rev | 0) + 1; queueSave(key, s); const txt = '📦 ' + why + ' · ' + packTxt(P, up);
     const l = liveByKey(key); if (l && l[1].save === s) sendEnh(l[0], l[1], { rev: s.rev, note: [txt] }); else addMail(key, txt); }).catch(e => console.error('pack', e.message)); }
 /* 🌊 따라잡기 (2026-11-18 · 잠수함 · 말 안 해요): 그 분야 1~3등이 아니면 반짝 ×3 · 강화권 ×2 · 구름 경험치 ×2 · 판매 골드 검사 ×2 (화면: 행운 · 판매가 · 월척 · 사냥 경험치 ×2) */
@@ -3873,8 +3873,8 @@ function cmpGet(ws, me) { withLock(me.key, async () => { const s = me.save; if (
 function dayPts(me, s, oldSd) { const nsd = s.sdex || {}; let pts = 0; for (const k in nsd) { const dn = Math.max(0, (nsd[k] | 0) - (oldSd[k] | 0)); if (dn) pts += dn * (isMyth(+k) ? 100 : 1); } pts = Math.round(pts * (1 - .95 * (me.arx || 0))); return pts; }
 function dayAdd(key, name, n) { if (!V || !n) return; const d = kstDay(); if (!V.dk || V.dk.d !== d) { dayClose(); V.dk = { d, p: {} }; } const p = V.dk.p; p[key] = p[key] || { n: 0, name }; p[key].n += n; p[key].name = name; vMark(); dkSoon(); }
 function dayClose() { if (!V || !V.dk || V.dk.paid) return; const arr = Object.entries(V.dk.p).sort((a, b) => b[1].n - a[1].n); V.dk.paid = 1; const prevK = V.dkLast && V.dkLast.k, arr2 = arr.filter(e => e[0] !== prevK); if (!arr2.length || V.dk.d === kstDay()) return; const [k, r] = arr2[0];   /* 🎣 2026-12-02: 어제 낚시왕은 하루 쉬어요 */
-  addMail(k, '🎣 ' + V.dk.d + ' 하루 낚시왕! ' + r.n + '마리 · 강화 상자를 받았어요');   /* 2026-12-02: 골드 없음 */ enhPack(k, 'A', '🎣 어제의 낚시왕 강화 상자');
-  broadcast({ t: 'news', text: '🎣 어제의 낚시왕은 ' + r.name + ' 님! (' + r.n + '마리) 강화 상자를 받았어요' }); V.dkLast = { d: V.dk.d, name: r.name, n: r.n, k }; }
+  addMail(k, '🎣 ' + V.dk.d + ' 하루 낚시왕! ' + r.n + '마리 · 탈것 뽑기권을 받았어요');   /* 2026-12-02: 골드 없음 */ enhPack(k, 'A', '🎣 어제의 낚시왕 강화 상자');
+  broadcast({ t: 'news', text: '🎣 어제의 낚시왕은 ' + r.name + ' 님! (' + r.n + '마리) 탈것 뽑기권을 받았어요' }); V.dkLast = { d: V.dk.d, name: r.name, n: r.n, k }; }
 const dkPub = () => { const d = kstDay(), dk = V && V.dk && V.dk.d === d ? V.dk : null; return { t: 'dayk', d, list: dk ? Object.values(dk.p).sort((a, b) => b.n - a.n).slice(0, 10) : [], last: V && V.dkLast || null, g: DAYK_G }; };
 let dkT = 0; function dkSoon() { if (dkT) return; dkT = setTimeout(() => { dkT = 0; broadcast(dkPub()); }, 1500); }
 setInterval(() => { if (V && V.dk && V.dk.d !== kstDay() && !V.dk.paid) { dayClose(); V.dk = { d: kstDay(), p: {} }; vMark(); dkSoon(); } }, 60000);
