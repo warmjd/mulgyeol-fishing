@@ -60,8 +60,8 @@ async def main():
         print('넘기', res)
         if not res['bld']:
             bad('탈것이 건물을 못 넘어요')
-        if res['fence']:
-            bad('탈것이 울타리를 넘어요')
+        if res['fence'] is False:
+            bad('탈것이 울타리를 못 넘어요 (12-02 밤부터 넘어요)')
         if res['gate']:
             bad('탈것이 잠긴 문을 넘어요')
         # 내리면 원래대로

@@ -6275,7 +6275,7 @@ let FENCE_SET=null;
 function ridePass(x,y){if(!rideOnNow())return false;const d=rideDef(rideMine()),t=d[3],wet=t>=5||d[0]==='whale'||d[0]==='turtle';if(!FENCE_SET){FENCE_SET=new Set((W.fences||[]).map(f=>f.x+','+f.y))}
   if(y>=(VMH-1)*TS||(x<OLDW*TS&&y>=99*TS))return false;const hw=4;   /* 예전 마을 남쪽 먼바다(배낚시 배)는 못 가요 · 동쪽 남쪽 바다는 🐚 산호 군도까지 */
   for(const[a,b]of[[x-hw,y],[x+hw,y],[x-hw,y-4],[x+hw,y-4]]){const tx=Math.floor(a/TS),ty=Math.floor(b/TS);if(!W.inb(tx,ty))return false;if(!isSolid(tx,ty))continue;
-    if(FENCE_SET.has(tx+','+ty))return false;const g=gateAt[tx+','+ty];if(g&&!hasZone(g.zone))return false;if(inEden(tx,ty))return false;if(isWaterT(tx,ty)&&!wet)return false;if(tx>=OLDW&&inPlot(tx,ty)>=0)return false}
+    /* 2026-12-02 밤: 울타리도 뛰어넘어요 (안 연 낚시터는 startCast가 막아요) */const g=gateAt[tx+','+ty];if(g&&!hasZone(g.zone))return false;if(inEden(tx,ty))return false;if(isWaterT(tx,ty)&&!wet)return false;if(tx>=OLDW&&inPlot(tx,ty)>=0)return false}
   return true}
 /* 그리기: 옆모습 픽셀 (왼쪽을 볼 땐 뒤집어요) · 돌려주는 값 = 탄 사람을 올릴 높이 */
 const RIDE_PAL={snail:['#e8c47a','#a8763a','#f4e6c8'],turtle:['#7fbf6a','#3f7f3a','#d8c890'],sheep:['#fbfbf4','#5a5050','#e0d8d0'],pig:['#f7b8c4','#d07888','#fde0e6'],deer:['#c8894a','#7a4a24','#f4e0c0'],frog:['#7ccf5a','#3e8f2e','#e8f8c8'],
@@ -9300,6 +9300,7 @@ let last=0,saveT=0,lastTrack='',lastRegion='';
 let RUNST=0;function rideUnstick(dt){if(!P||rideOnNow()||P.aboard!=null||P.sit||P.swing||P.onBoat||(typeof SAIL!=='undefined'&&SAIL)||inRealm())return;if(!blockedAt(P.x,P.y)||(boatOK()&&boatPass(P.x,P.y))){RUNST=0;return}
   if((RUNST+=dt)<.25)return;RUNST=0;const tx0=Math.floor(P.x/TS),ty0=Math.floor(P.y/TS);
   for(let r=1;r<=14;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const tx=tx0+dx,ty=ty0+dy;if(!W.inb(tx,ty))continue;const x=(tx+.5)*TS,y=(ty+.75)*TS;if(!blockedAt(x,y)){P.x=x;P.y=y;return}}}
+var FISH_BGM_T=-1e9;
 function update(dt){
   try{rideUnstick(dt)}catch(e){}
   if(CEL.on){celUpdate(dt);saveT+=dt;if(saveT>8){saveT=0;saveState()}if(ONLINE)Net.tick(dt);return}
@@ -9332,10 +9333,10 @@ function update(dt){
   updateFishing(dt);try{skyTick(dt)}catch(e){console.error(e)}
   const a=nearAction();updateActBtn(a);
   recastTick();if(P)plateTick();
-  // BGM
+  // BGM · 2026-12-02 밤: 다시 던질 때마다 음악이 처음으로 돌아가던 것 → 낚시를 멈추고 15초까지는 낚시 음악 그대로
   const want=F.mode==='idle'||F.mode==='result'?(isNight(dayTint().ph)?'night':'town'):'fish';
   const wantT=F.mode==='idle'||F.mode==='result'?want:'fish';
-  const tr=P&&P.swing?'swing':F.mode==='sky'||render.sv?(skyNow().sa<-4?'skyn':'skyd'):(F.mode!=='idle'&&F.mode!=='result')||F.zone&&false?'fish':onWinter()?'snow':onDessert()?'sweet':(P&&inEden((P.x/TS)|0,(P.y/TS)|0))||isNight(dayTint().ph)?'night':'town';
+  const tr=P&&P.swing?'swing':F.mode==='sky'||render.sv?(skyNow().sa<-4?'skyn':'skyd'):((F.mode!=='idle'&&F.mode!=='result')?(FISH_BGM_T=performance.now(),1):performance.now()-FISH_BGM_T<15000)?'fish':onWinter()?'snow':onDessert()?'sweet':(P&&inEden((P.x/TS)|0,(P.y/TS)|0))||isNight(dayTint().ph)?'night':'town';
   if(Snd.ready&&tr!==lastTrack){lastTrack=tr;Snd.setTrack(tr)}
   const rg=regionName();if(rg!==lastRegion){lastRegion=rg;showRegion(rg)}
   saveT+=dt;if(saveT>8){saveT=0;saveState()}
