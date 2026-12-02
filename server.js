@@ -899,8 +899,8 @@ function topCGive(ws, p) { return;   /* 2026-12-02 저녁: 예전 5,000억 위�
   setTimeout(() => { changeBag(p.key, { g: TOPC.g }, TOPC.txt + ' · 골드 ' + TOPC.g.toLocaleString()).catch(() => { }); enhPack(p.key, 'S', TOPC.txt, TOPC.pack).catch(() => { });
     const l = liveByKey(p.key); if (l) { const e = enhOf(l[1].save); e.tk = Math.min(ENH.TK_MAX, (e.tk | 0) + TOPC.tk); e.es = Math.min(ES_MAX, (e.es | 0) + TOPC.es); e.sf = (e.sf | 0) + TOPC.sf; queueSave(p.key, l[1].save); sendEnh(l[0], l[1], { note: ['🏆 감사 선물 · 🎫 강화권 +' + TOPC.tk + ' · 💠 꿈의 정수 +' + TOPC.es + ' · 🌠 별의 조각 +' + TOPC.sf] }); } }, 5000); }
 /* 🙈 서로 안 보이기 (2026-11-24 · 조돌맹): 두 사람은 마을에서 서로의 모습 · 말풍선 · 얼음 동상이 안 보여요 (순위 · 기록은 그대로) */
-const HIDE_PAIRS = [['리치맨', '꼬북린']];
-function hideOf(n) { const out = []; for (const [a, b] of HIDE_PAIRS.concat((V && V.hidep) || [])) { if (a === n) out.push(b); else if (b === n) out.push(a); } return out; }
+const HIDE_PAIRS = [];   /* 2026-12-02 해제 (조돌맹) */
+function hideOf(n) { const out = []; for (const [a, b] of HIDE_PAIRS) { if (a === n) out.push(b); else if (b === n) out.push(a); } return out; }
 /* 🏘️ 우리 마을 땅 (2026-11-24 · 조돌맹 「마을마다 들어와서 집 짓고 꾸미고 이름 남기고」)
    V.vgl = { 마을이름: { s: 땅 번호, ch: 촌장 key, chn: 촌장 이름, t, it: [[dx,dy,k,owner이름]...], gb: [[이름, 글, t]...], vis: {d, n:[이름...]}, vn: 누적 방문 } }
    땅은 client EAST.VPLOT[s] (가로 VPW · 세로 VPH) · 칸 좌표는 땅 안 상대값 · 꾸밈 물건 가격 VL_ITEMS (client 같은 표) */
