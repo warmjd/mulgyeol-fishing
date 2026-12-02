@@ -2011,6 +2011,10 @@ function buildHouse(o){/* o:{wall,roof,roofD,door,kind} → 48x50 */
     for(let i=0;i<10;i++)fillR(b,4+i*4,16,4,5,i%2?[255,255,255]:[110,200,190]);
     fillR(b,14,6,20,11,[60,110,120]);fillR(b,15,7,18,9,[220,244,240]);fillR(b,18,9,4,6,[255,255,255]);fillR(b,18,10,4,1,[220,70,70]);fillR(b,18,12,4,1,[220,70,70]);px(b,19,8,[255,230,120]);px(b,20,8,[255,230,120]);
     ell(b,28,12,3,2,[255,184,208]);px(b,28,11,[255,255,255]);
+  }else if(o.kind==='ride'){ // 🐴 탈것 마구간: 나무 들보 · 반쪽 문 · 건초
+    for(let i=0;i<10;i++)fillR(b,4+i*4,16,4,5,i%2?[255,240,200]:[214,140,80]);
+    fillR(b,15,7,18,10,[120,80,50]);fillR(b,16,8,16,8,[236,206,150]);
+    fillR(b,20,29,8,9,[150,104,70]);fillR(b,20,33,8,1,[100,68,44]);fillR(b,9,40,8,4,[236,200,90]);fillR(b,31,40,8,4,[236,200,90]);px(b,11,39,[250,226,130]);px(b,34,39,[250,226,130]);
   }else if(o.kind==='home'){ // 우리 집: 하트 간판 + 굴뚝 연기 같은 화분
     fillR(b,15,7,18,10,[255,250,240]);fillR(b,19,9,4,3,[255,120,150]);fillR(b,25,9,4,3,[255,120,150]);fillR(b,20,12,8,2,[255,120,150]);fillR(b,22,14,4,1,[255,120,150]);
     win(9);win(31);fillR(b,9,36,8,2,[120,190,110]);fillR(b,31,36,8,2,[120,190,110]);px(b,11,35,[255,170,200]);px(b,34,35,[255,220,110]);
@@ -3917,7 +3921,8 @@ function genWorld(){
     {id:'trade',x:12,y:28,w:3,h:3,door:[13,29],opts:{wall:[252,246,232],roof:[246,196,140],roofD:[220,164,110],door:[176,140,110],kind:'trade'}},
     {id:'forge',x:24,y:27,w:3,h:3,door:[25,28],opts:{wall:[255,244,230],roof:[236,150,120],roofD:[206,116,92],door:[150,116,100],kind:'forge'}},
     /* 🎰 은비랜드 건물은 2026-12-02에 없앴어요 */
-    /* 🐠 물결 수족관 건물 없앰 (2026-12-02 저녁 조돌맹 「수족관이랑 우리 집 꾸미기 없애」) */
+    /* 🐠 물결 수족관 건물 없앰 (2026-12-02 저녁 조돌맹 「수족관이랑 우리 집 꾸미기 없애」) → 그 자리에 🐴 탈것 마구간 (같은 날 「탈것 뽑는 건물 · 모두 모여 구경」) */
+    {id:'ride',x:36,y:21,w:3,h:3,door:[37,22],opts:{wall:[250,236,214],roof:[190,120,80],roofD:[150,92,60],door:[120,84,60],kind:'ride'}},
     {id:'home',x:28,y:19,w:3,h:3,door:[29,20],opts:{wall:[255,244,232],roof:[214,150,120],roofD:[184,120,96],door:[170,120,90],kind:'home'}},
     {id:'st_roof',x:109,y:35,w:3,h:3,door:[110,36],st:'roof',opts:{wall:[140,100,76],roof:[90,66,52],roofD:[64,46,36],door:[70,48,36],kind:'st_roof'}},
     {id:'isleshop',x:19,y:80,w:3,h:3,door:[20,81],opts:{wall:[236,246,244],roof:[90,170,170],roofD:[60,130,136],door:[120,150,160],kind:'isleshop'}},
@@ -4369,7 +4374,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   {const gn=goNear();if(gn)return gn}
   {const tr=nearTrap();if(tr)return{type:'trap',tr,label:Net.me&&tr.n===Net.me.name?'내 통발<br>보기':'통발<br>구경'}}
   {const na=natAction(tx,ty);if(na&&na.type!=='nat_bug')return na}
-  for(const id in W.doors){const d=W.doors[id];if(d.t&&tx>=d.x0&&tx<=d.x1&&ty===d.y)return{type:d.t,label:d.lab};if(id.indexOf('st_')===0&&tx>=d.x0&&tx<=d.x1&&ty===d.y){const k=id.slice(3);return{type:'x',fn:()=>k==='roof'?openLounge():openSt(k),label:k==='roof'?'☁️ 라운지<br>올라가기':ST_SHOP[k][0]+' '+ST_SHOP[k][1].split(' ').pop()}}if(tx>=d.x0&&tx<=d.x1&&ty===d.y)return{type:id,label:{isleshop:'섬<br>상점',shop:'상점',lib:'도감관',boutique:'치장<br>상점',trade:'교환소',forge:'강화소',isleforge:'섬<br>대장간',ebland:'은비<br>랜드',aqua:'수족관',home:'우리<br>집'}[id]}}
+  for(const id in W.doors){const d=W.doors[id];if(d.t&&tx>=d.x0&&tx<=d.x1&&ty===d.y)return{type:d.t,label:d.lab};if(id.indexOf('st_')===0&&tx>=d.x0&&tx<=d.x1&&ty===d.y){const k=id.slice(3);return{type:'x',fn:()=>k==='roof'?openLounge():openSt(k),label:k==='roof'?'☁️ 라운지<br>올라가기':ST_SHOP[k][0]+' '+ST_SHOP[k][1].split(' ').pop()}}if(tx>=d.x0&&tx<=d.x1&&ty===d.y)return{type:id,label:{isleshop:'섬<br>상점',shop:'상점',lib:'도감관',boutique:'치장<br>상점',trade:'교환소',forge:'강화소',isleforge:'섬<br>대장간',ebland:'은비<br>랜드',ride:'탈것<br>마구간',home:'동물의<br>집'}[id]}}
   if(tx>=65&&tx<=66&&(ty===96||ty===97))return{type:'ferry',label:'달콤 · 소복<br>배'};
   if(tx>=62&&tx<=64&&(ty===95||ty===96||ty===97))return{type:'lantern',label:'소원<br>등불'};
   if((tx>=89&&tx<=94||tx>=139&&tx<=144)&&(ty===82||ty===83))return{type:'ferry',label:'배 타기'};
@@ -5805,6 +5810,30 @@ function ambDraw(){if(!P||HUNT.on)return;windTick(FXDT||.016);const rainy=weathe
   {const mo=+kstMD().slice(0,2),sea=mo>=9&&mo<=11?'aut':(mo===12||mo<=2)?'win':mo>=3&&mo<=5?'spr':'';if(sea&&!onDessert()&&!onWinter()&&W.trees){const dt0=FXDT||.016;W.trees.forEach(t=>{if(t.x<x0||t.x>x1||t.y<y0||t.y>y1)return;if(Math.random()<dt0*(sea==='win'?.05:.18))parts.push({x:t.x*TS+8+(Math.random()-.5)*20,y:t.y*TS-14+(Math.random()-.5)*8,vx:(Math.random()-.5)*8+WIND.g*30,vy:6+Math.random()*5,life:3.2,t:0,c:sea==='aut'?['#e8602a','#f0a030','#c84020','#d89040'][(Math.random()*4)|0]:sea==='spr'?['#ffc0d0','#ffe0ea'][(Math.random()*2)|0]:'#ffffff',g:0,s:2})});if(sea==='win'&&Math.random()<dt0*3)parts.push({x:P.x-VW/2+Math.random()*VW,y:P.y-VH/2-10,vx:WIND.g*20,vy:12+Math.random()*8,life:VH/12,t:0,c:'#ffffff',g:0,s:1})}}
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(W.T[y][x]!=='w')continue;const h=(x*73856093^y*19349663)>>>0,ph=(wt*.9+(h%1000)/160)%6;if(ph>1.2)continue;const a=Math.sin(ph/1.2*Math.PI);cx.fillStyle='rgba(255,255,255,'+(a*.75)+')';const gx=x*TS+(h%11)+2,gy=y*TS+((h>>4)%11)+2;cx.fillRect(gx,gy,3+((h>>8)%3),1);if(a>.7)cx.fillRect(gx+1,gy-1,1,1)}
 }
+
+/* 🪧 간판 (2026-12-02 저녁 조돌맹 「건물이 무슨 용도인지 간판이 직관적이지 않아 · 옛날 도트 클래식 게임처럼」): 문 왼쪽 처마에 매달린 나무 간판(큰 그림) + 지붕 앞 이름판 */
+const SIGN_K={shop:['fish','상점'],e_shop:['fish','새벽 장터'],isleshop:['fish','섬 상점'],isleforge:['anvil','섬 대장간'],forge:['anvil','강화소'],boutique:['shirt','옷가게'],lib:['book','도감관'],trade:['swap','교환소'],home:['paw','동물의 집'],ride:['shoe','탈것 마구간']};
+const SIGN_ICON={
+ fish:[{'#':'#f08a3c',d:'#c0602a',k:'#2a1c14'},["...#####..#.",".########.##","#k#########.","###########.","##########d.",".########.##","...#####..#."]],
+ anvil:[{'#':'#6a6880',o:'#b4b2cc',d:'#3e3c50'},["oooooooooooo","############",".##########.","....####....","....####....","...######...","..########..","..dddddddd.."]],
+ shirt:[{'#':'#e86a9a',o:'#ffd6e4',d:'#b84a78'},["...##..##...",".####oo####.","############","############","..########..","..########..","..########..","..dddddddd.."]],
+ book:[{'#':'#4a9a5a',w:'#fff8ea',k:'#9a9080',d:'#2f6a3a'},[".##########.","#wwwww#wwwww","#wkkkw#wkkkw","#wwwww#wwwww","#wkkkw#wkkkw","#wwwww#wwwww",".dddddddddd."]],
+ swap:[{'#':'#3e9a5e',o:'#e8803a'},["........#...","........##..",".##########.","........##..","...o....#...","..oo........",".oooooooooo.","..oo........","...o........"]],
+ paw:[{'#':'#8a5a3a'},["...##..##...","...##..##...",".##......##.",".##......##.","....####....","...######...","..########..","..########..","...######..."]],
+ shoe:[{'#':'#8a8aa4',o:'#f6e6a0',d:'#5a5a74'},["..##....##..",".###....###.",".#o#....#o#.","##........##","#o........o#","##........##",".##......##.","..########..","...dddddd..."]]};
+const SIGN_C={};
+function signImg(k){if(SIGN_C[k])return SIGN_C[k];const I=SIGN_ICON[k];if(!I)return null;const rows=I[1],c=document.createElement('canvas');c.width=12;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const col=I[0][r[x]];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}});return SIGN_C[k]=c}
+function bSignDraw(b,hx,hy){const S0=SIGN_K[b.id];if(!S0)return;const ic=signImg(S0[0]);
+  /* 매달린 간판: 처마 왼쪽 끝에서 나무 팔 · 사슬 두 줄 · 나무판 (흔들리지 않게 · 도트 그대로) */
+  const ax=Math.round(hx+6),ay=Math.round(hy+21),bx=ax-15,by=ay+4,bw=18,bh=(ic?ic.height:8)+6;
+  cx.fillStyle='#4a3020';cx.fillRect(bx+2,ay-1,ax-bx-1,2);cx.fillRect(ax-1,ay-3,2,5);
+  cx.fillStyle='#7a6a5a';cx.fillRect(bx+3,ay+1,1,by-ay-1);cx.fillRect(bx+bw-4,ay+1,1,by-ay-1);
+  cx.fillStyle='#4a3020';cx.fillRect(bx-1,by-1,bw+2,bh+2);cx.fillStyle='#c8945a';cx.fillRect(bx,by,bw,bh);cx.fillStyle='#e8c48a';cx.fillRect(bx+1,by+1,bw-2,bh-2);cx.fillStyle='#d8ac70';cx.fillRect(bx+1,by+bh-2,bw-2,1);
+  if(ic)cx.drawImage(ic,bx+3,by+3);
+  /* 지붕 앞 이름판 */
+  cx.font='bold 6px sans-serif';const tw=Math.ceil(cx.measureText(S0[1]).width),pw=Math.max(20,tw+8),px0=Math.round(hx+24-pw/2),py0=Math.round(hy+7);
+  cx.fillStyle='#4a3020';cx.fillRect(px0-1,py0-1,pw+2,11);cx.fillStyle='#fff3d8';cx.fillRect(px0,py0,pw,9);cx.fillStyle='#e6cfa4';cx.fillRect(px0,py0+8,pw,1);
+  cx.fillStyle='#3a2414';cx.textAlign='center';cx.fillText(S0[1],hx+24,py0+7);cx.textAlign='left'}
 /* 🏠 집이 살아 있어요: 굴뚝 연기 · 저녁엔 창문 불빛 */
 function houseLife(b,hx,hy){if(b.st)stSign(b,hx,hy);const ph=dayTint().ph,eve=ph>.7||ph<.06,h=(b.x*31+b.y*17)%10;
   if(Math.random()<FXDT*(eve?1.2:.6))parts.push({x:hx+36+(Math.random()-.5)*2,y:hy+2,vx:4+Math.random()*3,vy:-9-Math.random()*4,life:2.2,t:0,c:eve?'rgba(200,200,215,.55)':'rgba(240,240,248,.6)',g:-1,s:2+(Math.random()<.4?1:0)});
@@ -6048,6 +6077,7 @@ function pressAct(){
     else if(a.type==='boutique'){Snd.sfx('ui');openPlace('boutique',openBoutique)}
     else if(a.type==='trade'){Snd.sfx('ui');openPlace('trade',openTrade)}
     else if(a.type==='forge'){Snd.sfx('ui');openPlace('forge',openForge)}
+    else if(a.type==='ride'){Snd.sfx('ui');rideShop()}
     else if(a.type==='litter')cleanLitter();
     else if(a.type==='roster')openPlace('roster',openRoster);
     else if(a.type==='statue')openPlace('statue',openHall);
@@ -6276,18 +6306,41 @@ function rideDraw(id,x,y,dir,moving,st){const d=rideDef(id);if(!d)return 0;const
   if(moving&&k>=3&&Math.random()<FXDT*(k*4))parts.push({x:x+(dir==='left'?8:-8),y:y-4,vx:0,vy:-6,life:.6,t:0,c:RIDE_TIER[k][1],g:0,s:2});
   return Math.round(h)}
 /* 🐾 마구간 창 (메뉴 → 🐾 탈것) */
-function rideSheet(re){/* re: 서버 대답으로 다시 그릴 땐 또 묻지 않아요 (예전엔 묻고 → 그리고 → 또 묻기를 끝없이 · 소리 반복) */if(!re&&ONLINE&&Net.me)Net.send({t:'ride_get'});const mine=rideMine();
-  const card=q=>{const n=RIDE.own[q[0]]|0,tr=RIDE_TIER[q[3]];return'<div class="row" style="'+(n?'':'opacity:.45')+'"><div class="nm"><div><b>'+q[2]+' '+q[1]+'</b> <span style="color:'+tr[1]+';font-weight:700;font-size:12px">'+tr[0]+'</span>'+(n?' '+'★'.repeat(n):'')+'</div><div class="muted" style="font-size:12px">'+q[4]+' · 빠르기 ×'+(Math.round(RIDE_SPD[q[3]]*(1+.04*Math.max(0,n-1))*100)/100)+'</div></div>'+(RIDE_WHERE[q[0]]&&!n?'<div style="font-size:11.5px;color:#c0508a">🔒 '+RIDE_WHERE[q[0]]+'</div>':'')+'</div>'+(n?'<button class="btn sm" data-ride="'+(mine===q[0]?'':q[0])+'">'+(mine===q[0]?'내리기':'타기')+'</button>':'<span class="muted" style="font-size:12px">아직</span>')+'</div>'};
-  openSheet('🐾 탈것','<div class="wishc" style="font-size:12.5px;line-height:1.7">탈것을 타면 <b>건물 · 나무 · 바위를 넘어</b> 다녀요 (울타리 · 잠긴 문은 못 넘어요) · 🐢 거북 · 🐋 고래는 물 위 헤엄 · 신화는 날아서 물 위도 건너요 → 남쪽 바다 🐚 산호 군도<br>같은 탈것을 또 만나면 ★ (★마다 +4% · 최대 ★5) · 사냥터 · 구름 위 · 배 · 낚시 중엔 내려요</div>'+
+const rideCard=q=>{const n=RIDE.own[q[0]]|0,tr=RIDE_TIER[q[3]],mine=rideMine();return'<div class="row" style="'+(n?'':'opacity:.45')+'"><div class="nm"><div><b>'+q[2]+' '+q[1]+'</b> <span style="color:'+tr[1]+';font-weight:700;font-size:12px">'+tr[0]+'</span>'+(n?' '+'★'.repeat(n):'')+'</div><div class="muted" style="font-size:12px">'+q[4]+' · 빠르기 ×'+(Math.round(RIDE_SPD[q[3]]*(1+.04*Math.max(0,n-1))*100)/100)+'</div>'+(RIDE_WHERE[q[0]]&&!n?'<div style="font-size:11.5px;color:#c0508a">🔒 '+RIDE_WHERE[q[0]]+'</div>':'')+'</div>'+(n?'<button class="btn sm'+(mine===q[0]?' ghost':'')+'" data-ride="'+(mine===q[0]?'':q[0])+'">'+(mine===q[0]?'내리기':'타기')+'</button>':'')+'</div>'};
+/* 🎒 가방 「탈것」 칸: 가진 탈것 · 타기/내리기 (2026-12-02 저녁 · 메뉴 간소화) */
+function rideOwnHtml(){const own=RIDES.filter(q=>RIDE.own[q[0]]),no=RIDES.filter(q=>!RIDE.own[q[0]]);
+  return'<div class="muted" style="font-size:12px;margin:-2px 0 8px">탈것을 타면 건물 · 나무 · 바위를 넘어 다녀요 · 새 탈것은 축제 광장 「탈것 마구간」에서 만나요</div>'+(own.length?own.map(rideCard).join(''):'<div class="muted" style="text-align:center;padding:14px">아직 탈것이 없어요 · 손맛 도감 30종이면 첫 탈것이 찾아와요</div>')+(no.length?'<div class="sec">아직 못 만난 탈것 <span class="cnt">'+(RIDES.length-own.length)+'</span></div>'+no.map(rideCard).join(''):'')}
+let RLOG_C=[];
+/* 🐴 탈것 마구간 (축제 광장 · 예전 수족관 자리): 뽑기 + 마을 사람들의 최근 뽑기 */
+function rideShop(re){if(!re&&ONLINE&&Net.me)Net.send({t:'ride_get'});
+  const lg=RLOG_C.slice(0,8).map(ev=>{const best=ev.g.reduce((a,b)=>b[1]>a[1]?b:a,ev.g[0]),tr=RIDE_TIER[best[1]]||RIDE_TIER[0];return'<div class="row" style="padding:6px 8px"><div class="nm"><b>'+esc(ev.n)+'</b> <span class="muted" style="font-size:11px">'+ago(ev.at)+'</span><div style="font-size:15px;letter-spacing:1px">'+ev.g.map(g=>{const d=rideDef(g[0]);return'<span title="'+(d?esc(d[1]):'')+'" style="'+(g[1]>=3?'filter:drop-shadow(0 0 3px '+(RIDE_TIER[g[1]]||RIDE_TIER[0])[1]+')':'')+'">'+(d?d[2]:'?')+'</span>'}).join('')+'</div></div><span style="color:'+tr[1]+';font-weight:800;font-size:12px">'+tr[0]+'</span></div>'}).join('');
+  openSheet('🐴 탈것 마구간','<div class="wishc" style="font-size:12.5px;line-height:1.7">마구간 앞에서 뽑으면 지붕 위로 결과가 떠올라 <b>모두가 같이 구경</b>해요 · 같은 탈것을 또 만나면 ★ (최대 ★5) · 가진 탈것은 가방 「탈것」 칸에서 골라 타요</div>'+
     '<div class="sec">🎰 만남 뽑기 <span class="cnt">🎟️ 뽑기권 '+(RIDE.tk|0)+' · '+(RIDE_PITY-(RIDE.p|0))+'번 안에 영웅</span></div>'+
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm" data-ridepull="1">1번 · '+fmt(RIDE_PRICE)+'</button><button class="btn sm" data-ridepull="10">10번 · '+fmt(RIDE_PRICE*9)+'</button>'+(RIDE.tk>0?'<button class="btn sm" data-ridepull="t1">🎟️ 뽑기권 1장</button>':'')+(RIDE.tk>=10?'<button class="btn sm" data-ridepull="t10">🎟️ 10장</button>':'')+'</div>'+
-    '<div class="muted" style="font-size:11.5px;margin-bottom:8px">확률 · '+RIDE_TIER.slice(0,5).map((t,i)=>t[0]+' '+RIDE_RATE[i]+'%').join(' · ')+' · 신화는 뽑기로 안 나와요<br>뽑기권은 손맛 도감 100 · 200 · 400종, 주간 낚시 대회 우승으로 받아요 · 손맛 도감 30종이면 첫 탈것 🐌이 찾아와요</div>'+
-    '<div class="sec">🐾 내 탈것 <span class="cnt">'+Object.keys(RIDE.own).filter(k=>RIDE.own[k]).length+'/'+RIDES.length+'</span></div>'+RIDES.map(card).join(''))}
-function rideGot(m){if(m.ride)RIDE=Object.assign({own:{},on:'',tk:0,p:0,g:{}},m.ride);if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm pink" data-ridepull="1">1번 · '+fmt(RIDE_PRICE)+'</button><button class="btn sm pink" data-ridepull="10">10번 · '+fmt(RIDE_PRICE*9)+'</button>'+(RIDE.tk>0?'<button class="btn sm" data-ridepull="t1">🎟️ 뽑기권 1장</button>':'')+(RIDE.tk>=10?'<button class="btn sm" data-ridepull="t10">🎟️ 10장</button>':'')+'</div>'+
+    '<div class="muted" style="font-size:11.5px;margin-bottom:8px">확률 · '+RIDE_TIER.slice(0,5).map((t,i)=>t[0]+' '+RIDE_RATE[i]+'%').join(' · ')+' · 신화는 뽑기로 안 나와요 · 뽑기권은 손맛 도감 100 · 200 · 400종, 주간 낚시 대회 우승으로 받아요</div>'+
+    '<div class="sec">👀 마을 사람들의 최근 뽑기</div>'+(lg||'<div class="muted" style="text-align:center;padding:10px">아직 아무도 안 뽑았어요 · 첫 손님이 되어 봐요</div>'))}
+function rideSheet(re){if(!re)rideShop();else if(!$('sheetwrap').hidden&&$('sheettitle').textContent.indexOf('마구간')>=0)rideShop(1);else if(bagOpenRide())renderBag()}   /* 예전 이름은 마구간으로 */
+const bagOpenRide=()=>!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방'&&bagTab==='ride';
+/* 👀 다른 사람이 뽑으면 마구간 지붕 위로 결과가 떠올라요 (가까이 있는 사람 화면에) */
+let RSHOW=null;
+function rideShowMsg(m){RLOG_C.unshift({n:m.n,g:m.g,at:m.at||Date.now()});if(RLOG_C.length>12)RLOG_C.pop();RSHOW={n:m.n,g:m.g,at:performance.now()};
+  const b=W.buildings.find(q=>q.id==='ride'),near=b&&P&&Math.abs(P.x/TS-b.x-1)<20&&Math.abs(P.y/TS-b.y)<14,best=m.g.reduce((a,q)=>q[1]>a?q[1]:a,0);
+  if(near){Snd.sfx(best>=3?'legend':'coin');if(best>=3)toast('🐴 '+m.n+' 님이 '+RIDE_TIER[best][0]+' 탈것을 만났어요!')}
+  if(!$('sheetwrap').hidden&&$('sheettitle').textContent.indexOf('마구간')>=0)rideShop(1)}
+function rideShowDraw(){if(!RSHOW)return;const k=(performance.now()-RSHOW.at)/1000;if(k>7){RSHOW=null;return}const b=W.buildings.find(q=>q.id==='ride');if(!b)return;
+  const cxp=b.x*TS+b.w*TS/2,top=(b.y+1)*TS-50-12-Math.min(1,k*2)*14,a=k<.3?k/.3:k>6?Math.max(0,7-k):1,n=Math.min(10,RSHOW.g.length),w=Math.max(54,n*13+12),best=RSHOW.g.reduce((m,q)=>q[1]>m?q[1]:m,0),col=(RIDE_TIER[best]||RIDE_TIER[0])[1];
+  cx.save();cx.globalAlpha=a;
+  if(best>=3){cx.fillStyle=col;cx.globalAlpha=a*(.25+.15*Math.sin(k*8));cx.beginPath();cx.ellipse(cxp,top+14,w*.75,22,0,0,6.28);cx.fill();cx.globalAlpha=a}
+  cx.fillStyle='#3a2a20';cx.fillRect(Math.round(cxp-w/2)-1,Math.round(top)-1,w+2,30);cx.fillStyle='#fff6e0';cx.fillRect(Math.round(cxp-w/2),Math.round(top),w,28);cx.fillStyle=col;cx.fillRect(Math.round(cxp-w/2),Math.round(top),w,3);
+  cx.fillStyle='#3a2a20';cx.font='bold 6px sans-serif';cx.textAlign='center';cx.fillText(RSHOW.n.slice(0,8),cxp,Math.round(top)+10);
+  cx.font='10px sans-serif';for(let i=0;i<n;i++){const g=RSHOW.g[i],d=rideDef(g[0]),hop=Math.max(0,Math.sin(Math.min(1,(k-.2-i*.12)*3)*Math.PI))*3;cx.fillText(d?d[2]:'?',cxp-(n-1)*6.5+i*13,Math.round(top)+24-hop)}
+  cx.textAlign='left';cx.restore();
+  if(best>=3&&Math.random()<.4)parts.push({x:cxp+(Math.random()-.5)*w,y:top,vx:(Math.random()-.5)*30,vy:-20-Math.random()*20,life:1,t:0,c:col,g:40,s:2})}
+function rideGot(m){if(m.ride)RIDE=Object.assign({own:{},on:'',tk:0,p:0,g:{}},m.ride);if(Array.isArray(m.log))RLOG_C=m.log.slice();if(m.got&&m.got.length&&Net.me){RSHOW={n:Net.me.name,g:m.got.map(g=>[g.id,g.t]),at:performance.now()}}if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;
   (m.note||[]).forEach((t,i)=>setTimeout(()=>toast(t),i*900));
   if(m.got&&m.got.length){const best=m.got.reduce((a,b)=>b.t>a.t?b:a,m.got[0]),d=rideDef(best.id);Snd.sfx(best.t>=4?'legend':'catch');showBanner((best.t>=4?'🎉 ':'')+RIDE_TIER[best.t][0]+' 탈것 '+d[2]+' '+d[1]+(best.dup?' ★':'')+(m.got.length>1?' 외 '+(m.got.length-1):''),3200);
     if(m.got.length>1)toast(m.got.map(g=>rideDef(g.id)[2]).join(' '))}
-  saveState&&S&&(S.rideOn=RIDE.on);if(!$('sheetwrap').hidden&&$('sheet').innerText.indexOf('만남 뽑기')>=0)rideSheet(1)}
+  saveState&&S&&(S.rideOn=RIDE.on);rideSheet(1)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ride],[data-ridepull]');if(!t)return;e.preventDefault();
   if(!ONLINE||!Net.me){toast('탈것은 온라인에서만 만날 수 있어요');return}
   if(t.dataset.ridepull!=null){const v=t.dataset.ridepull,tk=v[0]==='t',n=+(tk?v.slice(1):v);if(!tk&&S.gold<(n===10?RIDE_PRICE*9:RIDE_PRICE)){toast('골드가 모자라요');Snd.sfx('no');return}t.disabled=true;Net.send({t:'ride_pull',n,tk});return}
@@ -8855,7 +8908,8 @@ function render(dt){
   if(shaking){shaking.time+=dt;if(shaking.time>.6)shaking=null}
   W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*40)*1.5):0;drawables.push({y:t.y*TS+15,fn:()=>cx.drawImage(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height)})}});
   drawFishBoat(drawables);realmFieldTick(dt);vfTick(dt);farmTick();if(RLM){realmDraws(drawables,x0,x1,y0,y1);realmHoldDraw(drawables);realmFieldDraws(drawables)}else if(VFX.f)realmFieldDraws(drawables);
-  W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(SP.house[b.id],hx,hy);houseLife(b,hx,hy)}}));
+  W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}}));
+  drawables.push({y:1e8,fn:rideShowDraw});
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){drawables.push({y:p.y*TS+15,fn:()=>peakDraw(p)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
@@ -9554,7 +9608,8 @@ function renderBag(){
   const shN=Object.keys(shbS()).reduce((a,k)=>a+(shbS()[k]|0),0);
   /* 2026-12-02 저녁 조돌맹 「장비 칸 · 반짝 칸 · 치장 별 칸 없애고 심플하게 · 물고기는 이름 보여 줘」: 탭은 물고기 · 물건 · 꾸미기 셋 · 반짝 물고기는 물고기 탭 아래 (있을 때만) */
   if(bagTab==='sh'||bagTab==='gear')bagTab='fish';
-  let h=equipHtml()+'<div class="tabs bagtabs"><button class="tab'+(bagTab==='fish'?' on':'')+'" data-bt="fish">물고기</button><button class="tab'+(bagTab==='item'?' on':'')+'" data-bt="item">물건</button><button class="tab'+(bagTab==='look'?' on':'')+'" data-bt="look">꾸미기</button></div>';
+  let h=equipHtml()+'<div class="tabs bagtabs"><button class="tab'+(bagTab==='fish'?' on':'')+'" data-bt="fish">물고기</button><button class="tab'+(bagTab==='item'?' on':'')+'" data-bt="item">물건</button><button class="tab'+(bagTab==='ride'?' on':'')+'" data-bt="ride">탈것</button><button class="tab'+(bagTab==='look'?' on':'')+'" data-bt="look">꾸미기</button></div>';
+  if(bagTab==='ride'){if(ONLINE&&Net.me&&!renderBag.rg){renderBag.rg=1;Net.send({t:'ride_get'})}body().innerHTML=h+rideOwnHtml();return}
   if(bagTab==='item'){body().innerHTML=h+itemBagHtml();return}
   if(bagTab==='gear'){body().innerHTML=h+gearBagHtml();return}
   if(bagTab==='fish'){const res=reservedMats();let all=0,cnt=0;Object.keys(S.inv).forEach(k=>{const n=S.inv[k]-(res[k]||0);if(n>0){all+=n*sellPrice(FISH[k]);cnt+=n}});
@@ -12160,7 +12215,7 @@ function openMenu(){PLACE_K=null;
   let h='<div class="mhead"><button class="mme" data-mn="me"><span class="mav">'+esc((ONLINE&&Net.me?Net.me.name:'나').slice(0,1))+'</span><span><b>'+esc(ONLINE&&Net.me?Net.me.name:'내 정보')+'</b><small>내 정보 · 기록 보기</small></span></button>'+
     '<div class="mq">'+T('nlog','🔔','#fff1d6','소식함',nl,0,'nlogDot')+T('mail','🎁','#ffe6ef','우편함',ml,1,'mailDot')+T('set','⚙️','#eceaf4','설정')+'</div></div>';
   h+=(mt?'<div class="mtrap"><span>내 통발 · '+esc(ZONES[mt.z-1].name)+' · '+trapN(mt,Date.now())+'/'+mt.cap+'마리</span></div>':'');
-  h+='<div class="mgrid" style="margin-top:10px">'+T('ride','🐴','#eaf4ff','탈것')+T('today','📋','#e6f7e6','오늘')+T('diary','📔','#fff4dc','낚시 일기',0,1)+T('gallery','🖼️','#fff0e4','내 그림',0,1)+T('photo','📷','#e6f0ff','사진 찍기',0,1)/* 📰 업데이트 소식 타일 없앰 (2026-12-02 저녁 조돌맹 「업데이트 소식도 이제 없애자 · 필요 없어」) *//* 📖 안내서 타일 없앰 (2026-12-01 조돌맹 「복잡해서 없는 게 나아요」) */+'</div>';
+  h+='<div class="mgrid" style="margin-top:10px">'+/* 🐴 탈것은 가방 「탈것」 칸 · 뽑기는 축제 광장 마구간 (2026-12-02 저녁) */T('today','📋','#e6f7e6','오늘')+T('diary','📔','#fff4dc','낚시 일기',0,1)+T('gallery','🖼️','#fff0e4','내 그림',0,1)+T('photo','📷','#e6f0ff','사진 찍기',0,1)/* 📰 업데이트 소식 타일 없앰 (2026-12-02 저녁 조돌맹 「업데이트 소식도 이제 없애자 · 필요 없어」) *//* 📖 안내서 타일 없앰 (2026-12-01 조돌맹 「복잡해서 없는 게 나아요」) */+'</div>';
   h+='<div class="mfoot"><button class="btn ghost sm" data-mn="letter">운영자에게 쓰기</button>'+((matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'':'<button class="btn ghost sm" onclick="appInstall()">앱처럼 쓰기</button>')+''+(stuckHere()?'<button class="btn ghost sm" data-mn="home">갇혔어요 · 마을로</button>':'')+'</div>';
   openSheet('메뉴',h);
 }
@@ -12536,6 +12591,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='fr_list'){TR.wait=0;TR.fr=m.list||[];if(tradeOpen()&&TR.tab==='fr')renderTrade()}
     else if(m.t==='enh')onEnh(m);
     else if(m.t==='ride')rideGot(m);
+    else if(m.t==='ride_show')rideShowMsg(m);
     else if(m.t==='ez')ezGot(m);
     else if(m.t==='drop'){const k=m.src+':'+(m.id||''),p=dropSrc[k]||[P.x,P.y];delete dropSrc[k];spawnDrop(p[0],p[1],m.n|0||1,m.did)}
     else if(m.t==='prof')onProf(m);

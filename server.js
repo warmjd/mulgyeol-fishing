@@ -538,6 +538,7 @@ const RIDE_RATE = [60, 30.4, 8, 1.4, 0.2, 0], RIDE_PRICE = 200000, RIDE_PITY = 1
 /* 🌌 신화 탈것은 이야기 끝에서만: ☁️ 구름 고래 = 구름 도감 48종 모두 (천상계) · 🐉 별빛 용 = 🏮 물빛 등불 열두 빛 (샘이 다시 흘러요) · 구름 도감 16 · 32종은 뽑기권 */
 const RIDE_CEL = { 16: 2, 32: 3 }, RIDE_CEL_ALL = 48;
 const rideOf = s => { const r = s.ride && typeof s.ride === 'object' ? s.ride : (s.ride = {}); r.own = r.own && typeof r.own === 'object' ? r.own : {}; r.tk = r.tk | 0; r.p = r.p | 0; r.g = r.g && typeof r.g === 'object' ? r.g : {}; if (r.on && !r.own[r.on]) r.on = ''; return r; };
+const RLOG = [];   /* 🐴 마구간 최근 뽑기 (메모리 · 다시 켜면 비어요) */
 function rideRoll(r) {
   let t; r.p++;
   if (r.p >= RIDE_PITY) t = 3;
@@ -1293,7 +1294,7 @@ function onMsg(ws, me, m) {
       if (r === 4) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
       return send(ws, { t: 'ez', ez: s.ez, dgold: -g, rev: s.rev, open: r });
     }).catch(e => console.error('ez', e.message)); break;
-    case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 */
+    case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 · 🐴 2026-12-02 저녁: 뽑기는 축제 광장 「탈것 마구간」에서 · 뽑으면 모두에게 ride_show (마구간 위에 결과가 떠요 · RLOG 최근 12번) */
       const s = me.save; if (!s) return; const r = rideOf(s), out = [];
       if (me.admin && RIDES.some(q => (r.own[q[0]] | 0) < 5)) { for (const q of RIDES) r.own[q[0]] = 5; queueSave(me.key, s); }   /* 🛠️ 2026-12-02 조돌맹: 운영자는 미리 둘러보기용으로 탈것 12종 모두 ★5 (용 · 구름 고래는 물 위도) */
       if (m.t === 'ride_on') { const id = String(m.id || ''); r.on = id && r.own[id] ? id : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }
@@ -1315,9 +1316,10 @@ function onMsg(ws, me, m) {
         queueSave(me.key, s); await flushSave(me.key);
         const best = got.reduce((a, b) => b.t > a.t ? b : a, got[0]);
         if (best.t >= 4) broadcast({ t: 'news', text: (best.t >= 5 ? '🌌 ' : '✨ ') + me.name + ' 님이 ' + (best.t >= 5 ? '신화' : '전설') + ' 탈것을 만났어요!' });
-        return send(ws, { t: 'ride', ride: r, got, dgold: -cost, rev: s.rev });
+        { const ev = { n: me.name, g: got.map(x => [x.id, x.t]), at: Date.now() }; RLOG.unshift(ev); if (RLOG.length > 12) RLOG.pop(); broadcast(Object.assign({ t: 'ride_show' }, ev), ws); }
+        return send(ws, { t: 'ride', ride: r, got, dgold: -cost, rev: s.rev, log: RLOG });
       }
-      send(ws, { t: 'ride', ride: r });
+      send(ws, { t: 'ride', ride: r, log: RLOG });
     }); break;
     case 'cus_set': { return send(ws, { t: 'news', text: '👑 1위의 응원은 없어졌어요' }); if (!champ || champ.key !== me.key) return send(ws, { t: 'news', text: '👑 강화 1위만 정할 수 있어요' }); const v = m.v | 0; if (v < 0 || v > 3) return; const d = kstDay(); V.cus = V.cus || {}; if (V.cus.d === d && !me.admin) return send(ws, { t: 'news', text: '👑 응원 세기는 하루에 한 번 바꿀 수 있어요' });
       V.cus.v = v; V.cus.d = d; vMark(); broadcast(cusPub()); broadcast({ t: 'news', text: '👑 강화 1위 ' + me.name + ' 님이 응원 세기를 「' + CUS_NM[v] + '」(으)로 정했어요' }); break; }
