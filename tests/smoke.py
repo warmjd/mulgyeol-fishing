@@ -116,13 +116,13 @@ async def online(b):
         bad('직업이 아직 남아 있어요 %s' % jb)
     if not await pg.evaluate("!!(SP.pet.arong&&SP.pet.kero)"):
         bad('아롱이 · 케로 그림이 없어요')
-    # 숨은 문: 처음엔 곤충 · 꿈의 문이 없어요 → 200마리 + 숲 깊은 곳에 가면 꿈의 문을 찾아요
+    # 숨은 문: 처음엔 곤충이 없어요 · ⚔️ 사냥은 없어졌어요 (2026-12-02 저녁) → 숲 깊은 곳에 가도 꿈의 문이 안 보여요
     if await pg.evaluate('bugOn()||huDisc()'):
         bad('새 이웃인데 곤충이나 꿈의 문이 벌써 열려 있어요')
     await pg.evaluate("(()=>{try{closeSheet()}catch(e){};S.stats.catches=Math.max(S.stats.catches,900);const[x,y]=hPort();P.x=x*TS+8;P.y=(y+1)*TS+12})()")
-    await pg.wait_for_timeout(3500)
-    if not await pg.evaluate('!!S.hdisc'):
-        bad('숲 속 꿈의 문을 못 찾았어요')
+    await pg.wait_for_timeout(2500)
+    if await pg.evaluate('!!S.hdisc||huSeen()'):
+        bad('사냥이 없어졌는데 꿈의 문이 보여요')
     await pg.evaluate("forceTp(W.spawn.x,W.spawn.y,'')")
     await pg.wait_for_timeout(800)
     # 메뉴 타일 모두
@@ -134,12 +134,12 @@ async def online(b):
         d = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
         if d:
             dups.add('%s=%s: %s' % (k, v, ','.join(d[:5])))
-    # ⚔️ 들판 몬스터 · 🌾 농장 (2026-12-01): 숲속 빈터에 들어가면 몬스터가 오고 · 밭을 불러와요
+    # ⚔️🌾 사냥 · 농사는 없어졌어요 (2026-12-02 저녁): 들판에 가도 몬스터가 안 오고 · 들녘은 쉼터 (심기 없음)
     await pg.evaluate("(()=>{try{closeSheet()}catch(e){};const q=EAST.VF.w;P.x=q[0]*TS+8;P.y=(q[1]+2)*TS+8})()")
     await pg.wait_for_timeout(2500)
-    vf = await pg.evaluate("({f:VFX.f,n:(CFM.w||[]).length,farm:!!FARM})")
-    if vf['f'] != 'w' or vf['n'] < 5 or not vf['farm']:
-        bad('들판 몬스터나 농장이 안 와요 %s' % vf)
+    vf = await pg.evaluate("({f:VFX.f,farm:!!FARM,crop:farmCanCrop(farmD()||{p:{},o:[]},290,85)})")
+    if vf['f'] or not vf['farm'] or vf['crop']:
+        bad('들판 몬스터가 오거나 쉼터에 심을 수 있어요 %s' % vf)
     await pg.evaluate("(()=>{const f=EAST.FARM;P.x=f[0]*TS+8;P.y=(f[1]-6)*TS+8})()")
     await pg.wait_for_timeout(800)
     # 🏘️ 장소 칩 (2026-12-01: 메뉴에서 뺀 것들은 건물 · 게시판에서): 장소마다 칩을 모두 눌러 봐요

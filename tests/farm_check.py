@@ -1,6 +1,6 @@
-"""🌾 새벽 들녘 통째로 점검 (2026-12-02)
-온라인 (서버 TEST_FARM=1 이면 300배 빨리 자라요): 들녘 안에서 심기 · 걸으며 심기 · 거두기 골드는 서버가 · 들녘 밖은 못 심어요
-혼자 모드(0.0.0.0): 예전 16칸 → 같은 자리 · 꾸밈 사기/놓기/치우기 · 오늘 기운 넘으면 경험치 없이 값 절반 · 바다 앞에선 낚시가 먼저
+"""🏡 내 쉼터 점검 (2026-12-02 저녁 · 농사는 없어지고 새벽 들녘은 각자의 쉼터)
+온라인: 서버가 심기를 거절 · 정리(farm_clear)는 돼요 · 쉼터 안내 줄
+혼자 모드(0.0.0.0): 예전 16칸 → 같은 자리 · 꾸밈 사기/놓기/치우기 · 남은 작물 정리 · 바다 앞에선 낚시가 먼저
 로컬: 서버 TEST_FARM=1 INVITE_OFF=1 PORT=8790 켜고  CHROME=/usr/bin/google-chrome python3 tests/farm_check.py [사진 경로]
 """
 import asyncio, os, sys, time
@@ -36,34 +36,15 @@ async def main():
         if not r['f'] or r['n'] != 24:
             bad('들녘을 못 불러왔어요 %s' % r)
         await pg.wait_for_timeout(400)
-        r = await pg.evaluate("""(()=>{FD.seed='radish';farmPlant([[280,86],[281,86],[282,86]]);Net.send({t:'farm_plant',xy:[[200,40]],c:'radish'});return FD.in})()""")
-        if not r:
-            bad('들녘 안인데 FD.in이 꺼져 있어요')
-        await pg.wait_for_timeout(1500)
-        r = await pg.evaluate("({k:Object.keys(FARM.p),g:S.gold})")
-        if sorted(r['k']) != ['280,86', '281,86', '282,86'] or r['g'] != 0:
-            bad('심기가 이상해요 %s' % r)
+        await pg.evaluate("Net.send({t:'farm_plant',xy:[[280,86]],c:'radish'})")
+        await pg.wait_for_timeout(1200)
+        r = await pg.evaluate("({k:Object.keys(FARM.p).length,g:S.gold,in:FD.in,hud:!!document.getElementById('fHud')&&!document.getElementById('fHud').hidden&&document.getElementById('fHud').textContent})")
+        if r['k'] or r['g'] != 60 or not r['in'] or '쉼터' not in (r['hud'] or ''):
+            bad('온라인 쉼터가 이상해요 (심겨 버렸거나 안내 줄이 없어요) %s' % r)
         else:
-            print('✅ 온라인 심기 3곳 · 씨앗 값은 서버가 · 들녘 밖은 안 심겨요')
-        await pg.wait_for_timeout(1500)
-        await pg.evaluate("farmDo('farm_harv',{})")
-        await pg.wait_for_timeout(1500)
-        r = await pg.evaluate("({k:Object.keys(FARM.p).length,g:S.gold,xp:FARM.xp,dd:FARM.dd})")
-        if r['k'] or r['g'] < 360:
-            bad('거두기가 이상해요 %s' % r)
-        else:
-            print('✅ 거두기 골드 +%d (서버가) · 경험치 %d' % (r['g'], r['xp']))
-        # 걸으며 심기
-        await pg.evaluate("FD.walk=true;P.x=286*TS+8;P.y=90*TS+12")
-        for i in range(5):
-            await pg.wait_for_timeout(220)
-            await pg.evaluate("P.x+=TS")
-        await pg.wait_for_timeout(1500)
-        r = await pg.evaluate("({k:Object.keys(FARM.p).length,walk:FD.walk,hud:!!document.getElementById('fHud')&&!document.getElementById('fHud').hidden})")
-        if r['k'] < 4 or not r['hud']:
-            bad('걸으며 심기가 이상해요 %s' % r)
-        else:
-            print('✅ 걸으며 심기 %d곳 · 들녘 안내 줄 보여요' % r['k'])
+            print('✅ 온라인: 서버가 심기를 거절 · 쉼터 안내 줄')
+        await pg.evaluate("farmDo('farm_clear',{})")
+        await pg.wait_for_timeout(800)
         await pg.close()
         # 혼자 모드
         pg = await b.new_page(viewport={'width': 420, 'height': 820})
@@ -81,9 +62,7 @@ async def main():
               farmDo('farm_put',{id:'st',x:300,y:83});farmDo('farm_put',{id:'oak',x:302,y:83});farmDo('farm_put',{id:'cottage',x:296,y:86});
               o.o=F.o.length;o.inv=JSON.stringify(F.inv);o.cropOnPath=farmCanCrop(F,300,83);o.cropOnHouse=farmCanCrop(F,297,87);o.overlap=farmCanPut(F,'oak',297,87);
               FD.deco='oak';o.lb=(farmNear()||{}).label;FD.deco='';
-              for(let x=304;x<314;x++)F.p[x+',84']={c:'radish',t:Date.now()-6e5};
-              F.dd={d:farmDay(),m:farmBud(F.lv)};const g0=S.gold,x0=F.xp;farmDo('farm_harv',{});o.tiredG=S.gold-g0;o.tiredXp=F.xp-x0;
-              for(let x=304;x<314;x++)F.p[x+',85']={c:'pump',t:Date.now()-1e5};F.p['306,86']={c:'sunf',t:Date.now()-1e8};
+              for(let x=304;x<314;x++)F.p[x+',84']={c:'radish',t:Date.now()-6e5};F.p['306,86']={c:'sunf',t:Date.now()-1e3};const g0=S.gold;farmDo('farm_clear',{});o.clrG=S.gold-g0;o.left=Object.keys(F.p).length;
               farmDo('farm_take',{x:302,y:83});o.inv2=F.inv.oak|0;o.o2=F.o.length;farmDo('farm_put',{id:'oak',x:302,y:83});
               P.x=290*TS+8;P.y=(EAST.coast(290)-2)*TS+12;P.dir='down';o.sea=(farmNear()||{}).label||null;
               P.x=301*TS+8;P.y=84*TS+12;P.dir='up';return o})()""")
@@ -92,14 +71,14 @@ async def main():
                 bad('예전 16칸이 제자리로 안 옮겨졌어요 %s' % r['mig'])
             if r['o'] != 3 or r['cropOnPath'] or r['cropOnHouse'] or r['overlap']:
                 bad('꾸밈 놓기 · 겹침 검사가 이상해요 %s' % r)
-            if r['tiredXp'] != 0 or r['tiredG'] != 600:
-                bad('기운 넘친 날 값 절반 · 경험치 0이 아니에요 %s' % r)
+            if r['left'] or r['clrG'] <= 0:
+                bad('남은 작물 정리가 이상해요 %s' % r)
             if r['inv2'] != 1 or r['o2'] != 2:
                 bad('치우면 가방으로 안 돌아와요 %s' % r)
             if r['sea']:
                 bad('바다 앞인데 들녘 버튼이 낚시를 가로채요 %s' % r['sea'])
             if not fails:
-                print('✅ 예전 밭 옮김 · 꾸밈 놓기/치우기 · 기운 · 바다 앞 낚시 먼저')
+                print('✅ 예전 밭 옮김 · 꾸밈 놓기/치우기 · 남은 작물 정리 · 바다 앞 낚시 먼저')
             await pg.wait_for_timeout(1500)
             if SHOT:
                 await pg.screenshot(path=SHOT)
@@ -107,7 +86,7 @@ async def main():
         await b.close()
         for e in errs:
             bad('스크립트 오류: ' + e)
-    print('✅ 들녘 점검 통과' if not fails else '❌ %d개 문제' % len(fails))
+    print('✅ 쉼터 점검 통과' if not fails else '❌ %d개 문제' % len(fails))
     sys.exit(1 if fails else 0)
 
 asyncio.run(main())

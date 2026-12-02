@@ -283,3 +283,12 @@
 - ☁️ 12-02: 구름 문은 통행 값(EZ 6 · 3억) 또는 용사 Lv40 (들판 사냥 골드는 v 들판 시간당 30만쯤이라 3억은 사냥만으론 너무 멀어요 · server cel_in · client skyGateSheet ok5).
 - 🐱 12-02: 가끔 뜨던 저장 거절 「판 것보다 골드가 많이 늘었어요」 원인 = 마을 고양이 인사 선물(CAT_GIFT)이 화면에서 골드를 더했어요 → 골드 없이 선물 말만. 서버는 이런 거절 때 '골드 점검' {g0,g1,soldValue,rev} 를 로그에 남겨요. **화면에서 S.gold+= 하는 새 코드 금지 (온라인이면 서버가 주기).**
 - 🌾 **새벽 들녘 통째로 (2026-12-02 · 조돌맹 「16칸밖에 없다니 · 큰 맵 하나를 통으로 · 전부 쓰고 꾸미라고」)**: 새벽 들판 남쪽 풀밭 전체 FL {x0 268, x1 322, y0 78, ~coast} 가 사람마다 자기 들녘 (내 화면엔 내 것만 · 남의 들녘은 안 보여요). F.p는 이제 {"x,y": 작물} (예전 배열 16칸은 farmFix/farmOf가 같은 자리로 옮겨요) · F.n 기르는 자리 FARM_N0 24 공짜 → FARM_MAX 300 (farmSlotCost 10만+1만씩 · 최대 300만) · 꾸밈 F.o [[id,x,y]] = 내 섬 ISL_OBJ · 그림 islObj/islGnd 그대로 · F.inv 가방(치우면 돌아와요) · 꾸밈 땅 400 · 물건 200까지 · 꾸밈은 안 막아요(밟고 지나가요). 🌱 걸으며 심기(FD.walk · 0.5초씩 모아 farm_plant xy) · 거두면 다시 심기 F.rp · 익은 작물 곁 5×5 한 번에 거두기 · #fHud 들녘 안내 줄. ⚖️ **오늘 들녘 기운** F.dd {d,m} · farmBud(L)=8000+800L 분까지 그대로 · 넘으면 경험치 0 · 값 ½ · 두 배 넘으면 ⅕ → 땅을 넓혀도 Lv40은 가장 빨라야 44일 (farm_math). 서버는 'farm' 응답에 d(바뀐 것만 · p 델타 · o는 바뀔 때만) · 처음 farm_get만 통째로. 바다를 바라보면 들녘 버튼을 안 띄워요 (낚시 먼저). 점검 tests/farm_check.py (Actions · 서버 TEST_FARM=1).
+
+## 🎣 2026-12-02 저녁 · 사냥 · 농사 없앰 (조돌맹 「둘 다 빼 · 들녘은 쉼터로 각자의 공간처럼」)
+- **물결마을은 낚시 하나.** 사냥 · 농사를 다시 꺼내지 않아요 (새 놀이는 낚시를 더 편하게 하는 쪽으로).
+- 사냥: client `HUNT_OFF=1` (TS 바로 위 · genWorld보다 먼저) · huDisc/huSeen 늘 false (꿈의 문 안 보임) · vfTick · vfsign 없음 · realmFieldTick fF '' (천상계 들판 · 수호자 없음) · server `HUNT_OFF` (alReady 옆) · hs_join · raid_q · cf_join · pk_join 거절 (운영자만). 코드 · 운영자 시험 탭 사냥 묶음은 남김. 가진 장비 · 칩은 그대로 (압수 안 함).
+- 구름 문 · 나그네 부탁: 예전 용사 Lv30 → 「⛰️ 물결 산」 물가(ez 1) (server alReady = admin · gin · ez 1 · client skyGateSheet ok1 · sgSeen · skyHint) · 용사 Lv40 통행 면제 없앰.
+- 일지: 5쪽 「숲의 문」 → 「안개 섬」(ISLE_IDS 손맛 10종) · KN_ALT [] · knPath 0 · FSTEP 낚시 한 번 · actN = 낚은 수. 첫 탈것 달팽이는 손맛 도감 30종만.
+- 💠 정수: 사냥 우두머리 대신 sfAdd가 새 출발(S2ON) 뒤엔 정수 ×2 (손으로 낚은 반짝 · 전설 · 신화 · 하늘 · 구름 물고기).
+- 🏡 내 쉼터: 새벽 들녘(FL)은 각자의 쉼터 · farmCanCrop false · server farm_plant 거절 · 'farm_clear'(다 자란 건 거두고 나머지 비움) · 거둬도 다시 심기 없음 · 농부 왕 o.fk null · 쉼터 창(farmSheet)은 꾸밈만 + 남은 작물 정리 · #fHud 「내 쉼터 · 꾸미기」. F.o · F.inv 꾸밈은 그대로.
+- 점검: smoke (꿈의 문 안 보임 · 들판 몬스터 없음 · 심기 없음) · tests/farm_check.py = 쉼터 점검 · ez_check 일지 5쪽 · 쉼터 정리 · Actions에서 hunt_share 뺌 (파일은 남김).
