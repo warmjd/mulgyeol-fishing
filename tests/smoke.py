@@ -85,7 +85,7 @@ async def online(b):
     # 강화 · 문 열기
     await pg.evaluate("Net.send({t:'enh_try',mode:'safe',n:1})")
     await pg.wait_for_timeout(2000)
-    if not await pg.evaluate('S.enh.lv>=1||(S.enh.fl|0)>=1||(S.enh.star|0)>=1') and st['g'] >= 100:   # 안전 강화도 확률이라 실패(fl+1)도 통과 · 골드가 너무 적으면 건너뛰어요
+    if not await pg.evaluate('S.enh.lv>=1||(S.enh.fl|0)>=1') and st['g'] >= 1000:   # 안전 강화도 확률이라 실패(fl+1)도 통과 · 골드가 너무 적으면 건너뛰어요
         bad('강화가 안 됐어요')
     if st['g'] >= 10000 and await pg.evaluate('sdZoneN(1)>=(GATE_SD[2]||0)'):
         await pg.evaluate("try{closeSheet()}catch(e){};openGate(2)")

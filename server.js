@@ -350,6 +350,9 @@ const ENH = {
 };
 ENH.K = ENH.P.map(p => Math.max(2, Math.round(1.8 / p)));
 Object.defineProperty(ENH, 'MAX', { get: () => V && V.e30 ? 40 : 30 });
+/* 💰 강화는 골드로만 (2026-12-02 저녁 조돌맹 「강화 골드로만 해」): 강화권 · 별 · 꿈의 정수 · 별의 조각 없이 한 번에 ENH_GOLD(L) 골드 · 성공하면 바로 +1 · 실패해도 안 떨어지고 ENH.K번 연속 실패하면 다음은 확정
+   평균 누적: +1 약 1천 · +5 약 4만 · +10 약 220만 · +15 약 5천만 · +20 약 7.6억 · +25 약 92억 · +30 약 980억 (index.html ENH_GOLD와 같아요 · tests/consistency.py) */
+const ENH_GOLD = L => {const p=ENH.P[L]||.06,k=ENH.K[L]||30,c=(v,a,b)=>Math.max(a,Math.min(b,v)),t=1000*Math.pow(2.2,Math.min(L,10))*Math.pow(1.7,c(L-10,0,10))*Math.pow(1.6,c(L-20,0,10))*Math.pow(1.35,Math.max(0,L-30)),g=t*p/(1-Math.pow(1-p,k+1)),m=Math.pow(10,Math.max(1,Math.floor(Math.log10(g))-1));return Math.round(g/m)*m};
 /* 💠 한 번에 드는 정수 · 🌠 별의 조각 (+31부터 · index.html과 같아요) */
 const ENH_SF0 = L => L < 34 ? 0 : [1, 1, 2, 2, 3, 3][L - 34] || 3, S2ON = () => typeof V !== 'undefined' && V && (V.season | 0) >= 2;
 const ENH_ES = L => (L < ENH.ESS_FROM ? 0 : L < 30 ? 1 : [2, 2, 2, 3, 3, 3, 4, 4, 5, 5][L - 30] || 5) + (S2ON() ? ENH_SF0(L) * 2 : 0), ENH_SF = L => S2ON() ? 0 : ENH_SF0(L);   /* 시즌 2: 🌠 별의 조각 없이 정수로 */
@@ -359,7 +362,7 @@ function enhFirst(me, from, to) { if (!V || me.admin || to <= from) return; let 
   if (to >= 30 && !V.e30) { V.e30 = { n: me.name, t: Date.now() }; ch = 1; broadcast({ t: 'big', g: 5, text: '🚪✨ ' + me.name + ' 님이 처음으로 +30에 닿았어요… 강화소 옆 봉인된 문이 열렸어요! 이제 +40까지' }); }
   V.e40f = V.e40f || {}; for (let L = Math.max(31, from + 1); L <= to; L++) if (!V.e40f[L]) { V.e40f[L] = { n: me.name, t: Date.now() }; ch = 1; broadcast({ t: 'big', g: 4, text: '🌠 서버 최초 +' + L + '! ' + me.name + ' 님' }); }
   if (ch) { vMark(); broadcast(e30Pub()); } }
-function sfAdd(ws, me, n, why) { if (!(n > 0) || !me || !me.save) return; const e = enhOf(me.save); if (S2ON()) { e.es = Math.min(ES_MAX, (e.es | 0) + n * 2); queueSave(me.key, me.save); if (ws) sendEnh(ws, me, { note: ['💠 꿈의 정수 +' + (n * 2) + (why && why.indexOf('(') > 0 ? ' ' + why.slice(why.indexOf('(')) : '')] }); return; }   /* 2026-12-02 저녁: 사냥이 없어져서 새 출발 뒤엔 별의 조각 대신 정수 ×2 (손으로 낚은 반짝 · 전설 · 신화 · 하늘 · 구름 물고기) */ e.sf = Math.min(99999, (e.sf | 0) + n); queueSave(me.key, me.save); if (ws) sendEnh(ws, me, { note: [why || ('🌠 별의 조각 +' + n)] }); }   // 안전: 이만큼 연속 실패하면 다음은 확정
+function sfAdd(ws, me, n, why) { if (!(n > 0) || !me || !me.save) return; const e = enhOf(me.save); if (S2ON()) return;   /* 💰 2026-12-02 저녁: 강화는 골드로만 · 정수 · 별의 조각 없음 */ if (S2ON()) { e.es = Math.min(ES_MAX, (e.es | 0) + n * 2); queueSave(me.key, me.save); if (ws) sendEnh(ws, me, { note: ['💠 꿈의 정수 +' + (n * 2) + (why && why.indexOf('(') > 0 ? ' ' + why.slice(why.indexOf('(')) : '')] }); return; }   /* 2026-12-02 저녁: 사냥이 없어져서 새 출발 뒤엔 별의 조각 대신 정수 ×2 (손으로 낚은 반짝 · 전설 · 신화 · 하늘 · 구름 물고기) */ e.sf = Math.min(99999, (e.sf | 0) + n); queueSave(me.key, me.save); if (ws) sendEnh(ws, me, { note: [why || ('🌠 별의 조각 +' + n)] }); }   // 안전: 이만큼 연속 실패하면 다음은 확정
 const fishRar = id => isSea2(id) ? SEA2_R[id - SEA2_FIRST] : isGdn(id) ? GDN_R[id - GDN_FIRST] : isIsy(id) ? ISY_ZR[id - ISY_FIRST][1] : isGet(id) ? GET_ZR[id - GET_FIRST][1] : isV2(id) || isIsx(id) ? rar2(id) : isBoss(id) ? 4 : isPty2(id) ? PTY2_RAR[id - PTY2_FIRST] : id < 100 ? rarOf(id % 20) : id < FISH_N ? rarOf((id - 100) % 20) : id === BOSS_ID || isMyth(id) ? 4 : id >= MK_FIRST ? MK_RAR[id - MK_FIRST] | 0 : id >= PTY_FIRST ? PTY_RAR[id - PTY_FIRST] | 0 : id >= ISLE_FIRST ? rarOf(id - ISLE_FIRST) : (SEASON_FISH[id - FISH_N] || [0])[0];
 /* 전설을 잡은 낚시터 (길잡이 보너스) */
 function legZones(save) { const d = (save && save.dex) || {}, out = []; for (const k in d) { const id = +k; if (!(d[k] && d[k].n > 0) || fishRar(id) !== 4) continue; const z = id < FISH_N ? (id < 100 ? Math.floor(id / 20) : Math.floor((id - 100) / 20)) + 1 : id >= ISLE_FIRST && id < PTY_FIRST ? 6 : 0; if (z && out.indexOf(z) < 0) out.push(z); } return out; }
@@ -390,16 +393,17 @@ function enhDaily(e, out) {
   e.st = e.day === y ? Math.min(999, (e.st | 0) + 1) : 1;
   e.day = d; e.ft = 0; e.it = 0; e.idle = 0; e.pcd = 0;
   const gap = champ ? (champ.lv | 0) - (e.lv | 0) : 0, cu = gap >= 10 ? 6 : gap >= CATCH_GAP ? CATCH_TK : 0;   // 따라잡기: 5단계 뒤 +3 · 10단계 뒤 +6
+  return;   /* 💰 2026-12-02 저녁: 강화는 골드로만 · 출석 강화권 없음 */
   const n = ENH.DAILY + streakBonus(e.st) + cu; e.tk = Math.min(ENH.TK_MAX, e.tk + n);
   out.push('오늘의 출석 강화권 ' + n + '장!' + (e.st > 1 ? ' (연속 ' + e.st + '일째)' : '') + (cu ? ' · 강화 1위 ' + champ.name + ' 님의 지원 +' + cu : ''));
 }
-function enhAddPoints(e, pts, out) {
+function enhAddPoints(e, pts, out) { return;   /* 💰 강화권 없음 */
   if (e.ft >= ENH.FISH_CAP) { e.fp = 0; return; }
   e.fp += pts;
   while (e.fp >= ENH.FISH_PER && e.ft < ENH.FISH_CAP) { e.fp -= ENH.FISH_PER; e.ft++; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('낚시 강화권 +1 (오늘 ' + e.ft + '/' + ENH.FISH_CAP + ')'); }
   if (e.ft >= ENH.FISH_CAP) e.fp = 0;
 }
-function enhAddPiece(e, n, out) {
+function enhAddPiece(e, n, out) { return;   /* 💰 반짝 조각 없음 */
   n = Math.min(n, ENH.PIECE_CAP - e.pcd); if (n <= 0) { out.push('오늘 모을 수 있는 반짝 조각은 다 모았어요'); return; }
   e.pcd += n; e.pc += n; out.push('반짝 조각 +' + n);
   while (e.pc >= ENH.PIECE_PER) { e.pc -= ENH.PIECE_PER; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('조각 ' + ENH.PIECE_PER + '개로 강화권 +1!'); }
@@ -412,8 +416,11 @@ const prizeG = (s, g) => 0;   /* 2026-12-02 조돌맹 「돈은 다음 낚시터
 const zoneDisc = s => { const z = Math.max(1, ...zonesOf(s).filter(x => x <= 5)); return { 1: .2, 2: .35, 3: .5, 4: .7 }[z] || 1; };
 /* 다시 왔어요: 마지막 접속에서 3시간 넘게 지나 다시 오면 강화권 +2 (하루 3번) */
 function enhSession(e, out) { const now = Date.now(), d = kstDay(); if (!e.ses || e.ses.d !== d) e.ses = { d, n: 0 };
-  if (e.lg && now - e.lg >= 3 * 3600e3 && e.ses.n < 3) { e.ses.n++; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('다시 왔어요! 강화권 +1 (오늘 ' + e.ses.n + '/3)'); } e.lg = now; }
-function enhRoll(e, mode, gold, disc) {
+  if (false && e.lg && now - e.lg >= 3 * 3600e3 && e.ses.n < 3) { e.ses.n++; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('다시 왔어요! 강화권 +1 (오늘 ' + e.ses.n + '/3)'); } e.lg = now; }
+function enhRoll(e, mode, gold) { const L = e.lv; if (L >= ENH.MAX) return { err: '이미 최고 단계예요' }; const cost = ENH_GOLD(L); if ((Number(gold) || 0) < cost) return { err: '골드가 모자라요 (' + cost.toLocaleString() + ')' };
+  e.fl = e.fl | 0; e.star = 0; const sure = e.fl >= ENH.K[L], ok = sure || Math.random() < ENH.P[L]; if (ok) { e.lv++; e.fl = 0; } else e.fl++; e.max = Math.max(e.max | 0, e.lv);
+  return { k: ok ? 'up' : 'keep', ds: ok ? 1 : 0, sure, from: L, to: e.lv, cost, mode: 'safe' }; }
+function enhRoll0(e, mode, gold, disc) {   /* 예전 강화권 · 별 방식 (안 써요) */
   const L = e.lv; if (L >= ENH.MAX) return { err: '이미 최고 단계예요' };
   if (e.tk < 1) return { err: '강화권이 없어요' };
   const esN = ENH_ES(L), sfN = ENH_SF(L);
@@ -1322,7 +1329,7 @@ function onMsg(ws, me, m) {
       const e = enhOf(me.save), out = []; enhDaily(e, out); if (!e.star) e.star = 0; if (!e.fl) e.fl = 0;
       const mode = m.mode === 'gamble' ? 'gamble' : 'safe', n = Math.max(1, Math.min(10, m.n | 0)), rolls = [], from = e.lv; let gold = 0, err = '', thank = 0;
       for (let i = 0; i < n; i++) {
-        const cuN = !!enhCU(e.lv), r = enhRoll(e, mode, (Number(me.save.gold) || 0), 1 - (1 - .1 * jobRank(me.save, 'mer', 'enh')) * zoneDisc(me.save) * (1 - catchDisc(e.lv)));
+        const cuN = !!enhCU(e.lv), r = enhRoll(e, 'safe', (Number(me.save.gold) || 0));
         if (r.err) { err = r.err; break; }
         if (cuN && (r.k === 'up' || r.k === 'jack')) thank++;
         if (r.cost) { me.save.gold = (Number(me.save.gold) || 0) - r.cost; gold += r.cost; }
@@ -1739,7 +1746,8 @@ function onMsg(ws, me, m) {
       }
       send(ws, { t: 'fr_list', list });
     })().catch(e => console.error('fr_list', e.message)); break;
-    case 'life': withLock(me.key, () => {
+    case 'life': break;   /* 💰 반짝 조각 없음 */
+    case 'life_old': withLock(me.key, () => {
       const r = LIFE_RULE[m.src]; if (!r || !me.save) return;
       const id = cleanText(m.id, 12), cd = lifeCd.get(me.key) || {}, k = m.src + (r.per ? ':' + id : ''), now = Date.now();
       if (cd[k] && now - cd[k] < r.cd * 1000) return;
@@ -1971,12 +1979,13 @@ const aucNext = l => l.bid ? Math.max(l.bid + 100, Math.ceil(l.bid * 1.1 / 10) *
 const TK_X = 1, PACK = { S: { tk: 40, es: 60, st: 120 }, A: { tk: 15, es: 25, st: 40 }, B: { tk: 6, es: 8, st: 12 }, C: { tk: 2, es: 2, st: 3 } };   /* 2026-11-30 한 바퀴 점검: 강화권 ×5 · 상자 강화권 120장이 하루 출석의 24배라 줄였어요 (별 · 정수는 그대로) */
 function enhApply(s, tk, es, st) { const E = enhOf(s); if (tk) E.tk = Math.min(ENH.TK_MAX, (E.tk | 0) + tk); if (es) E.es = Math.min(ES_MAX, (E.es | 0) + es); let up = 0; if (st) { E.star = (E.star | 0) + st; while (E.lv < ENH.MAX && E.star >= ENH.S[E.lv]) { E.star -= ENH.S[E.lv]; E.lv++; up++; } E.max = Math.max(E.max | 0, E.lv); } return up; }
 const packTxt = (P, up) => '🎫 강화권 +' + P.tk + ' · 💠 정수 +' + P.es + ' · ⭐ 별 +' + P.st + (up ? ' · 낚싯대 +' + up + '단계!' : '');
-async function enhPack(key, tier, why, n) { const P0 = PACK[tier]; if (!P0) return; n = n || 1; const P = { tk: P0.tk * n, es: P0.es * n, st: P0.st * n };
+const PACK_G = { S: 1e6, A: 2e5, B: 5e4, C: 1e4 };   /* 💰 2026-12-02 저녁: 강화 상자 = 골드 (강화권 · 정수 · 별 대신) */
+async function enhPack(key, tier, why, n) { const P0 = PACK[tier]; if (!P0) return; n = n || 1; { const g = (PACK_G[tier] || 0) * n; return withLock(key, async () => { const s = await loadSave(key); if (!s) return; s.gold = (Number(s.gold) || 0) + g; s.rev = (s.rev | 0) + 1; queueSave(key, s); const txt = '📦 ' + why + ' · 골드 +' + g.toLocaleString(); const l = liveByKey(key); if (l && l[1].save === s) sendEnh(l[0], l[1], { rev: s.rev, dgold: g, note: [txt] }); else addMail(key, txt); }).catch(e => console.error('pack', e.message)); } const P = { tk: P0.tk * n, es: P0.es * n, st: P0.st * n };
   return withLock(key, async () => { const s = await loadSave(key); if (!s) return; const up = enhApply(s, P.tk, P.es, P.st); s.rev = (s.rev | 0) + 1; queueSave(key, s); const txt = '📦 ' + why + ' · ' + packTxt(P, up);
     const l = liveByKey(key); if (l && l[1].save === s) sendEnh(l[0], l[1], { rev: s.rev, note: [txt] }); else addMail(key, txt); }).catch(e => console.error('pack', e.message)); }
 /* 🌊 따라잡기 (2026-11-18 · 잠수함 · 말 안 해요): 그 분야 1~3등이 아니면 반짝 ×3 · 강화권 ×2 · 구름 경험치 ×2 · 판매 골드 검사 ×2 (화면: 행운 · 판매가 · 월척 · 사냥 경험치 ×2) */
 let CU_T = 0, CU_S = {}; function cuTop(key, f) { if (V && (V.season | 0) >= 2) return true;   /* 시즌 2: 숨은 따라잡기 배율 없음 */ const now = Date.now(); if (now - CU_T > 30000) { CU_T = now; CU_S = {}; for (const k of ['sd', 'sh', 'gt', 'hl']) CU_S[k] = new Set([...rosterCache.entries()].filter(([, r]) => (r[k] | 0) > 0).sort((a, b) => (b[1][k] | 0) - (a[1][k] | 0)).slice(0, 3).map(([q]) => q)); } return !!(CU_S[f] && CU_S[f].has(key)); }
-async function giveTk(key, n, note) {
+async function giveTk(key, n, note) { return;   /* 💰 2026-12-02 저녁: 강화권 없음 (강화는 골드로만) */
   n = Math.round(n * TK_X * (cuTop(key, 'sd') ? 1 : 2)); const es = Math.max(1, Math.round(n / 5)); if (note) note = note.replace(/강화권 \+\d+/, '강화권 +' + n + ' · 💠 +' + es);
   const s = await loadSave(key); if (!s) return; const e = enhOf(s), out = []; enhDaily(e, out); e.tk = Math.min(ENH.TK_MAX, e.tk + n); e.es = Math.min(ES_MAX, (e.es | 0) + es); if (note) out.push(note); queueSave(key, s);
   const l = liveByKey(key); if (l && l[1].save === s) sendEnh(l[0], l[1], { note: out }); else if (note) addMail(key, note);
@@ -3931,7 +3940,7 @@ setInterval(() => {
     if (!p.save || ws.readyState !== 1) continue;
     withLock(p.key, () => {
       const e = enhOf(p.save), out = []; enhDaily(e, out);
-      if (e.it < ENH.IDLE_CAP) { e.idle += 60000; if (e.idle >= ENH.IDLE_MIN * 60000) { e.idle = 0; e.it++; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('켜 둔 보상! 강화권 +1 (오늘 ' + e.it + '/' + ENH.IDLE_CAP + ')'); } }
+      if (false && e.it < ENH.IDLE_CAP) { e.idle += 60000; if (e.idle >= ENH.IDLE_MIN * 60000) { e.idle = 0; e.it++; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('켜 둔 보상! 강화권 +1 (오늘 ' + e.it + '/' + ENH.IDLE_CAP + ')'); } }
       queueSave(p.key, p.save); if (out.length) sendEnh(ws, p, { note: out });
     });
   }
@@ -3993,5 +4002,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

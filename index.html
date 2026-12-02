@@ -2613,7 +2613,7 @@ const enhSpeed=lv=>1;   /* 2026-12-01 조돌맹 「이동은 탈것으로」: �
 const REC_ENH={1:0,2:1,3:2,4:3,5:4,6:6,7:5,8:2,9:7,10:7,11:8,13:9,14:10,15:10,16:12,17:12,18:14,19:14};   /* 2026-12-01: 강화가 천천히 오르게 바뀌어서 섬 · 새 땅 권장도 낮췄어요 (안개 섬 +14 → +6 · 달콤 · 소복 +20/+22 → +12/+14) */   // 달콤섬 +20 · 소복섬 +22   // 2026-11-09: 섬은 지금 친구들 강화에 맞춰
 const recGap=z=>{const g=Math.max(0,(REC_ENH[z]|0)-((S.enh&&S.enh.lv)|0));return z>=16&&z<=19?g*3:g};   // 달콤 · 소복은 모자란 단계마다 세 배로 어려워요
 /* 강화로 열리는 새 능력 */
-const ENH_MILE=[[3,'자동 챔질 · 입질을 놓쳐도 낚싯대가 알아서','✨'],[5,'두 마리 확률 ×2 · 거대 개체 등장','🐟'],[7,'그물 · 흔한 물고기는 한 번에 3마리','🕸️'],[8,'자동 낚시 · 켜 두면 흔한 물고기가 걸려요','🎣'],[10,'월척 · 크기 1.3배 개체 · 걷는 속도 ×2 · 칭호','⚡'],[12,'줄다리기 자석 막대','🧲'],[15,'전설 재도전 · 신화 확률 ×2 · 칭호','🌈'],[18,'반짝 개체 확률 ×2','💎'],[20,'신화 확률 ×3 · 황금 낚싯줄 · 칭호 · 자동 낚시 1분 30초마다','👑'],[21,'별빛 오라 · 강화 효과가 우주빛으로','🌌'],[22,'희귀 이상 +10% · 머리 위로 별똥별','🌠'],[24,'줄다리기 막대 +10%','🎯'],[25,'빛의 날개 · 칭호 「별의 낚시꾼」 · 걷는 속도 ×2.8','🪽'],[27,'통발 +10칸','🪤'],[28,'반짝 개체 ×1.5','✨'],[30,'신의 후광 · 발밑 마법진 · 칭호 「바다의 신」 · 걷는 속도 ×3','🔱']];
+const ENH_MILE=[[3,'자동 챔질 · 입질을 놓쳐도 낚싯대가 알아서','✨'],[5,'두 마리 확률 ×2 · 거대 개체 등장','🐟'],[7,'그물 · 흔한 물고기는 한 번에 3마리','🕸️'],[8,'자동 낚시 · 켜 두면 흔한 물고기가 걸려요','🎣'],[10,'월척 · 크기 1.3배 개체 · 칭호','⚡'],[12,'줄다리기 자석 막대','🧲'],[15,'전설 재도전 · 신화 확률 ×2 · 칭호','🌈'],[18,'반짝 개체 확률 ×2','💎'],[20,'신화 확률 ×3 · 황금 낚싯줄 · 칭호 · 자동 낚시 1분 30초마다','👑'],[21,'별빛 오라 · 강화 효과가 우주빛으로','🌌'],[22,'희귀 이상 +10% · 머리 위로 별똥별','🌠'],[24,'줄다리기 막대 +10%','🎯'],[25,'빛의 날개 · 칭호 「별의 낚시꾼」','🪽'],[27,'통발 +10칸','🪤'],[28,'반짝 개체 ×1.5','✨'],[30,'물결 후광 · 발밑 마법진 · 칭호','🔱']];
 const giantP=lv=>lv<5?0:lv<10?.02+.006*(lv-5):lv<15?.08+.008*(lv-10):.16+.012*(lv-15);   // +20이면 22%
 const giantS=()=>{if(!S.giant||typeof S.giant!=='object')S.giant={};return S.giant};
 let recWarned={};
@@ -7469,7 +7469,8 @@ let CUS={v:0,d:'',bl:null,bd:''};const CUS_M=[0,.35,.65,1],CUS_NM=['꺼짐','약
 const cblOn=()=>ONLINE&&CUS.bl&&Date.now()<CUS.bl.u&&CUS.bl.n!==myName();   /* 👑 1등의 축복 (1등 본인은 빼고) */
 const enhCU=L=>{return null;const g=ONLINE&&CHAMP?(CHAMP.lv|0)-(L|0):0,v=CUS.v,m=CUS_M[v];if(g<1||!m)return null;const s0=Math.min(4,1+.6*g);return{g,p:Math.min(.25,.05*g)*m,sx:1+(s0-1)*m,safe:g>=2&&v>=2}};   /* 🌊 강화 1위의 지원 (server.js enhCU와 같아요) */
 const catchDisc=lv=>{const c=ONLINE&&CHAMP?CHAMP.lv|0:0,g=c-(lv|0);return g>=3?.6:g>=2?.4:0};   // 2026-11-13 따라잡기 할인 (server.js catchDisc와 같아요)
-const enhCost=L=>Math.round(ENH.cost(L)*(1-.1*rk('mer','enh'))*zoneDiscOf(S.zones)*(1-catchDisc(L)));
+/* 💰 강화는 골드로만 (2026-12-02 저녁 조돌맹 「강화 골드로만 해」 · server.js ENH_GOLD와 같아요): 한 번에 이만큼 · 성공하면 바로 +1 · 실패해도 안 떨어지고 ENH.K번 실패하면 다음은 확정 */
+const ENH_GOLD=L=>{const p=ENH.P[L]||.06,k=ENH.K[L]||30,c=(v,a,b)=>Math.max(a,Math.min(b,v)),t=1000*Math.pow(2.2,Math.min(L,10))*Math.pow(1.7,c(L-10,0,10))*Math.pow(1.6,c(L-20,0,10))*Math.pow(1.35,Math.max(0,L-30)),g=t*p/(1-Math.pow(1-p,k+1)),m=Math.pow(10,Math.max(1,Math.floor(Math.log10(g))-1));return Math.round(g/m)*m},enhCost=L=>ENH_GOLD(L);
 
 /* ----- 아이템 ----- */
 const ITEMS={
@@ -8550,7 +8551,8 @@ const isNight=ph=>ph>.76&&ph<.95;
 /* ----- 토스트 · 힌트 ----- */
 let toastT=0;
 function toast(msg){if(typeof F!=='undefined'&&F.mode==='result'&&HOLD){TQ.push(msg);return}toastNow(msg)}
-function toastNow(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
+function noTk(msg){msg=String(msg==null?'':msg);const BAD=/강화권|꿈의 정수|💠|반짝 조각|별의 조각|🌠 |⭐ 별|별 \+/;if(!BAD.test(msg))return msg;return msg.split(' · ').map(x=>x.replace(/(🎫\s*)?(낚시\s*)?강화권\s*[+×]?\s*[\d,]+\s*장?!?|💠\s*(꿈의 정수\s*)?[+×]?\s*[\d,]+\s*개?|(꿈의 정수|반짝 조각|별의 조각)\s*[+×]\s*[\d,]+\s*개?|🌠\s*[+×]?\s*[\d,]+|⭐\s*별\s*\+\s*[\d,]+/g,'').replace(/\s*[,·]\s*$/,'').trim()).filter(x=>x&&!BAD.test(x)&&!/^[!?.·,\s]*$/.test(x)&&!/^\([^)]*\)$/.test(x)).join(' · ').trim()}   /* 💰 2026-12-02 저녁: 강화는 골드로만 · 예전 보상 글에서 강화권 · 정수 · 조각 · 별 말만 빼요 (나머지 글은 그대로) */
+function toastNow(msg){msg=noTk(msg);if(!msg)return;const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
 function hideHint(){if(fstepCur()>=0)return;const h=$('hint');if(h&&!h.hidden){h.hidden=true;S.hinted=true}}
 /* 🧭 첫 걸음 (2026-11-29 · 정식 오픈 점검): 새 이웃에게 「지금 할 일」을 한 줄씩 · 아래 안내 칸 자리 · 누르면 길 안내 · 다 하면 사라져요 */
 const FSTEP=[
@@ -9533,7 +9535,7 @@ function equipHtml(){const pl=SP.pl,cp=cpS(),e=S.enh,fishN=Object.keys(S.inv).re
     slot('back','망토')+slot('frame','테두리')+slot('foot','발자국')+'</div>'+
     '<div class="eqx"><button class="eqs sm" data-mn="cp">'+(cp?'<img src="'+cpSprites(cp.k,cp.c|0).sit.toDataURL()+'" alt="">':'<i class="eqe">없음</i>')+'<b>'+(cp?esc(cp.name)+' Lv'+cpLv():'반려동물')+'</b></button>'+
     '<button class="eqs sm" data-bt="look"><i class="eqe">색</i><b>머리 · 피부 · 옷 색</b></button></div>'+
-    '<div class="eqbar"><span><span class="coin"></span> '+fmtShort(S.gold)+'</span><span>강화권 '+fmt(e.tk)+'</span><span>조각 '+e.pc+'</span><span>물고기 '+fmt(fishN)+'</span></div></div>';
+    '<div class="eqbar"><span><span class="coin"></span> '+fmtShort(S.gold)+'</span><span>물고기 '+fmt(fishN)+'</span></div></div>';
   return h}
 function fishGridHtml(){const ids=Object.keys(S.inv).map(Number).filter(i=>S.inv[i]>0&&FISH[i]);ids.sort((a,b)=>fpRar(FISH[b])-fpRar(FISH[a])||a-b);
   if(!ids.length)return'<div class="muted" style="padding:18px;text-align:center">아직 잡은 물고기가 없어요.</div>';
@@ -9549,7 +9551,7 @@ function renderBag(){
   if(bagTab==='gear'){body().innerHTML=h+gearBagHtml();return}
   if(bagTab==='fish'){const res=reservedMats();let all=0,cnt=0;Object.keys(S.inv).forEach(k=>{const n=S.inv[k]-(res[k]||0);if(n>0){all+=n*sellPrice(FISH[k]);cnt+=n}});
     if(cnt)h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="flex:1"></div><button class="btn pink sm" data-sellbag="1">'+cnt+'마리 다 팔기</button></div>'}
-  if(bagTab==='fish'){const e=S.enh,lying=dropPending();
+  if(false&&bagTab==='fish'){const e=S.enh,lying=dropPending();   /* 반짝 조각 없음 */
     h+='<div class="pcard"><img src="'+SP.crystal.toDataURL()+'" alt=""><div style="flex:1"><div>반짝 조각 <b>×'+e.pc+'</b> <span class="muted">('+ENH.PIECE_PER+'개면 강화권 1장)</span></div>'+
       '<div class="muted" style="font-size:12px">강화권 '+e.tk+'장 · 오늘 주운 조각 '+e.pcd+'/'+ENH.PIECE_CAP+(lying?' · 땅에 떨어진 조각 '+lying+'개':'')+'</div>'+
       '<div class="muted" style="font-size:12px">나무 흔들기 · 반짝이는 곳 · 벤치 · 쓰다듬기 · 화장실 청소로 떨어져요</div></div></div>'}
@@ -10053,7 +10055,7 @@ function kstDraw(bx,by){const x=cx,r=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(bx+a
 const CUR={
  gold:{ic:'💰',n:'골드',c:'#f5b82e',one:'마을의 돈 · 거의 모든 걸 사요',have:()=>fmt(S.gold),
   get:[['🐟','물고기 팔기','가방 → 팔기'],['✋','손맛 보상','직접 낚으면 덤'],['📋','의뢰 · 부탁','해결하면 의뢰비'],['🏆','대회 상금','오늘 · 이번 주 1등']],
-  use:[['👗','치장','옷 · 모자 · 낚싯대'],['🪱','미끼 · 도구','잡화점'],['⚒️','안전 강화','강화권과 함께'],['🏘️','마을 기부','마을이 자라요']]},
+  use:[['👗','치장','옷 · 모자 · 낚싯대'],['🪱','미끼 · 도구','잡화점'],['⚒️','낚싯대 강화','강화소'],['🏘️','마을 기부','마을이 자라요']]},
  es:{ic:'💠',n:'꿈의 정수',c:'#6a8ae0',one:'+20부터 강화에 쓰는 정수',have:()=>fmt(S.enh.es|0),get:[['🎣','손으로 낚기','반짝 · 전설 · 신화'],['🎫','강화 상자','강화권 · 정수가 함께'],['☁️','구름 상점','구름 방울로']],use:[['⚒️','강화소','+20부터 한 번에 1~5개']],tip:'안개 조각 · 도토리는 가방과 「오늘」에서 볼 수 있어요'},
  tk:{ic:'🎫',n:'강화권',c:'#ffb340',one:'낚싯대 강화 한 번에 1장',have:()=>fmt(S.enh.tk|0),
   get:[['📅','출석','매일 3장 (연속이면 더)'],['✋','손으로 낚기','손맛 보상 · 하루 80장'],['🎣','물고기 낚기','낚을수록 · 하루 40장'],['🏘️','오늘의 마을 일','3장'],['💤','꿈조각 20개','사냥터 · 제한 없음'],['⏰','켜 두기','40분마다 · 하루 15장']],
@@ -10778,19 +10780,21 @@ $('bSet').onclick=()=>{if(F.mode==='idle'&&!uiOpen)openMenu()};
    온라인: 서버가 강화권 · 확률 · 결과를 모두 정해요 (조작 불가, 랭킹 공정).  혼자 모드: 같은 규칙을 이 기기에서 */
 const enhLocal={cd:{},idleMs:0};
 function enhDaily(e,out){const d=kstDay();if(e.day===d)return;const y=new Date(Date.now()+9*3600e3-864e5).toISOString().slice(0,10);e.st=e.day===y?Math.min(999,(e.st|0)+1):1;
-  e.day=d;e.ft=0;e.it=0;e.idle=0;e.pcd=0;const n=ENH.DAILY+streakBonus(e.st);e.tk=Math.min(ENH.TK_MAX,e.tk+n);if(out)out.push('오늘의 출석 강화권 '+n+'장!'+(e.st>1?' (연속 '+e.st+'일째)':''))}
-function enhAddPoints(e,pts,out){
+  e.day=d;e.ft=0;e.it=0;e.idle=0;e.pcd=0}   /* 💰 출석 강화권 없음 */
+function enhAddPoints(e,pts,out){return;
   if(e.ft>=ENH.FISH_CAP){e.fp=0;return}
   e.fp+=pts;while(e.fp>=ENH.FISH_PER&&e.ft<ENH.FISH_CAP){e.fp-=ENH.FISH_PER;e.ft++;e.tk=Math.min(ENH.TK_MAX,e.tk+1);if(out)out.push('낚시 강화권 +1 (오늘 '+e.ft+'/'+ENH.FISH_CAP+')')}
   if(e.ft>=ENH.FISH_CAP)e.fp=0;
 }
-function enhAddPiece(e,n,out){
+function enhAddPiece(e,n,out){return 0;
   n=Math.min(n,ENH.PIECE_CAP-e.pcd);if(n<=0){if(out)out.push('오늘 모을 수 있는 반짝 조각은 다 모았어요');return 0}
   e.pcd+=n;e.pc+=n;if(out)out.push('반짝 조각 +'+n);
   while(e.pc>=ENH.PIECE_PER){e.pc-=ENH.PIECE_PER;e.tk=Math.min(ENH.TK_MAX,e.tk+1);if(out)out.push('조각 '+ENH.PIECE_PER+'개로 강화권 +1!')}
   return n;
 }
-function enhRoll(e,mode,gold){
+function enhRoll(e,mode,gold){const L=e.lv;if(L>=ENH.MAX)return{err:'이미 최고 단계예요'};const cost=ENH_GOLD(L);if(gold<cost)return{err:'골드가 모자라요'};
+  e.fl=e.fl|0;e.star=0;const sure=e.fl>=ENH.K[L],ok=sure||Math.random()<ENH.P[L];if(ok){e.lv++;e.fl=0}else e.fl++;e.max=Math.max(e.max|0,e.lv);return{k:ok?'up':'keep',ds:ok?1:0,sure,from:L,to:e.lv,cost,mode:'safe'}}
+function enhRoll0(e,mode,gold){
   const L=e.lv;if(L>=ENH.MAX)return{err:'이미 최고 단계예요'};
   if(e.tk<1)return{err:'강화권이 없어요'};
   const esN=ENH_ES(L),sfN=ENH_SF(L);if(esN&&(e.es|0)<esN)return{err:'💠 꿈의 정수가 모자라요'};if(sfN&&(e.sf|0)<sfN)return{err:'🌠 별의 조각이 모자라요'};
@@ -10808,12 +10812,12 @@ function enhRoll(e,mode,gold){
 }
 /* 다리: 혼자면 바로 계산, 온라인이면 서버에 부탁 */
 function enhOnCatch(id,n){if(ONLINE)return;const out=[];enhDaily(S.enh,out);enhAddPoints(S.enh,ENH.PTS[FISH[id].rar]*n,out);if(out.length)enhNote(out)}
-function enhLocalIdle(dt){if(ONLINE||document.hidden||!$('title').hidden)return;const e=S.enh;enhDaily(e);if(e.it>=ENH.IDLE_CAP)return;
+function enhLocalIdle(dt){if(true||ONLINE||document.hidden||!$('title').hidden)return;const e=S.enh;enhDaily(e);if(e.it>=ENH.IDLE_CAP)return;
   e.idle+=dt*1000;if(e.idle>=ENH.IDLE_MIN*60000){e.idle=0;e.it++;e.tk=Math.min(ENH.TK_MAX,e.tk+1);enhNote(['켜 둔 보상! 강화권 +1 (오늘 '+e.it+'/'+ENH.IDLE_CAP+')']);saveState()}}
 const LIFE_RULE={spark:{cd:100,ch:1,n:1},tree:{cd:1800,ch:.5,n:1,per:true},pet:{cd:600,ch:.4,n:1,per:true},litter:{cd:7000,ch:1,n:2},sit:{cd:840,ch:1,n:1}};
 /* 생활 보상: 반짝 조각이 그 자리에 톡 떨어지고, 걸어가서 주워야 가방에 들어가요 */
 const dropSrc={};
-function lifeEvent(src,id,x,y){
+function lifeEvent(src,id,x,y){return;   /* 💰 반짝 조각 없음 (강화는 골드로만) */
   if(x===undefined){x=P.x;y=P.y}
   const sid=id!==undefined?String(id):'';
   if(ONLINE){if(Net.me){dropSrc[src+':'+sid]=[x,y];Net.send({t:'life',src:src,id:sid})}return}
@@ -10873,57 +10877,37 @@ function openForge(){openSheet('낚싯대 강화소','');FG.last=null;
 function starRow(have,need){if(need<=12)return'<div class="stars">'+Array.from({length:need},(_,i)=>'<i class="'+(i<have?'on':'')+'">★</i>').join('')+'</div>';
   return'<div class="sbar"><i style="width:'+Math.min(100,have/need*100)+'%"></i><span>★ '+have+' / '+need+'</span></div>'}
 function renderForge(){
-  const e=S.enh,L=e.lv,max=L>=ENH.MAX,p=ENH.P[L]||0,need=ENH.S[L]||1,cost=enhCost(L),safe=forgeMode==='safe',sl=sureLeft(e),nx=ENH_MILE.find(a=>a[0]>L);
-  const left=Math.max(0,need-(e.star|0)),pe=Math.min(.999,p+((e.cat|0)?.15+.1*(e.catk|0):0)),avg=max?0:Math.max(1,Math.round(safe?left/Math.max(pe,1/ENH.K[L]):left/(pe*3.3)));
-  let h=rankStrip('enh','🔨 강화 순위')+'<div class="fg-top"><div class="tk"><small>강화권</small><b>'+e.tk+'</b><span>장</span></div><div class="gd"><small>골드</small><b>'+fmtK(S.gold)+'</b></div>'+(L>=ENH.ESS_FROM-2?'<div class="gd ess"><small>💠 꿈의 정수</small><b>'+(e.es|0)+'</b></div>':'')+(L>=30&&E30?'<div class="gd ess"><small>🌠 별의 조각</small><b>'+(e.sf|0)+'</b></div>':'')+'</div>';
-  if(L>=ENH.ESS_FROM-2&&ONLINE)h+='<div style="display:flex;gap:4px;margin:-2px 0 8px">'+[['1','💠 1개'],['10','💠 10개'],['all','💠 칩 모두']].map(q=>'<button class="btn xs ghost" style="flex:1" data-esschip="'+q[0]+'">'+q[1]+'</button>').join('')+'</div><div class="muted" style="font-size:11px;margin:-6px 0 8px;text-align:center">칩 1천만 → 꿈의 정수 1개 · 제한 없어요</div>';
-  if(!max&&L>=30)h+='<div class="fg-ess">🚪 별의 대장간 · 이번 단계는 한 번에 <b>💠 정수 '+ENH_ES(L)+'개</b>'+(ENH_SF(L)?' · <b>🌠 별의 조각 '+ENH_SF(L)+'개</b>':'')+'<br><small>🌠 별의 조각: 손으로 낚은 반짝 · 전설 · 하늘낚시 · 구름 물고기</small></div>';
-  else if(!max&&L>=ENH.ESS_FROM)h+='<div class="fg-ess">💠 +'+ENH.ESS_FROM+'부터는 강화 한 번에 <b>꿈의 정수 1개</b>가 들어요 · 손으로 낚은 반짝 · 전설 · 신화와 강화 상자에서 얻어요</div>';
-  else if(!max&&L>=ENH.ESS_FROM-2)h+='<div class="fg-ess soon">💠 +'+ENH.ESS_FROM+'부터는 꿈의 정수가 필요해요 · 손으로 낚은 반짝 · 전설 · 신화에서 미리 모아 두세요</div>';
-  h+='<div class="fg-card"><div class="fg-lv"><span>+'+L+'</span>'+(max?'':'<em>→ +'+(L+1)+'</em>')+'</div>'+(max?'<div class="fg-max">'+(L>=30&&!E30?'🚪 +30… 그다음이 있어요<br><small>강화소 옆 봉인된 문을 보세요</small>':'최고 단계 달성!')+'</div>':starRow(e.star|0,need)+'<div class="fg-left">다음 단계까지 <b>별 '+left+'개</b> · 지금 방식으로 평균 <b>약 '+avg+'번</b></div>')+
-    '<div class="fg-res" id="fgres">'+(FG.last||'')+'</div></div>';
-  /* 강화 3.0: 지금 낚싯대가 해 주는 일 → 다음 단계 (한눈에) */
+  const e=S.enh,L=e.lv,max=L>=ENH.MAX,p=ENH.P[L]||0,cost=max?0:ENH_GOLD(L),sl=sureLeft(e),nx=ENH_MILE.find(a=>a[0]>L),can=!max&&S.gold>=cost&&!FG.busy;
+  let h=rankStrip('enh','🔨 강화 순위')+'<div class="fg-top"><div class="gd"><small>골드</small><b>'+fmtK(S.gold)+'</b></div></div>';
+  h+='<div class="fg-card"><div class="fg-lv"><span>+'+L+'</span>'+(max?'':'<em>→ +'+(L+1)+'</em>')+'</div>'+(max?'<div class="fg-max">'+(L>=30&&!E30?'🚪 +30… 그다음이 있어요<br><small>강화소 옆 봉인된 문을 보세요</small>':'최고 단계 달성!')+'</div>':'')+'<div class="fg-res" id="fgres">'+(FG.last||'')+'</div></div>';
   h+='<div class="fg-pow"><div><small>판매가</small><b>×'+enhSell(L).toFixed(2).replace(/0$/,'')+'</b>'+(max?'':'<em>→ ×'+enhSell(L+1).toFixed(2).replace(/0$/,'')+'</em>')+'</div><div><small>행운</small><b>+'+Math.round((enhFx(L).luck-1)*100)+'%</b>'+(max?'':'<em>→ +'+Math.round((enhFx(L+1).luck-1)*100)+'%</em>')+'</div><div><small>거대 개체</small><b>'+Math.round(giantP(L)*100)+'%</b>'+(max?'':'<em>→ '+Math.round(giantP(L+1)*100)+'%</em>')+'</div></div>';
-  if((S.enh.cat|0)>0)h+='<div style="text-align:center;margin:-2px 0 8px;font-size:13px;color:#e07a2c">⚗️ 강화 촉매 '+S.enh.cat+'개 · 다음 강화 성공률 +'+Math.round((.15+.1*(S.enh.catk|0))*100)+'%</div>';
-  if(zoneDiscOf(S.zones)<1)h+='<div style="text-align:center;margin:-2px 0 8px;font-size:12px;color:#2f7a63">🌱 아직 먼 낚시터에 안 가 봐서 안전 강화 골드가 '+Math.round((1-zoneDiscOf(S.zones))*100)+'% 싸요</div>';
-  if(false&&ONLINE&&CHAMP&&CHAMP.name===myName()){const today=kstDay(),cd0=CUS.d===today,bd0=CUS.bd===today;   /* 2026-12-02: 1위의 응원 · 축복 없앰 */
-    h+='<div class="cusbox" style="margin:0 0 10px;padding:9px 10px;border-radius:14px;background:linear-gradient(135deg,#fff7d6,#ffe9f3);border:1.5px solid #f3c86a"><div style="font-weight:800;font-size:13.5px;color:#8a5a00;margin-bottom:4px">👑 1등의 응원 권한</div><div class="cusi" style="font-size:12px;color:#7a6040;line-height:1.5;margin-bottom:6px">아래 사람들이 강화할 때 내 이름으로 응원해요 · 응원으로 성공할 때마다 나에게 ⭐ 감사의 별 (하루 120개까지 · 「크게」면 2배) · 하루 한 번 바꿀 수 있어요</div><div style="display:flex;gap:5px;margin-bottom:7px">'+CUS_NM.map((n,i)=>'<button data-cus="'+i+'" style="flex:1;border:0;border-radius:10px;padding:6px 0;font-size:12px;font-weight:700;'+(CUS.v===i?'background:#e8a020;color:#fff':'background:#fff;color:#8a5a00')+(cd0&&CUS.v!==i?';opacity:.45':'')+'">'+n+'</button>').join('')+'</div>'+
-      '<button data-cbl="1" style="width:100%;border:0;border-radius:12px;padding:8px;font-size:13px;font-weight:800;color:#fff;background:'+(bd0?'#c9b8a0':'linear-gradient(90deg,#f0a020,#e85a9a)')+'">'+(CUS.bl&&Date.now()<CUS.bl.u?'✨ 축복이 내리는 중 ('+Math.ceil((CUS.bl.u-Date.now())/60000)+'분)':bd0?'오늘 축복은 내렸어요 · 내일 다시':'✨ 마을에 축복 내리기 (1시간 · 하루 한 번)')+'</button><div class="cusi" style="font-size:11px;color:#9a8060;margin-top:4px;text-align:center">축복: 나를 뺀 모두에게 반짝 ×1.3 · 월척 ×1.3 · 행운 +20%</div></div>'}
-  else if(ONLINE&&CHAMP&&!CUS_M[CUS.v]&&!max)h+='<div style="text-align:center;margin:-2px 0 8px;font-size:12px;color:#9a8090">👑 1위 '+esc(CHAMP.name)+' 님이 오늘은 응원을 쉬고 있어요</div>';
-  {const cd=catchDisc(L),cu=enhCU(L);if(cu&&!max)h+='<div style="text-align:center;margin:-2px 0 8px;font-size:12.5px;line-height:1.6;color:#c0407a;font-weight:700;background:#fff0f6;border-radius:12px;padding:6px 8px">🎣 낚시 강화 1위 '+esc(CHAMP.name)+' 님의 응원 「'+CUS_NM[CUS.v]+'」 (+'+CHAMP.lv+'보다 '+cu.g+'단계 아래)<br><span style="font-weight:600">성공 +'+Math.round(cu.p*100)+'%p · 성공하면 별 ×'+cu.sx.toFixed(1)+(cu.safe?' · 실패해도 별 · 정수를 안 잃어요':'')+(cd?' · 안전 강화 골드 -'+Math.round(cd*100)+'%':'')+'</span></div>'}
   if(!max){
-    h+='<div class="seg"><button class="'+(safe?'on':'')+'" data-fm="safe"><b>안전 강화</b><small>골드 '+fmtK(cost)+' · 성공하면 별 +1 · 안 잃어요</small></button><button class="'+(!safe?'on':'')+'" data-fm="gamble"><b>도전 강화</b><small>무료 · 성공하면 별 +3'+(L>=5?' · 실패하면 별 -1':'')+'</small></button></div>';
-    if(e.sure|0)h+='<div class="fg-next sure"><span class="ic">🎯</span><div><small>도토리 확정권 '+e.sure+'장</small><div>다음 강화 한 번이면 <b>바로 +'+(L+1)+'</b> (별을 다 채워 줘요)</div></div></div>';
-    h+='<div class="fg-odds"><div><small>별 받을 확률</small><b class="pc">'+((safe&&sl===0)||(e.sure|0)?'100':Math.round(pe*100))+'%</b></div>'+
-      (safe?'<div><small>확정까지</small><b>'+(sl?sl+'번':'다음!')+'</b><div class="mini"><i style="width:'+((e.fl|0)/ENH.K[L]*100)+'%"></i></div></div>':'<div><small>실패하면</small><b>'+(L>=5?'별 -1':'그대로')+'</b></div>')+
-      '<div><small>한 번 성공하면</small><b>'+((e.sure|0)?'+1단계':safe?'별 +1':'별 +3')+'</b></div></div>';
-    const noEs=(ENH_ES(L)&&(e.es|0)<ENH_ES(L))||(ENH_SF(L)&&(e.sf|0)<ENH_SF(L)),can=e.tk>0&&!noEs&&(!safe||S.gold>=cost)&&!FG.busy;
-    h+='<div class="fg-btns"><button class="btn pink" data-fg="1"'+(can?'':' disabled')+'>'+(FG.busy?'강화 중…':e.tk<1?'강화권이 없어요':noEs?((ENH_SF(L)&&(e.sf|0)<ENH_SF(L))?'🌠 별의 조각이 모자라요':'💠 꿈의 정수가 모자라요'):safe&&S.gold<cost?'골드가 모자라요':'강화하기')+'</button><button class="btn ghost" data-fg="10"'+(can&&e.tk>1&&(L<ENH.ESS_FROM||(e.es|0)>1)?'':' disabled')+'>10번 연속</button></div>';
+    h+='<div class="fg-odds"><div><small>한 번에</small><b>'+fmtK(cost)+'</b></div><div><small>성공 확률</small><b class="pc">'+(sl===0?'100':Math.round(p*100))+'%</b></div><div><small>확정까지</small><b>'+(sl?sl+'번':'다음!')+'</b><div class="mini"><i style="width:'+((e.fl|0)/ENH.K[L]*100)+'%"></i></div></div></div>';
+    h+='<div class="muted" style="font-size:12px;text-align:center;margin:-2px 0 8px">골드만 들어요 · 성공하면 바로 +'+(L+1)+' · 실패해도 안 떨어지고 '+ENH.K[L]+'번 실패하면 다음은 꼭 성공</div>';
+    h+='<div class="fg-btns"><button class="btn pink" data-fg="1"'+(can?'':' disabled')+'>'+(FG.busy?'강화 중…':S.gold<cost?'골드가 모자라요':'강화하기')+'</button><button class="btn ghost" data-fg="10"'+(can&&S.gold>=cost*2?'':' disabled')+'>10번 연속</button></div>';
   }
   if(nx)h+='<div class="fg-next"><span class="ic">'+nx[2]+'</span><div><small>다음 보상 · +'+nx[0]+'</small><div>'+esc(nx[1])+'</div></div></div>';
   h+='<button class="btn ghost sm" data-fg="hall" style="width:100%;margin:2px 0 10px">👑 명예의 전당 · 마을 강화 순위</button>';
   const fx=enhFx(L);
-  h+='<details class="more"><summary>강화 효과 · 단계 보상</summary><div class="srcs"><span>조절 바 · 힘 <b>+'+Math.round((fx.bar-1)*100)+'%</b></span><span>행운 <b>+'+Math.round((fx.luck-1)*1000)/10+'%</b></span><span>입질 <b>'+Math.round((1-fx.wait)*100)+'% 빨리</b></span><span style="display:none">'+(1)+'</b></span><span>거대 개체 <b>'+(Math.round(giantP(L)*1000)/10)+'%</b></span></div>'+
+  h+='<details class="more"><summary>강화 효과 · 단계 보상</summary><div class="srcs"><span>조절 바 · 힘 <b>+'+Math.round((fx.bar-1)*100)+'%</b></span><span>행운 <b>+'+Math.round((fx.luck-1)*1000)/10+'%</b></span><span>입질 <b>'+Math.round((1-fx.wait)*100)+'% 빨리</b></span><span>거대 개체 <b>'+(Math.round(giantP(L)*1000)/10)+'%</b></span></div>'+
     '<div class="rwl">'+ENH_MILE.map(a=>'<div class="rw'+(L>=a[0]?' on':'')+'"><b>+'+a[0]+'</b><span>'+a[2]+' '+a[1]+'</span><i>'+(L>=a[0]?'✓':'')+'</i></div>').join('')+'</div></details>';
-  h+='<details class="more"><summary>강화권 모으기 · 오늘</summary><div class="srcs"><span>출석 <b>'+(e.day===kstDay()?'✓':ENH.DAILY+'장')+'</b>'+((e.st|0)>1?' · 연속 '+e.st+'일':'')+'</span><span>낚시 <b>'+e.ft+'/'+ENH.FISH_CAP+'</b></span><span>켜 두기 <b>'+e.it+'/'+ENH.IDLE_CAP+'</b></span><span>반짝 조각 <b>'+e.pc+'/'+ENH.PIECE_PER+'</b></span></div>'+
-    '<p class="note">낚시 점수(흔함 1 · 보통 2 · 희귀 5 · 영웅 15 · 전설 40)가 '+ENH.FISH_PER+'점 모이면 1장 (하루 '+ENH.FISH_CAP+'장). 3시간 넘게 쉬었다가 다시 오면 +2장 (하루 3번). 연속 출석 3일째 +1장, 7일째 +3장. 마을 1등보다 5단계 이상 낮으면 따라잡기 +3장, 10단계 이상이면 +6장.</p></details>';
-  h+='<details class="more"><summary>확률표</summary><table class="ptab"><tr><th>단계</th><th>성공</th><th>필요한 별</th><th>확정</th><th>안전 비용</th></tr>'+
-    ENH.P.map((q,i)=>'<tr'+(i===L?' class="cur"':'')+'><td>+'+i+'→+'+(i+1)+'</td><td>'+Math.round(q*100)+'%</td><td>'+ENH.S[i]+'</td><td>'+ENH.K[i]+'번 실패 후</td><td>'+fmt(enhCost(i))+'</td></tr>').join('')+'</table></details>';
+  h+='<details class="more"><summary>확률표</summary><table class="ptab"><tr><th>단계</th><th>성공</th><th>확정</th><th>한 번에</th></tr>'+
+    ENH.P.slice(0,ENH.MAX).map((q,i)=>'<tr'+(i===L?' class="cur"':'')+'><td>+'+i+'→+'+(i+1)+'</td><td>'+Math.round(q*100)+'%</td><td>'+ENH.K[i]+'번 실패 후</td><td>'+fmt(ENH_GOLD(i))+'</td></tr>').join('')+'</table></details>';
   h+='<details class="more"><summary>낚시터 권장 강화</summary><div class="srcs">'+[1,2,3,4,5,6,7,8].map(z=>'<span'+(L<REC_ENH[z]?' class="bad"':'')+'>'+esc(zoneNm(z))+' <b>+'+REC_ENH[z]+'</b></span>').join('')+'</div></details>';
   body().innerHTML=h;
 }
 function forgeGo(n){
   if(FG.busy)return;FG.busy=true;Snd.sfx('cast');
-  if(ONLINE){Net.flushSave(true);Net.send({t:'enh_try',mode:forgeMode,n:n});setTimeout(()=>{if(FG.busy){FG.busy=false;toast('서버가 대답하지 않아요');if(forgeOpen())renderForge()}},6000);renderForge();return}
-  const rolls=[],from=S.enh.lv;for(let i=0;i<n;i++){const r=enhRoll(S.enh,forgeMode,S.gold);if(r.err){if(!rolls.length)toast(r.err);break}S.gold-=r.cost;rolls.push(r)}
+  if(ONLINE){Net.flushSave(true);Net.send({t:'enh_try',mode:'safe',n:n});setTimeout(()=>{if(FG.busy){FG.busy=false;toast('서버가 대답하지 않아요');if(forgeOpen())renderForge()}},6000);renderForge();return}
+  const rolls=[],from=S.enh.lv;for(let i=0;i<n;i++){const r=enhRoll(S.enh,'safe',S.gold);if(r.err){if(!rolls.length)toast(r.err);break}S.gold-=r.cost;rolls.push(r)}
   FG.busy=false;saveState();if(rolls.length)forgeShow(rolls,from,S.enh.lv);else renderForge();
 }
 function forgeShow(rolls,from,to){
   const up=rolls.filter(r=>r.ds>0).reduce((a,r)=>a+r.ds,0),lost=rolls.filter(r=>r.ds<0).length,jack=rolls.some(r=>r.k==='jack');
-  FG.last=rolls.map(r=>'<i class="'+(r.k==='sure'?'jk':r.ds>0?(r.k==='jack'?'jk':'ok'):r.ds<0?'dn':'no')+'">'+(r.k==='sure'?'🎯 확정':r.ds>0?'★+'+r.ds:r.ds<0?'★-1':'✕')+'</i>').join('')+'<div class="fg-sum">'+(to>from?'🎉 +'+from+' → +'+to+'!':'별 '+(S.enh.star|0)+' / '+(ENH.S[to]||1)+' · 다음 단계까지 '+Math.max(0,(ENH.S[to]||1)-(S.enh.star|0))+'개')+'</div>';
+  FG.last=rolls.map(r=>'<i class="'+(r.ds>0?(r.sure?'jk':'ok'):'no')+'">'+(r.ds>0?(r.sure?'🎯 +'+r.to:'+'+r.to):'✕')+'</i>').join('')+'<div class="fg-sum">'+(to>from?'🎉 +'+from+' → +'+to+'!':'아쉬워요 · 확정까지 '+sureLeft(S.enh)+'번')+'</div>';
   const lvUp=to>from;
   if(lvUp){toast('🎉 +'+to+' 달성!');Snd.sfx(to>=10?'page':'buy');if(P)sparkFx(P.x,P.y-20,to>=10?34:18,['#ffd27a','#ffffff','#ffb3c8'])}
-  else{toast(up?'별 +'+up+(jack?' · 대성공!':'')+(lost?' · 별 -'+lost:''):'아쉬워요… '+(forgeMode==='safe'?'확정 게이지가 찼어요':'다음엔 꼭!'));Snd.sfx(up?'coin':'miss')}
+  else{toast('아쉬워요… 확정 게이지가 찼어요');Snd.sfx('miss')}
   if(rolls.some(r=>r.sm))setTimeout(()=>{showBanner('🔨 대장장이: 「오늘은 내가 한 번 봐줬어. 너무 애쓰지 마」');Snd.sfx('sparkle')},900);
   enhTitles();recalc();refreshMe();updateTrapDot();if(forgeOpen())renderForge();saveState();
   const el=$('fgres');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
@@ -12011,7 +11995,7 @@ function itemBagHtml(){const it=itS(),ks=Object.keys(it).filter(k=>it[k]>0&&ITEM
       return'<div class="row"><span style="font-size:20px;width:28px;text-align:center">'+I.ic+'</span><div class="nm"><div>'+esc(I.n)+' <b>×'+fmt(it[k])+'</b></div><div class="muted" style="font-size:12px">'+esc(I.d||'')+'</div></div>'+
         (I.buff?'<div class="go"><button class="btn sm mint" data-buse="'+k+'">먹기</button></div>':I.bait?'<div class="go"><button class="btn sm '+(S.bait===k?'pink':'ghost')+'" data-buse="'+k+'">'+(S.bait===k?'끼움':'끼우기')+'</button></div>':'')+'</div>'}).join('')}).join('')+
     '<div class="muted" style="font-size:12px;margin-top:8px">만들기 · 잡화점은 강화소 → 🔨 공방 · 아이템 · 꽃 · 열매 · 꿀은 꽃밭 언덕 관리소의 🌿 자연 제작에서 써요</div>'}
-function walletTick(){const el=$('wallet');if(!el)return;const show=!!P&&$('title')&&$('title').hidden;if(el.hidden===show)el.hidden=!show;if(!show)return;
+function walletTick(){const el=$('wallet');if(!el)return;const show=false;   /* 💰 2026-12-02 저녁: 강화권 · 정수가 없어져서 지갑 줄 숨김 */if(el.hidden===show)el.hidden=!show;if(!show)return;
   const dot=(jdS().done[jkey()]||[]).length>=2&&vdayB()>0,t='<span data-wc="tk">🎫<b>'+fmt(S.enh.tk|0)+'</b></span> · <span data-wc="es">💠<b>'+fmt(S.enh.es|0)+'</b></span>'+(dot?'<i></i>':'');if(el.innerHTML!==t)el.innerHTML=t}
 setInterval(walletTick,700);
 document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('#wallet');if(w){e.stopPropagation();const c=e.target.closest('[data-wc]');if(c)openCur(c.dataset.wc);else openToday()}},true);
@@ -12040,7 +12024,7 @@ function todayHtml(){const id=jkey(),D=jdS(),dn=D.done[id]||[],b=vdayB(),e=S.enh
     todayRow('💰','골드',fmt(S.gold),'낚시로 벌고, 무엇이든 사요 · 눌러서 자세히','gold')+
     todayRow('🔹','안개 조각',fmt(itN('shard')),'안개 섬에서만 · 섬 장비 · 정원 나무','shard')+
     todayRow('🌰','도토리',fmt(MED.n|0),'친구랑 함께 놀면 · 행사 · 부탁 · 마을 일 · 주간 목표 → 도토리 상점','med')+
-    todayRow('🎫','강화권',fmt(e.tk|0),'강화소에서 써요 · 반짝 조각 '+e.pc+'/'+ENH.PIECE_PER+'개면 한 장','tk')+
+
     '<div style="display:flex;gap:6px;margin-top:8px">'+(ONLINE?'<button class="btn sm pink" data-today="shop" style="flex:1">🌰 도토리 상점</button>':'')+'<button class="btn sm ghost" data-cur="gold" style="flex:1">📦 재화 알아보기</button></div>'+
     '<div class="muted" style="font-size:12px;margin-top:6px">🎰 은비랜드 칩은 은비랜드 안에서만 써요 · 재료는 가방 → 🎒 물건</div>';
   return h}
@@ -13564,7 +13548,7 @@ function vilHud(){const el=$('vibe');if(!el)return;el.hidden=true;return;   // 2
 if(!ONLINE||!Net.me||!VIL){el.hidden=true;return}
   const a=[];if(VIL.fest)a.push('🎉 축제');if(VIL.tog&&VIL.tog.on)a.push('👥 '+VIL.tog.n+'명 +'+Math.round(VIL.tog.p*100)+'%');if(boomOn())a.push('🔮 대박 '+mmss(VIL.boom.until-Date.now()));if(cheerLuck())a.push('📣 응원 +'+Math.round(cheerLuck()*100)+'%');if((S.rest|0)>0)a.push('🌙 휴식 '+S.rest);
   el.textContent=a.join(' · ');el.hidden=false;el.classList.toggle('fest',!!VIL.fest)}
-function showBanner(t){const b=$('banner');if(!b)return toast(t);b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(showBanner.t);showBanner.t=setTimeout(()=>b.classList.remove('on'),5200)}
+function showBanner(t){t=noTk(t);if(!t)return;const b=$('banner');if(!b)return toast(t);b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(showBanner.t);showBanner.t=setTimeout(()=>b.classList.remove('on'),5200)}
 /* 발전 기금 시설: 다 지으면 축제 광장에 생겨요 */
 const VF_POS={fountain:[[40,24],[41,24]],stage:[[36,25],[37,25]],carousel:[[44,27],[45,27]],tower:[[47,23]]};
 function vfApply(){if(!W)return;VF.forEach((f,i)=>{const on=i<vSt();(VF_POS[f.id]||[]).forEach(p=>{W.SOL[p[1]][p[0]]=on})})}
@@ -14055,8 +14039,7 @@ function celShop(){const c=CEL.celc|0,pk=CEL.info&&CEL.info.al&&CEL.info.al.pick
   const SL=[['w','무기'],['a','갑옷'],['h','모자'],['g','장갑'],['s','신발'],['c','망토'],['r','반지'],['n','목걸이']];
   openSheet('☁️ 구름 상점','<div class="muted" style="font-size:12.5px;line-height:1.7;margin-bottom:6px">구름 주인 할머니: 「구름 위에서 모은 💧 구름 방울로 바꿔 가요」<br>가진 구름 방울 <b style="font-size:15px;color:#5a7ad0">💧 '+c.toLocaleString()+'</b> · 구름 낚시 (1~20) · 들판 · 숲 몬스터 (1~25) · ⛰️ 수호자 (300)</div>'+
    row('⏳','숨결 병','오늘 구름 숨결 +20분 · 하루 한 번'+(CEL.info&&CEL.info.buy?' <b>(오늘 샀어요)</b>':''),60,B('breath',60))+
-   row('💠','꿈의 정수 3개','+20 넘는 강화에 써요',40,B('es',40))+
-   row('🎫','강화권 5장','',25,B('tk',25)),'')}
+   '','')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cbuy]');if(!t)return;const k=t.dataset.cbuy,sl=t.dataset.sl||'';Snd.sfx('page');
   const cost={breath:60,es:40,tk:25}[k];if(!cost)return;if((CEL.celc|0)<cost)return toast('💧 구름 방울이 모자라요');
   askConfirm('☁️ 구름 상점',t.closest('.row').querySelector('b').textContent+'를 💧 '+cost+'에 바꿀까요?','바꾸기',()=>Net.send({t:'cel_buy',k,sl}))});

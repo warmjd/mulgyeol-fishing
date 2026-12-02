@@ -47,7 +47,7 @@ ROUND = """(async()=>{window.__pause=1;const out=[];try{
   for(const z of [2,3,4,5]){if(hasZone(z))continue;const zz=ZONES.find(q=>q.id===z);if(S.gold>=zz.gate){openGate(z);await new Promise(r=>setTimeout(r,400));const b=document.getElementById('gOpen');if(b&&!b.disabled){b.click();await new Promise(r=>setTimeout(r,1200));if(hasZone(z)){out.push('문 '+z+' 열림');__fishZone(z)}}try{closeSheet()}catch(e){}}break}
   if(hasZone(5)&&!hasZone(6)&&typeof boardBoat==='function'){try{boardBoat(true);await new Promise(r=>setTimeout(r,1500));try{closeSheet()}catch(e){}if(hasZone(6)){out.push('안개 섬 도착');__fishZone(6)}}catch(e){out.push('배 '+e.message)}}
   if(huSeen()&&!huDisc()){const ox=P.x,oy=P.y,h=hPort();P.x=h[0]*TS+8;P.y=(h[1]+2)*TS+12;await new Promise(r=>setTimeout(r,2500));if(huDisc())out.push('꿈의 문 찾음');P.x=ox;P.y=oy}
-  if(S.enh.tk>0){Net.send({t:'enh_try',mode:'gamble',n:Math.min(10,S.enh.tk)});await new Promise(r=>setTimeout(r,1500))}
+  if(S.gold>=ENH_GOLD(S.enh.lv)*3){Net.send({t:'enh_try',mode:'safe',n:1});await new Promise(r=>setTimeout(r,1500))}   /* 💰 강화는 골드로만 (문 값을 남기고 여유가 있을 때) */
   if(typeof storyTalk==='function'){storyTalk();await new Promise(r=>setTimeout(r,300));const b=document.querySelector('[data-knot]');if(b&&!/cel/.test(b.dataset.knot)){b.click();await new Promise(r=>setTimeout(r,500))}try{closeSheet()}catch(e){}}
   }catch(e){out.push('ERR '+e.message)}window.__pause=0;return out})()"""
 
