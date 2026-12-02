@@ -1783,7 +1783,8 @@ function onMsg(ws, me, m) {
     }
     /* ----- 🍃 손맛 모드 (2026-11-16): 도감에 없는 물고기만 · 아주 천천히 · 기다린 시간만큼 큰 보상 (시간은 서버가 재요) ----- */
     case 'slow_cast': me.slowAt = Date.now(); break;
-    case 'slow_got': withLock(me.key, () => {
+    case 'slow_got': break;   /* 2026-12-02: 손맛 모드 없앰 */
+    case 'slow_got_old': withLock(me.key, () => {
       const s = me.save, t0 = me.slowAt | 0; me.slowAt = 0; if (!s || !t0) return;
       const min = Math.min(150, (Date.now() - t0) / 60000); if (min < 4) return;   // 손맛 모드는 가장 짧아도 5분이에요
       const id = m.id | 0, rar = Math.max(0, Math.min(4, fishRar(id) | 0)), RM = [1, 1.3, 1.7, 2.4, 3.5][rar];

@@ -275,3 +275,4 @@
 - 🧹 없앤 것 (코드는 남기고 입구만 막음 · 다시 꺼내지 않기): 🎰 은비랜드(건물 · ebMsg는 eb_info만 · ebn) · ✨ 명품관(openLux · 치장 상점 버튼 · PLACES 칩) · 🔨 경매(auc_bid · openAuc) · 👑 1위의 응원 · 축복(cusOf 0 · cus_set/cbl 거절 · enhCU null) · 응원 상자 supBox · 손맛 왕 세금 KT_TAX_OFF · 용사 1위 통행세 hunterTax 0. 사냥 칩 → 정수(ess_chip)는 그대로.
 - 🧭 12-02 낮: 첫 걸음 안내 한 줄 · 이모지 없이 (#hint 작게) · 미니맵 84×60 · 🏘️ 오늘의 마을 일 없앰 (jtaskCheck · vdayTry return · 오늘 창 칸 뺌) → #qpanel = 일지 다음 쪽 할 일 한 줄 (questTick · 누르면 나그네 GUIDE · 설정 「길 안내」 S.qOff). **화면 글엔 이모지를 아껴 써요 (조돌맹 「가독성」).**
 - 🌅 12-02 첫 화면: 제목 「물결마을」 하나 · .tsub 한 줄 · 저녁 호수 배경(#title 그라데이션 + ::after 물결 · 달 반사) · 칸 이름 아이디/비밀번호/초대 코드 (괄호 없이) · 로그인 알림 글도 아이디/비밀번호로 (server 메시지 같이). 로컬 서버는 페이지를 처음에 캐시(pageBuf)하니 index.html 고치면 서버를 다시 켜고 스크린샷.
+- 🍃 12-02: 손맛 모드 없앰 (slowOn false · #bSlow 안 보임 · server slow_got 무시).
