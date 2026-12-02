@@ -3497,7 +3497,7 @@ setInterval(() => { if (!V) return;   /* 오픈 순간 · 시즌 끝 */
 const HUNT_OFF = true;   /* ⚔️🌾 2026-12-02 저녁 조돌맹 「사냥 · 농사 둘 다 빼」: 꿈의 문 · 들판 · 레이드 · 천상계 필드 · 수호자 입구를 막아요 (코드는 남김) */
 const alReady = (s, me) => me.admin || !!s.gin || (Array.isArray(s.ez) && s.ez.includes(1));   /* 2026-12-02 저녁: 예전 용사 Lv30 → 「⛰️ 물결 산」 물가를 열면 */   /* 2026-11-18: Lv30 (심연 조건 없앰) · 들어가는 건 오픈 뒤 */
 const AL_LV = GO_LV;
-const celPub = (s, me) => { const c = celDay(s), a = alOf(s); return { t: 'cel', al: a, ready: alReady(s, me), open: goOpen() ? 1 : 0, at: goAt(), clv: +s.clv || 0, left: me.admin ? 999 : Math.max(0, CEL_MIN * (goWeek1() ? 2 : 1) + (c.eat | 0) * CEL_EAT + (c.buy ? CEL_BUY_MIN : 0) - (c.m | 0)), eat: c.eat | 0, buy: c.buy | 0, celd: s.celd || {}, celc: s.celc | 0, pk: pkPub(), admin: !!me.admin }; };
+const celPub = (s, me) => { const c = celDay(s), a = alOf(s); return { t: 'cel', al: a, ready: alReady(s, me), open: goOpen() ? 1 : 0, at: goAt(), clv: +s.clv || 0, left: 999,   /* 2026-12-03 조돌맹: 구름 숨결 제한 없앰 */ eat: c.eat | 0, buy: c.buy | 0, celd: s.celd || {}, celc: s.celc | 0, pk: pkPub(), admin: !!me.admin }; };
 /* ---------- ⛰️ 가장 높은 곳 (2026-11-17): 새벽빛 들판(빛) · 그림자 숲(그림자) 저울을 둘 다 채우면 그 주에 문이 열려요 → 「새벽과 밤의 수호자」 (주 1번)
    수호자는 20초마다 빛 ↔ 그림자 모습이 바뀌고, 반대편 길을 고른 사람이 1.5배로 때려요 · 공격 무늬는 시간으로 모든 화면이 같이 계산 (위치는 안 보내요) ---------- */
 const PK_GOAL = 150, PK_HP = 400000,   /* 2026-11-18 구름 Lv에 맞춰 (예전 250만) */ PK_PT = [1, 1, 1, 5, 30];
@@ -3648,7 +3648,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
     { const h = s.hunt = s.hunt || {}; if (!h.cst) { h.cst = 1; h.inv = Array.isArray(h.inv) ? h.inv : []; const got = []; for (const sl of ['w', 'a', 'h']) { if (h.inv.length >= 60) break; const it = celGear(s, 1, sl); it.rq = 1; h['ceq' + sl] = h.inv.indexOf(it); got.push(RPG_SN[sl]); } queueSave(me.key, s);   // ☁️ 첫 구름 장비 (나그네의 선물) · 구름 위에선 구름 장비만 써요
       send(ws, { t: 'rpg', hunt: h, note: '🕯️ 나그네가 건넨 첫 구름 장비: ' + got.join(' · ') + ' · 구름 위에선 구름 장비만 힘을 내요 (몬스터에게서 더 좋은 걸 얻어요)' }); } }
     return send(ws, Object.assign(P, { t: 'cel_ok' })); }
-  if (m.t === 'cel_t') { if (!me.celAt) return; if (now - (me.celT || 0) < 55e3) return; me.celT = now; const c = celDay(s); if (!me.admin) c.m = (c.m | 0) + 1; queueSave(me.key, s); const P = celPub(s, me); if (P.left <= 0) { me.celAt = 0; cfLeave(me); return send(ws, { t: 'cel_out', msg: '☁️ 구름 숨결이 다했어요 · 별빛 광장으로 돌아가요' }); } return send(ws, { t: 'cel_left', left: P.left }); }
+  if (m.t === 'cel_t') { if (!me.celAt) return; if (now - (me.celT || 0) < 55e3) return; me.celT = now; const c = celDay(s);  const P = celPub(s, me); if (P.left <= 0) { me.celAt = 0; cfLeave(me); return send(ws, { t: 'cel_out', msg: '☁️ 구름 숨결이 다했어요 · 별빛 광장으로 돌아가요' }); } return send(ws, { t: 'cel_left', left: P.left }); }
   if (m.t === 'cel_out') { me.celAt = 0; cfLeave(me); return; }
   if (m.t === 'cel_eat') { if (!me.celAt) return; const c = celDay(s); if ((c.eat | 0) >= 1) return send(ws, { t: 'news', text: '🍭 솜사탕은 하루에 한 번만 뜯을 수 있어요' }); c.eat = 1; queueSave(me.key, s); send(ws, { t: 'news', text: '🍭 달콤해요! 구름 숨결 +' + CEL_EAT + '분' }); return send(ws, { t: 'cel_left', left: celPub(s, me).left }); }
   if (m.t === 'cel_fish') return withLock(me.key, () => { if (!me.celAt) return; if (now - (me.cfT || 0) < 7000) return; me.cfT = now;

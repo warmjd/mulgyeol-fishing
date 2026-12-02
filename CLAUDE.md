@@ -352,3 +352,4 @@
 - 꾸밈 가방 옮기기: server farmOf에서 한 번(f.om) 쉼터에 놓인 것 + 내 섬에서 산 것(s.isl.own)을 가방(f.inv)으로 · 꾸미는 곳은 「내 땅」 하나.
 - 물결호는 늘 있어요: server vBoat 늘 있음 · client boatReady true · 안개 섬은 첫 뱃삯 골드만 (배 짓기 · 등불 · 섬 장비 칸은 물결호 창에서 뺌).
 - Actions에서 farm_check 뺌 (쉼터가 없어서 · 파일은 남김).
+- ☁️ 12-03 (조돌맹 「숨결 제한도 없애자」): 구름 숨결 없음 · server celPub left 999 · cel_t는 시간을 안 세요 · 천상계 위 줄(#celHud)은 「☁️ 구름 위 나라 · 구름 도감 n/48」만 · 할 일 창 「오늘」 칸도 시간 제한 없다는 글로.
