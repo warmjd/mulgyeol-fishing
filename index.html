@@ -8793,7 +8793,7 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
   if(!P.sit){cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(Math.round(P.x),Math.round(P.y)-1,6,2.5,0,0,6.28);cx.fill()}
   if(!fishing&&d!=='up')carryRod(P.x,P.y-(P.sit?-1:0),d,S.cos.look.rod);
   if(P.onBoat){boatFx(ME,P.x,P.y,P.moving,S.enh.lv);drawFlowerBoat(cx,P.x,P.y,P.moving);bob=Math.round(Math.sin(wt*2.2+P.x*.01))-3}
-  const rh=!P.onBoat&&!P.sit&&!fishing&&rideOnNow()?rideDraw(rideMine(),P.x,P.y,P.dir,P.moving,RIDE.own[RIDE.on]|0):0;   /* 🐾 탈것 위에 */
+  const rh=!P.onBoat&&!P.sit&&!fishing&&rideOnNow()?rideDraw(rideMine(),P.x,P.y,P.dir,P.moving,RIDE.own[RIDE.on]|0):0;ME._rh=rh;   /* 🐾 탈것 위에 */
   if(P.sit){const s0=SP.pl[d][0],X=Math.round(P.x-8),Y=Math.round(P.y-20);cx.drawImage(s0,0,0,16,19,X,Y,16,19);cx.drawImage(s0,0,20,16,2,X,Y+19,16,2)}   /* 🪑 2026-12-02 저녁: 벤치에 앉으면 엉덩이가 앉는 판에 · 다리는 짧게 앞으로 (예전엔 벤치 위에 서 있는 것처럼 보였어요) */
   else cx.drawImage(P.onBoat?SP.pl[d][0]:spr,Math.round(P.x-8),Math.round(P.y-21+bob-rh));
   if(!fishing&&d==='up')carryRod(P.x,P.y-(P.sit?-1:0),d,S.cos.look.rod);
@@ -10172,7 +10172,7 @@ function curBubble(k){const C=CUR[k],el=document.createElement('button');el.clas
 setInterval(curFirstTick,800);
 const KSTL={el:null};function kstPlace(ox,oy,cX,cY){let el=KSTL.el;if(!el){el=KSTL.el=document.createElement('div');el.className='ntag king kstl';$('tags').appendChild(el)}
   const sx=ox+(12*TS+8-cX)*SC,sy=oy+(21*TS-18-cY)*SC,vis=!HUNT.on&&sx>-120&&sx<innerWidth+120&&sy>-60&&sy<innerHeight+80;if(el.hidden===vis)el.hidden=!vis;if(!vis)return;
-  const k=KING?KING.name+KING.n:'-';if(el.k!==k){el.k=k;el.innerHTML='<span class="kg crown">이번 주 손맛 왕</span>'+(KING?esc(KING.name)+' · 새로 '+KING.n+'종':'주인을 기다려요')}
+  const k=KING?KING.name+KING.n:'-';if(el.k!==k){el.k=k;el.innerHTML='<span class="kg crown">이번 주 손맛 왕</span>'+(KING?esc(KING.name):'주인을 기다려요')}
   el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'}
 const EVBL={el:null};function evbPlace(ox,oy,cX,cY){let el=EVBL.el;if(!el){el=EVBL.el=document.createElement('div');el.className='stsg evbl';$('tags').appendChild(el)}
   const sx=ox+(21*TS+8-cX)*SC,sy=oy+(23*TS-26-cY)*SC,vis=!HUNT.on&&((S.stats&&S.stats.catches)|0)>=MENU_GATE.ev&&sx>-120&&sx<innerWidth+120&&sy>-60&&sy<innerHeight+80;if(el.hidden===vis)el.hidden=!vis;if(!vis)return;
@@ -12267,7 +12267,7 @@ function setTag(a,name,ti,e){
   const nmK=a===ME?(ONLINE&&Net.me?Net.me.name:''):a.name,wk=isXKing('gt',nmK),sk=isXKing('sh',nmK);
   {const tf=a===ME?S.cos.look.tf:(a.look&&a.look.tf);const kc=a===ME?S.cos.look.kc:(a.look&&a.look.kc);a.tag.className='ntag'+(tf?' '+tf:'')+(kg&&kc!=='plain'?' king'+(kc&&kc!=='gold'?' kc-'+kc:''):sk?' sking':wk?' wking':'')}
   const hic=(isXKing('fk',nmK)?'<span class="hic" title="이번 주 농부 왕">🌾</span>':'')+(isXKing('cpk',nmK)?'<span class="hic" title="반려 1위">🐾</span>':'')+(FLAGRV.some(q=>q&&q.includes(nmK))?'<span class="hic" title="깃발 라이벌">⚡</span>':'')+(isXKing('wf',nmK)?'<span class="hic" title="주간 챔피언">🏅</span>':'')+(isXKing('dk',nmK)?'<span class="hic" title="어제의 낚시왕">🎣</span>':'')+(isXKing('enh',nmK)?'<span class="hic" title="강화 1위">⚒️</span>':'');
-  a.tag.innerHTML=(kg?'<span class="kg crown">👑 이번 주 손맛 왕 · 새로 '+KING.n+'종</span>':'')+(sk?'<span class="kg sk">✨ 반짝 1위 · '+KINGS.sh.n+'종</span>':'')+(wk?'<span class="kg wk">🌊 월척 1위 · '+KINGS.gt.n+'종</span>':'')+(isXKing('hl',nmK)?'<span class="kg hk">⚔️ 용사 1위 · 💪'+fmt(KINGS.hl.n)+'</span>':'')+(KINGS.eb&&KINGS.eb.name===nmK?'<span class="kg ek">🎰 777 은비랜드 1위</span>':'')+(t?titleHtml(t):'')+jb+hic+esc(name||'')+(e>0?'<span class="en'+(e>=30?' e30':e>=21?' e21':'')+'">+'+e+'</span>':'')+(st?'<span class="st">'+esc(st)+'</span>':'');a.tagOn=!!(name||t||e>0||jb||st);a.tagH=0;
+  a.tag.innerHTML=(kg?'<span class="kg crown">👑 손맛 왕</span>':'')+(sk?'<span class="kg sk">✨ 반짝 1위</span>':'')+(wk?'<span class="kg wk">🌊 월척 1위</span>':'')+(isXKing('hl',nmK)?'<span class="kg hk">⚔️ 용사 1위 · 💪'+fmt(KINGS.hl.n)+'</span>':'')+(KINGS.eb&&KINGS.eb.name===nmK?'<span class="kg ek">🎰 777 은비랜드 1위</span>':'')+(t?titleHtml(t):'')+jb+hic+esc(name||'')+(e>0?'<span class="en'+(e>=30?' e30':e>=21?' e21':'')+'">+'+e+'</span>':'')+(st?'<span class="st">'+esc(st)+'</span>':'');a.tagOn=!!(name||t||e>0||jb||st);a.tagH=0;
 }
 function showSay(a,text){
   if(a.bub)a.bub.remove();const el=document.createElement('div');el.className='bub';el.textContent=text;$('tags').appendChild(el);
@@ -13184,7 +13184,7 @@ function drawOthers(dt,list){
     list.push({y:o.y,fn:()=>{auraUnder(o,o.x,o.y,olv);cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(Math.round(o.x),Math.round(o.y)-1,6,2.5,0,0,6.28);cx.fill();
       const ht=o.hold&&!mv?(performance.now()-o.hold.at)/1000:99;
       if(ht<(o.hold&&o.hold.miss?1.5:4.2)){if(o.hold.miss)drawFlopAt(o.x,o.y,spr,ht);else drawHoldAt(o.x,o.y,lookSprites(o.look).down[0],o.hold,ht,o.look&&o.look.k);return}
-      const ofish=o.b>0&&!mv;if(!ofish&&o.d!=='up')carryRod(o.x,o.y,o.d,o.look.rod);if(o.boat){boatFx(o,o.x,o.y,mv,(o.look&&o.look.e)|0);drawFlowerBoat(cx,o.x,o.y,mv);cx.drawImage(lookSprites(o.look)[o.d][0],Math.round(o.x-8),Math.round(o.y-24+Math.sin(wt*2.2+o.x*.01)))}else{const rq=o.look&&o.look.rd&&!ofish&&!inRealm()&&!HUNT.on?rideParse(o.look.rd):null,orh=rq?rideDraw(rq.id,o.x,o.y,o.d,mv,rq.st):0;cx.drawImage(spr,Math.round(o.x-8),Math.round(o.y-21+owp.bob-orh))}if(!ofish&&o.d==='up')carryRod(o.x,o.y,o.d,o.look.rod);bigCosDraw(cx,o.look,o.x,o.y,o.d,mv);auraOver(o,o.x,o.y,olv);xkFx(o.name,o.x,o.y);if(isKingName(o.name))kingFx(o.x,o.y);
+      const ofish=o.b>0&&!mv;if(!ofish&&o.d!=='up')carryRod(o.x,o.y,o.d,o.look.rod);if(o.boat){boatFx(o,o.x,o.y,mv,(o.look&&o.look.e)|0);drawFlowerBoat(cx,o.x,o.y,mv);cx.drawImage(lookSprites(o.look)[o.d][0],Math.round(o.x-8),Math.round(o.y-24+Math.sin(wt*2.2+o.x*.01)))}else{const rq=o.look&&o.look.rd&&!ofish&&!inRealm()&&!HUNT.on?rideParse(o.look.rd):null,orh=rq?rideDraw(rq.id,o.x,o.y,o.d,mv,rq.st):0;o._rh=orh;cx.drawImage(spr,Math.round(o.x-8),Math.round(o.y-21+owp.bob-orh))}if(!ofish&&o.d==='up')carryRod(o.x,o.y,o.d,o.look.rod);bigCosDraw(cx,o.look,o.x,o.y,o.d,mv);auraOver(o,o.x,o.y,olv);xkFx(o.name,o.x,o.y);if(isKingName(o.name))kingFx(o.x,o.y);
       // 친구가 낚시 중이면 그 친구의 낚싯대 · 찌 스킨으로
       if(o.b>0&&!mv){const bx=((o.b-1)%MW)*TS+8,by=Math.floor((o.b-1)/MW)*TS+8,off={right:[13,-21],left:[-13,-21],up:[6,-25],down:[9,-11]}[o.d]||[9,-11],tip=[o.x+off[0],o.y+off[1]];
         drawRod(o.x+({right:4,left:-4,up:3,down:3}[o.d]||3),o.y-12,tip[0],tip[1],o.look.rod);rodGlow(o.x+({right:4,left:-4,up:3,down:3}[o.d]||3),o.y-12,tip,olv);const dy=Math.sin(wt*3+String(o.id).length)*.8;{const ct=(performance.now()-(o.castAt||0))/420;if(ct<1){const t=Math.max(0,ct),fx=tip[0]+(bx-tip[0])*t,fy=tip[1]+(by-tip[1])*t-Math.sin(t*Math.PI)*26;lineBetween(tip,[fx,fy],2,olv);bobFx(cx,o.look.bob,fx,fy,parts,FXDT);drawBob(bobCan(o.look.bob),fx,fy);if(Math.random()<.7)parts.push({x:fx,y:fy,vx:0,vy:0,life:.35,t:0,c:'rgba(255,255,255,.85)',g:0,s:1});return}
@@ -13292,7 +13292,7 @@ function placeTags(cX,cY){
   lastCX=cX;lastCY=cY;
   const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2,now=performance.now();
   const put=(a,x,y)=>{
-    const sx=ox+(Math.round(x)-cX)*SC,sy=oy+(Math.round(y)-23-cY)*SC,vis=sx>-90&&sx<innerWidth+90&&sy>-60&&sy<innerHeight+60;
+    const sx=ox+(Math.round(x)-cX)*SC,sy=oy+(Math.round(y)-23-((a&&a._rh)|0)-cY)*SC,vis=sx>-90&&sx<innerWidth+90&&sy>-60&&sy<innerHeight+60;
     let top=sy;const hd=a===ME?(F.mode==='result'&&HOLD?HOLD:null):(a.hold&&!a.hold.miss&&now-a.hold.at<4200?a.hold:null);
     if(hd){if(a.tag&&!a.tag.hidden)a.tag.hidden=true;top=sy-((hd.dh||18)-4)*SC}
     else if(a.tag){const on=vis&&a.tagOn;if(a.tag.hidden===on)a.tag.hidden=!on;
@@ -13392,7 +13392,7 @@ function fxGuideHtml(L,name,e,gs){const rows=[],row=(ic,src,what)=>rows.push('<d
   {const c=COS_BY[L.rod];if(c&&(ROD3[c.id]||ISLE_ROD[c.id]))row('🎏',esc(c.name)+tierTxt(c),'낚시할 때 빛 · 끝 장식'+(carryOn(c.id)?' · 평소엔 등에 멤':''))}
   if(L.ft&&COS_BY[L.ft])row('👣',esc(COS_BY[L.ft].name),'걸을 때 발자국');
   if(L.tf&&COS_BY[L.tf])row('🏷️',esc(COS_BY[L.tf].name),'이름표 테두리');
-  if(isKingName(name))row('👑','이번 주 손맛 왕 · 새로 '+KING.n+'종','왕관 이름표 · 황금 물고기 오라 · 주변 물이 금빛 · 걸으면 금빛 꽃잎 · 광장 동상 · 행운 +10%');
+  if(isKingName(name))row('👑','이번 주 손맛 왕','왕관 이름표 · 황금 물고기 오라 · 주변 물이 금빛 · 걸으면 금빛 꽃잎 · 광장 동상 · 행운 +10%');
   if(isXKing('sh',name))row('✨','반짝 왕 (반짝 1등) · '+KINGS.sh.n+'종','무지갯빛 이름표 · 주위를 도는 노란 보석');
   if(isXKing('gt',name))row('🌊','월척 왕 (거대 1등) · '+KINGS.gt.n+'종','파도빛 이름표 · 물보라와 뛰노는 물고기');
   if(isXKing('hl',name))row('⚔️','용사 왕 (전투력 1등) · 💪'+fmt(KINGS.hl.n),'머리 위를 도는 세 자루 검');
