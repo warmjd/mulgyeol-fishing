@@ -82,6 +82,9 @@ async def main():
             print('일지 끝', end)
             if end['n'] != 12 or not end['w']:
                 bad('정원 샘 앞에서 일지가 끝나지 않아요')
+            nur = await pg.evaluate("""(()=>{const a=actorOf('nurung');if(!a)return -1;let fl=0,last=a.face;for(const off of [0,1,-1]){a.x=P.x+off;a.y=P.y+4;a.side=0;for(let i=0;i<240;i++){nurungStep(a,1/60);if(a.face!==last){fl++;last=a.face}}}return fl})()""")
+            if nur > 12:
+                bad('누릉이가 겹치면 좌우로 떨어요 (%d번)' % nur)
             fr = await pg.evaluate("(()=>{edTick(1);return {on:FRU.on,act:edAct(EDEN.x0,EDEN.cy),sol:W.SOL[EDEN.cy][EDEN.x0]}})()")
             if fr['on'] or fr['act'] or fr['sol']:
                 bad('정원지기 · 열매가 아직 남아 있어요 %s' % fr)
