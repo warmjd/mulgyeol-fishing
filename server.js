@@ -1619,7 +1619,7 @@ function onMsg(ws, me, m) {
       if (m.op === 'season_go') return seasonGo(ws);
       if (m.op === 'bk_tok') { const t = require('crypto').randomBytes(16).toString('hex'); BK_TOK.set(t, { until: Date.now() + 60e3, by: me.name }); return send(ws, { t: 'bk_tok', tok: t, last: V && V.bkAt || 0 }); }
       if (m.op === 'inv') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); const n = Math.max(0, Math.min(10, m.n | 0)), f = String(m.f || '').trim().slice(0, 10);
-        if (n) { const c = invNew(n, me.name, f); return ok('🎟️ 새 초대 코드 (14일 · 한 번만)' + (f ? ' · ' + f : '') + '\n' + c.join('\n')); }
+        if (n) { const c = invNew(n, me.name, f); return ok('🎟️ 새 초대 코드 (45일 · 한 번만)' + (f ? ' · ' + f : '') + '\n' + c.join('\n')); }
         const L = Object.entries(V.inv || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 20).map(([k, r]) => k + ' · ' + (r.u ? '✅ ' + r.u : Date.now() - r.at > INV_MS ? '⌛ 지남' : '⏳ 안 씀') + (r.f ? ' (' + r.f + ')' : ''));
         return ok('🎟️ 초대 코드' + (INVITE_OFF ? ' (지금은 꺼져 있어요 · INVITE_OFF)' : '') + '\n' + (L.join('\n') || '아직 없어요')); }
       if (m.op === 'reset_all') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.rsN = (V.season | 0) + 1; vMark(); setTimeout(() => { try { seasonGo(null); } catch (e) { } }, 300); return ok('🧹 모두 처음부터 · 곧 모두 다시 접속돼요'); }
@@ -3954,7 +3954,7 @@ db.ranks().then(rows => { for (const r of (rows || []).filter(r => !String(r.key
 const LOGIN_LOCK = new Map();
 /* 🎟️ 초대 코드 (2026-11-30 · 조돌맹 「내가 아는 사람만」): 새 이름은 운영자가 만든 코드가 있어야 가입돼요 · 한 번만 · 14일
    V.inv {코드: {at, by, f(누구 몫 메모), u(쓴 이름), ut}} · 이미 있는 이름은 그대로 들어와요 · 시험 서버는 INVITE_OFF=1 */
-const INVITE_OFF = process.env.INVITE_OFF === '1', INV_MS = 14 * 864e5, INV_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const INVITE_OFF = process.env.INVITE_OFF === '1', INV_MS = 45 * 864e5, INV_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const invKey = c => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 function invOk(c) { if (INVITE_OFF) return true; if (!V || !V.inv) return false; const r = V.inv[invKey(c)]; return !!(r && !r.u && Date.now() - r.at < INV_MS); }
 function invMark(c, name) { if (INVITE_OFF || !V || !V.inv) return; const r = V.inv[invKey(c)]; if (!r) return; r.u = name; r.ut = Date.now(); vMark(); }

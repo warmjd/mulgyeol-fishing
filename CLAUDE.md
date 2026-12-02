@@ -213,7 +213,7 @@
 - ☁️ 구름 문은 물결 산 꼭대기 sgPos() (spotNear(251,9)) · sgSeen = 꿈의 문 찾음 + 용사 Lv20 · 가까이 가면 S.sgdisc (sgDisc · S.gin이나 운영자도) · skyHint는 찾기 전엔 산 소문만. 그랜드 오픈 팻말(goSigns 두 번째) · 오픈 배너는 없앰.
 - 📦 재화 동상(cst) 줄 없앰 · 🚪 봉인된 문은 낚싯대 +20부터 (E30이면 늘) · 🎪 행사 게시판 이름표는 60마리부터 · 물빛 포인트 배너(hsTickC)는 30마리부터.
 - 🦋 곤충: bugOn() = S.bugOn(내 화단 첫 활짝 꽃 → 나비가 찾아오는 이야기 창) 또는 이미 잠자리채 · 곤충 기록 있음 · 그 전엔 곤충 · 잠자리채 판매 · 곤충 도감 탭 없음.
-- 🎟️ 초대 코드: server V.inv (invNew · invOk · invMark · 14일 · 한 번만) · 새 이름은 m.inv 필요 (ADMINS 이름은 없이도) · 틀리면 ws.fails · 운영자 시험 탭 「🎟️ 초대 코드」 1장 · 5장 · 목록 (op 'inv' {n, f}) · client 제목 화면 #tInv · Net.login(n,c,inv). 시험 서버 · Actions는 INVITE_OFF=1.
+- 🎟️ 초대 코드: server V.inv (invNew · invOk · invMark · 45일(12-02에 14일에서 늘림 · 연말 초대) · 한 번만) · 새 이름은 m.inv 필요 (ADMINS 이름은 없이도) · 틀리면 ws.fails · 운영자 시험 탭 「🎟️ 초대 코드」 1장 · 5장 · 목록 (op 'inv' {n, f}) · client 제목 화면 #tInv · Net.login(n,c,inv). 시험 서버 · Actions는 INVITE_OFF=1.
 - 👤 실명 · 이웃 마을 묻기 없앰 (2026-11-30 · 조돌맹): rnAsk()는 바로 return · 내 정보(profileHtml)에서 실명/이웃 마을 줄 · 버튼 뺌 · 마을 이름(S.vg)은 빈 마을 땅 창에서만 정해요 (data-vgset). 서버 s.rn · 운영자 실명 고치기는 그대로.
 - 🏃 버벅임 (2026-11-30): render에서 W.gates · W.buildings · W.props는 화면 밖이면 안 그려요 (예전엔 400칸 맵 전부를 매 장면 그림) · 글자 층 TDPR 최대 2 (3배 폰에서 1170×2532 캔버스를 매 장면 지우고 다시 그렸어요) · flushText는 글자가 없으면 한 번만 지워요 · npcTags는 바뀔 때만 DOM 고쳐요. **새로 그리는 것은 꼭 화면 안(x0~x1, y0~y1)인지 먼저 보기.**
 - 🐶 아롱이 · 🐱 케로 (2026-11-30 · 조돌맹): PETS에 arong(kind 'pup' · PET_MAPS.pup 하얀 강아지 · 말린 꼬리 · 티셔츠 s · 목줄 p) · kero(cat · 진한 치즈 · 하얀 턱/양말) · server PET_IDS · 칭호 t_pet_arong/t_pet_kero (LOOK_IDS.ti) · catBoatCol · 쓰다듬기 말 · PET_SKILL. 새 마을 동물을 더할 땐 이 목록들 다 같이.
