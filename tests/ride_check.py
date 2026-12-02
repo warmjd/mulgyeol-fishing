@@ -56,12 +56,15 @@ async def main():
           const a=passAt((bl.x+1)*TS+8,ty*TS+12);
           const fc=(W.fences||[]).find(f=>f.y===15&&f.x>5&&f.x<20),fb=fc?passAt(fc.x*TS+8,fc.y*TS+12):null;
           const g=Object.values(gateAt).find(g=>!hasZone(g.zone)),gb=g?passAt(g.x*TS+8,g.y*TS+12):null;
-          return {bld:a,fence:fb,gate:gb}})()""")
+          const z0=S.zones.slice();[2,3,4,5].forEach(z=>{if(!S.zones.includes(z))S.zones.push(z)});const fb2=fc?passAt(fc.x*TS+8,fc.y*TS+12):null;S.zones=z0;
+          return {bld:a,fence:fb,fence5:fb2,gate:gb}})()""")
         print('넘기', res)
         if not res['bld']:
             bad('탈것이 건물을 못 넘어요')
-        if res['fence'] is False:
-            bad('탈것이 울타리를 못 넘어요 (12-02 밤부터 넘어요)')
+        if res['fence']:
+            bad('낚시터 문을 다 열기 전인데 탈것이 울타리를 넘어요 (12-03부터 막아요)')
+        if res['fence5'] is False:
+            bad('달빛 호수까지 열었는데 탈것이 울타리를 못 넘어요')
         if res['gate']:
             bad('탈것이 잠긴 문을 넘어요')
         # 내리면 원래대로

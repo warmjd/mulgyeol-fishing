@@ -6272,7 +6272,7 @@ let FENCE_SET=null;
 function ridePass(x,y){if(!rideOnNow())return false;const d=rideDef(rideMine()),t=d[3],wet=t>=5||d[0]==='whale'||d[0]==='turtle';if(!FENCE_SET){FENCE_SET=new Set((W.fences||[]).map(f=>f.x+','+f.y))}
   if(y>=(VMH-1)*TS||(x<OLDW*TS&&y>=99*TS))return false;const hw=4;   /* 예전 마을 남쪽 먼바다(배낚시 배)는 못 가요 · 동쪽 남쪽 바다는 🐚 산호 군도까지 */
   for(const[a,b]of[[x-hw,y],[x+hw,y],[x-hw,y-4],[x+hw,y-4]]){const tx=Math.floor(a/TS),ty=Math.floor(b/TS);if(!W.inb(tx,ty))return false;if(!isSolid(tx,ty))continue;
-    /* 2026-12-02 밤: 울타리도 뛰어넘어요 (안 연 낚시터는 startCast가 막아요) */const g=gateAt[tx+','+ty];if(g&&!hasZone(g.zone))return false;if(inEden(tx,ty))return false;if(isWaterT(tx,ty)&&!wet)return false;if(tx>=OLDW&&inPlot(tx,ty)>=0)return false}
+    /* 2026-12-03 조돌맹 「길을 하나씩 열며」: 울타리는 마을 낚시터 문(달빛 호수까지)을 모두 연 뒤에만 뛰어넘어요 · 안 연 낚시터 물로는 헤엄쳐 못 들어가요 */const g=gateAt[tx+','+ty];if(g&&!hasZone(g.zone))return false;if(tx<OLDW&&FENCE_SET.has(tx+','+ty)&&!hasZone(5)&&!isAdmin())return false;if(inEden(tx,ty))return false;if(isWaterT(tx,ty)){if(!wet)return false;const z=W.Z[ty]&&W.Z[ty][tx];if(tx<OLDW&&z&&z<=6&&!hasZone(z)&&!isAdmin())return false}if(tx>=OLDW&&inPlot(tx,ty)>=0)return false}
   return true}
 /* 그리기: 옆모습 픽셀 (왼쪽을 볼 땐 뒤집어요) · 돌려주는 값 = 탄 사람을 올릴 높이 */
 const RIDE_PAL={snail:['#e8c47a','#a8763a','#f4e6c8'],turtle:['#7fbf6a','#3f7f3a','#d8c890'],sheep:['#fbfbf4','#5a5050','#e0d8d0'],pig:['#f7b8c4','#d07888','#fde0e6'],deer:['#c8894a','#7a4a24','#f4e0c0'],frog:['#7ccf5a','#3e8f2e','#e8f8c8'],

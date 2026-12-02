@@ -336,3 +336,4 @@
 - 꾸밈은 쉼터와 **같은 가방 · 같은 ISL_OBJ** (ALOF 제외) · 밟고 지나가요 (SOL 없음 → 나무 놓을 때 튕기던 것 없어요). 마을에 있는 것들 추가 (client · server ISL_OBJ 같이): mtree · msakura · mteal · mautumn · mrock · mcrys · mflower · mreed · mlamp · mbench · mfence · mh0~3 (mapObjDraw · 마을 그림 그대로). 울타리(fence · wfence · mfence)는 옆 · 위아래 이웃 따라 저절로 이어져요 (mapObjDraw.nb) · 우물 · 덤불 그림 다시.
 - 그림: vgGround(살짝 밝은 바닥 · 깎은 풀 가장자리 · 조약돌 · 네 귀퉁이 말뚝 · 땅 꾸밈) · vgDrawables(물건 · 팻말 vgSignDraw = 나무 팻말에 주인 이름 · 빈 땅은 「빈 땅」 · 입구 길 왼쪽 a+8.5) · 내 땅 안에선 바라보는 칸 점선 · 놓기 모드(FD.deco + FD.pin)면 흐린 미리보기 (초록 = 놓을 수 있음 · 빨강 = 안 돼요 · 노랑 = 치우기). 쉼터 놓기도 같은 미리보기.
 - 팻말 창 = 방명록 하나 (+ 주인은 꾸미기 · 땅 내놓기). farmSheet(sel, pin)이 pin이면 「🪧 내 땅 꾸미기」. 점검 tests/plot_check.py (Actions에서도).
+- 🚧 12-03 (조돌맹 「시냇가 우측도 울타리로 · 길을 열면서 하나씩 · 내 시간으로 성장 · 어뷰징 불가」): 탈것은 예전 마을 울타리를 **달빛 호수(zone 5)까지 문을 다 연 뒤에만** 뛰어넘어요 (ridePass FENCE_SET · 운영자 예외) · 헤엄 탈것(고래 · 거북 · 신화)도 안 연 낚시터(1~6) 물로는 못 들어가요. ride_check가 둘 다 봐요.
