@@ -291,7 +291,7 @@ function sdCountZone(old, neu, z) { const os = (old && old.sdex) || {}, ns = (ne
 function zonesOf(s) { return Array.isArray(s && s.zones) ? s.zones : [1]; }
 /* 안개 조각 · 섬 장비: 조각은 서버만 늘려요 (shardRoll · 선물 · 운영자). 등불 · 섬 장비는 줄어든 조각만큼만 오를 수 있어요
    index.html의 IG_UP.shard · LAMP.it(shard)와 같아야 해요 */
-const IG_SH = [2, 5, 10, 16], LAMP_SH = [1, 3, 6, 10, 16], IG_KEYS = ['rod', 'bob', 'lure', 'reel'];
+const IG_SH = [0, 0, 0, 0], LAMP_SH = [0, 0, 0, 0, 0],   /* 2026-12-02 밤: 안개 조각 없앰 */ IG_KEYS = ['rod', 'bob', 'lure', 'reel'];
 function navCost(o, n) {
   o = o && typeof o === 'object' ? o : {}; n = n && typeof n === 'object' ? n : {};
   const og = o.g && typeof o.g === 'object' ? o.g : {}, ng = n.g && typeof n.g === 'object' ? n.g : {};
@@ -571,13 +571,13 @@ function giftRoll(s, e, delta, cos, out, z) {
   }
   if (r < .12) { e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('강화권 +1'); return; }
   if (r < .45) { e.pc += 2; out.push('반짝 조각 +2'); while (e.pc >= ENH.PIECE_PER) { e.pc -= ENH.PIECE_PER; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('조각으로 강화권 +1'); } return; }
-  const m = z === 6 ? ['shard', 2] : Math.random() < .06 ? ['knack', 2] : [['flesh', 4], ['shell', 2], ['weed', 2]][(Math.random() * 3) | 0];
+  const m = z === 6 ? ['pearl', 1] : Math.random() < .06 ? ['knack', 2] : [['flesh', 4], ['shell', 2], ['weed', 2]][(Math.random() * 3) | 0];
   delta['i:' + m[0]] = (delta['i:' + m[0]] | 0) + m[1];   // 재료 이름은 화면이 delta로 보여 줘요
 }
 /* 안개 조각: 섬 물고기를 직접 낚으면 (손맛 도감이 늘어난 만큼) 희귀할수록 잘. 하루 SHARD_DAY개까지 — index.html shardDrop과 같은 규칙 */
 const SHARD_DAY = 120, SHARD_CH = [.15, .25, .6, 1, 1];   // 2026-11-05: 한 주 상한 (몰아서 낚아도 돼요)
 const shardDay = () => SHARD_DAY + (arkSt() >= 3 ? 20 : 0);   // ⛵ 돛단 물결호: +20
-function shardRoll(s, oldSd) {
+function shardRoll(s, oldSd) { return 0;   /* 2026-12-02 밤: 안개 조각 없앰 */
   const w = wkId(); if (!s.shd || typeof s.shd !== 'object' || s.shd.w !== w) s.shd = { w, n: 0 };
   const nsd = (s.sdex && typeof s.sdex === 'object') ? s.sdex : {}; let got = 0;
   for (let id of [...Array(PTY_FIRST - ISLE_FIRST).keys()].map(i => ISLE_FIRST + i).concat([...Array(120).keys()].map(i => ISX_FIRST + i), [...Array(ISY_ZR.length).keys()].map(i => ISY_FIRST + i))) {   // 섬 새 낚시터 물고기도 조각을 줘요
@@ -3005,7 +3005,7 @@ function pvWeek() { const n = wkNum(), pool = PV_WEEK.slice(), out = []; let see
   const backs = pool.filter(x => x[0] === 'bk'); out.push(backs[Math.floor(rnd() * backs.length)]);
   while (out.length < 4) { const x = pool[Math.floor(rnd() * pool.length)]; if (!out.includes(x)) out.push(x); }
   return out.map(x => ({ id: pvId(x), g: PV_PRICE[x[0]] })); }
-const pvIsle = () => ISLE_ITEMS.map(x => ({ id: x[0], g: x[1], sh: x[2] })).concat(PV_ISLE.map(x => ({ id: pvId(x), g: x[3], sh: x[4] })));
+const pvIsle = () => ISLE_ITEMS.map(x => ({ id: x[0], g: x[1], sh: 0 })).concat(PV_ISLE.map(x => ({ id: pvId(x), g: x[3], sh: 0 })));   /* 안개 조각 없앰 */
 const wkLeftMs = () => { const n = wkNum(); return (n + 1) * 7 * 864e5 - Date.parse(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) + 0; };
 function spendMsg(ws, me, m) {
   const err = text => send(ws, { t: 'ev_err', text });
