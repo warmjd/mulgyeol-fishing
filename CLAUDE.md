@@ -264,3 +264,11 @@
 - ⚔️ 들판 몬스터 m · v 체력 · 공격 낮춤 (Lv10 / Lv25로 1분에 13마리 · 죽음 3번쯤) · w 공격 조금 낮춤.
 - ⚔️ **꿈의 문 사냥터 함께 보기** (2026-12-01 · 조돌맹 「언제나 같은 몬스터 · 서버 데이터 가성비」): server HSF[fi] (HSF_N 9마리 · 12초 뒤 다시 · 체력 공식은 HF_T · HS_ABY · red/난이도는 체력에 안 들어가요) · hsMsg hs_join/leave/hit/boss/who · 'hsj' 목록 · 'hsu' 0.5초 묶음 {h 체력, k 쓰러짐+몫 id, n 새로} · 처치 몫 HKC → hunt_kill은 몫이 있어야 보상 (r · el · b는 서버 것). client HSX · hsOn(온라인 · 레이드 아님) · hsMk(씨앗으로 자리 · 물고기) · onHfMsg · hsTick(피해 0.4초 묶음 · 목표 채우면 hs_boss) · 쉴 땐 hx/hy 둘레를 시각(Date.now)으로 돌아요(화면마다 같게). 혼자 모드 · 레이드는 예전 그대로. hpos는 이제 같은 사냥터 사람에게만 · 0.5초 (예전엔 모두에게 0.3초). 들판 cfh도 0.4초 묶음(b). 점검 tests/hunt_share.py (Actions에서도) · consistency HF_T. 서버 이름 HS/hsPub/onHsMsg는 예전 핫스팟이라 hsf*/onHfMsg로.
 - 혼자 모드 = 서버 없이 그 기기에서만 (0.0.0.0으로 열거나 연결이 안 될 때) · 사용자에겐 거의 안 보여요.
+
+## 💰 2026-12-02 돈 = 다음 물가 (조돌맹 「초반 감성을 끝까지 · 뺄 건 과감하게 · 판단해서」)
+- **원칙: 골드는 낚시(· 사냥 · 농사)로 벌어서 다음 물가를 여는 데 써요. 순위 · 대회 · 깃발 보상으로 골드를 주지 않아요.** 새 보상은 칭호 · 상자 · 강화권 · 뽑기권으로.
+- server prizeG는 늘 0 (어제의 낚시왕 · 주간 대회 · 깃발 · 황금 깃발 · 성실 보상 WH · 반려 선물 CP_RWS · 반려 탐험 CPX) · ISF/ISB_PRIZE 0 · 0이면 changeBag 안 불러요.
+- ⛵ 안개 섬 첫 뱃삯 ISLE_FARE 1,000만 = server GATE_PRICE[6] · GATE_SD[6] 15 (달빛 호수 손맛) · boardBoat에서 askConfirm.
+- 🗺️ 동쪽 물가 EZ_G [2천만 · 3천만 · 6천만 · 1.2억 · 2억] (EAST.R 순서 숲 · 산 · 들판 · 눈꽃 · 사탕) · server 'ez_get'/'ez_open' (서버가 골드를 빼요 · s.ez 보존 목록) · client ezS/ezHas/ezReg/ezSheet/ezGot · startCast는 x≥OLDW면 지역 열림 확인(산호 군도 23은 그대로 자유) · 통발 EZ_ZR · 점검 tests/ez_check.py (Actions에서도) · consistency EZ_G · 섬 뱃삯.
+- 🏮 등불 빛 사이 기다림 없음 (knCd 0) · 6번째 빛 ezHas(0)+200종 · 11번째 ezHas(4)+400종.
+- 🧹 없앤 것 (코드는 남기고 입구만 막음 · 다시 꺼내지 않기): 🎰 은비랜드(건물 · ebMsg는 eb_info만 · ebn) · ✨ 명품관(openLux · 치장 상점 버튼 · PLACES 칩) · 🔨 경매(auc_bid · openAuc) · 👑 1위의 응원 · 축복(cusOf 0 · cus_set/cbl 거절 · enhCU null) · 응원 상자 supBox · 손맛 왕 세금 KT_TAX_OFF · 용사 1위 통행세 hunterTax 0. 사냥 칩 → 정수(ess_chip)는 그대로.

@@ -282,8 +282,9 @@ function cleanLook(l, save, color) {
    3) 도감 마릿수는 줄지 않고, 실제 낚시가 가능한 빠르기까지만 늘어남
    4) 골드는 판(줄어든) 물고기 값만큼만 늘어남 */
 /* 낚시터 문: 연 사람만 들어가요. 새로 연 문은 그 값만큼 골드가 줄어야 해요 (index.html ZONES의 gate와 같아야 해요) */
-const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000 };   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
-const GATE_SD = { 2: 5, 3: 8, 4: 10, 5: 12 };   /* 2026-11-30 낚시터 순서대로 · index.html GATE_SD와 같이 */ //   // 앞 낚시터 손맛 조건 (예: { 2: 12 }). 지금은 골드만 내면 열려요 · index.html GATE_SD와 같아야 해요
+const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000, 6: 10000000 };   /* 2026-12-02: 6 = 안개 섬 첫 뱃삯 (index.html ISLE_FARE) */
+const EZ_G = [2e7, 3e7, 6e7, 1.2e8, 2e8];   /* 🗺️ 2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」: 동쪽 새 땅 물가를 지역마다 차례로 (숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을) · 앞 낚시터 열 시간쯤 벌이 · index.html EZ_G와 같아요 · s.ez (보존 목록) */   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
+const GATE_SD = { 2: 5, 3: 8, 4: 10, 5: 12, 6: 15 };   /* 2026-11-30 낚시터 순서대로 · index.html GATE_SD와 같이 */ //   // 앞 낚시터 손맛 조건 (예: { 2: 12 }). 지금은 골드만 내면 열려요 · index.html GATE_SD와 같아야 해요
 /* 이번 저장까지 '직접 낚은' 종 수: 서버가 이미 아는 손맛 + 이번에 도감이 늘어난 종만 (checkSdex와 같은 기준) */
 function sdCountZone(old, neu, z) { const os = (old && old.sdex) || {}, ns = (neu && neu.sdex) || {}, od = (old && old.dex) || {}, nd = (neu && neu.dex) || {}; let n = 0;
   for (const id of zoneFishIds(z)) { const was = (os[id] | 0) > 0, now = (ns[id] | 0) > 0 && ((nd[id] ? nd[id].n | 0 : 0) > (od[id] ? od[id].n | 0 : 0)); if (was || now) n++; } return n; }   // 6번 안개 섬은 문 대신 물결호 (마을에 배가 있어야 해요)
@@ -370,7 +371,7 @@ const CATCH_GAP = 5, CATCH_TK = 3;
 const enhCU = L => { const g = champ ? (champ.lv | 0) - (L | 0) : 0, v = cusOf(), m = CUS_M[v]; if (g < 1 || !m) return null; const s0 = Math.min(4, 1 + .6 * g); return { g, p: Math.min(.25, .05 * g) * m, sx: 1 + (s0 - 1) * m, safe: g >= 2 && v >= 2 }; };
 /* 👑 1등의 응원 권한 (2026-11-19 · 조돌맹): 강화 1위가 응원 세기(꺼짐 · 약하게 · 보통 · 크게)를 하루 한 번 바꿔요 · 누가 응원으로 성공하면 1위에게 감사의 별 (하루 CTH_DAY) · 하루 한 번 「축복」 1시간 (1위 빼고 모두 반짝 ×1.3 · 화면: 행운 · 월척) */
 const CUS_M = [0, .35, .65, 1], CUS_NM = ['꺼짐', '약하게', '보통', '크게'], CTH_DAY = 120, CBL_MS = 3600e3;
-function cusOf() { if (typeof V === 'undefined' || !V) return 3; const c = V.cus; return c && c.v >= 0 && c.v <= 3 ? c.v | 0 : 1; }   /* 1위가 아직 안 정했으면 「조금」 (예전엔 「크게」 · 새 이웃이 몇 분 만에 +5가 됐어요) */
+function cusOf() { return 0;   /* 2026-12-02: 1위의 응원 없앰 (순위가 남의 강화를 바꾸지 않게) */ if (typeof V === 'undefined' || !V) return 3; const c = V.cus; return c && c.v >= 0 && c.v <= 3 ? c.v | 0 : 1; }   /* 1위가 아직 안 정했으면 「조금」 (예전엔 「크게」 · 새 이웃이 몇 분 만에 +5가 됐어요) */
 function cblOn() { return typeof V !== 'undefined' && V && V.cbl && Date.now() < V.cbl.u; }
 function cusPub() { return { t: 'cus', v: cusOf(), d: V && V.cus ? V.cus.d || '' : '', bl: cblOn() ? { n: V.cbl.n, u: V.cbl.u } : null, bd: V && V.cbl ? V.cbl.d || '' : '' }; }
 function champThank(n) { if (!champ || !V || n <= 0) return; const d = kstDay(); if (!V.cth || V.cth.d !== d) V.cth = { d, n: 0, p: 0, k: champ.key }; if (V.cth.k !== champ.key) { V.cth.k = champ.key; } const a = Math.min(n, CTH_DAY - V.cth.n); if (a <= 0) return; V.cth.n += a; V.cth.p = (V.cth.p | 0) + a; vMark(); }
@@ -407,7 +408,7 @@ function enhAddPiece(e, n, out) {
 const enhSell = lv => 1 + .25 * (lv | 0);
 /* 💰 2026-11-30 상금은 내 낚시터 차례에 맞춰 (달빛 호수까지 연 사람 = 적힌 값 · 낚시터 흔한 물고기 값 비율) · 한 번에 문이 다 뚫리지 않게 */
 const prizeK = s => { const z = Math.min(5, Math.max(1, ...zonesOf(s).filter(x => x <= 5))); return ZONE_PRICE[z - 1] / ZONE_PRICE[4]; };   /* 처음 연못이면 0.8% (어제의 낚시왕 8만 · 연못 두세 시간 벌이) */
-const prizeG = (s, g) => Math.max(1000, Math.round(g * prizeK(s) / 1000) * 1000);
+const prizeG = (s, g) => 0;   /* 2026-12-02 조돌맹 「돈은 다음 낚시터를 열려고 모으는 것」: 대회 · 깃발 · 낚시왕 · 성실 보상 · 반려동물 선물에서 골드를 안 줘요 (명예 · 강화권 · 상자만) · 예전: max(1000, g × prizeK) */
 const zoneDisc = s => { const z = Math.max(1, ...zonesOf(s).filter(x => x <= 5)); return { 1: .2, 2: .35, 3: .5, 4: .7 }[z] || 1; };
 /* 다시 왔어요: 마지막 접속에서 3시간 넘게 지나 다시 오면 강화권 +2 (하루 3번) */
 function enhSession(e, out) { const now = Date.now(), d = kstDay(); if (!e.ses || e.ses.d !== d) e.ses = { d, n: 0 };
@@ -780,7 +781,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1007,12 +1008,12 @@ function flagCatch(me, f, sh) { const F = flagOf(); if (!F || !me.here) return; 
     if (cur && cur.k !== me.key) { const pk = [cur.k, me.key].sort().join('|'); F.sw = F.sw || {}; F.swn = F.swn || {}; F.sw[pk] = (F.sw[pk] | 0) + 1; F.swn[pk] = [cur.n, me.name]; if (F.sw[pk] === 5) broadcast(flagsMsg()); }
     const s = me.save; if (s) { s.fall = s.fall && typeof s.fall === 'object' ? s.fall : {}; if (!s.fall[z]) { s.fall[z] = 1; queueSave(me.key, s); if (FLAG_ZN.every(q => s.fall[q]) && !ownsCos(s, 't_fall')) { const l = liveByKey(me.key), got = giveCos(s, ['t_fall']); if (l && got.length) send(l[0], { t: 'cos_got', ids: got }); } } } } }
 /* 🌊 이번 주 응원 상자 (2026-11-18): 월요일부터 첫 접속 때 · 전투력 1위의 절반이 안 되면 강화 상자(대) · 3/4이 안 되면 (중) · 1위 이름으로 */
-function supBox(ws, p) { const s = p.save; if (!s || p.admin) return; const w = wkId(); if (s.wsp === w) return; const K = xKing.hl, top = K ? K.n | 0 : 0; if (!top || K.key === p.key) return; s.wsp = w; queueSave(p.key, s);
+function supBox(ws, p) { return;   /* 2026-12-02: 1위 대비 응원 상자 없앰 */ const s = p.save; if (!s || p.admin) return; const w = wkId(); if (s.wsp === w) return; const K = xKing.hl, top = K ? K.n | 0 : 0; if (!top || K.key === p.key) return; s.wsp = w; queueSave(p.key, s);
   const r = cpOf(s) / top; if (r >= .75) return; enhPack(p.key, r < .5 ? 'A' : 'B', '⚔️ 전투력 1위 ' + K.name + ' 님의 응원 상자 (이번 주)'); }
-function flagPay(ws, me) { if (V && V.fgpend && V.fgpend[me.key]) { delete V.fgpend[me.key]; vMark(); enhPack(me.key, 'S', '🌟 지난주 황금 깃발 강화 상자'); changeBag(me.key, sv => { const g = prizeG(sv, FLAG_GG); return [{ g }, '🌟 지난주 황금 깃발 · 골드 ' + g.toLocaleString()]; }).catch(() => { }); }
+function flagPay(ws, me) { if (V && V.fgpend && V.fgpend[me.key]) { delete V.fgpend[me.key]; vMark(); enhPack(me.key, 'S', '🌟 지난주 황금 깃발 강화 상자'); }
   if (!V || !V.fpend || !V.fpend[me.key]) return; const n = V.fpend[me.key] | 0; delete V.fpend[me.key]; vMark();
   withLock(me.key, () => { const s = me.save; if (!s) return; const E = enhOf(s), fg = prizeG(s, FLAG_G) * n; E.tk = Math.min(ENH.TK_MAX, E.tk + FLAG_TK * n); s.gold = (Number(s.gold) || 0) + fg; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
-    sendEnh(ws, me, { dgold: fg, rev: s.rev, note: ['🚩 지난주 낚시터 깃발 ' + n + '개! 골드 +' + fg.toLocaleString()] }); }).catch(() => { }); enhPack(me.key, 'B', '🚩 낚시터 깃발 ' + n + '개 강화 상자', n); }
+    sendEnh(ws, me, { dgold: fg, rev: s.rev, note: ['🚩 지난주 낚시터 깃발 ' + n + '개! 🎫 강화권 +' + FLAG_TK * n] }); }).catch(() => { }); enhPack(me.key, 'B', '🚩 낚시터 깃발 ' + n + '개 강화 상자', n); }
 function flagBoard() { const F = flagOf(), out = {}; if (!F) return out; for (const z in F.z) out[z] = Object.values(F.z[z]).sort((a, b) => b.c - a.c).slice(0, 3).map(e => [e.n, e.c]); return out; }
 
 /* ---------- 3·4단계 메시지: 외형 · 말 · 감정표현 · 교환소 ---------- */
@@ -1268,6 +1269,18 @@ function onMsg(ws, me, m) {
       s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'prof_ok', rn: s.rn || '', vg: s.vg || '', rev: s.rev, note: out }); break; }
     case 'vl_claim': case 'vl_put': case 'vl_del': case 'vl_visit': case 'vl_gb': case 'vl_gb_get': case 'vl_chief': case 'vl_water': case 'vl_give': case 'vl_party': try { vgMsg(ws, me, m); } catch (e) { console.error('vl', e.message); } break;
     case 's1hof': return send(ws, { t: 's1hof', h: V && V.s1hof || null });
+    case 'ez_get': case 'ez_open': withLock(me.key, async () => {   /* 🗺️ 동쪽 물가 열기 (2026-12-02) */
+      const s = me.save; if (!s) return; const ez = Array.isArray(s.ez) ? s.ez.filter(r => Number.isInteger(r) && r >= 0 && r < EZ_G.length) : [];
+      if (m.t === 'ez_get') return send(ws, { t: 'ez', ez });
+      const r = m.r | 0; if (r < 0 || r >= EZ_G.length || ez.includes(r)) return send(ws, { t: 'ez', ez });
+      const no = text => send(ws, { t: 'ez', ez, note: text });
+      if (!zonesOf(s).includes(6)) return no('🌫️ 안개 섬을 먼저 다녀와야 해요');
+      if (r > 0 && !ez.includes(r - 1)) return no('🗺️ 앞 물가부터 차례로 열어요');
+      const g = EZ_G[r], have = Number(s.gold) || 0; if (have < g) return no('골드가 모자라요 (' + g.toLocaleString() + ')');
+      s.gold = have - g; s.ez = ez.concat([r]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+      if (r === EZ_G.length - 1) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
+      return send(ws, { t: 'ez', ez: s.ez, dgold: -g, rev: s.rev, open: r });
+    }).catch(e => console.error('ez', e.message)); break;
     case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 */
       const s = me.save; if (!s) return; const r = rideOf(s), out = [];
       if (m.t === 'ride_on') { const id = String(m.id || ''); r.on = id && r.own[id] ? id : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }
@@ -1293,9 +1306,9 @@ function onMsg(ws, me, m) {
       }
       send(ws, { t: 'ride', ride: r });
     }); break;
-    case 'cus_set': { if (!champ || champ.key !== me.key) return send(ws, { t: 'news', text: '👑 강화 1위만 정할 수 있어요' }); const v = m.v | 0; if (v < 0 || v > 3) return; const d = kstDay(); V.cus = V.cus || {}; if (V.cus.d === d && !me.admin) return send(ws, { t: 'news', text: '👑 응원 세기는 하루에 한 번 바꿀 수 있어요' });
+    case 'cus_set': { return send(ws, { t: 'news', text: '👑 1위의 응원은 없어졌어요' }); if (!champ || champ.key !== me.key) return send(ws, { t: 'news', text: '👑 강화 1위만 정할 수 있어요' }); const v = m.v | 0; if (v < 0 || v > 3) return; const d = kstDay(); V.cus = V.cus || {}; if (V.cus.d === d && !me.admin) return send(ws, { t: 'news', text: '👑 응원 세기는 하루에 한 번 바꿀 수 있어요' });
       V.cus.v = v; V.cus.d = d; vMark(); broadcast(cusPub()); broadcast({ t: 'news', text: '👑 강화 1위 ' + me.name + ' 님이 응원 세기를 「' + CUS_NM[v] + '」(으)로 정했어요' }); break; }
-    case 'cbl': { if (!champ || champ.key !== me.key) return send(ws, { t: 'news', text: '👑 강화 1위만 쓸 수 있어요' }); const d = kstDay(); if (V.cbl && V.cbl.d === d && !me.admin) return send(ws, { t: 'news', text: '👑 축복은 하루에 한 번이에요' });
+    case 'cbl': { return send(ws, { t: 'news', text: '👑 1위의 축복은 없어졌어요' }); if (!champ || champ.key !== me.key) return send(ws, { t: 'news', text: '👑 강화 1위만 쓸 수 있어요' }); const d = kstDay(); if (V.cbl && V.cbl.d === d && !me.admin) return send(ws, { t: 'news', text: '👑 축복은 하루에 한 번이에요' });
       V.cbl = { n: me.name, k: me.key, u: Date.now() + CBL_MS, d }; vMark(); broadcast(cusPub()); broadcast({ t: 'big', text: '👑✨ ' + me.name + ' 님의 축복! 1시간 동안 마을 모두에게 반짝 · 월척 · 행운이 함께해요' });
       if (me.save && !ownsCos(me.save, 't_bking')) { const got = giveCos(me.save, ['t_bking']); queueSave(me.key, me.save); if (got.length) send(ws, { t: 'cos_got', ids: got }); } break; }
     case 'enh_try': withLock(me.key, async () => {
@@ -1445,7 +1458,7 @@ function onMsg(ws, me, m) {
       const x = s.cpx; if (!x || !CPX[x.c] || cpxEl(x, now) < x.need) { send(ws, cpxPub(s)); break; } const C = CPX[x.c], R = (a, b) => a + Math.random() * (b - a), bx = L >= 90 ? 1.5 : 1;
       delete s.cpx; const d = kstDay(); if (!s.cpxd || s.cpxd.d !== d) s.cpxd = { d, tk: 0 }; queueSave(me.key, s);
       const g = prizeG(s, R(C.g[0], C.g[1]) * bx), tk = Math.min(CPX_TK_DAY - s.cpxd.tk, Math.random() < C.tk[0] ? Math.round(R(1, C.tk[1])) : 0);
-      const why = '🎒 ' + nm + '(이)가 ' + C.n + '에서 돌아왔어요 · 골드 ' + g.toLocaleString(); changeBag(me.key, { g }, why).catch(() => { });
+      if (g > 0) changeBag(me.key, { g }, '🎒 ' + nm + '(이)가 ' + C.n + '에서 돌아왔어요 · 골드 ' + g.toLocaleString()).catch(() => { }); else send(ws, { t: 'news', text: '🎒 ' + nm + '(이)가 ' + C.n + '에서 돌아왔어요' });
       if (tk > 0) { s.cpxd.tk += tk; giveTk(me.key, tk, '🎒 ' + nm + '의 탐험 선물 · 🎫 강화권 +' + tk).catch(() => { }); }
       if (C.es && Math.random() < C.es) { essAdd(s, 1); sendEnh(ws, me, { note: ['🎒 탐험 선물 · 💠 꿈의 정수 +1'] }); }
       send(ws, cpxPub(s)); break; }
@@ -1453,7 +1466,7 @@ function onMsg(ws, me, m) {
       const now = Date.now(); if (now - (me.cprT || 0) < 3000) break; me.cprT = now; const s = me.save; if (!s || !s.cp || !s.cp.k) break;
       const L = cpLvS(Math.max(0, Math.min(1e7, s.cp.xp | 0))), got = Array.isArray(s.cprw) ? s.cprw : (s.cprw = []), nw = [];
       for (const r of CP_RWS) if (L >= r[0] && !got.includes(r[0])) { got.push(r[0]); nw.push(r); }
-      if (nw.length) { queueSave(me.key, s); const nm = String(s.cp.name || '반려동물').slice(0, 8); let gs = 0; for (const r of nw) { enhPack(me.key, r[1], '🐾 ' + nm + ' Lv' + r[0] + ' 선물'); gs += prizeG(s, r[2]); } changeBag(me.key, { g: gs }, '🐾 ' + nm + ' 레벨 선물 · 골드 ' + gs.toLocaleString()).catch(() => { }); }
+      if (nw.length) { queueSave(me.key, s); const nm = String(s.cp.name || '반려동물').slice(0, 8); let gs = 0; for (const r of nw) { enhPack(me.key, r[1], '🐾 ' + nm + ' Lv' + r[0] + ' 선물'); gs += prizeG(s, r[2]); } if (gs > 0) changeBag(me.key, { g: gs }, '🐾 ' + nm + ' 레벨 선물 · 골드 ' + gs.toLocaleString()).catch(() => { }); }
       send(ws, { t: 'cprw', l: got }); break; }
     case 'sw_sit': { const i = m.i | 0, k = m.k ? 1 : 0, w = SW[i]; if (!w) break; if (w.s[k] && w.s[k] !== me.id) { const o = w.s[1 - k]; if (!o) { swLeave(me); w.s[1 - k] = me.id; broadcast(swPub(i)); } else send(ws, { t: 'sw_no' }); break; } swLeave(me); w.s[k] = me.id; broadcast(swPub(i)); break; }
     case 'sw_up': swLeave(me); break;
@@ -1468,7 +1481,7 @@ function onMsg(ws, me, m) {
     case 'wh_get': if (me.save) send(ws, { t: 'wh', wh: whOf(me.save), steps: WH_STEPS }); break;
     case 'wh_claim': whClaim(ws, me).catch(() => { }); break;
     case 'auc_get': aucSettle(); send(ws, aucPub()); break;
-    case 'auc_bid': aucBid(ws, me, m).catch(e => console.error('auc', e.message)); break;
+    case 'auc_bid': send(ws, { t: 'news', text: '🔨 주간 경매는 문을 닫았어요' }); break;   /* 2026-12-02: 경매 없앰 (돈은 다음 물가를 여는 데) */
     case 'ess_chip': essChip(ws, me, m).catch(() => { }); break;
     case 'kt_get': case 'tax': case 'kt_req': case 'kt_rate': case 'kt_note': case 'kt_fest': case 'kt_prop': case 'kt_ok': ktMsg(ws, me, m); break;
     case 'raid_get': case 'raid_q': case 'raid_qx': raidLobby(ws, me, m); break;
@@ -1554,7 +1567,7 @@ function onMsg(ws, me, m) {
     case 'trap_list': case 'trap_set': case 'trap_claim': case 'trap_take': case 'trap_peek': case 'trap_note': case 'trap_skin': case 'trap_bait': trapMsg(ws, me, m); break;
     /* ----- 은비랜드 ----- */
     case 'eb_info': case 'eb_buy': case 'eb_shop': case 'eb_slot': case 'eb_race': case 'eb_hilo': case 'eb_wheel': case 'eb_egg': case 'eb_vip': ebMsg(ws, me, m); break;
-    case 'ebn_pick': case 'ebn_get': ebnMsg(ws, me, m); break;   /* ⚠️ 11/16에 위 줄을 덮어써서 은비랜드가 멈췄었어요 (11/17 고침) */
+    case 'ebn_pick': case 'ebn_get': break;   /* 2026-12-02: 은비 주간 숫자 없앰 */   /* ⚠️ 11/16에 위 줄을 덮어써서 은비랜드가 멈췄었어요 (11/17 고침) */
     case 'hs_join': case 'hs_leave': case 'hs_who': case 'hs_hit': case 'hs_boss': hsMsg(ws, me, m); break;
     case 'al_go': case 'cel_get': case 'cel_in': case 'cel_t': case 'cel_out': case 'cel_fish': case 'cel_eat': case 'cf_join': case 'cf_leave': case 'cf_hit': case 'pk_join': case 'pk_hit': case 'cel_buy': celMsg(ws, me, m); break;
     case 'shf_go': shfMsg(ws, me); break;
@@ -2198,6 +2211,7 @@ function ebPick(w) { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (
 function ebMsg(ws, me, m) {
   withLock(me.key, async () => {
     const s = me.save; if (!s) return; const e = ebOf(s), err = text => send(ws, { t: 'eb_err', text }), done = extra => { queueSave(me.key, s); send(ws, Object.assign(ebPub(s, me), extra || {})); };
+    if (m.t !== 'eb_info') return err('🎰 은비랜드는 문을 닫았어요');   /* 2026-12-02 조돌맹 「뺄 건 과감하게」: 골드 → 칩 · 칩 게임 없앰 (사냥 칩 → 꿈의 정수 바꾸기는 그대로) */
     if (m.t === 'eb_info') { if (!me.hiCard) me.hiCard = 1 + Math.floor(Math.random() * 13); return done(); }
     if (m.t === 'eb_vip') return err('VIP 등급은 문을 닫았어요 · 🥚 알 부화로 최고 당첨에 도전해 봐요');
     if (m.t === 'eb_vip') { const t = ebVip(e.wag | 0); if (t < 0) return err('VIP 브론즈부터 받을 수 있어요'); if (e.vd === kstDay()) return err('오늘 보너스는 이미 받았어요'); e.vd = kstDay(); const n = EB.VIP[t][2]; e.c += n; return done({ win: n, note: 'VIP ' + EB.VIP[t][1] + ' 오늘의 보너스 칩 +' + n }); }
@@ -2312,7 +2326,7 @@ async function socMsg(ws, me, m) {
     broadcast(Object.assign({ t: 'wf', live: 1 }, wfPub()));
     return send(ws, Object.assign({ t: 'wf', note: '🏅 주간 대회 기록 ' + len + 'cm 등록!' }, wfPub())); }
   if (m.t === 'wf_claim') { wfState(); const got = s.wfc && typeof s.wfc === 'object' ? s.wfc : (s.wfc = {}); const h = V.wfHist.find(x => x.n === me.name && !got[x.w]); if (!h) return no('받을 우승 상이 없어요');
-    got[h.w] = 1; const cos = giveCos(s, ['t_wfchamp']); rideOf(s).tk += 2; queueSave(me.key, s);   /* 🎟️ 탈것 뽑기권 2장도 */ await flushSave(me.key); await changeBag(me.key, sv => { const g = prizeG(sv, WEEK_G); return [{ g }, '🏅 주간 낚시 대회 우승 상금 ' + g.toLocaleString() + ' 골드']; });   /* 2026-11-30: 10억 → 5천만 */ enhPack(me.key, 'S', '🏅 주간 낚시 대회 우승 강화 상자'); if (cos.length) send(ws, { t: 'cos_got', ids: cos }); return send(ws, Object.assign({ t: 'wf' }, wfPub())); }
+    got[h.w] = 1; const cos = giveCos(s, ['t_wfchamp']); rideOf(s).tk += 2; queueSave(me.key, s);   /* 🎟️ 탈것 뽑기권 2장도 */ await flushSave(me.key);   /* 2026-12-02: 상금 골드 없음 (칭호 · 상자 · 뽑기권) */   /* 2026-11-30: 10억 → 5천만 */ enhPack(me.key, 'S', '🏅 주간 낚시 대회 우승 강화 상자'); if (cos.length) send(ws, { t: 'cos_got', ids: cos }); return send(ws, Object.assign({ t: 'wf' }, wfPub())); }
   V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {};
   if (m.t === 'gift_list') return send(ws, { t: 'gifts', list: V.gifts[me.name] || [] });
   if (m.t === 'gift_send') {   // 골드 · 주문서만 보낼 수 있어요 (물고기는 각자 직접!)
@@ -3081,7 +3095,7 @@ const islScore = h => { let v = 0; for (let i = 1; i <= h.lv; i++) v += ISL_G[i]
 const islPub = (s, name, mine, liked, look, gbd) => { const h = islOf(s); return { t: 'isl', name, mine, liked: !!liked, gbd: !!gbd, lv: h.lv, items: h.items, likes: s.isll | 0, look: look || null, own: mine ? h.own : null, gb: h.gb.slice(-30), score: islScore(h), koi: Array.isArray(h.koi) ? h.koi : [], pics: Array.isArray(h.pics) ? h.pics : [], fl: mine ? Math.max(0, ISF_DAY - islDayN(s)) : undefined }; };
 /* 🎣 섬 낚시 대회 · 🏆 이번 주의 섬 (2026-11-11): 섬 부두에서 낚시 · 한 주 동안 가장 큰 물고기 · 한 주 동안 ♥를 가장 많이 받은 섬 → 월요일에 보상 */
 const ISF = [['섬 멸치', 5, 12, 30, 5e3], ['산호 자리돔', 8, 18, 22, 1e4], ['줄무늬 놀래기', 15, 35, 16, 2e4], ['무지개 비늘돔', 25, 60, 12, 4e4], ['노을 도미', 30, 80, 9, 6e4], ['푸른 만새기', 50, 140, 6, 1e5], ['별빛 가오리', 60, 180, 3.5, 2e5], ['섬 지킴이 거북', 40, 120, 1.2, 5e5], ['황금 물고기', 30, 90, .3, 2e6]];
-const ISF_DAY = 30, ISF_PRIZE = [3e7, 1.5e7, 7e6], ISB_PRIZE = [2e7, 1e7, 5e6];
+const ISF_DAY = 30, ISF_PRIZE = [0, 0, 0], ISB_PRIZE = [0, 0, 0];   /* 2026-12-02: 섬 대회도 골드 없이 칭호만 (예전 3천만~) */
 const islDayN = s => (s.isf && s.isf.d === kstDay()) ? s.isf.n | 0 : 0;
 function islWeek() {   // 주가 바뀌면 지난주 1~3위에게 보상을 맡겨 둬요
   if (!V) return null; const w = wfWeek(); let W = V.isw;
@@ -3095,8 +3109,8 @@ function islWeek() {   // 주가 바뀌면 지난주 1~3위에게 보상을 맡�
 }
 function islClaim(ws, me) {
   islWeek(); const p = V && V.isp && V.isp[me.key]; if (!p) return; delete V.isp[me.key]; vMark();
-  withLock(me.key, async () => { const s = me.save; if (!s) return; await changeBag(me.key, { g: p.g }, null); if (p.ti.length) giveCos(s, p.ti); queueSave(me.key, s);
-    send(ws, { t: 'news', text: '🏝️ ' + p.why.join(' · ') + ' 보상 · ' + p.g.toLocaleString() + ' 골드' + (p.ti.length ? ' · 칭호 ' + p.ti.map(t => t === 't_islfish' ? '「섬 낚시왕」' : '「가장 예쁜 섬」').join(' ') : '') }); }).catch(() => { });
+  withLock(me.key, async () => { const s = me.save; if (!s) return; if (p.g > 0) await changeBag(me.key, { g: p.g }, null); if (p.ti.length) giveCos(s, p.ti); queueSave(me.key, s);
+    send(ws, { t: 'news', text: '🏝️ ' + p.why.join(' · ') + ' 보상' + (p.g > 0 ? ' · ' + p.g.toLocaleString() + ' 골드' : '') + (p.ti.length ? ' · 칭호 ' + p.ti.map(t => t === 't_islfish' ? '「섬 낚시왕」' : '「가장 예쁜 섬」').join(' ') : '') }); }).catch(() => { });
 }
 const islBoard = () => { const W = islWeek() || { f: {}, l: {} }, top = o => Object.values(o).sort((a, b) => b.v - a.v).slice(0, 10); return { f: top(W.f), l: top(W.l) }; };
 const islDayList = (s, k) => { const g = s && s[k] && s[k].d === kstDay() ? s[k] : null; return g ? g.k : []; };
@@ -3661,10 +3675,11 @@ function shfMsg(ws, me) { if (!V || !me.save) return; const top = shinyTop(); if
 const HUNT_CAP_LV = 40, HUNT_CAP_N = 1000, HUNT_CAP_B = 12, HT_RATE = .03;
 const HT_PEND = new Map();   // key -> 모인 칩
 function hunterTop() { let best = null; for (const [key, r] of rosterCache) if (!best || (r.hlv | 0) > best.hlv) best = { key, name: r.name, hlv: r.hlv | 0 }; return best && best.hlv > 0 ? best : null; }
-function hunterTax(me, c) { const top = hunterTop(); if (!top || top.key === me.key || c < 30) return 0; const tx = Math.floor(c * HT_RATE); if (tx < 1) return 0; HT_PEND.set(top.key, (HT_PEND.get(top.key) || 0) + tx); return tx; }
+function hunterTax(me, c) { return 0;   /* 2026-12-02: 1위 통행세 없앰 (순위가 돈이 되지 않게) */ const top = hunterTop(); if (!top || top.key === me.key || c < 30) return 0; const tx = Math.floor(c * HT_RATE); if (tx < 1) return 0; HT_PEND.set(top.key, (HT_PEND.get(top.key) || 0) + tx); return tx; }
 setInterval(() => { for (const [key, n] of HT_PEND) { HT_PEND.delete(key); withLock(key, async () => { const sv = await loadSave(key); if (!sv) return; const E = ebOf(sv); E.c = (E.c | 0) + n; queueSave(key, sv); const l = liveByKey(key); if (l) { l[1].save = sv; send(l[0], { t: 'hunt', hunt: sv.hunt || {}, c: E.c, note: '⚔️ 용사 1위 통행세 · 칩 +' + n.toLocaleString() }); } }).catch(() => { }); } }, 5 * 60e3);
 /* ---------- 👑 손맛 왕의 마을 (2026-11-16): 세금 · 마을 공지 · 손맛 축제 · 벤치 · 벌집 놓기/치우기 · 마을 사람 부탁 허락 ----------
    세금은 산 사람이 서버에서 직접 내요 (가게 골드 구매의 0~5%) · 왕 몫은 하루 10억까지, 5분마다 모아서 보내요 */
+const KT_TAX_OFF = true;   /* 2026-12-02: 손맛 왕 세금 없앰 (가게 살 때 1위에게 골드가 가던 것) */
 const KT_PAY_DAY = 3e8, KT_KING_DAY = 1e9, KT_ONE = 5e7, KT_PROP_MAX = 16, KT_REQ_MAX = 20;
 const ktOf = () => { V.kt = V.kt && typeof V.kt === 'object' ? V.kt : {}; const K = V.kt; K.rate = Math.max(0, Math.min(5, K.rate | 0)); K.pend = +K.pend || 0; K.p = K.p && typeof K.p === 'object' ? K.p : { rm: [], add: [] }; K.p.rm = Array.isArray(K.p.rm) ? K.p.rm : []; K.p.add = Array.isArray(K.p.add) ? K.p.add : []; K.req = Array.isArray(K.req) ? K.req : []; return K; };
 const ktPub = () => { if (!V) return null; const K = ktOf(), now = Date.now(); return { rate: K.rate, got: K.gotD === kstDay() ? K.got | 0 : 0, tot: +K.tot || 0, p: K.p, req: K.req.map(r => ({ id: r.id, n: r.n, k: r.k, x: r.x, y: r.y, op: r.op, why: r.why })), note: K.note && now - K.note.at < 6 * 3600e3 ? K.note : null, fest: K.fest && K.fest.until > now ? K.fest : null }; };
@@ -3674,7 +3689,7 @@ function ktMsg(ws, me, m) {
   if (!V || !me.save) return; const K = ktOf(), now = Date.now(), day = kstDay();
   if (m.t === 'kt_get') return send(ws, { t: 'kt', kt: ktPub(), king: kingPub() });
   if (m.t === 'tax') {   // 가게에서 골드로 샀어요 → 왕 세금
-    if (!sdKing || isKing(me) || !K.rate) return; const b = Math.max(0, Math.min(2e10, Math.round(+m.b || 0))); let tax = Math.min(KT_ONE, Math.round(b * K.rate / 100)); if (tax < 1) return;
+    if (KT_TAX_OFF || !sdKing || isKing(me) || !K.rate) return; const b = Math.max(0, Math.min(2e10, Math.round(+m.b || 0))); let tax = Math.min(KT_ONE, Math.round(b * K.rate / 100)); if (tax < 1) return;
     const sv = me.save; if (sv.taxD !== day) { sv.taxD = day; sv.taxN = 0; } tax = Math.min(tax, KT_PAY_DAY - (sv.taxN | 0), Math.max(0, Number(sv.gold) || 0)); if (tax < 1) return;
     if (K.gotD !== day) { K.gotD = day; K.got = 0; } tax = Math.min(tax, KT_KING_DAY - (K.got | 0) - K.pend); if (tax < 1) return;
     sv.taxN = (sv.taxN | 0) + tax; K.pend += tax; vMark();
@@ -3711,7 +3726,7 @@ function whAdd(s, n) { whOf(s).n += n; }
 async function whClaim(ws, me) { return withLock(me.key, async () => { const s = me.save; if (!s) return; const W = whOf(s); const out = []; let gs = 0;
   for (let i = 0; i < WH_STEPS.length; i++) { const [need, r] = WH_STEPS[i]; if (W.n < need || W.got.includes(i)) continue; W.got.push(i);
     if (r.tk) { const e = enhOf(s); e.tk = Math.min(ENH.TK_MAX, e.tk + r.tk); } if (r.es) essAdd(s, r.es); gs += r.g ? prizeG(s, r.g) : 0; if (r.ti) { const g2 = giveCos(s, [r.ti]); if (g2.length) send(ws, { t: 'cos_got', ids: g2 }); }
-    out.push(need + '마리: 강화권 ' + r.tk + (r.es ? ' · 💠 ' + r.es : '') + ' · 골드 ' + (prizeG(s, r.g) / 1e4).toLocaleString() + '만' + (r.ti ? ' · 칭호' : '')); }
+    out.push(need + '마리: 강화권 ' + r.tk + (r.es ? ' · 💠 ' + r.es : '') + (r.ti ? ' · 칭호' : '')); }
   if (gs) { const rev = applyInv(s, { g: gs }); send(ws, { t: 'delta', d: { g: gs }, rev, why: null }); }
   queueSave(me.key, s); send(ws, { t: 'wh', wh: W, steps: WH_STEPS, enh: s.enh, note: out.length ? '💪 성실 보상! ' + out.join(' / ') : '' }); }); }
 const AUC_PRIZE = [['💠 꿈의 정수 40개', s => essAdd(s, 40)], ['🌰 강화 별 주머니 ×3 (별 +120)', s => { const e = enhOf(s); e.star = (e.star | 0) + 120; while (e.lv < ENH.MAX && e.star >= ENH.S[e.lv]) { e.star -= ENH.S[e.lv]; e.lv++; } e.max = Math.max(e.max | 0, e.lv); }], ['🎟️ 강화권 300장', s => { const e = enhOf(s); e.tk = Math.min(ENH.TK_MAX, e.tk + 300); }]];
@@ -3793,7 +3808,7 @@ function cmpGet(ws, me) { withLock(me.key, async () => { const s = me.save; if (
 function dayPts(me, s, oldSd) { const nsd = s.sdex || {}; let pts = 0; for (const k in nsd) { const dn = Math.max(0, (nsd[k] | 0) - (oldSd[k] | 0)); if (dn) pts += dn * (isMyth(+k) ? 100 : 1); } pts = Math.round(pts * (1 - .95 * (me.arx || 0))); return pts; }
 function dayAdd(key, name, n) { if (!V || !n) return; const d = kstDay(); if (!V.dk || V.dk.d !== d) { dayClose(); V.dk = { d, p: {} }; } const p = V.dk.p; p[key] = p[key] || { n: 0, name }; p[key].n += n; p[key].name = name; vMark(); dkSoon(); }
 function dayClose() { if (!V || !V.dk || V.dk.paid) return; const arr = Object.entries(V.dk.p).sort((a, b) => b[1].n - a[1].n); V.dk.paid = 1; if (!arr.length || V.dk.d === kstDay()) return; const [k, r] = arr[0];
-  changeBag(k, sv => { const g = prizeG(sv, DAYK_G), t = g.toLocaleString() + ' 골드'; addMail(k, '🎣 ' + V.dk.d + ' 하루 낚시왕! ' + r.n + '마리 · ' + t + '를 받았어요'); return [{ g }, '🎣 어제의 낚시왕! ' + t]; }).catch(() => { }); enhPack(k, 'A', '🎣 어제의 낚시왕 강화 상자');
+  addMail(k, '🎣 ' + V.dk.d + ' 하루 낚시왕! ' + r.n + '마리 · 강화 상자를 받았어요');   /* 2026-12-02: 골드 없음 */ enhPack(k, 'A', '🎣 어제의 낚시왕 강화 상자');
   broadcast({ t: 'news', text: '🎣 어제의 낚시왕은 ' + r.name + ' 님! (' + r.n + '마리) 상금과 강화 상자를 받았어요' }); V.dkLast = { d: V.dk.d, name: r.name, n: r.n }; }
 const dkPub = () => { const d = kstDay(), dk = V && V.dk && V.dk.d === d ? V.dk : null; return { t: 'dayk', d, list: dk ? Object.values(dk.p).sort((a, b) => b.n - a.n).slice(0, 10) : [], last: V && V.dkLast || null, g: DAYK_G }; };
 let dkT = 0; function dkSoon() { if (dkT) return; dkT = setTimeout(() => { dkT = 0; broadcast(dkPub()); }, 1500); }
@@ -3934,5 +3949,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

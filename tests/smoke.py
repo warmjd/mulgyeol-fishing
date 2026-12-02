@@ -107,9 +107,9 @@ async def online(b):
     await pg.wait_for_timeout(400)
     await pg.evaluate("try{closeSheet()}catch(e){}")
     # 새 친구 그림
-    # 등불 빛 사이 기다림 (2026-12-01: 날짜를 |0 해서 기다림 없이 다 들어왔어요)
-    if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()>6*864e5&&!knReady(1);S.knot=o;return ok})()"):
-        bad('등불 빛 사이 7일 기다림이 안 돼요 (knLeft)')
+    # 등불 빛 사이 기다림 없음 (2026-12-02 조돌맹: 조건만 채우면 바로)
+    if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()===0;S.knot=o;return ok})()"):
+        bad('등불 빛 사이에 기다림이 남아 있어요 (knLeft)')
     # 👔 직업 없음 (2026-12-01): 누구나 공방 · 직업 기술 버튼 없음
     jb = await pg.evaluate("(()=>({j:jobId(),c:canCraft(REC.find(r=>r.id==='b_dough')),m:canCraft(REC.find(r=>r.id==='map')),sk:skMine().length}))()")
     if jb['j'] != '' or jb['c'] == '잠김' or jb['m'] == '잠김' or jb['sk']:
