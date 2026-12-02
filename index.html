@@ -6375,6 +6375,9 @@ function startCast(c){
 function castTip(){const d=P.dir,o={right:[13,-21],left:[-13,-21],up:[6,-25],down:[9,-11]}[d];let x=P.x+o[0],y=P.y+o[1];
   if(F.mode==='cast'){const k=Math.min(1,F.t/.5),v=DIRV[d]||[0,1];if(k<.3){const q=k/.3;x-=v[0]*14*q;y-=10*q-v[1]*4*q}else if(k<.45){const q=(k-.3)/.15;x+=v[0]*4*q-v[0]*14*(1-q);y-=10*(1-q)}}   // 2026-11-09: 휘익 — 뒤로 젖혔다가 앞으로
   return[x,y]}
+/* 줄다리기 중 찌 자리: 물고기가 좌우로 달리면 찌도 끌려가고, 감을수록 내 쪽으로 다가와요 */
+function reelBob(){const r=F.reel;if(F.mode!=='reel'||!r||!P)return null;const b=bobberPos(),px=P.x,py=P.y-6,vx=b[0]-px,vy=b[1]-py,L=Math.hypot(vx,vy)||1,nx=-vy/L,ny=vx/L,side=((r.fp|0)-50)/50*9,k=Math.min(.55,(r.prog||0)/100*.55);
+  return[b[0]-vx*k+nx*side+Math.sin(wt*11)*.8,b[1]-vy*k+ny*side+Math.sin(wt*13)*.6+(r.jmp>0?-4*Math.sin(r.jmp/.7*Math.PI):0)]}
 function bobberPos(){const t=F.target||{x:(P.x/TS)|0,y:((P.y/TS)|0)+1};return[t.x*TS+8,t.y*TS+8]}
 /* 낚시 방식
    손맛(기본): 모든 물고기가 줄다리기. 단, 도감 보너스까지 잡아 '익숙해진' 흔함 · 보통은 바로 올라와요 (성장)
@@ -6385,6 +6388,7 @@ const REEL={
   easy:[null,null,{p:45,s:1.15,d:.85,g:1,l:1},{p:34,s:1,d:1,g:.78,l:1.3},{p:28,s:.92,d:1.05,g:.66,l:1.55}]
 };
 function hook(){
+  try{const b=bobberPos();splashFx(b[0],b[1]);splashFx(b[0],b[1]);ripple(b[0],b[1]);SHK={t:.18,a:1.2};navigator.vibrate&&navigator.vibrate([0,28,30,45])}catch(e){}   /* 🎣 2026-12-02 밤 손맛: 챔질 순간 물보라 · 살짝 흔들 · 진동 */
   const f=F.fish;F.perfect=false;F.reeled=false;const shy=F.shq===true;F.reelSh=shy;
   if(shy){const b=bobberPos();sparkFx(b[0],b[1],26,['#ffffff','#fff6b0','#c8f0ff']);toast('✨ 반짝이는 물고기가 거세게 저항해요!')}
   if(!shy&&!easyMode()&&f.rar<=1&&f.cel==null&&mastered(f.id)){F.mode='pull';F.t=0;F.from=bobberPos();F.familiar=true;Snd.sfx('hook');Snd.sfx('splash');return}
@@ -6622,9 +6626,14 @@ function stepReel(dt){
   if(r.jmp>0){r.jmp-=dt;inBar=false;if(up)r.prog-=10*dt;if(r.jmp<=0)r.warn=''}   // 점프 중엔 손을 떼요
   else{r.prog+=inBar?(36*REEL_GAIN*r.g*Math.sqrt(ST.reel)*(1-d*.25))*stayK[0]*dt:-(10+d*10)*r.l*stayK[1]*dt;if(!inBar)r.out+=dt}
   r.prog=Math.min(100,r.prog);
+  /* 🎣 손맛 (2026-12-02 밤 · 실제 낚시처럼): 물고기가 당길 때 손에 「툭툭」 · 달리면 「드르륵」 · 줄이 팽팽하면 길게 · 찌 자리에 물보라 */
+  r.hap=(r.hap||0)-dt;const pulling=(r.tenOn&&r.ph==='pull')||r.dash>0;
+  if(r.hap<=0){const big=r.dash>0||r.jmp>0;r.hap=big?.12:pulling?.22:.45;const ms=big?30:pulling?(up?18+Math.round(r.ten/8):12):(inBar?6:0);if(ms)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}
+    if(pulling||big||Math.random()<.35){const b=reelBob();if(b){ripple(b[0],b[1]);if(pulling||big)for(let i=0;i<(big?6:3);i++)parts.push({x:b[0]+(Math.random()-.5)*6,y:b[1],vx:(Math.random()-.5)*30,vy:-18-Math.random()*26,life:.45+Math.random()*.25,t:0,c:'#ffffff',g:110,s:1})}}}
+  if(r.ten>80&&up&&Math.random()<dt*3)SHK={t:.08,a:.8};
   r.tick-=dt;if(inBar&&r.tick<=0){r.tick=.16;Snd.sfx('reel',r.prog/100)}
   if(r.ten>=100){r.prog-=30;r.ten=40;r.warn='줄이 끊어질 뻔!';SHK={t:.3,a:2};Snd.sfx('escape');setTimeout(()=>{if(F.reel===r&&r.warn==='줄이 끊어질 뻔!')r.warn=''},900)}   // 퇴근 모드: 끊어지지 않고 조금 밀려나요
-  if(r.prog>=100){F.reelHand=1;if(F.reelSh)F.shOk=true;F.perfect=r.out<.35||skOn('focus');F.mode='pull';F.t=0;F.from=bobberPos();showReel(false);Snd.setIntense(false);Snd.sfx('splash')}
+  if(r.prog>=100){F.reelHand=1;if(F.reelSh)F.shOk=true;F.perfect=r.out<.35||skOn('focus');const rbF=reelBob();F.mode='pull';F.t=0;F.from=rbF||bobberPos();showReel(false);Snd.setIntense(false);Snd.sfx('splash')}
   else if(r.prog<=0&&!r.snap&&S.enh.lv>=15&&F.fish.rar>=4&&!r.second){r.second=1;r.prog=35;Snd.sfx('page');const b=bobberPos();sparkFx(b[0],b[1],20,['#ffe27a','#ffffff']);toast('✨ +15 낚싯대가 버텼어요! 한 번 더!')}
   else if(r.prog<=0){reelLost(r)}
   else updateReelUI(inBar);
@@ -8811,7 +8820,9 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
   auraOver(ME,P.x,P.y-(P.sit?-1:0),S.enh.lv);bigCosDraw(cx,S.cos.look,P.x,P.y-(P.sit?-1:0),P.dir,P.moving);if(ONLINE&&Net.me)xkFx(Net.me.name,P.x,P.y-(P.sit?-1:0));
   if(amKing())kingFx(P.x,P.y);
   if(fishing){
-    const tip=castTip(),bp=bobberPos(),L=S.cos.look,bc=bobCan(L.bob);
+    const tip0=castTip(),bp=bobberPos(),L=S.cos.look,bc=bobCan(L.bob);
+    /* 🎣 낚싯대 휨: 줄다리기 동안 물고기 쪽으로 끝이 끌려 내려가요 (당기는 힘 · 팽팽함만큼) */
+    let tip=tip0;if(F.mode==='reel'&&F.reel){const r=F.reel,rb=reelBob()||bp,vx=rb[0]-tip0[0],vy=rb[1]-tip0[1],L_=Math.hypot(vx,vy)||1,bend=1.5+((r.tenOn&&r.ph==='pull')?3:0)+(r.dash>0?2:0)+(r.ten||0)/40+Math.sin(wt*14)*.6;tip=[tip0[0]+vx/L_*bend,tip0[1]+vy/L_*bend+bend*.6]}
     // 낚싯대 (스킨 색)
     drawRod(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],L.rod);rodGlow(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip,S.enh.lv);rodFx(cx,L.rod,P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],parts,FXDT);
     if(F.mode==='cast'){const k0=Math.min(1,F.t/.5),k=k0<.3?0:(k0-.3)/.7,x=tip[0]+(bp[0]-tip[0])*k,y=tip[1]+(bp[1]-tip[1])*k-Math.sin(k*Math.PI)*32;
@@ -8823,7 +8834,9 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
       let dy=Math.sin(wt*3)*.8,dx=0;
       if(F.mode==='nibble'){dy=F.dip*2.2}
       if(F.mode==='bite'){const k=1+(F.fish.myth?4:F.fish.rar)*.45;dy=(Math.sin(F.t*40)*1.6+2)*k;dx=Math.sin(F.t*33)*k}
-      if(F.mode==='reel'){dx=Math.sin(wt*9)*1.5;dy=Math.sin(wt*13)}
+      if(F.mode==='reel'){const rb=reelBob();if(rb){dx=rb[0]-bp[0];dy=rb[1]-bp[1]}else{dx=Math.sin(wt*9)*1.5;dy=Math.sin(wt*13)}}
+      if(F.mode==='reel'&&F.reel){const r=F.reel,X=bp[0]+dx,Y=bp[1]+dy+5,dir=(r.ft||50)>(r.fp||50)?1:-1,sz=3+Math.min(4,(F.fish&&F.fish.rar)|0),wg=Math.sin(wt*(r.dash>0?30:14))*1.5;   /* 🐟 물속 물고기 그림자 · 꼬리 흔들기 */
+        cx.save();cx.globalAlpha=r.jmp>0?.15:.32;cx.fillStyle='#12305a';cx.beginPath();cx.ellipse(X+dir*3,Y,sz+2,sz*.55,0,0,6.283);cx.fill();cx.beginPath();cx.moveTo(X-dir*(sz-1),Y);cx.lineTo(X-dir*(sz+4),Y-2.5+wg);cx.lineTo(X-dir*(sz+4),Y+2.5+wg);cx.closePath();cx.fill();cx.restore()}
       lineBetween(tip,[bp[0]+dx,bp[1]+dy],F.mode==='reel'?0:5);
       bobFx(cx,L.bob,bp[0]+dx,bp[1]+dy,parts,FXDT);drawBob(bc,bp[0]+dx,bp[1]+dy);
       if(F.mode==='bite')cx.drawImage(SP.bang,Math.round(P.x-4),Math.round(P.y-36+Math.sin(F.t*18)*1.5));
