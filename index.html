@@ -241,7 +241,7 @@ body.skyview #qpanel,body.skyview #dkpill,body.skyview #wfpill,body.skyview #mma
 .cell.has{padding-bottom:14px}
 .cell .cnt{position:absolute;left:0;right:0;bottom:2px;font-size:10px;line-height:12px;text-align:center;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .cell.done{border-color:var(--mint)}.cell.done .cnt{color:#2f7a63}
-.dexgrid .cell{padding-bottom:14px}.dexgrid .cell .cnt{top:1px;bottom:auto;font-size:8px;line-height:9px;color:#e0a83a}
+.dexgrid .cell{padding-bottom:14px}.dexgrid .cell img{width:88%;height:46px;object-fit:contain}.dexgrid .cell .cnt{top:1px;bottom:auto;font-size:8px;line-height:9px;color:#e0a83a}
 .cell.max{border-color:#f0c35a;background:#fff8e6}.cell.max .cnt{color:#d49a2a}
 .pager{display:flex;align-items:center;gap:8px}
 .pager .t{flex:1;text-align:center}
@@ -1279,6 +1279,252 @@ function buildArt(a){
   outlineBuf(b,mixc(darken(hex(a.pal[1]),.5),OUT,.5));
   return b;
 }
+
+/* 🐟 물고기 2.0 (2026-12-03 · 조돌맹 「물고기마다 개성 · 이름만 다르면 모순 · 머리 위로 들었을 때 어마어마하게」)
+   종마다 몸 설계도(f2Gene: 이름 · 생김새 틀 · 길이 · 희귀도 · 씨앗) → 픽셀 그림(f2Build). 크기는 실제 길이(cm)를 따라요 · 전설 · 신화는 더 크게.
+   머리는 오른쪽 · 꼬리는 왼쪽 (예전 그림과 같은 방향) · 갑각류 · 조개 · 성게처럼 물고기 모양이 아닌 것은 예전 그림(buildFish) 그대로 */
+const F2_SZ=[[2,10],[4,12],[8,15],[15,19],[30,25],[60,32],[120,40],[250,52],[500,66],[900,82],[1500,98],[2500,112]];
+function f2Len(cm){cm=Math.max(2,cm||10);for(let i=1;i<F2_SZ.length;i++){const a=F2_SZ[i-1],b=F2_SZ[i];if(cm<=b[0]){const t=Math.log(cm/a[0])/Math.log(b[0]/a[0]);return a[1]+(b[1]-a[1])*t}}return 112}
+const F2_KIND=[
+ [/고래상어/,'wshark'],[/철갑상어/,'sturgeon'],[/돌상어|모래무지|돌마자|꾸구리/,'goby'],[/귀상어/,'hammer'],[/상어|아리/,'shark'],[/범고래|돌고래|일각/,'dolphin'],[/고래/,'whale'],
+ [/가오리|홍어|만타/,'ray'],[/해마/,'seahorse'],[/오징어/,'squid'],[/해파리/,'jelly'],[/개복치/,'sunfish'],[/거북/,'turtle'],[/복어|복$|복주머니|도치/,'puffer'],
+ [/아귀/,'angler'],[/쏠배감펭|감펭|쏨뱅이/,'lion'],[/돛새치/,'sail'],[/청새치|황새치|새치/,'bill'],[/용$|용어|용왕|해룡|룡|용 |용신|용잉어|의 용/,'dragon'],
+ [/곰치/,'moray'],[/갈치|산갈치/,'ribbon'],[/장어|미꾸|종개|뱀|베도라치|꼼치|칠성/,'eel'],[/학꽁치|동갈치|꽁치|꼬치|실고기|양미리|가시고기/,'needle'],[/날치/,'flyer'],
+ [/가자미|광어|도다리|넙치|양태/,'flat'],[/메기|동자개|자가사리|퉁가리|꺽정이|망둑|망둥|동사리|둑중개|문저리|문절|밀어|꾹저구|도화망|성대|달강어|횟대/,'cat'],
+ [/나비고기|엔젤|깃대돔|달고기|쥐돔|블루탱/,'butterfly'],[/쥐치/,'file'],[/금붕어|선녀|인어|만다린|요정/,'goldfish'],[/비단잉어/,'koi'],[/흰동가리|자리돔|파랑돔|도화돔/,'clown'],
+ [/참치|다랑어/,'tuna'],[/고등어|삼치|방어|부시리|전갱이|만새기|꼬치고기/,'mackerel'],[/잉어|붕어|향어|초어|백련어|누치|납자루|납줄|납지리|중고기|마카롱/,'carp'],
+ [/송어|연어|산천어|열목어|곤들매기/,'trout'],[/은어|빙어|멸치|정어리|청어|까나리|전어|밴댕이|웅어|청멸|보리멸|샛비늘/,'small'],
+ [/쏘가리|꺽지|꺽저기|배스|농어|민어|바리|능성어|다금|혹돔|나폴레옹/,'bass'],[/돔|우럭|볼락|놀래|노래미|촉수|벵에|쥐노래|임연수|대구|명태|도루묵|숭어|가물치/,'perch'],
+ [/피라미|버들치|송사리|몰개|갈겨니|쉬리|버들|마자|돌고기|금강모치|모치|새미|어름치|황어|참마자|끄리|매치/,'minnow'],
+];
+const F2_TPL={tiny:'minnow',round:'perch',long:'mackerel',cat:'cat',eel:'eel',puff:'puffer',shark:'shark',flat:'flat',disc:'sunfish',ray:'ray',fancy:'goldfish',angler:'angler',whale:'whale',seahorse:'seahorse',sail:'sail',lion:'lion',needle:'needle',box:'turtle',angel:'butterfly',sturgeon:'sturgeon',jelly:'jelly',octo:'squid'};
+const F2_OLD={crab:1,shrimp:1,lobster:1,conch:1,star:1,clam:1,urchin:1,cucumber:1};
+/* 종류마다 기본 몸: h 몸 높이/길이 · hp 가장 두꺼운 곳 · hb 주둥이 뭉툭함 · pd 꼬리자루 · tail · dor 등지느러미 · an 뒷지느러미 · mouth · bar 수염 · eye · L 길이 배율 */
+const F2_BASE={
+ minnow:{h:.2,hp:.4,hb:.35,pd:.3,tail:'fork',tl:.3,dor:['tri',.45,.6,.35],an:['tri',.55,.7,.2],mouth:'s',eye:.22,pat:'lat',L:1},
+ small:{h:.2,hp:.38,hb:.3,pd:.25,tail:'fork',tl:.32,dor:['tri',.45,.6,.3],an:['tri',.6,.72,.15],mouth:'s',eye:.24,pat:'silver',L:1},
+ carp:{h:.32,hp:.42,hb:.5,pd:.36,tail:'fork',tl:.32,dor:['long',.3,.62,.32],an:['tri',.68,.8,.25],mouth:'down',bar:2,eye:.15,pat:'scale',L:1},
+ koi:{h:.3,hp:.42,hb:.5,pd:.36,tail:'fork',tl:.38,dor:['long',.3,.65,.36],an:['tri',.68,.8,.25],mouth:'down',bar:2,eye:.14,pat:'koi',L:1},
+ goldfish:{h:.46,hp:.42,hb:.6,pd:.34,tail:'fan',tl:.75,dor:['long',.25,.6,.6],an:['tri',.62,.78,.35],mouth:'s',eye:.2,pat:'fancy',L:.85},
+ trout:{h:.24,hp:.42,hb:.4,pd:.32,tail:'trunc',tl:.28,dor:['tri',.38,.52,.36],an:['tri',.62,.74,.22],adip:1,mouth:'b',eye:.15,pat:'trout',L:1},
+ perch:{h:.36,hp:.38,hb:.5,pd:.3,tail:'trunc',tl:.3,dor:['spiky',.2,.75,.4],an:['tri',.6,.78,.3],mouth:'b',eye:.18,pat:'band',L:1},
+ bass:{h:.3,hp:.38,hb:.55,pd:.32,tail:'trunc',tl:.28,dor:['spiky',.22,.75,.38],an:['tri',.6,.78,.28],mouth:'big',eye:.16,pat:'mottle',L:1},
+ clown:{h:.4,hp:.42,hb:.6,pd:.36,tail:'round',tl:.32,dor:['long',.25,.75,.36],an:['tri',.6,.8,.32],mouth:'s',eye:.2,pat:'clown',L:.95},
+ mackerel:{h:.22,hp:.42,hb:.35,pd:.12,tail:'fork',tl:.36,dor:['double',.3,.62,.3],an:['tri',.62,.72,.18],fins:1,mouth:'s',eye:.15,pat:'chev',L:1.05},
+ tuna:{h:.27,hp:.4,hb:.45,pd:.1,tail:'lunate',tl:.36,dor:['double',.3,.6,.4],an:['tri',.6,.7,.3],fins:1,mouth:'s',eye:.13,pat:'tuna',L:1.05},
+ cat:{h:.25,hp:.22,hb:.9,pd:.3,tail:'round',tl:.24,dor:['tri',.25,.36,.3],an:['long',.45,.95,.2],mouth:'wide',bar:4,eye:.08,pat:'mottle',L:1,flat:1},
+ goby:{h:.22,hp:.25,hb:.8,pd:.32,tail:'round',tl:.26,dor:['double',.25,.6,.4],an:['tri',.6,.75,.2],mouth:'down',bar:2,eye:.16,pat:'spots',L:1,flat:1},
+ eel:{h:.075,hp:.2,hb:.55,pd:.08,tail:'point',tl:.06,dor:['long',.32,1,.35],an:['long',.5,1,.3],mouth:'s',eye:.2,pat:'plain',L:1.35,wave:1},
+ moray:{h:.11,hp:.2,hb:.7,pd:.1,tail:'point',tl:.06,dor:['long',.12,1,.3],an:['long',.5,1,.25],mouth:'teeth',eye:.18,pat:'net',L:1.3,wave:1},
+ ribbon:{h:.07,hp:.15,hb:.35,pd:.03,tail:'point',tl:.05,dor:['crest',.02,1,.6],an:[],mouth:'b',eye:.22,pat:'silver',L:1.45,wave:1},
+ needle:{h:.1,hp:.45,hb:.25,pd:.25,tail:'fork',tl:.25,dor:['tri',.72,.84,.4],an:['tri',.72,.84,.3],mouth:'beak',eye:.2,pat:'lat',L:1.2},
+ flyer:{h:.2,hp:.4,hb:.4,pd:.25,tail:'fork',tl:.35,dor:['tri',.55,.7,.25],an:['tri',.6,.72,.2],wing:1,mouth:'s',eye:.2,pat:'silver',L:1},
+ flat:{h:.5,hp:.45,hb:.6,pd:.25,tail:'round',tl:.24,dor:['fringe',.05,.92,.16],an:['fringe',.15,.92,.14],mouth:'s',eye:.16,twoEye:1,pat:'speck',L:.9},
+ file:{h:.48,hp:.45,hb:.4,pd:.25,tail:'trunc',tl:.25,dor:['long',.45,.85,.35],an:['long',.45,.85,.3],spine:1,mouth:'s',eye:.2,pat:'speck',L:.9},
+ butterfly:{h:.7,hp:.45,hb:.3,pd:.35,tail:'trunc',tl:.22,dor:['long',.25,.9,.42],an:['long',.45,.9,.4],mouth:'snout',eye:.22,pat:'butter',L:.75},
+ sunfish:{h:.75,hp:.45,hb:.85,pd:.7,tail:'clavus',tl:.12,dor:['tall',.78,.95,1.0],an:['tall',.78,.95,.9],mouth:'s',eye:.14,pat:'speck',L:.85},
+ puffer:{h:.48,hp:.5,hb:.85,pd:.3,tail:'round',tl:.2,dor:['tri',.7,.82,.22],an:['tri',.7,.82,.18],mouth:'beakl',eye:.26,spines:1,pat:'puff',L:.75},
+ turtle:{h:.45,hp:.5,hb:.9,pd:.3,tail:'round',tl:.2,dor:['tri',.78,.86,.15],an:[],mouth:'beakl',eye:.22,pat:'shell',L:.9,boxy:1},
+ angler:{h:.42,hp:.25,hb:.95,pd:.25,tail:'round',tl:.22,dor:['tri',.6,.75,.25],an:['tri',.65,.78,.2],mouth:'teeth',lure:1,eye:.14,pat:'mottle',L:.9},
+ lion:{h:.34,hp:.38,hb:.55,pd:.28,tail:'round',tl:.28,dor:['rays',.15,.75,.9],an:['tri',.6,.78,.4],fan:1,mouth:'s',eye:.2,pat:'lionb',L:.95},
+ sail:{h:.2,hp:.38,hb:.4,pd:.1,tail:'lunate',tl:.42,dor:['sail',.12,.6,1.25],an:['tri',.62,.72,.25],mouth:'bill',eye:.12,pat:'sail',L:1.1},
+ bill:{h:.22,hp:.38,hb:.45,pd:.1,tail:'lunate',tl:.45,dor:['tri',.12,.35,.75],an:['tri',.62,.72,.25],mouth:'bill',eye:.12,pat:'tuna',L:1.1},
+ shark:{h:.2,hp:.35,hb:.55,pd:.15,tail:'hetero',tl:.4,dor:['shark',.35,.5,.6],an:['tri',.72,.8,.2],pect:1.6,mouth:'under',gills:1,eye:.1,pat:'counter',L:1.05},
+ hammer:{h:.2,hp:.35,hb:.55,pd:.15,tail:'hetero',tl:.4,dor:['shark',.35,.5,.7],an:['tri',.72,.8,.2],pect:1.6,mouth:'under',gills:1,hammer:1,eye:.04,pat:'counter',L:1.05},
+ wshark:{h:.22,hp:.3,hb:.95,pd:.15,tail:'hetero',tl:.4,dor:['shark',.38,.5,.45],an:['tri',.72,.8,.18],pect:1.6,mouth:'widef',gills:1,eye:.08,pat:'wshark',L:1.1},
+ sturgeon:{h:.14,hp:.35,hb:.25,pd:.12,tail:'hetero',tl:.32,dor:['tri',.72,.8,.35],an:['tri',.72,.8,.25],mouth:'under',bar:2,eye:.12,scute:1,pat:'scute',L:1.15},
+ whale:{h:.24,hp:.32,hb:.95,pd:.08,tail:'fluke',tl:.32,dor:['nub',.6,.68,.15],an:[],pect:1.4,mouth:'whale',eye:.16,pat:'whale',L:1.05},
+ dolphin:{h:.22,hp:.4,hb:.6,pd:.08,tail:'fluke',tl:.32,dor:['shark',.42,.56,.55],an:[],pect:1.3,mouth:'smile',eye:.16,pat:'orca',L:1.05},
+ dragon:{h:.1,hp:.2,hb:.6,pd:.06,tail:'ribbonf',tl:.2,dor:['crest',.12,.95,.45],an:['long',.6,.95,.18],mouth:'teeth',bar:2,whisk:1,horn:1,eye:.16,pat:'dragon',L:1.35,wave:1},
+};
+const F2_KEY=[
+ [/황금|금빛|금테|꿀/,g=>{g.col='gold'}],[/^은|은빛|은방울|은하|은룡|은대구|은멸/,g=>{g.col=g.col||'silver'}],[/무지개|칠색|오색|일곱/,g=>{g.fx.rainbow=1}],[/노을/,g=>{g.fx.sunset=1}],
+ [/달빛|달맞이|보름달|달무리|달그림자|달의|달 밑|달토끼|초승달|반달|달이끼|달밤/,g=>{g.fx.moon=1}],[/별|유성|은하|은하수|성운/,g=>{g.fx.star=1}],[/안개|물안개|해무|흐린/,g=>{g.fx.mist=1}],
+ [/유리|수정|유령|투명/,g=>{g.fx.glass=1}],[/얼음|서리|눈꽃|고드름|빙하|빙산|설원|눈송이|첫눈|눈보라|북극|펭귄|눈사람|눈토끼|눈의/,g=>{g.fx.ice=1}],
+ [/반딧불|등불|형광|초롱|등대/,g=>{g.fx.glow=1}],[/오로라/,g=>{g.fx.aurora=1}],[/벚꽃|꽃잎|꽃비|꽃별|국화|유채|연꽃|수련|꽃그늘|만개/,g=>{g.fx.petal=1}],
+ [/이끼|숲|고목|솔잎|고사리|물풀|해초|파래/,g=>{g.fx.moss=1}],[/사탕|젤리|캔디|마카롱|솜사탕|초코|쿠키|비스킷|와플|도넛|츄러스|푸딩|시럽|설탕|케이크|크림|마시멜로|딸기|바닐라|티라미수|캐러멜|민트|레몬|콜라|라떼|브륄레|트러플/,g=>{g.fx.candy=1}],
+ [/단풍|가을|은행잎/,g=>{g.fx.maple=1}],[/왕$|왕 |대왕|여왕|용왕|해왕|황제|공주|왕자|왕관|수호|신령|대장|군주/,g=>{g.fx.crown=1}],[/유니콘|일각/,g=>{g.fx.horn=1}],
+ [/토끼/,g=>{g.fx.ears=1}],[/털모자|산타|목도리|장갑|크리스마스/,g=>{g.fx.hat=1}],[/하트|사랑|고백/,g=>{g.fx.heart=1}],[/사슴/,g=>{g.fx.antler=1}],
+ [/불|화염|폭풍|번개/,g=>{g.fx.flame=/불|화염/.test(g.nm)?1:0;g.fx.storm=/폭풍|번개/.test(g.nm)?1:0}],[/꿈|자장가|졸린|하품|요정|정령|선녀|영원|태초|창세|무한|시간|심장|기억|비밀/,g=>{g.fx.dream=1}],
+ [/심연|심해|깊은|밤바다|그림자/,g=>{g.fx.deep=1}],[/빗|비를|빗방울|빗소리|빗줄기|이슬|물방울|비눗방울|거품|포말|물보라/,g=>{g.fx.drop=1}],[/진주|조개/,g=>{g.fx.pearl=1}],
+ [/줄무늬|줄돔|줄삼치|줄고등어|줄납|줄몰개|줄도화|흰줄|청줄|황줄|점줄|줄/,g=>{g.fx.stripe=1}],[/점|얼룩|흑점|별망둑|점몰개/,g=>{g.fx.dots=1}],
+];
+function f2Gene(f){const nm=f.name,r=RNG(f.id*2654435761+77);let kind='';for(const[re,k]of F2_KIND)if(re.test(nm)){kind=k;break}
+  if(!kind||(f.spec.tpl==='flat'&&kind!=='flat'&&kind!=='file'&&!/돔|우럭|볼락/.test(nm)))kind=(f.spec.tpl&&F2_TPL[f.spec.tpl]&&!kind)?F2_TPL[f.spec.tpl]:kind||F2_TPL[f.spec.tpl]||'perch';
+  if(f.spec.tpl==='seahorse')kind='seahorse';if(f.spec.tpl==='jelly')kind='jelly';if(/오징어/.test(nm))kind='squid';
+  const B=F2_BASE[kind]||F2_BASE[kind==='seahorse'||kind==='jelly'||kind==='squid'||kind==='ray'?'perch':'perch'],J=(a,s)=>a*(1+(r()-.5)*2*s);
+  const g={kind,nm,id:f.id,rar:f.rar,myth:!!f.myth||f.rar>=5||!!f.ult,fx:{},r,col:''};
+  for(const k in B)g[k]=Array.isArray(B[k])?B[k].slice():B[k];
+  g.h=J(B.h||.3,.14);g.hp=J(B.hp||.4,.12);g.hb=Math.min(.98,J((B.hb||.5)>.75?B.hb:(B.hb||.5)*.62,.18));g.pd=J(B.pd||.3,.15);g.tl=J(B.tl||.3,.18);g.eye=B.eye||.18;
+  if(g.dor&&g.dor.length){g.dor[3]=J(g.dor[3],.25);g.dor[1]=J(g.dor[1],.1);g.dor[2]=Math.min(1,J(g.dor[2],.08))}
+  if(g.an&&g.an.length)g.an[3]=J(g.an[3],.25);
+  g.eyeR=J(1,.2);g.hump=J(1,.12);g.bel=J(1,.12);g.ph=r()*6.28;
+  for(const[re,fn]of F2_KEY)if(re.test(nm))fn(g);
+  /* 희귀할수록 지느러미가 화려해요 */const fl=[1,1.05,1.15,1.28,1.45,1.7][Math.min(5,f.rar|0)]*(g.myth?1.15:1);if(g.dor&&g.dor.length)g.dor[3]*=fl;g.tl*=Math.min(1.5,fl);
+  if(f.rar>=3)g.fx.edge=1;if(f.rar>=4||g.myth)g.fx.shine=1;
+  /* 크기: 실제 길이 · 희귀할수록 조금 더 크게 (자랑거리) */
+  let W=f2Len(f.len)*(B.L||1)*(f.rar>=4?1.18:1)*(g.myth?1.3:1);if(f.rar===3)W*=1.08;if(kind==='goldfish')W=Math.max(W,22);g.W=Math.round(Math.max(10,Math.min(150,W)));
+  /* 색 */const sp=f.spec;g.c=hex(sp.c||'#9ab0c8');g.pc=sp.pc?hex(sp.pc):null;g.belly=sp.belly?hex(sp.belly):null;g.finc=sp.fin?hex(sp.fin):null;g.pat0=sp.pat|0;
+  return g}
+/* 색 도우미 */
+const f2hsl=(c,dh,ds,dl)=>{const t=rgb2hsl(c);let h=(t[0]+dh+1)%1,s=Math.max(0,Math.min(1,t[1]+ds)),l=Math.max(0,Math.min(1,t[2]+dl));const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,F=k=>{k=(k%1+1)%1;return k<1/6?p+(q-p)*6*k:k<.5?q:k<2/3?p+(q-p)*(2/3-k)*6:p};return[F(h+1/3),F(h),F(h-1/3)].map(v=>Math.round(v*255))};
+const f2rgbH=(h,s,l)=>f2hsl([255,0,0],h,s-1,l-.5);
+function f2Build(f){const g=f2Gene(f);if(g.kind==='seahorse')return f2Seahorse(f,g);if(g.kind==='jelly')return f2Jelly(f,g);if(g.kind==='squid')return f2Squid(f,g);if(g.kind==='ray')return f2Ray(f,g);
+  const r=g.r,L=Math.round(g.W/(1+g.tl*.9+(g.mouth==='bill'?.3:g.mouth==='beak'?.22:0))),H=Math.max(2.5,L*g.h*.62),TL=Math.max(2,Math.round(L*g.tl*.72)),TH=Math.max(2,H*(g.tail==='fan'?1.45:g.tail==='lunate'?1.3:g.tail==='hetero'?1.2:g.tail==='fluke'?.85:g.tail==='round'?.78:.92));
+  const bill=g.mouth==='bill'?Math.round(L*.32):g.mouth==='beak'?Math.round(L*.22):0,dH=g.dor&&g.dor.length?H*g.dor[3]*(g.dor[0]==='sail'?1.8:1):0,aH=g.an&&g.an.length?H*g.an[3]:0;
+  const extraT=(g.fx.crown?4:0)+(g.fx.horn||g.horn?Math.max(3,H*.6):0)+(g.fx.hat?5:0)+(g.fx.ears?Math.max(3,H*.8):0)+(g.fx.antler?Math.max(4,H*.9):0)+(g.lure?H*1.1:0)+(g.hammer?H*.5:0);
+  const PADX=3,wav=g.wave?Math.max(1,H*.9):0,topSp=Math.ceil(Math.max(H*1.25,dH+H*.85,TH)+extraT+wav+2),botSp=Math.ceil(Math.max(H*1.25,aH+H*.85,TH,g.wing?H*1.6:0,g.bar>=4?H*1.2:0,g.whisk?H*1.4:0)+wav+2);
+  const Wc=TL+L+bill+PADX*2+(g.whisk?Math.round(H*1.5):0),Hc=topSp+botSp,b=Buf(Wc,Hc),x0=PADX+TL,cy=topSp;
+  /* 색 정하기 */let base=g.c;if(g.col==='gold')base=[255,196,72];else if(g.col==='silver')base=mixc(base,[214,222,236],.55);if(g.fx.ice)base=mixc(base,[214,238,255],.45);if(g.fx.deep)base=mixc(base,[44,40,92],.35);
+  const back=f2hsl(base,-.02,.05,-.16),bel=g.belly||mixc(base,[255,252,244],g.kind==='shark'||g.kind==='whale'||g.kind==='wshark'?.82:.55),pcol=g.pc||f2hsl(base,-.04,.08,-.24),fin=g.finc||(g.fx.ice?[226,246,255]:g.col==='gold'?[255,214,110]:mixc(f2hsl(base,.02,-.02,.04),[255,255,255],.18)),finD=mixc(fin,back,.45);
+  const glassA=g.fx.glass?190:g.fx.mist?225:255,sd=g.id*31+7;
+  const prof=u=>{u=Math.max(0,Math.min(1,u));let p;if(u<g.hp){const t=u/g.hp;p=g.hb+(1-g.hb)*Math.pow(Math.sin(t*Math.PI/2),g.hb>.7?.6:1.1)}else{const t=(u-g.hp)/(1-g.hp);p=g.pd+(1-g.pd)*Math.pow(Math.cos(t*Math.PI/2),g.wave?.6:1.15)}return p};
+  const cyU=u=>cy+(g.wave?Math.sin(u*5.2+g.ph)*wav*Math.min(1,u*3):0);
+  const xU=u=>x0+(1-u)*L,uX=x=>1-(x-x0)/L,top=u=>H*prof(u)*g.hump*(g.boxy&&u>.08&&u<.9?1.12:1),bot=u=>H*prof(u)*g.bel*(g.flat&&u<.4?.8:1);
+  const P=(x,y,c,a)=>px(b,Math.round(x),Math.round(y),c,a===undefined?glassA:a);
+  /* 지느러미 (몸 뒤) */
+  const finCol=(x,y,k)=>{let c=(Math.round(x)+(k?Math.round(y):0))%2?fin:mixc(fin,finD,.35);if(g.fx.rainbow)c=mixc(c,f2rgbH((x/Wc+y/Hc*.3)%1,.85,.65),.6);if(g.fx.aurora)c=mixc(c,f2rgbH(.38+.35*Math.sin(x*.25+y*.1),.7,.65),.55);if(g.fx.flame)c=mixc(c,[255,140,60],.45);return c};
+  const finEdge=(c,t)=>g.fx.edge&&t>.82?mixc(c,g.col==='gold'||g.fx.crown?[255,232,120]:[255,255,255],.55):c;
+  const vFin=(spec,up)=>{if(!spec||!spec.length)return;const[ty,u1,u2]=spec,hh=up?dH:aH;if(hh<=0)return;const xa=xU(u2),xb=xU(u1);
+    for(let x=Math.floor(xa);x<=Math.ceil(xb);x++){const s=(xb-x)/Math.max(1,xb-xa),u=uX(x);if(s<0||s>1)continue;let fh;
+      switch(ty){case'tri':fh=hh*(s<.3?s/.3:1-(s-.3)/.7*.85);break;case'shark':fh=hh*(s<.35?Math.pow(s/.35,.7):Math.max(0,1-(s-.35)/.65*1.1));break;
+        case'long':fh=hh*(.55+.45*Math.sin(Math.min(1,s*1.1)*Math.PI*.9))*(s>.92?.6:1);break;case'spiky':fh=hh*(s<.6?(.75+.25*((Math.round(x)%3)===0)):.65+.25*Math.sin((s-.6)/.4*Math.PI))*(s<.08?s/.08:1);break;
+        case'sail':fh=hh*(s<.1?s/.1:1-(s-.1)*.75)*(.85+.15*Math.sin(s*9));break;case'double':fh=hh*(s<.42?Math.sin(s/.42*Math.PI):s>.55?.7*Math.sin((s-.55)/.45*Math.PI):0);break;
+        case'crest':fh=hh*(.35+.65*((Math.round(x)%4)<2?1:.45))*(s>.95?.4:1);break;case'fringe':fh=hh*(.8+.2*Math.sin(s*Math.PI));break;case'tall':fh=hh*Math.sin(s*Math.PI)*1.1;break;
+        case'rays':fh=hh*(Math.round(x)%3===0?1:.35)*(1-s*.4);break;case'nub':fh=hh*Math.sin(s*Math.PI);break;default:fh=hh*.6}
+      if(fh<.6)continue;const yb=up?cyU(u)-top(u):cyU(u)+bot(u),ye=up?yb-fh:yb+fh;
+      for(let y=Math.min(yb,ye);y<=Math.max(yb,ye);y++){const t=Math.abs(y-yb)/fh;let c=finCol(x,y,0);if(ty==='rays'||ty==='sail')c=Math.round(x)%3===0?mixc(fin,pcol,.5):mixc(c,[255,255,255],.25);if(ty==='sail'&&H2(Math.round(x/2),Math.round(y/2),sd)<.18)c=pcol;P(x,y,finEdge(c,t))}}};
+  vFin(g.dor,1);vFin(g.an,0);
+  if(g.adip){const u=.82,x=xU(u);for(let k=0;k<3;k++)P(x+k-1,cyU(u)-top(u)-1-(k===1?1:0),fin)}
+  if(g.fins){for(let u=.74;u<.96;u+=.045){const x=xU(u);P(x,cyU(u)-top(u)-1,g.kind==='tuna'?[255,214,80]:fin);P(x,cyU(u)+bot(u)+1,g.kind==='tuna'?[255,214,80]:fin)}}
+  /* 꼬리 */{const cu=cyU(1),ph=H*g.pd;for(let d=0;d<=TL;d++){const s=d/TL,x=x0-d;let up=0,lo=0,no=0,off=0;
+    switch(g.tail){case'fork':up=lo=ph+(TH-ph)*Math.pow(s,.8);no=s>.35?(s-.35)/.65*TH*.8:0;break;case'lunate':up=lo=ph*(1-s)+TH*.85*Math.pow(s,.55);no=s>.12?TH*Math.pow((s-.12)/.88,.7)*.93:0;break;
+      case'trunc':up=lo=ph+(TH-ph)*s;no=s>.85?(s-.85)*TH*1.2:0;break;case'round':up=lo=Math.max(ph*(1-s*.3),TH*Math.sqrt(Math.max(0,1-Math.pow((s-.42)/.58,2))));break;
+      case'fan':{const w=1+.12*Math.sin(s*14+g.ph);up=(ph+(TH*.95-ph)*Math.pow(s,.6))*w;lo=(ph+(TH*1.15-ph)*Math.pow(s,.5))*w;no=s>.25?(s-.25)*TH*.5:0;off=s*s*TH*.25;break}
+      case'hetero':up=ph+(TH*1.25-ph)*Math.pow(s,.85);lo=s<.55?ph+(TH*.55-ph)*Math.sin(s/.55*Math.PI/2):TH*.55*(1-(s-.55)/.45);no=s>.5?(s-.5)/.5*TH*.2:0;off=-s*TH*.12;break;
+      case'fluke':up=lo=ph+(TH-ph)*Math.pow(s,1.3);no=s>.5?(s-.5)/.5*TH*.45:0;off=-s*TH*.15;break;case'point':up=lo=ph*(1-s)+.4;break;case'clavus':up=lo=ph*(1-s*.3)*(.85+.15*Math.sin(s*20));break;
+      case'ribbonf':up=lo=ph*(1-s)+TH*.5*Math.sin(s*Math.PI)*(.6+.4*Math.sin(s*12));off=Math.sin(s*6+g.ph)*TH*.3;break;default:up=lo=ph+(TH-ph)*s}
+    const yc=cu+off;for(let y=Math.floor(yc-up);y<=Math.ceil(yc+lo);y++){const dy=y-yc;if(Math.abs(dy)<no)continue;const t=Math.min(1,Math.abs(dy)/Math.max(1,dy<0?up:lo)*.6+s*.5);let c=(g.tail==='point'||g.tail==='clavus')?mixc(base,fin,.4):mixc(finCol(x,y,1),back,.25+.25*s);if(g.tail==='fluke'||g.tail==='hetero')c=mixc(back,base,.4);P(x,y,finEdge(c,t))}}}
+  /* 몸 */const Q=[];
+  for(let x=Math.floor(x0);x<=Math.ceil(x0+L);x++){const u=uX(x);if(u<0||u>1)continue;const tt=top(u),bb=bot(u),yc=cyU(u);
+    for(let y=Math.floor(yc-tt);y<=Math.ceil(yc+bb);y++){const v=(y-yc)/(y<yc?Math.max(.5,tt):Math.max(.5,bb));if(v<-1.05||v>1.05)continue;
+      let c=v<-.45?mixc(back,base,(v+1)/.55):v>.35?mixc(base,bel,Math.min(1,(v-.35)/.45)):base;const X=Math.round(x),Y=Math.round(y);
+      /* 무늬 */const pat=g.pat;
+      if((pat==='scale'||pat==='koi'||pat==='fancy'||g.rar>=2&&pat!=='plain'&&!/shark|whale|cat|eel|dolphin|moray|puffer/.test(g.kind))&&L>=20&&v>-.75&&v<.6){const sx=(X+((Math.floor(Y/2))%2)*2)%4;if(sx===0&&Y%2===0)c=mixc(c,back,.18);else if(sx===1&&Y%2===0)c=mixc(c,[255,255,255],.14)}
+      if(pat==='lat'&&Math.abs(v-.05)<.18&&u>.15&&u<.92)c=mixc(c,g.pc||[220,226,240],.55);
+      if(pat==='silver'&&v>-.2&&v<.45)c=mixc(c,[236,242,252],.45);
+      if(pat==='band'&&(g.pat0===1||g.fx.stripe)&&u>.15&&u<.88&&((u*6+g.ph)%1)<.32)c=mixc(c,pcol,.7);
+      if(pat==='band'&&g.pat0===0&&!g.fx.stripe&&v<-.1&&H2(X>>1,Y>>1,sd)<.08)c=mixc(c,pcol,.4);
+      if(pat==='mottle'&&H2(X>>1,Y>>1,sd)<.28+(v<0?.12:-.15))c=mixc(c,pcol,.5);
+      if(pat==='spots'&&H2(X>>1,Y>>1,sd)<.18)c=mixc(c,pcol,.65);
+      if(pat==='speck'&&H2(X,Y,sd)<.12&&v<.5)c=mixc(c,pcol,.6);
+      if(pat==='koi'){const n=H2(Math.floor((X+Y*.4)/Math.max(3,L/7)),Math.floor(Y/Math.max(3,H/1.3)),sd);c=u<.12||v>.55?mixc([255,250,244],[255,236,226],.3):n<.4?[255,250,244]:n<.82?mixc(g.pc||[236,84,56],[255,140,100],v<-.3?0:.25):(n>.93&&u>.35&&u<.85?[44,40,52]:[255,248,240])}
+      if(pat==='fancy'&&v<-.2&&u>.2)c=mixc(c,g.pc||lighten(base,.4),.35);
+      if(pat==='trout'){if(Math.abs(v-.08)<.2&&u>.15)c=mixc(c,g.pc||[248,140,170],.6);if(v<.2&&H2(X>>1,Y>>1,sd)<.16)c=mixc(c,[52,40,60],.6)}
+      if(pat==='chev'&&v<-.15&&Math.sin(X*.9+Math.abs(Y-yc)*1.6)>.45)c=mixc(c,[40,56,90],.55);
+      if(pat==='tuna'&&Math.abs(v-.0)<.15&&u>.1)c=mixc(c,g.pc||[240,200,90],.45);
+      if(pat==='clown'&&(Math.abs(u-.22)<.07||Math.abs(u-.5)<.06||Math.abs(u-.85)<.04))c=mixc([255,255,255],[30,30,40],Math.abs(((u*40)|0)%9===0)?.6:0);
+      if(pat==='butter'){if(Math.abs(u-.18)<.06&&v<.6)c=mixc(c,[40,36,52],.85);if(Math.hypot((u-.78)*L,(v+.25)*H)<Math.max(1.5,H*.18))c=[40,36,52];if(g.pat0===1&&((u*5)%1)<.25)c=mixc(c,pcol,.6)}
+      if(pat==='counter'&&v>.25)c=mixc(c,[248,250,252],.75);
+      if(pat==='wshark'){if(v>.3)c=mixc(c,[240,244,250],.75);else if((X%4===0&&Y%3===0)||(Math.abs((X%6)-3)<.6&&v<0))c=mixc(c,[250,252,255],.75)}
+      if(pat==='whale'){if(v>.25){c=mixc(c,[236,240,248],.55);if(Y%2===0)c=mixc(c,back,.2)}}
+      if(pat==='orca'){if(v>.1||(Math.hypot((u-.2)*L*.6,(v+.35)*H)<H*.35))c=[248,248,250];else c=mixc([30,30,44],c,.2)}
+      if(pat==='puff'&&v<.2&&H2(X>>1,Y>>1,sd)<.25)c=mixc(c,pcol,.6);
+      if(pat==='shell'&&v<.65&&u>.12&&u<.92){const hx=(X+((Y>>2)%2)*2)%4,hy=Y%4;if(hx===0||hy===0)c=mixc(c,pcol,.6);else c=mixc(c,lighten(base,.25),.3)}
+      if(pat==='lionb'&&((u*9+v*.6+g.ph)%1)<.42)c=mixc(c,[255,248,240],.8);
+      if(pat==='sail'&&v>-.1)c=mixc(c,[236,240,250],.6);
+      if(pat==='scute'&&Math.abs(v+.6)<.18&&X%4===0)c=mixc(c,[236,232,220],.7);
+      if(pat==='net'&&(H2(X>>1,Y>>1,sd)<.35))c=mixc(c,pcol,.65);
+      if(pat==='dragon'){if(((X+Y)%3===0)&&v<.4)c=mixc(c,lighten(base,.35),.35);if(v>.45)c=mixc(c,g.pc||[255,232,150],.55)}
+      if(g.pat0===6&&u>.7&&pat!=='koi')c=mixc(c,pcol,.6);
+      if(g.pat0===4&&v<-.55)c=mixc(c,pcol,.7);
+      if(g.pat0===7&&(Math.abs(v+.25)<.1||Math.abs(v-.25)<.1)&&u>.2&&u<.85)c=mixc(c,pcol,.65);
+      if(g.pat0===2&&pat!=='speck'&&H2(X,Y,sd+3)<.07)c=mixc(c,pcol,.55);
+      /* 이름에서 온 개성 */const fx=g.fx;
+      if(fx.stripe&&pat!=='band'&&pat!=='clown'&&(Math.abs(v+.3)<.1||Math.abs(v-.15)<.08))c=mixc(c,g.pc||back,.55);
+      if(fx.dots&&H2(X>>1,Y>>1,sd+9)<.12)c=mixc(c,[46,40,60],.6);
+      if(fx.rainbow)c=mixc(c,f2rgbH((u*1.1+.02)%1,.8,.62),.55);
+      if(fx.sunset)c=mixc(c,v<0?[255,150,90]:[255,190,200],.45);
+      if(fx.aurora)c=mixc(c,f2rgbH(.38+.3*Math.sin(u*7+v*2),.75,.6),.45);
+      if(fx.moss&&H2(X>>1,Y>>1,sd+5)<.3&&v<.3)c=mixc(c,[120,170,90],.5);
+      if(fx.candy&&((X+Y)%6<2))c=mixc(c,[255,255,255],.55);
+      if(fx.maple&&H2(X>>1,Y>>1,sd+2)<.1)c=mixc(c,[232,96,52],.7);
+      if(fx.petal&&H2(X>>1,Y>>1,sd+4)<.08)c=[255,190,214];
+      if(fx.heart&&H2(X>>2,Y>>2,sd+6)<.06)c=[255,110,150];
+      if(fx.ice&&v<-.6)c=mixc(c,[255,255,255],.6);
+      if(fx.glass&&v>-.4&&v<.5&&u>.15&&u<.9&&X%3===0)c=mixc(c,[255,255,255],.3);
+      if(fx.moon&&v<-.45)c=mixc(c,[236,240,255],.35);
+      if(fx.deep&&v<-.5)c=mixc(c,[30,28,60],.35);
+      if(fx.shine&&Math.abs(v+.42)<.1&&u>.12&&u<.7)c=mixc(c,[255,255,255],.45);
+      if(fx.pearl&&Math.abs(v+.38)<.12&&u>.2&&u<.75)c=mixc(c,[255,246,250],.5);
+      if(v<-.82)c=mixc(c,back,.4);
+      Q.push([X,Y,c])}}
+  for(const[X,Y,c]of Q)P(X,Y,c);
+  /* 가시 (복어) · 비늘판 · 머리 장식 */
+  if(g.spines){for(let u=.12;u<.9;u+=.09){for(const s of[-1,1]){const x=xU(u)+(s>0?1:0),y=cyU(u)+(s<0?-top(u)-1:bot(u)+1);P(x,y,mixc(back,[255,255,255],.2));P(x+(s<0?0:0),y+s,darken(base,.3))}}}
+  if(g.spine){const u=.3,x=xU(u);for(let k=0;k<Math.max(3,H*.8);k++)P(x+(k>>2),cyU(u)-top(u)-1-k,darken(base,.35))}
+  /* 가슴지느러미 (몸 앞) */{const u=g.wing?.28:.3,pl=Math.max(2,H*(g.pect||.9)*(g.fan?2.2:1)*(g.wing?3:1)),x=xU(u),y=cyU(u)+H*.15;
+    for(let k=0;k<pl;k++){const w2=Math.max(1,Math.round((g.wing?2.2:1.2)*(1-k/pl)*(H*.35)+.5));for(let j=0;j<w2;j++){let c=(k+j)%2?fin:mixc(fin,finD,.3);if(g.fan)c=k%2?mixc(fin,[255,255,255],.6):pcol;P(x-k*(g.wing?.9:.7)+j*.3,y+k*(g.wing?.35:.55)-j*.2+(g.wing?-k*.2:0),finEdge(c,k/pl))}}}
+  /* 머리 */const eu=Math.max(.06,g.eye*.9),ex=xU(eu),ey=cyU(eu)-top(eu)*.32,er=Math.max(.8,Math.min(H*.34,(.75+H*.085)*g.eyeR*(g.kind==='puffer'||g.fx.dream?1.25:1)));
+  if(g.gills){for(let k=0;k<3;k++)for(let y=-H*.35;y<H*.4;y++)P(xU(.24+k*.035),cyU(.24)+y,darken(base,.25))}else if(L>=18&&g.kind!=='eel'&&g.kind!=='moray'&&g.kind!=='ribbon'&&g.kind!=='whale'&&g.kind!=='dolphin'){const gu=Math.min(.32,eu+.12);for(let y=-top(gu)*.55;y<bot(gu)*.55;y++){const xx=xU(gu)+Math.round(Math.abs(y)/H*1.6);P(xx,cyU(gu)+y,mixc(base,back,.6))}}
+  if(g.hammer){const x=xU(.03);for(let y=-H*1.3;y<=H*.2;y++)for(let k=0;k<3;k++)P(x-k,cyU(.03)+y,mixc(base,back,.2));P(x-1,cyU(.03)-H*1.25,[30,30,40])}
+  else if(g.twoEye){P(ex,ey-1,[255,255,255]);P(ex,ey,[30,28,40]);P(ex-2,ey-2,[255,255,255]);P(ex-2,ey-1,[30,28,40])}
+  else if(er<1.6){P(ex,ey,[30,28,40]);if(er>1.1)P(ex+1,ey,[30,28,40]);if(L>=16)P(ex,ey-1,[255,255,255],235)}
+  else{const R=Math.min(4,Math.round(er)),pr=Math.max(1,R*.62),pc2=g.fx.dream||g.fx.star?[70,56,130]:[30,28,40];for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){if(Math.hypot(dx,dy)>R+.3)continue;const inP=Math.hypot(dx-R*.25,dy)<=pr+.2;P(ex+dx,ey+dy,inP?pc2:[250,250,252])}P(ex+Math.round(R*.25)-Math.round(pr*.4),ey-Math.round(pr*.45),[255,255,255])}
+  {const hx=xU(0),hy=cyU(0)+H*g.hb*.15,mc=darken(base,.5);
+    switch(g.mouth){case'big':for(let k=0;k<Math.max(2,L*.09);k++)P(hx-k,hy+1,mc);P(hx,hy,mc);break;case'down':P(hx,hy+1,mc);P(hx-1,hy+2,mc);break;case'wide':for(let k=0;k<Math.max(2,L*.07);k++)P(hx-k,hy+1,mc);break;
+      case'widef':for(let k=0;k<Math.max(3,L*.09);k++)P(hx-k,hy+H*.3,mc);break;case'under':for(let k=1;k<Math.max(2,L*.06);k++)P(hx-k-2,hy+H*.4,mc);break;
+      case'teeth':for(let k=0;k<Math.max(3,L*.14);k++){P(hx-k,hy+1,mc);if(k%2===0)P(hx-k,hy,[255,255,255]);if(k%2===1)P(hx-k,hy+2,[255,255,255])}break;
+      case'whale':for(let k=0;k<Math.max(3,L*.25);k++)P(hx-k-1,hy+H*.35-k*.08,mc);break;case'smile':for(let k=0;k<Math.max(2,L*.1);k++)P(hx-k,hy+H*.25-(k>L*.06?1:0),mc);break;
+      case'snout':for(let k=0;k<Math.max(2,L*.08);k++){P(hx+k,hy,base);P(hx+k,hy+1,back)}break;case'beakl':P(hx+1,hy,[250,240,220]);P(hx+1,hy+1,[250,240,220]);break;
+      case'bill':case'beak':{const n=g.mouth==='bill'?bill:Math.round(bill*.9);for(let k=0;k<n;k++){P(hx+1+k,hy-(g.mouth==='bill'?H*.25:0),mixc(back,base,.4));if(g.mouth==='beak'&&k<n*.7)P(hx+1+k,hy+1,mixc(back,base,.6))}break}
+      default:P(hx,hy+1,mc)}
+
+    if(g.whisk){for(let k=0;k<H*1.5;k++){P(hx+1+k*.8,hy+1+Math.sin(k*.5)*1.5,[255,236,170]);P(hx+k*.6,hy+2+k*.7,[255,236,170])}}
+    if(g.lure){const lx=hx-L*.05,ly=cyU(.05)-top(.05);let x=lx,y=ly;for(let k=0;k<H*1.1;k++){x+=.55;y-=.75;P(x,y,mixc(back,fin,.5))}const gl=[255,246,170];P(x,y,gl);P(x+1,y,gl);P(x,y-1,gl);P(x+1,y-1,[255,255,255])}}
+  /* 이름에서 온 머리 장식 */{const hu=g.kind==='cat'?.18:.2,hx=xU(hu),hy=cyU(hu)-top(hu);
+    if(g.fx.crown||(g.myth&&!g.fx.hat)){const gc=[255,212,72],gd=[214,150,40];for(let k=-2;k<=2;k++){P(hx+k,hy-1,gc);P(hx+k,hy-2,k%2?gd:gc)}P(hx-2,hy-3,gc);P(hx,hy-4,gc);P(hx+2,hy-3,gc);P(hx,hy-3,[255,90,110])}
+    if(g.fx.horn||g.horn){const n=Math.max(3,H*.6),hc=g.fx.horn?[255,236,250]:[240,220,170];for(let k=0;k<n;k++){P(hx+2+k*.35,hy-1-k,hc);if(g.horn&&!g.fx.horn)P(hx-2+k*.2,hy-1-k*.9,hc)}}
+    if(g.fx.ears){const n=Math.max(3,H*.8);for(let k=0;k<n;k++){P(hx-1,hy-1-k,[250,248,255]);P(hx+1,hy-1-k*.9,[250,248,255]);if(k>0&&k<n-1)P(hx,hy-1-k,[255,190,210])}}
+    if(g.fx.hat){fillR(b,Math.round(hx-3),Math.round(hy-3),7,3,[226,64,76]);fillR(b,Math.round(hx-3),Math.round(hy-1),7,1,[250,250,252]);P(hx+3,hy-5,[250,250,252]);P(hx+2,hy-4,[226,64,76]);P(hx+1,hy-4,[226,64,76])}
+    if(g.fx.antler){const n=Math.max(4,H*.9);for(let k=0;k<n;k++){P(hx-k*.3,hy-1-k,[190,140,96]);if(k===Math.round(n*.5))for(let j=1;j<3;j++)P(hx-k*.3-j,hy-1-k-j*.5,[190,140,96])}}}
+  outlineBuf(b,mixc(darken(base,.6),OUT,.5));
+  /* 수염 (외곽선 위 · 가늘게) */if(g.bar){const hx=xU(0),hy=cyU(0)+H*g.hb*.15,n=g.bar,bl=Math.max(2,H*(n>=4?1.3:.6)),bc=mixc(darken(base,.45),[40,32,50],.3);for(let i=0;i<n;i++){const dir=i%2?1:-.2;for(let k=0;k<bl;k++)P(hx+(i<2?1+k*.55*(i?1:.8):-1-k*.2),hy+2+k*(i<2?.55:.9)+(i>1?1:0)+(i===0?-k*.1:0),bc,255)}}
+  /* 빛 · 반짝이 (외곽선 위) */
+  if(g.fx.star){const n=Math.max(2,Math.round(L/9));for(let i=0;i<n;i++){const u=.15+.7*H2(i,1,sd),v=-.6+1.0*H2(i,2,sd),x=Math.round(xU(u)),y=Math.round(cyU(u)+v*H*.8);if(getA(b,x,y)){P(x,y,[255,250,200]);if(L>22){P(x-1,y,[255,236,150]);P(x+1,y,[255,236,150]);P(x,y-1,[255,236,150]);P(x,y+1,[255,236,150])}}}}
+  if(g.fx.glow){const n=Math.max(2,Math.round(L/8));for(let i=0;i<n;i++){const u=.15+.75*i/n,x=Math.round(xU(u)),y=Math.round(cyU(u)+bot(u)*.55);P(x,y,[255,248,170]);if(L>26)P(x,y-1,[255,255,230])}}
+  if(g.fx.drop){for(let i=0;i<2;i++){const x=Math.round(xU(.3+.3*i)),y=Math.round(cyU(.3+.3*i)-top(.3+.3*i)*.4);P(x,y,[220,244,255]);P(x,y+1,[160,210,250])}}
+  if(g.fx.moon){const x=Math.round(xU(.55)),y=Math.round(cyU(.55)-top(.55)*.3);for(let k=-1;k<=1;k++)P(x+k,y+Math.abs(k)*-1+1,[255,248,214])}
+  return b}
+/* 해마: 세로로 선 몸 · 말린 꼬리 · 주둥이 */
+function f2Seahorse(f,g){const S=Math.max(12,Math.round(g.W*1.1)),W=Math.round(S*.75)+4,Hh=S+4,b=Buf(W,Hh);let base=g.c;if(g.col==='gold')base=[255,196,72];const back=f2hsl(base,0,0,-.15),bel=g.belly||lighten(base,.35),fin=g.finc||lighten(base,.35);
+  const cxk=W*.45,P=(x,y,c)=>px(b,Math.round(x),Math.round(y),c);
+  for(let i=0;i<S;i++){const t=i/S,y=2+i,x=cxk+Math.sin(t*3.2+.4)*S*.12+(t>.75?-(t-.75)*S*.5:0),w=t<.12?S*.1:t<.5?S*.15*(1-.2*Math.abs(t-.3)):S*.13*(1-(t-.5)*1.6);
+    for(let k=-w;k<=w;k++){const v=k/Math.max(1,w);let c=v<-.4?back:v>.3?bel:base;if((i%3===0)&&Math.abs(v)<.9)c=mixc(c,back,.35);if(g.fx.rainbow)c=mixc(c,f2rgbH(t,.8,.62),.55);if(g.fx.star&&H2(i,Math.round(k),g.id)<.08)c=[255,248,190];P(x+k,y,c)}
+    if(t>.2&&t<.5&&i%2===0)P(x-w-1,y,fin)}
+  /* 말린 꼬리 */const tx=cxk-S*.1,ty=2+S*.92;for(let a=0;a<5.5;a+=.18){const rr=S*.12*(1-a/6.5);P(tx+Math.cos(a)*rr,ty+Math.sin(a)*rr,back)}
+  /* 머리 · 주둥이 · 왕관 */const hx=cxk+S*.05,hy=2+S*.06;for(let k=0;k<S*.28;k++){P(hx+k,hy+S*.05+k*.1,base);P(hx+k,hy+S*.05+k*.1+1,back)}P(hx+S*.04,hy+S*.02,[30,28,40]);P(hx+S*.04-1,hy+S*.02-1,[255,255,255]);
+  for(let k=0;k<3;k++)P(hx-1+k,hy-2-(k%2),g.fx.crown?[255,212,72]:fin);outlineBuf(b,mixc(darken(base,.6),OUT,.5));return b}
+/* 해파리: 둥근 갓 · 하늘거리는 촉수 */
+function f2Jelly(f,g){const S=Math.max(12,Math.round(g.W)),W=S+4,Hh=Math.round(S*1.3)+4,b=Buf(W,Hh);let base=g.c;const P=(x,y,c,a)=>px(b,Math.round(x),Math.round(y),c,a===undefined?220:a),cx2=W/2,R=S*.42;
+  for(let y=0;y<R;y++)for(let x=-R;x<=R;x++){const d=Math.hypot(x/R,(R-y)/R);if(d>1)continue;let c=mixc(base,[255,255,255],.25+.4*(1-y/R));if(g.fx.rainbow||g.fx.aurora)c=mixc(c,f2rgbH((x/R+1)/2,.7,.68),.5);if(d>.82)c=mixc(c,[255,255,255],.35);P(cx2+x,2+y,c)}
+  for(let i=0;i<5;i++){const x0=cx2-R*.7+i*R*.35;for(let k=0;k<S*.75;k++)P(x0+Math.sin(k*.35+i)*1.5,2+R+k,mixc(base,[255,255,255],.3+(k%4===0?.3:0)),180)}
+  for(let i=0;i<3;i++){const x0=cx2-R*.25+i*R*.25;for(let k=0;k<S*.45;k++)P(x0+Math.sin(k*.5+i*2)*.8,2+R+k,mixc(base,[120,60,140],.25),230)}
+  if(g.fx.glow||g.fx.star)for(let i=0;i<4;i++)P(cx2-R*.5+i*R*.33,2+R*.6,[255,250,200],255);outlineBuf(b,mixc(darken(base,.4),OUT,.35));return b}
+/* 오징어: 몸통 · 지느러미 · 다리 (머리가 오른쪽) */
+function f2Squid(f,g){const L=Math.max(14,Math.round(g.W*.62)),H=Math.max(3,L*.2),TLg=Math.round(L*.55),W=L+TLg+6,Hh=Math.round(H*4)+4,b=Buf(W,Hh),cy=Hh/2;let base=g.c;if(g.fx.deep)base=mixc(base,[120,40,80],.3);const back=f2hsl(base,0,.05,-.15),bel=lighten(base,.35),P=(x,y,c)=>px(b,Math.round(x),Math.round(y),c);
+  const x0=3;/* 지느러미 (뒤쪽 · 왼쪽) */for(let x=0;x<L*.35;x++){const h=H*1.3*(1-x/(L*.35));for(let y=-h;y<=h;y++)P(x0+x,cy+y,mixc(base,[255,255,255],.2))}
+  for(let x=0;x<L;x++){const s=x/L,h=H*(s<.1?s/.1*.6+.4:1-(s-.1)*.25);for(let y=-h;y<=h;y++){const v=y/h;let c=v<-.4?back:v>.4?bel:base;if(H2(x>>1,(y+20)>>1,g.id)<.15)c=mixc(c,[220,80,90],.4);if(g.fx.glow&&H2(x,y+40,g.id)<.05)c=[255,250,190];P(x0+x,cy+y,c)}}
+  const hx=x0+L;for(let y=-H*.8;y<=H*.8;y++)for(let k=0;k<H*.6;k++)P(hx+k,cy+y,base);const ex=hx+H*.25,ey=cy-H*.25;P(ex,ey,[30,28,40]);P(ex+1,ey,[30,28,40]);P(ex,ey-1,[255,255,255]);
+  for(let i=0;i<6;i++){const yy=cy-H*.6+i*H*.24,len=TLg*(i===1||i===4?1:.65);for(let k=0;k<len;k++)P(hx+H*.6+k,yy+Math.sin(k*.4+i)*1.2+(i-2.5)*k*.05,mixc(base,back,.3))}
+  outlineBuf(b,mixc(darken(base,.6),OUT,.5));return b}
+/* 가오리: 위에서 본 마름모 · 긴 꼬리 · 등 무늬 */
+function f2Ray(f,g){const S=Math.max(14,Math.round(g.W*.75)),W=Math.round(S*1.6)+4,Hh=Math.round(S*1.05)+4,b=Buf(W,Hh);let base=g.c;if(g.fx.glass)base=mixc(base,[220,240,255],.4);const back=f2hsl(base,0,.04,-.12),P=(x,y,c,a)=>px(b,Math.round(x),Math.round(y),c,a===undefined?(g.fx.glass?200:255):a);
+  const cx2=W-S*.55-2,cy=Hh/2,R=S*.5;
+  for(let y=-R;y<=R;y++)for(let x=-R*1.05;x<=R*.6;x++){const ax=x<0?-x/(R*1.05):x/(R*.6),ay=Math.abs(y)/R;if(ax+ay*ay*.9>1)continue;let c=mixc(base,back,ay*.5);if(Math.abs(y)<R*.12&&x<R*.4)c=mixc(c,lighten(base,.2),.4);
+    if(g.pat0===2||g.fx.star){if(H2(Math.round(x)>>1,Math.round(y)>>1,g.id)<.1)c=g.fx.star?[255,248,200]:mixc(c,[255,255,255],.6)}if(g.fx.rainbow)c=mixc(c,f2rgbH((y/R+1)/2,.8,.62),.5);if(g.fx.sunset)c=mixc(c,[255,150,110],.4);P(cx2+x,cy+y,c)}
+  /* 머리 (뿔 같은 머리지느러미) · 눈 · 꼬리 */const hx=cx2+R*.6;if(/만타|쥐가오리/.test(g.nm)){for(let k=0;k<3;k++){P(hx+k,cy-R*.18,back);P(hx+k,cy+R*.18,back)}}P(hx-R*.15,cy-R*.22,[30,28,40]);P(hx-R*.15,cy+R*.22,[30,28,40]);
+  const tx=cx2-R*1.05;for(let k=0;k<S*.75;k++)P(tx-k,cy+Math.sin(k*.25)*1.2,back);P(tx-S*.2,cy-1,back);outlineBuf(b,mixc(darken(base,.6),OUT,.5));return b}
 
 /* ---------- 캐릭터 ---------- */
 /* 3단계 꾸미기: 머리색 · 피부색 · 옷 색은 무료, 모자 · 옷은 상점이나 도감 보상으로 */
@@ -4264,7 +4510,8 @@ const ginkgoTree=t=>t.x<72&&t.y<34&&!(t.kind||'').startsWith('ed_')&&(t.kind==='
 const GLEAF=[];   // 흔들어서 떨어진 은행잎 (이번 접속 동안)
 function treeSpr(t){if(isAutumn()&&ginkgoTree(t)){const k='gk'+t.seed;return SP.treeBy[k]||(SP.treeBy[k]=toCan(EDA.ginkgo(t.seed)))}const k=t.kind+t.seed;return SP.treeBy[k]||(SP.treeBy[k]=toCan(t.kind.indexOf('ed_')===0?EDA.tree(t):treeSprite(t.kind,t.seed)))}
 const iconCache={};
-function fishCan(id){if(id<0)return celFishCan(-1-id);return iconCache[id]||(iconCache[id]=toCan(buildFish(FISH[id].spec,id*7+3)))}
+function fishCan(id){if(id<0)return celFishCan(-1-id);if(iconCache[id])return iconCache[id];const f=FISH[id];let b;try{b=F2_OLD[f.spec.tpl]||f.spec.art?buildFish(f.spec,id*7+3):f2Build(f)}catch(e){b=buildFish(f.spec,id*7+3)}return iconCache[id]=toCan(b)}   /* 🐟 2026-12-03 물고기 2.0 (f2Build) */
+const fishMini=(c,m)=>{const k=Math.min(1,(m||24)/Math.max(c.width,c.height*1.4));return[Math.max(4,Math.round(c.width*k)),Math.max(3,Math.round(c.height*k))]};
 const urlCache={};
 function fishURL(id){return urlCache[id]||(urlCache[id]=fishCan(id).toDataURL())}
 /* 🐟 재료 칩의 물고기를 누르면 어디서 낚는지 (2026-11-12) */
@@ -4971,7 +5218,7 @@ function huRender(dt){const f=HFIELDS[HUNT.fi],cX=Math.max(0,Math.min(HUNT.W*TS-
   for(let y=y0;y<=Math.min(HUNT.H-1,y0+VH/TS+1);y++)for(let x=x0;x<=Math.min(HUNT.W-1,x0+VW/TS+1);x++){const tt=HUNT.T[y]&&HUNT.T[y][x],h=(x*7+y*13)%3;if(tt==='w')cx.drawImage(SP.water[wz][((wt*2.2+x*.35+y*.2)|0)%4],x*TS,y*TS);else if(tt==='p'&&th!=='snow'&&th!=='sweet')cx.drawImage(SP.path[h%2],x*TS,y*TS);else cx.drawImage(gT[h%gT.length],x*TS,y*TS);if(th==='cave'){cx.fillStyle='rgba(40,40,70,.35)';cx.fillRect(x*TS,y*TS,TS,TS)}}
   const L=[];HUNT.props.forEach(p=>{if(p[1]<x0-2||p[1]>x0+VW/TS+3||p[2]<y0-2||p[2]>y0+VH/TS+4)return;L.push({y:p[2]*TS+15,fn:()=>huDrawProp(p)})});
   HUNT.loot.forEach(l=>L.push({y:l.y,fn:()=>{const b=Math.sin(wt*4+l.x)*2;cx.fillStyle=HG_COL[l.g]||'#fff';cx.globalAlpha=.35+.2*Math.sin(wt*5);cx.beginPath();cx.ellipse(l.x,l.y,9,4,0,0,6.28);cx.fill();cx.globalAlpha=1;cx.fillRect(l.x-4,l.y-14+b,8,8);cx.fillStyle='#fff';cx.fillRect(l.x-1,l.y-14+b,2,8);cx.fillRect(l.x-4,l.y-11+b,8,2);if(Math.random()<.15)parts.push({x:l.x+(Math.random()-.5)*10,y:l.y-16,vx:0,vy:-10,life:.6,t:0,c:HG_COL[l.g],g:0,s:1})}}));
-  (HUNT.free||[]).forEach(fr=>L.push({y:fr.y+40,fn:()=>{const img=fishCan(fr.id);cx.globalAlpha=Math.max(0,1-fr.t/1.6);cx.drawImage(img,Math.round(fr.x-img.width/2+Math.sin(fr.t*8)*3),Math.round(fr.y-fr.t*40-img.height));cx.globalAlpha=1}}));
+  (HUNT.free||[]).forEach(fr=>L.push({y:fr.y+40,fn:()=>{const img=fishCan(fr.id),[mw,mh]=fishMini(img,30);cx.globalAlpha=Math.max(0,1-fr.t/1.6);cx.drawImage(img,Math.round(fr.x-mw/2+Math.sin(fr.t*8)*3),Math.round(fr.y-fr.t*40-mh),mw,mh);cx.globalAlpha=1}}));
   raidDraw(L);
   (HUNT.ep||[]).forEach(p=>L.push({y:p.y+12,fn:()=>{if(p.dl>0)return;const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,7);g.addColorStop(0,'#fff');g.addColorStop(.5,p.c);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,7,0,6.28);cx.fill()}}));
   if(HUNT.fp&&HUNT.fp.length)L.push({y:-2e5,fn:()=>{HUNT.fp.forEach((f,i)=>{const k=.12+.18*(i/HUNT.fp.length),px=-Math.sin(f.a)*(f.s?2:-2),py=Math.cos(f.a)*(f.s?2:-2);cx.fillStyle='rgba(90,70,60,'+k+')';cx.beginPath();cx.ellipse(f.x+px,f.y+py,2,1.3,f.a,0,6.283);cx.fill()})}});
@@ -6498,7 +6745,7 @@ const LEG_LINE={'황금잉어':'눈부셔서 앞이 안 보여!','구름송어':
 const pick=a=>a[(Math.random()*a.length)|0];
 function holdClass(f,len,giant){const r=len/(f.len||1);return giant?'giant':(r>=1.15||f.len>=150)?'big':(r<.85&&f.len<60)?'small':'mid'}
 function holdLine(f,c){if(LEG_LINE[f.name])return LEG_LINE[f.name];const t=TPL_LINE[f.spec&&f.spec.tpl];if(t&&f.rar>=1&&Math.random()<.5)return t;return pick(HOLD_LINES[c])}
-function holdHtml(h){const f=FISH[h.f];if(!f)return'';return(h.vr?'<i class="vr">🏆 마을 신기록!</i><br>':'')+(h.sh?'✨ ':'')+'<b>'+esc(f.name)+'</b> '+h.len+'cm'+(h.x2?' ×'+h.x2:'')+(h.wl?' <i class="rb">월척!</i>':'')+(h.nw?' <i class="nw">NEW</i>':'')+'<br><small>'+(h.vr?'<b style="color:#d0800a">'+esc(h.vr[1])+' 님 '+h.vr[0]+'cm를 이겼어요!</b>':esc(h.ln||''))+'</small>'}
+function holdHtml(h){const f=FISH[h.f];if(!f)return'';return(h.vr?'<i class="vr">🏆 마을 신기록!</i><br>':'')+(h.sh?'✨ ':'')+'<b>'+esc(f.name)+'</b> '+h.len+'cm'+(h.x2?' ×'+h.x2:'')+(h.wl?' <i class="rb">월척!</i>':'')+(h.nw?' <i class="nw">NEW</i>':'')+' <b class="hp">'+(f.get?'':fmt(h.sh?shSell(h.f):sellPrice(f))+'골드')+'</b><br><small>'+(h.vr?'<b style="color:#d0800a">'+esc(h.vr[1])+' 님 '+h.vr[0]+'cm를 이겼어요!</b>':esc(h.ln||''))+'</small>'}
 /* 마을 신기록: 서버의 마을 1등 기록(VREC)보다 크고, 그 주인이 내가 아니면 → 이긴 사람 [cm, 이름] */
 function vrecBeat(id,len){if(!ONLINE||!Net.me||!VREC||!VREC.rec)return null;const me=Net.me.name,cur=VREC.rec[id];if(cur&&len<=cur[0])return null;VREC.rec[id]=[len,me];return cur&&cur[1]!==me?cur:null}
 const holdCls=h=>{const f=FISH[h.f];return'bub cb'+(f&&f.myth?' myth':f&&f.rar>=4?' leg':'')+(h.sh?' sh':'')};
@@ -6515,7 +6762,7 @@ function startHold(){const f=F.fish,c=holdClass(f,F.len,F.giant);
   $('result').hidden=false}
 /* 붙잡고 있는 모습 그리기 (나 · 친구 같이 씀) */
 function drawHoldAt(x,y,spr,h,t,skin){
-  const f=FISH[h.f];if(!f)return;const cv=h.sh?shinyCan(h.f):fishCan(h.f),tw={small:13,mid:20,big:30,giant:46}[h.c]||20,k=Math.max(1,Math.round(tw/cv.width)),w=cv.width*k,hh=cv.height*k;h.dh=hh+(h.c==='giant'?0:2);
+  const f=FISH[h.f];if(!f)return;const cv=h.sh?shinyCan(h.f):fishCan(h.f),k=Math.max(.8,Math.min(1.4,(h.len||f.len)/(f.len||1)))*(cv.width<14?1.5:1),w=Math.round(cv.width*k),hh=Math.round(cv.height*k);   /* 🐟 2026-12-03 물고기 2.0: 실제 크기 그대로 머리 위로 (큰 개체는 더 크게) */h.dh=hh+(h.c==='giant'?0:2);
   const sit=h.c==='giant'&&t>1.2,py=Math.round(y+(sit?3:0)),lift=Math.min(1,t/.22);
   if(f.myth){const a=.18+Math.sin(t*3)*.06;cx.fillStyle='rgba(255,246,200,'+a+')';cx.fillRect(Math.round(x-14),py-200,28,200)}
   if(f.rar>=4||f.myth){const g=cx.createRadialGradient(x,py-24-hh/2,2,x,py-24-hh/2,26+w/2);g.addColorStop(0,'rgba(255,240,170,.55)');g.addColorStop(1,'rgba(255,240,170,0)');cx.fillStyle=g;cx.fillRect(x-60,py-90,120,100)}
@@ -6737,7 +6984,7 @@ function drawFloats(dt){
   for(let i=floats.length-1;i>=0;i--){const o=floats[i];o.t+=dt;if(o.t>1.1){floats.splice(i,1);continue}if(o.t<0)continue;
     cx.globalAlpha=o.t>.75?(1.1-o.t)/.35:1;
     if(o.img&&o.img.txt!=null){const y=Math.round(o.y-o.t*14);cx.font='bold 9px sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';cx.lineWidth=2.5;cx.strokeStyle='rgba(74,61,107,.8)';cx.strokeText(o.img.txt,o.x,y);cx.fillStyle=o.img.col;cx.fillText(o.img.txt,o.x,y)}
-    else cx.drawImage(o.img,Math.round(o.x-o.img.width/2),Math.round(o.y-o.img.height-o.t*14));cx.globalAlpha=1}
+    else{const[mw,mh]=fishMini(o.img,26);cx.drawImage(o.img,Math.round(o.x-mw/2),Math.round(o.y-mh-o.t*14),mw,mh)}cx.globalAlpha=1}
 }
 function closeResult(){if(F.mode!=='result'||F.t<.5)return;F.mode='idle';$('result').hidden=true;HOLD=null;if(ME.say)ME.say.until=performance.now()+900;Snd.sfx('tap');setTimeout(tqFlush,500)}
 function updateFishing(dt){
@@ -10438,7 +10685,7 @@ let shopTab='sell';
 const BAIT_SHOP=[];   /* 2026-12-02 밤: 상점 미끼 · 장비 강화 탭 모두 없앰 (조돌맹) */   /* 2026-12-02: 골드로 확률을 사는 미끼(전설 · 신화 · 반짝 3배 · 월척 · 보물 · 초월)는 상점에서 없앴어요 · 공방 장인 미끼는 그대로 */   // server.js BAIT_SHOP와 같아요
 function openShop(){openSheet('물결 상점','');renderShop();if(KINGS&&KINGS.auc&&Net.me&&KINGS.auc===Net.me.name&&!openShop.g){openShop.g=1;setTimeout(()=>toast('🛍️ 어서 오세요, 단골님! 오늘도 반가워요'),400)}}
 /* 상점의 설렘: 처음 파는 물고기는 값이 ??? · 팔아 보면 그때 알아요 */
-const soldKnown=id=>{if(!S.soldK||typeof S.soldK!=='object'){S.soldK={};if((S.stats&&S.stats.sold)>0)Object.keys(S.dex).forEach(k=>S.soldK[k]=1)}return!!S.soldK[id]};   // 예전부터 하던 친구는 이미 아는 물고기는 값을 알아요
+const soldKnown=id=>true,soldKnown0=id=>{if(!S.soldK||typeof S.soldK!=='object'){S.soldK={};if((S.stats&&S.stats.sold)>0)Object.keys(S.dex).forEach(k=>S.soldK[k]=1)}return!!S.soldK[id]};   // 예전부터 하던 친구는 이미 아는 물고기는 값을 알아요
 function soldMark(id){if(!S.soldK||typeof S.soldK!=='object')S.soldK={};S.soldK[id]=1}
 function coinRain(p){const n=Math.min(30,6+Math.round(Math.log10(Math.max(10,p))*4));for(let i=0;i<n;i++)setTimeout(()=>parts.push({x:P.x+(Math.random()-.5)*30,y:P.y-30,vx:(Math.random()-.5)*50,vy:-40-Math.random()*30,life:.9,t:0,c:i%3?'#ffd34d':'#fff2a0',g:120,s:2}),i*25)}
 function sellWow(f,p,first){coinRain(p);
