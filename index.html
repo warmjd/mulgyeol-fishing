@@ -6687,7 +6687,8 @@ function giftLocal(f){
 /* 자동 낚시: 켜 두기만 해도 3분마다 흔함 · 보통이 걸려요 (하루 30마리). 희귀 이상은 직접 낚아야 해요 */
 const AFK_SEC=180,AFK_CAP=1e9,afkSec=()=>ENH_LV()>=20?90:120;   // 2026-11-11: 자동 낚시 하루 제한 없음
 function afkLeft(){if(S.afk.day!==kstDay()){S.afk.day=kstDay();S.afk.n=0}return afkCap()-S.afk.n}
-function startAfk(){
+const AFK_OFF=1;   /* 2026-12-02 밤 조돌맹 「자동낚시 없애」 · 버튼 · 시작 모두 막음 */
+function startAfk(){if(AFK_OFF){if(F.afk)stopAfk('');return}
   if(slowOn()){toast('🍃 손맛 모드에선 자동 낚시를 할 수 없어요 · 손맛 모드를 끄면 돼요');return}
   const a=nearAction();if(!a||a.type!=='fish')return;if(W.Z[a.cast.y][a.cast.x]===7){toast('배낚시에선 자동 낚시를 할 수 없어요. 같이 낚아요!');return}
   if(afkLeft()<=0){toast('오늘 자동 낚시는 다 썼어요 (하루 '+afkCap()+'마리). 직접 낚시는 계속할 수 있어요');return}
@@ -9509,7 +9510,7 @@ function updateActBtn(a){
   }
   if(F.afk&&F.mode==='wait'){txt='자동<br><small>'+(F.wait>=60?Math.ceil(F.wait/60)+'분':Math.ceil(F.wait)+'초')+'</small>';cls=''}
   if(uiOpen){txt='—';cls='off'}
-  const showAfk=!uiOpen&&((F.mode==='idle'&&a&&a.type==='fish')||F.afk);const ba=$('bAfk');if(ba.hidden===showAfk)ba.hidden=!showAfk;
+  const showAfk=!AFK_OFF&&!uiOpen&&((F.mode==='idle'&&a&&a.type==='fish')||F.afk);const ba=$('bAfk');if(ba.hidden===showAfk)ba.hidden=!showAfk;
   const at=F.afk?'자동 멈춤':'자동 낚시';if(ba.textContent!==at)ba.textContent=at;
   {const bs=$('bSlow'),sh=$('slowHud'),near=false;if(bs.hidden===!!near)bs.hidden=!near;bs.classList.toggle('on',slowOn());if(slowOn()&&!ba.hidden)ba.hidden=true;
     let st='';if(slowOn()&&!uiOpen){if(F.slowFish&&(F.mode==='wait'||F.mode==='cast')){const m=Math.floor((Date.now()-F.slowT0)/60000);st='🍃 고요히 기다리는 중 · '+(m<1?'방금':m+'분째')}else if(F.mode==='idle'&&near){const n=slowLeftHere();st='🍃 손맛 모드 · '+(n>0?'여기 새 물고기 '+n+'종':'여기선 새 물고기가 없어요')}}
