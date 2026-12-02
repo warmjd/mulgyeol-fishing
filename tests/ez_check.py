@@ -83,7 +83,7 @@ async def main():
             if end['n'] != 12 or not end['w']:
                 bad('정원 샘 앞에서 일지가 끝나지 않아요')
             alt = await pg.evaluate("""(()=>{const o={};const h0=S.hu?S.hu.lv:0;S.knot={n:0,t:0};const F=farmD();F.lv=1;o.p0=knAltOk(KN_ALT[0],1);F.lv=3;o.farm=knAltOk(KN_ALT[0],1)&&KN[0][2]();F.lv=1;o.task=knTask(0);
-              F.lv=5;for(let i=0;i<3;i++)F.p[i]={c:'radish',t:Date.now()-6e5};const g0=S.gold;farmDo('farm_harv',{i:-1});o.dex=farmDexN(F);o.crops=farmCropN();o.gold=S.gold>g0;return o})()""")
+              F.lv=5;for(let i=0;i<3;i++)F.p[(288+i*2)+',84']={c:'radish',t:Date.now()-6e5};const g0=S.gold;farmDo('farm_harv',{i:-1});o.dex=farmDexN(F);o.crops=farmCropN();o.gold=S.gold>g0;return o})()""")
             print('일지 · 농사', alt)
             if alt['p0'] or not alt['farm'] or alt['dex'] < 1 or alt['crops'] != 17 or not alt['gold']:
                 bad('일지 농사 길 · 작물 도감이 이상해요 %s' % alt)

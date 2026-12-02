@@ -48,3 +48,11 @@ def sim(checks_per_day,days=400,active_hours=16):
 for cpd in (3,6):
     log,g=sim(cpd)
     print('하루 %d번 들르면:'%cpd, ' · '.join('Lv%d %.0f일'%(L,log[L]) for L in (5,10,15,20,25,30,35,40) if L in log))
+# 2026-12-02 들녘 통째로: 자리가 늘어도 하루 경험치는 「오늘 들녘 기운」 farmBud(L)분/2 까지 · 날마다 기운을 다 채우는 사람(가장 빠른 사람)
+bud=lambda L:8000+800*L
+lv,xp,d=1,0,0
+fast={}
+while lv<40:
+    d+=1;xp+=bud(lv)//2
+    while xp>=need(lv) and lv<99: xp-=need(lv);lv+=1;fast.setdefault(lv,d)
+print('기운을 날마다 다 채우면 (가장 빠름):',' · '.join('Lv%d %d일'%(L,fast[L]) for L in (10,20,30,40) if L in fast))

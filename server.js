@@ -1065,7 +1065,7 @@ function onMsg(ws, me, m) {
           if (tgt[1] !== me && (fk === 'dg' || fk === 'dh')) broadcast({ t: 'news', text: (fk === 'dg' ? '🌟 ' : '⛈️ ') + me.name + ' 님이 ' + tgt[1].name + ' 님의 운세를 봤더니… 【' + FORT_NM[fk] + '】!' }); } }
       queueSave(me.key, s); send(ws, out);
     }).catch(e => console.error('skill', e.message)); break;
-    case 'farm_get': case 'farm_plant': case 'farm_harv': case 'farm_slot': case 'farm_cut': withLock(me.key, async () => farmMsg(ws, me, m)).catch(e => console.error('farm', e.message)); break;
+    case 'farm_get': case 'farm_plant': case 'farm_harv': case 'farm_slot': case 'farm_cut': case 'farm_rp': case 'farm_buy': case 'farm_put': case 'farm_take': withLock(me.key, async () => farmMsg(ws, me, m)).catch(e => console.error('farm', e.message)); break;
     case 'fort_npc': withLock(me.key, async () => {   /* 🔮 파도 할멈의 오늘의 운세 (2026-12-01 · 예전 별빛 예언자 대신 · 하루 한 번 · 나만) */
       const s = me.save; if (!s) return; const d = kstDay(); if (s.fortd === d) return send(ws, { t: 'news', text: '🔮 파도 할멈: 오늘 운세는 벌써 봤단다. 내일 또 오렴' });
       s.fortd = d; s.fort = { k: fortRoll([12, 28, 40, 15, 5]), until: Date.now() + FORT_MS, by: '파도 할멈', bo: 0 }; queueSave(me.key, s); send(ws, { t: 'fort', fort: s.fort, by: '파도 할멈' });   /* fortGive는 안에서 같은 잠금을 또 걸어서 여기선 바로 */
@@ -3504,20 +3504,47 @@ const FARM_C = { radish: ['무', 20, 120, 5, 1], potato: ['감자', 60, 400, 15,
   pump: ['호박', 5000, 26000, 360, 7], melon: ['수박', 12000, 62000, 600, 9], sunf: ['해바라기', 30000, 150000, 900, 11], apple: ['사과나무', 100000, 40000, 240, 13, 720], peach: ['복숭아나무', 300000, 110000, 360, 16, 1080],
   grape: ['포도나무', 1000000, 240000, 360, 19, 1440], tea: ['찻잎', 200000, 900000, 600, 22], gins: ['인삼', 1000000, 4600000, 1440, 26], lotus: ['연꽃', 2000000, 6800000, 1440, 30], smelon: ['별빛 수박', 4000000, 11000000, 1440, 35], mpeach: ['달빛 복숭아나무', 30000000, 2200000, 360, 40, 2880] };   /* 2026-12-02 조돌맹 「농사만 하고 싶은 사람도」: Lv19~40 작물 6종 · 한 칸 시간당 4만~36만 (같은 단계 낚시보다 낮게) */
 const FARM_K = process.env.TEST_FARM ? 1 / 300 : 1, FARM_GOLD = .04;   /* 황금 작물 4% · 값 5배 (나무 열매는 아니에요) */   /* 시험 서버만 빨리 자라요 */
-const FARM_MAX = 16, FARM_N0 = 3, farmSlotCost = n => Math.round(1000 * Math.pow(2, n - FARM_N0)), farmNeed = L => Math.round(60 * Math.pow(L, 1.8));
-function farmOf(s) { const f = s.farm && typeof s.farm === 'object' ? s.farm : (s.farm = { lv: 1, xp: 0, n: FARM_N0, p: [] }); f.lv = Math.max(1, Math.min(99, f.lv | 0)); f.xp = Math.max(0, Math.floor(+f.xp || 0)); f.n = Math.max(FARM_N0, Math.min(FARM_MAX, f.n | 0)); if (!Array.isArray(f.p)) f.p = []; if (f.p.length > FARM_MAX) f.p.length = FARM_MAX; if (!f.d || typeof f.d !== 'object') f.d = {}; if (!f.g || typeof f.g !== 'object') f.g = {}; return f; }   /* d: 작물 도감(거둔 수) · g: 황금 작물 */
+/* 🌾 새벽 들녘 통째로 (2026-12-02 조돌맹 「16칸밖에 없다니 · 큰 맵 하나를 통으로 · 전부 쓰고 꾸미라고」): 새벽 들판 남쪽 풀밭 전체(FL)가 사람마다 자기 들녘
+   F.p {"x,y": 작물} · F.n 한꺼번에 기를 수 있는 자리 (FARM_N0 24 공짜 · 300까지) · F.o [[꾸밈 id, x, y]] (내 섬 ISL_OBJ 그대로) · F.inv 가진 꾸밈 (치우면 돌아와요)
+   F.dd {d 오늘, m 기른 분} · farmBud(Lv)분까지는 그대로 · 넘으면 경험치 없이 값 절반 · 두 배 넘으면 1/5 (헤비 유저가 땅만 넓혀서 다 가져가지 않게) · F.rp 거두면 같은 씨앗 다시 심기 */
+const FARM_MAX = 300, FARM_N0 = 24, farmSlotCost = n => n < FARM_N0 ? 0 : Math.min(3e6, 1e5 + 1e4 * (n - FARM_N0)), farmNeed = L => Math.round(60 * Math.pow(L, 1.8)), farmBud = L => 8000 + 800 * L;
+const FL = { x0: 268, x1: 322, y0: 78, sign: '295,78' }, flCoast = x => Math.round(100 + 3 * Math.sin(x / 23) + 2 * Math.sin(x / 9.3)), FARM_OMAX = [400, 200];   /* 꾸밈 땅 · 물건 최대 */
+const farmIn = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= FL.x0 && x < FL.x1 && y >= FL.y0 && y < flCoast(x) && (x + ',' + y) !== FL.sign;
+const farmDay = () => Math.floor((Date.now() + 9 * 3600e3) / 864e5);
+function farmOf(s) { const f = s.farm && typeof s.farm === 'object' ? s.farm : (s.farm = { lv: 1, xp: 0, n: FARM_N0, p: {} }); f.lv = Math.max(1, Math.min(99, f.lv | 0)); f.xp = Math.max(0, Math.floor(+f.xp || 0)); f.n = Math.max(FARM_N0, Math.min(FARM_MAX, f.n | 0));
+  if (Array.isArray(f.p)) { const o = {}; f.p.forEach((q, i) => { if (q) o[(288 + (i % 8) * 2) + ',' + (84 + ((i / 8) | 0) * 3)] = q; }); f.p = o; }   /* 예전 16칸 → 같은 자리 그대로 */
+  if (!f.p || typeof f.p !== 'object') f.p = {}; if (!Array.isArray(f.o)) f.o = []; if (!f.inv || typeof f.inv !== 'object') f.inv = {}; if (!f.d || typeof f.d !== 'object') f.d = {}; if (!f.g || typeof f.g !== 'object') f.g = {}; f.rp = !!f.rp; return f; }   /* d: 작물 도감(거둔 수) · g: 황금 작물 */
+function farmOcc(F) { const g = {}, o = {}; for (const it of F.o) { const D = ISL_OBJ[it[0]]; if (!D) continue; for (let dx = 0; dx < D[1]; dx++) for (let dy = 0; dy < D[2]; dy++) (D[3] ? o : g)[(it[1] + dx) + ',' + (it[2] + dy)] = it; } return { g, o }; }
 function farmTree(q, C, now) { if (!C[5] || !q) return; q.f = Math.max(0, Math.min(3, q.f | 0)); if (!q.nx) q.nx = q.t + C[5] * 60e3 * FARM_K; while (q.f < 3 && now >= q.nx) { q.f++; q.nx += C[3] * 60e3 * FARM_K; } }
-function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now(); if (m.t !== 'farm_get' && now - (me.fmT || 0) < 250) return; me.fmT = now; const F = farmOf(s); let dg = 0; const out = [];
-  const gold = () => Number(s.gold) || 0, fin = () => { if (dg) { s.gold = gold() + dg; s.rev = (s.rev | 0) + 1; } queueSave(me.key, s); if (dg) sendEnh(ws, me, { dgold: dg, rev: s.rev }); send(ws, { t: 'farm', farm: F, now, note: out.join(' · ') || undefined }); };
-  if (m.t === 'farm_get') return fin();
-  if (m.t === 'farm_slot') { if (F.n >= FARM_MAX) return fin(); const c = farmSlotCost(F.n); if (gold() < c) return send(ws, { t: 'news', text: '🌾 골드가 모자라요 (' + c.toLocaleString() + ')' }); dg -= c; F.n++; out.push('🌾 밭 ' + F.n + '칸이 됐어요'); return fin(); }
-  const i = m.i | 0;
-  if (m.t === 'farm_plant') { const C = FARM_C[m.c]; if (!C || i < 0 || i >= F.n || F.p[i]) return fin(); if (F.lv < C[4]) return send(ws, { t: 'news', text: '🌾 농장 Lv' + C[4] + '부터 심을 수 있어요' }); if (gold() < C[1]) return send(ws, { t: 'news', text: '🌾 씨앗 값이 모자라요 (' + C[1].toLocaleString() + ')' }); dg -= C[1]; F.p[i] = { c: m.c, t: now }; return fin(); }
-  if (m.t === 'farm_cut') { if (i >= 0 && i < F.n && F.p[i]) { F.p[i] = null; out.push('🪓 비웠어요'); } return fin(); }
-  if (m.t === 'farm_harv') { let n = 0, xp = 0; for (let j = 0; j < F.n; j++) { if (m.i != null && m.i >= 0 && j !== i) continue; const q = F.p[j]; if (!q) continue; const C = FARM_C[q.c]; if (!C) { F.p[j] = null; continue; }
-      if (C[5]) { const full = (q.f | 0) >= 3; farmTree(q, C, now); if (q.f > 0) { dg += q.f * C[2]; xp += q.f * Math.ceil(C[3] / 2); n += q.f; F.d[q.c] = (F.d[q.c] | 0) + q.f; if (full || q.f >= 3) q.nx = Math.max(q.nx, now + C[3] * 60e3 * FARM_K); q.f = 0; } continue; }
-      if (now >= q.t + C[3] * 60e3 * FARM_K) { const gold = Math.random() < FARM_GOLD; dg += C[2] * (gold ? 5 : 1); xp += Math.ceil(C[3] / 2); n++; F.d[q.c] = (F.d[q.c] | 0) + 1; if (gold) { F.g[q.c] = (F.g[q.c] | 0) + 1; out.push('✨ 황금 ' + C[0] + '! (5배)'); if (F.g[q.c] === 1 && Object.keys(F.g).length === Object.keys(FARM_C).filter(k => !FARM_C[k][5]).length) broadcast({ t: 'news', text: '🌟 ' + me.name + ' 님이 황금 작물을 모두 거뒀어요' }); } F.p[j] = null; } }
-    if (!n) return fin(); F.xp += xp; { const w = wkId(); s.wfx = s.wfx && s.wfx.w === w ? s.wfx : { w, n: 0 }; s.wfx.n += xp; rosterSet(me.key, me.name, s); }   /* 🌾 이번 주 농부 왕 (농장 경험치 = 기른 시간) */ out.push('🌾 ' + n + '개 거뒀어요 · 골드 +' + dg.toLocaleString() + ' · 농장 경험치 +' + xp);
+function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now(); if (m.t !== 'farm_get' && now - (me.fmT || 0) < 200) return; me.fmT = now; const F = farmOf(s); let dg = 0, oCh = false; const out = [], pd = {};
+  const gold = () => (Number(s.gold) || 0) + dg, used = () => Object.keys(F.p).length;
+  const fin = () => { if (dg) { s.gold = (Number(s.gold) || 0) + dg; s.rev = (s.rev | 0) + 1; } queueSave(me.key, s); if (dg) sendEnh(ws, me, { dgold: dg, rev: s.rev });
+    const d = { lv: F.lv, xp: F.xp, n: F.n, d: F.d, g: F.g, dd: F.dd, rp: F.rp, inv: F.inv, p: pd }; if (oCh) d.o = F.o; send(ws, { t: 'farm', d, now, note: out.join(' · ') || undefined }); };
+  if (m.t === 'farm_get') { queueSave(me.key, s); return send(ws, { t: 'farm', farm: F, now }); }
+  if (m.t === 'farm_rp') { F.rp = !!m.on; return fin(); }
+  if (m.t === 'farm_slot') { const want = Math.max(1, Math.min(50, m.n | 0)); let k = 0; while (k < want && F.n < FARM_MAX) { const c = farmSlotCost(F.n); if (gold() < c) break; dg -= c; F.n++; k++; } if (!k) return send(ws, { t: 'news', text: '🌾 골드가 모자라요 (' + farmSlotCost(F.n).toLocaleString() + ')' }); out.push('🌾 기를 자리 ' + F.n + '곳이 됐어요'); return fin(); }
+  if (m.t === 'farm_plant') { const C = FARM_C[m.c]; if (!C) return fin(); if (F.lv < C[4]) return send(ws, { t: 'news', text: '🌾 농장 Lv' + C[4] + '부터 심을 수 있어요' }); const occ = farmOcc(F); let k = 0, why = '';
+    const xy = Array.isArray(m.xy) ? m.xy.slice(0, 60) : [[m.x, m.y]];
+    for (const it of xy) { if (!Array.isArray(it)) continue; const x = it[0], y = it[1], key = x + ',' + y; if (!farmIn(x, y) || F.p[key] || occ.g[key] || occ.o[key]) continue; if (used() >= F.n) { why = '기를 자리가 다 찼어요 · 자리를 늘려요'; break; } if (gold() < C[1]) { why = '씨앗 값이 모자라요'; break; }
+      dg -= C[1]; F.p[key] = pd[key] = { c: m.c, t: now }; k++; }
+    if (why && !k) out.push('🌾 ' + why); else if (why) out.push('🌱 ' + k + '곳 심었어요 · ' + why); return fin(); }
+  if (m.t === 'farm_cut') { const key = String(m.k || ''); if (F.p[key]) { delete F.p[key]; pd[key] = 0; out.push('🪓 비웠어요'); } return fin(); }
+  if (m.t === 'farm_buy') { const D = ISL_OBJ[m.id], n = Math.max(1, Math.min(20, m.n | 0)); if (!D) return fin(); if (gold() < D[0] * n) return send(ws, { t: 'news', text: '🪑 골드가 모자라요 (' + (D[0] * n).toLocaleString() + ')' }); dg -= D[0] * n; F.inv[m.id] = Math.min(999, (F.inv[m.id] | 0) + n); out.push('🪑 꾸밈을 샀어요 · 가방에 ' + F.inv[m.id] + '개'); return fin(); }
+  if (m.t === 'farm_put') { const id = String(m.id || ''), D = ISL_OBJ[id], x = m.x, y = m.y; if (!D || !((F.inv[id] | 0) > 0)) return fin(); const occ = farmOcc(F);
+    if (F.o.filter(it => ISL_OBJ[it[0]] && (ISL_OBJ[it[0]][3] ? 1 : 0) === (D[3] ? 1 : 0)).length >= FARM_OMAX[D[3] ? 1 : 0]) return send(ws, { t: 'news', text: '🪑 들녘에 더 놓을 수 없어요' });
+    for (let dx = 0; dx < D[1]; dx++) for (let dy = 0; dy < D[2]; dy++) { const key = (x + dx) + ',' + (y + dy); if (!farmIn(x + dx, y + dy) || F.p[key] || (D[3] ? occ.o[key] : occ.g[key])) return send(ws, { t: 'news', text: '🪑 여기엔 못 놓아요' }); }
+    F.o.push([id, x, y]); F.inv[id]--; if (!F.inv[id]) delete F.inv[id]; oCh = true; return fin(); }
+  if (m.t === 'farm_take') { const occ = farmOcc(F), key = m.x + ',' + m.y, it = occ.o[key] || occ.g[key]; if (!it) return fin(); const i = F.o.indexOf(it); if (i >= 0) { F.o.splice(i, 1); F.inv[it[0]] = Math.min(999, (F.inv[it[0]] | 0) + 1); oCh = true; } return fin(); }
+  if (m.t === 'farm_harv') { let n = 0, xp = 0, re = 0, tired = false; const day = farmDay(); if (!F.dd || F.dd.d !== day) F.dd = { d: day, m: 0 }; const B = farmBud(F.lv);
+    const unit = (C, mult) => { const m0 = F.dd.m; F.dd.m += C[3]; const k = m0 < B ? 1 : m0 < 2 * B ? .5 : .2; if (k < 1) tired = true; dg += Math.round(C[2] * mult * k); if (k === 1) xp += Math.ceil(C[3] / 2); };
+    const ks = Array.isArray(m.ks) ? m.ks.slice(0, 400).map(String) : Object.keys(F.p);
+    for (const key of ks) { const q = F.p[key]; if (!q) continue; const C = FARM_C[q.c]; if (!C) { delete F.p[key]; pd[key] = 0; continue; }
+      if (C[5]) { const full = (q.f | 0) >= 3; farmTree(q, C, now); if (q.f > 0) { for (let j = 0; j < q.f; j++) unit(C, 1); n += q.f; F.d[q.c] = (F.d[q.c] | 0) + q.f; if (full || q.f >= 3) q.nx = Math.max(q.nx, now + C[3] * 60e3 * FARM_K); q.f = 0; pd[key] = q; } continue; }
+      if (now >= q.t + C[3] * 60e3 * FARM_K) { const gd = Math.random() < FARM_GOLD; unit(C, gd ? 5 : 1); n++; F.d[q.c] = (F.d[q.c] | 0) + 1;
+        if (gd) { F.g[q.c] = (F.g[q.c] | 0) + 1; out.push('✨ 황금 ' + C[0] + '! (5배)'); if (F.g[q.c] === 1 && Object.keys(F.g).length === Object.keys(FARM_C).filter(k => !FARM_C[k][5]).length) broadcast({ t: 'news', text: '🌟 ' + me.name + ' 님이 황금 작물을 모두 거뒀어요' }); }
+        if (F.rp && gold() >= C[1] && F.lv >= C[4]) { dg -= C[1]; F.p[key] = pd[key] = { c: q.c, t: now }; re++; } else { delete F.p[key]; pd[key] = 0; } } }
+    if (!n) return fin(); F.xp += xp; if (xp) { const w = wkId(); s.wfx = s.wfx && s.wfx.w === w ? s.wfx : { w, n: 0 }; s.wfx.n += xp; rosterSet(me.key, me.name, s); }   /* 🌾 이번 주 농부 왕 (농장 경험치 = 기른 시간 · 하루 기운 안에서만) */
+    out.push('🌾 ' + n + '개 거뒀어요 · 골드 +' + dg.toLocaleString() + (xp ? ' · 농장 경험치 +' + xp : '') + (re ? ' · 다시 심음 ' + re : '') + (tired ? ' · 오늘 들녘 기운을 넘겨서 값이 줄었어요' : ''));
     while (F.xp >= farmNeed(F.lv) && F.lv < 99) { F.xp -= farmNeed(F.lv); F.lv++; out.push('🌱 농장 Lv' + F.lv + '!'); if (F.lv % 5 === 0) { enhPack(me.key, F.lv % 20 === 0 ? 'A' : F.lv % 10 === 0 ? 'B' : 'C', '🌱 농장 Lv' + F.lv + ' 선물'); if (F.lv % 10 === 0) { rideOf(s).tk += 1; out.push('🎟️ 탈것 뽑기권 +1'); } }   /* 2026-12-02: 5레벨마다 강화 상자 · 10레벨마다 탈것 뽑기권 (Lv99까지) */ if (F.lv === 5 || F.lv === 10 || F.lv === 20) broadcast({ t: 'news', text: '🌾 ' + me.name + ' 님의 들녘이 농장 Lv' + F.lv + '이 됐어요' }); }
     return fin(); }
 }
