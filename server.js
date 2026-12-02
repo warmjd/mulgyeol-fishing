@@ -282,8 +282,8 @@ function cleanLook(l, save, color) {
    3) 도감 마릿수는 줄지 않고, 실제 낚시가 가능한 빠르기까지만 늘어남
    4) 골드는 판(줄어든) 물고기 값만큼만 늘어남 */
 /* 낚시터 문: 연 사람만 들어가요. 새로 연 문은 그 값만큼 골드가 줄어야 해요 (index.html ZONES의 gate와 같아야 해요) */
-const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000, 6: 10000000 };   /* 2026-12-02: 6 = 안개 섬 첫 뱃삯 (index.html ISLE_FARE) */
-const EZ_G = [2e7, 3e7, 6e7, 1.2e8, 2e8];   /* 🗺️ 2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」: 동쪽 새 땅 물가를 지역마다 차례로 (숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을) · 앞 낚시터 열 시간쯤 벌이 · index.html EZ_G와 같아요 · s.ez (보존 목록) */   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
+const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000, 6: 15000000 };   /* 2026-12-02: 6 = 안개 섬 첫 뱃삯 (index.html ISLE_FARE) */
+const EZ_G = [3e7, 6e7, 8e7, 2e8, 4e8, 5e8, 7e8];   /* 2026-12-02 오후: 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 · 앞 물가 15~50시간쯤 */   /* 🗺️ 2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」: 동쪽 새 땅 물가를 지역마다 차례로 (숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을) · 앞 낚시터 열 시간쯤 벌이 · index.html EZ_G와 같아요 · s.ez (보존 목록) */   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
 const GATE_SD = { 2: 5, 3: 8, 4: 10, 5: 12, 6: 15 };   /* 2026-11-30 낚시터 순서대로 · index.html GATE_SD와 같이 */ //   // 앞 낚시터 손맛 조건 (예: { 2: 12 }). 지금은 골드만 내면 열려요 · index.html GATE_SD와 같아야 해요
 /* 이번 저장까지 '직접 낚은' 종 수: 서버가 이미 아는 손맛 + 이번에 도감이 늘어난 종만 (checkSdex와 같은 기준) */
 function sdCountZone(old, neu, z) { const os = (old && old.sdex) || {}, ns = (neu && neu.sdex) || {}, od = (old && old.dex) || {}, nd = (neu && neu.dex) || {}; let n = 0;
@@ -1278,7 +1278,7 @@ function onMsg(ws, me, m) {
       if (r > 0 && !ez.includes(r - 1)) return no('🗺️ 앞 물가부터 차례로 열어요');
       const g = EZ_G[r], have = Number(s.gold) || 0; if (have < g) return no('골드가 모자라요 (' + g.toLocaleString() + ')');
       s.gold = have - g; s.ez = ez.concat([r]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
-      if (r === EZ_G.length - 1) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
+      if (r === 4) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
       return send(ws, { t: 'ez', ez: s.ez, dgold: -g, rev: s.rev, open: r });
     }).catch(e => console.error('ez', e.message)); break;
     case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 */
@@ -1291,7 +1291,7 @@ function onMsg(ws, me, m) {
         const cn = Object.keys(s.celd || {}).filter(k => s.celd[k] > 0).length;
         for (const k of Object.keys(RIDE_CEL)) { const g = 'c' + k; if (cn < +k || r.g[g]) continue; r.g[g] = 1; r.tk += RIDE_CEL[k]; out.push('☁️ 구름 도감 ' + k + '종! 탈것 뽑기권 +' + RIDE_CEL[k]); }
         if (cn >= RIDE_CEL_ALL && !r.g.cw) { r.g.cw = 1; r.own.cloudw = Math.max(1, r.own.cloudw | 0); out.push('☁️ 구름 도감을 모두 채웠어요! 구름 고래가 노래하며 내려왔어요 · 신화 탈것 「구름 고래」'); broadcast({ t: 'big', text: '☁️🐋 ' + me.name + ' 님의 구름 도감이 가득 찼어요 · 구름 고래가 마을로 내려왔어요' }); }
-        if (V && V.wend && V.wend[me.key] && !r.g.dr) { r.g.dr = 1; r.own.dragon = Math.max(1, r.own.dragon | 0); out.push('🐉 열두 빛이 모두 모였어요 · 샘 위로 별빛 용이 날아올랐어요 · 신화 탈것 「별빛 용」'); broadcast({ t: 'big', text: '🐉 ' + me.name + ' 님의 등불 곁으로 별빛 용이 날아왔어요' }); }
+        if (V && V.wend && V.wend[me.key] && !r.g.dr) { r.g.dr = 1; r.own.dragon = Math.max(1, r.own.dragon | 0); out.push('🐉 할아버지의 일지를 끝까지 채웠어요 · 정원 위로 별빛 용이 날아올랐어요 · 신화 탈것 「별빛 용」'); broadcast({ t: 'big', text: '🐉 ' + me.name + ' 님의 등불 곁으로 별빛 용이 날아왔어요' }); }
         if (out.length) queueSave(me.key, s); return send(ws, { t: 'ride', ride: r, note: out });
       }
       if (m.t === 'ride_pull') {
@@ -1489,7 +1489,7 @@ function onMsg(ws, me, m) {
     case 'hs_get': send(ws, { t: 'hs', list: hsPub() }); break;
     case 'hs_cast': hsCast(ws, me, m); break;
     case 'hpos': { const f = m.f | 0; me.hp_ = f < 0 ? null : { f: Math.min(20, f), x: m.x | 0, y: m.y | 0, at: Date.now() }; { const pm = JSON.stringify({ t: 'hpos', n: me.name, f: f < 0 ? -1 : Math.min(20, f), x: m.x | 0, y: m.y | 0, lv: m.lv | 0, hp: Math.max(0, m.hp | 0), mh: Math.max(1, m.mh | 0), pg: Math.max(0, Math.min(100, m.pg | 0)), cp: Math.max(0, m.cp | 0), d: ['down', 'up', 'left', 'right'].includes(m.d) ? m.d : 'down', mv: m.mv ? 1 : 0, sw: m.sw ? 1 : 0, wt: cleanText(m.wt, 6) }); const pf = me.hpf; me.hpf = f; for (const [w, p] of players) if (w !== ws && w.readyState === 1 && p.hp_ && (p.hp_.f === f || (f < 0 && p.hp_.f === pf))) w.send(pm); }; break; }   // ⚔️ 같은 사냥터 친구 보기   // ⚔️ 같은 사냥터 친구 보기
-    case 'story_end': { if (!V || !me.save) break; V.wend = V.wend && typeof V.wend === 'object' ? V.wend : {}; if (V.wend[me.key]) break; V.wend[me.key] = Date.now(); vMark(); broadcast({ t: 'news', text: '🌿 ' + me.name + ' 님의 등불로 정원의 샘이 다시 흘러요 · 오늘 밤 마을의 물빛이 조금 더 환해요' }); break; }   /* 🏮 물빛 등불 엔딩 (STORY.md) · 사람마다 한 번 */
+    case 'story_end': { if (!V || !me.save) break; V.wend = V.wend && typeof V.wend === 'object' ? V.wend : {}; if (V.wend[me.key]) break; V.wend[me.key] = Date.now(); vMark(); broadcast({ t: 'news', text: '📒 ' + me.name + ' 님이 물결 할아버지의 낚시 일지를 끝까지 채웠어요 · 정원 연못에 물결이 일어요' }); break; }   /* 🏮 물빛 등불 엔딩 (STORY.md) · 사람마다 한 번 */
     case 'npc_done': withLock(me.key, async () => {   // 👵🍰⛄ NPC 부탁 (3차-5): 단계마다 한 번만
       const s = me.save; if (!s) return; const N = { grand: [3e5, 8e5, 3e6, 't_npc1'], sugar: [5e5, 1e6, 5e6, 't_npc2'], sobok: [5e5, 1.5e6, 8e6, 't_npc3'], bori: [5e5, 1.5e6, 6e6, 't_npc4'], moss: [5e5, 1.5e6, 6e6, 't_npc5'], dol: [5e5, 1.5e6, 6e6, 't_npc6'], haru: [5e5, 1.5e6, 6e6, 't_npc7'], lolly: [5e5, 1.5e6, 6e6, 't_npc8'] }[m.id];   /* 2026-11-30: 답례 골드 1/10 (index.html NPCS q.g와 같이) */ const st = m.st | 0; if (!N || st < 0 || st > 2) return;
       const d = s.npcd && typeof s.npcd === 'object' ? s.npcd : (s.npcd = {}); if ((d[m.id] | 0) > st) return; d[m.id] = st + 1;
@@ -2813,7 +2813,7 @@ function stampMigrate(ws, s) {
   if (a + c) send(ws, { t: 'enh', enh: enhOf(s), note: ['📖 도감이 도장 3개로 바뀌었어요! 지금까지 찍은 도장 보상: 강화권 +' + (a + c) + (a ? ' (예전 손맛은 절반)' : '')] });
   if (sh.length) send(ws, { t: 'shb', shb: b });
 }
-const SHX_PRICE = 1e6, BAIT_SHOP = { b_legend_s: 4e5, b_myth: 5e5, b_shx: 1e6, b_giant: 5e5, b_scr: 2e5, b_gear: 3e5, b_lux: 1.5e6, b_ult: 2e6 };   // 🪱 물결 상점 미끼 (index.html BAIT_SHOP와 같아요)
+const SHX_PRICE = 1e6, BAIT_SHOP = { b_scr: 2e5, b_gear: 3e5 };   /* 2026-12-02: 확률을 사는 미끼는 없앴어요 (index.html BAIT_SHOP와 같아요) */   // 🪱 물결 상점 미끼 (index.html BAIT_SHOP와 같아요)
 const baitUsed = (o, nw, k) => Math.max(0, (((o && o.items) || {})[k] | 0) - (((nw && nw.items) || {})[k] | 0));   // 💎 반짝 3배 미끼 (2026-11-11): 상점 1개 100만 · 던질 때 1개 · 그 판에 낚은 물고기 반짝 확률 3배
 /* ✨ 반짝 (2026-11-12): 입질 순간 서버가 반짝을 정하고, 반짝이면 무조건 어려운 줄다리기 · 끝까지 감아야 반짝으로 남아요 */
 const SH_X = +process.env.SH_X || 1;   // 시험용 배율 (평소 1)
@@ -3589,7 +3589,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
     else if (st === 5 && a.ch === 4 && a.pick && c !== a.pick) { if (now - (a.sw || 0) < 7 * 864e5) return send(ws, { t: 'news', text: '🕯️ 길을 바꾸는 건 7일에 한 번이에요' }); a.pick = c; a.sw = now; a[c] = (a[c] | 0) + 1; }
     else return send(ws, celPub(s, me));
     s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, celPub(s, me)); });
-  if (m.t === 'cel_in') { if (!me.admin && !goOpen()) return send(ws, { t: 'cel_no', msg: '☁️ 구름 위 나라는 아직 열리지 않았어요 · 마을 팻말에서 오픈 시각을 확인해요' }); if (!me.admin && !alOf(s).pick) return send(ws, { t: 'cel_no', msg: '🕯️ 갈림길에서 길을 고른 사람만 들어갈 수 있어요' });
+  if (m.t === 'cel_in') { if (!me.admin && !s.gin && !(Array.isArray(s.ez) && s.ez.includes(6))) return send(ws, { t: 'cel_no', msg: '☁️ 구름 문 통행 값을 먼저 내요 (산호 군도 물가 다음)' }); if (!me.admin && !goOpen()) return send(ws, { t: 'cel_no', msg: '☁️ 구름 위 나라는 아직 열리지 않았어요 · 마을 팻말에서 오픈 시각을 확인해요' }); if (!me.admin && !alOf(s).pick) return send(ws, { t: 'cel_no', msg: '🕯️ 갈림길에서 길을 고른 사람만 들어갈 수 있어요' });
     if (!me.admin && !s.gin) { s.gin = now; const ids = []; if (s.gpre) ids.push('t_glamp'); if (now < goAt() + 3600e3) ids.push('t_gday'); if (goFirst('foot', me.name, '👣 ' + me.name + ' 님이 구름 위 나라에 ' + (((V && V.gf && V.gf.foot) || []).length + 1) + '번째로 첫 발을 디뎠어요!')) ids.push('t_gfoot');
       const got = giveCos(s, ids); queueSave(me.key, s); if (got.length) send(ws, { t: 'cos_got', ids: got }); } const P = celPub(s, me); if (P.left <= 0) return send(ws, { t: 'cel_no', msg: '☁️ 오늘 구름 숨결을 다 썼어요 · 내일 다시 와요' }); me.celAt = now; me.celT = now;
     { const h = s.hunt = s.hunt || {}; if (!h.cst) { h.cst = 1; h.inv = Array.isArray(h.inv) ? h.inv : []; const got = []; for (const sl of ['w', 'a', 'h']) { if (h.inv.length >= 60) break; const it = celGear(s, 1, sl); it.rq = 1; h['ceq' + sl] = h.inv.indexOf(it); got.push(RPG_SN[sl]); } queueSave(me.key, s);   // ☁️ 첫 구름 장비 (나그네의 선물) · 구름 위에선 구름 장비만 써요

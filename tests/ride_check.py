@@ -86,6 +86,7 @@ async def main():
         print('바다 헤엄', sea)
         if sea['water'] != 'w' or not sea['turtle'] or sea['snail']:
             bad('거북 헤엄이 이상해요 %s' % sea)
+        await pg.evaluate("S.ez=[0,1,2,3,4,5]")   # 🐚 산호 군도 물가는 골드로 여는데 (2026-12-02) 화면만 연 셈
         await pg.evaluate("""(()=>{const I=EAST.ISLES[0];for(let y=I[1]-4;y<=I[1]+4;y++)for(let x=I[0]-9;x<=I[0]+9;x++){if(isSolid(x,y))continue;P.x=x*TS+8;P.y=y*TS+12;const a=nearAction();if(a&&a.type==='fish'&&a.cast&&W.Z[a.cast.y][a.cast.x]===23)return}})()""")
         await pg.evaluate("""window.__bot=setInterval(()=>{try{if(F.mode==='result'){if(F.t>.6)closeResult();return}if(uiOpen){const sw=document.getElementById('sheetwrap');if(sw&&!sw.hidden)closeSheet();return}
           if(F.mode==='reel'&&F.reel){F.reel.prog=100;return}if(F.mode==='idle'||F.mode==='bite'){pressAct();if(CHG)setTimeout(chgEnd,60)}}catch(e){console.error('bot',e)}},250)""")

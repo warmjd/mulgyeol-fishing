@@ -30,10 +30,10 @@
 - 💤 .github/workflows/keepalive.yml: 저장소 변수 SITE_URL이 있으면 10분마다 /version 두드려 Render를 깨워 둬요.
 
 ## 이야기 (보이는 글엔 종교 · 성경 느낌 없이)
-- 📜 **이야기 뼈대는 `STORY.md`** (2026-11-30 · 「물빛이 돌아오는 길」 · 🏮 물빛 등불 12빛(한 해) · 나그네(길잡이 · 반전 없음) · 정원지기와 걸은 날 행운 +15% · 입질 빨리 · 각자 속도). 코드: KN · knS/knN/knLeft/knReady · storyTalk · storyEnd(정원의 샘) · lampDraw(내 곁 등불) · nagnePlace(막마다 자리) · server 'story_end'(V.wend 소식) · 운영자 시험 탭 빛 ±1/엔딩. 온 세상의 반지는 WR_OFF로 숨김. 무너진 가게는 다시 짓지 않아요(버릴 건물). 새 장소 · 대사 · 기능은 여기에 맞추기.
+- 📜 **이야기 뼈대는 `STORY.md`** (2026-12-02 다시 씀 · 「물결 할아버지의 낚시 일지」 12쪽 · 나그네 = 할아버지의 친구(반전 없음) · 쪽 사이 기다림 없음 · 정원지기 · 열매 없음). 코드: KN · knS/knN/knReady · storyTalk · storyEnd(정원 샘 앞 1.5초마다 확인 → 할아버지 편지) · nagnePlace NG(쪽마다 다음 물가 앞) · lampDraw는 안 그려요 · server 'story_end'(V.wend 소식) · 운영자 시험 탭 빛 ±1/엔딩(= 쪽). 온 세상의 반지는 WR_OFF로 숨김. 무너진 가게는 다시 짓지 않아요(버릴 건물). 새 장소 · 대사 · 기능은 여기에 맞추기.
 - 🚫 **성경을 떠올리게 하는 숫자 · 장면 · 말은 은근하게라도 쓰지 않아요** (2026-11-30 조돌맹 · 153 · 빵과 물고기 · 정체를 알아보는 장면 등). 이야기 자체로 자연스럽게.
 - 🌳 정원 연못(zone 22)은 엔딩(S.wend · 온 세상의 반지 완성) 전까지 낚시 안 돼요 (startCast) · FLAG_ZN에서 22 뺌.
-- 물결 정원(에덴): 매일 발밑에 열매(선악과)가 하나 굴러와요. 안 먹은 날만 정원 문이 열리고, 정원지기(하나님)가 함께 걸어요. 「하나님의 일기」 100일. 스토킹 느낌 절대 금지. 네 줄기 강은 낚시 금지.
+- 물결 정원: 2026-12-02부터 정원지기 · 금빛 열매 · 함께 걷기 · 정원 일기 없음 (edTick은 정원 문만 열고 return · edAct null · edDraw return · 행운 보너스 없음 · 내 정보 정원 일기 버튼 숨김). 정원 문은 늘 열려요. 네 줄기 강은 낚시 금지.
 - 직접적인 종교 단어는 쓰지 않아요.
 - 🌳 정원 연못 (2026-11-17, 조돌맹 요청): 언덕 아래 길 옆 작은 연못(zone 22)만 낚시 돼요 · 네 줄기 강 · 샘은 그대로 금지. 물고기 20종 GDN (859~878 · client GDN_RAW · server GDN_R · FISH_MAX 879). 새 물고기 묶음은 항상 맨 끝(GDN 뒤)에 붙여요 (id가 밀리면 모두의 도감이 깨져요).
 
@@ -268,7 +268,8 @@
 ## 💰 2026-12-02 돈 = 다음 물가 (조돌맹 「초반 감성을 끝까지 · 뺄 건 과감하게 · 판단해서」)
 - **원칙: 골드는 낚시(· 사냥 · 농사)로 벌어서 다음 물가를 여는 데 써요. 순위 · 대회 · 깃발 보상으로 골드를 주지 않아요.** 새 보상은 칭호 · 상자 · 강화권 · 뽑기권으로.
 - server prizeG는 늘 0 (어제의 낚시왕 · 주간 대회 · 깃발 · 황금 깃발 · 성실 보상 WH · 반려 선물 CP_RWS · 반려 탐험 CPX) · ISF/ISB_PRIZE 0 · 0이면 changeBag 안 불러요.
-- ⛵ 안개 섬 첫 뱃삯 ISLE_FARE 1,000만 = server GATE_PRICE[6] · GATE_SD[6] 15 (달빛 호수 손맛) · boardBoat에서 askConfirm.
+- ⛵ 안개 섬 첫 뱃삯 ISLE_FARE (오후에 1,500만으로) = server GATE_PRICE[6] · GATE_SD[6] 15 (달빛 호수 손맛) · boardBoat에서 askConfirm.
 - 🗺️ 동쪽 물가 EZ_G [2천만 · 3천만 · 6천만 · 1.2억 · 2억] (EAST.R 순서 숲 · 산 · 들판 · 눈꽃 · 사탕) · server 'ez_get'/'ez_open' (서버가 골드를 빼요 · s.ez 보존 목록) · client ezS/ezHas/ezReg/ezSheet/ezGot · startCast는 x≥OLDW면 지역 열림 확인(산호 군도 23은 그대로 자유) · 통발 EZ_ZR · 점검 tests/ez_check.py (Actions에서도) · consistency EZ_G · 섬 뱃삯.
-- 🏮 등불 빛 사이 기다림 없음 (knCd 0) · 6번째 빛 ezHas(0)+200종 · 11번째 ezHas(4)+400종.
+- 🏮 등불 빛 사이 기다림 없음 (knCd 0).
+- **같은 날 오후 더 (조돌맹 「10시간도 짧아 · 3배 미끼도? · 오른쪽 큰 맵 · 하늘섬까지 확장 · 추천 다 진행」)**: ISLE_FARE 1,500만 · EZ_G [3천만 · 6천만 · 8천만 · 2억 · 4억 · 5억(🐚 산호 군도 · startCast z 23) · 7억(☁️ 천상계 구름 문 · skyGateSheet ⑤ · server cel_in은 s.gin이나 ez 6 필요)] · EZ_NM(i) · 앞 물가 15~50시간쯤. **물가를 더 늘리면 EZ_G 끝에 붙이고 client · server · ez_check 같이.** 상점 미끼 BAIT_SHOP은 b_scr · b_gear만 (확률을 사는 미끼 6종 없앰). 📒 이야기 = 할아버지의 낚시 일지 (STORY.md) · tests/ez_check.py가 일지 쪽 창 · 정원 샘 엔딩 · 정원지기 없음도 봐요. ride_check는 산호 석호 낚시 전에 S.ez를 열어 둬요.
 - 🧹 없앤 것 (코드는 남기고 입구만 막음 · 다시 꺼내지 않기): 🎰 은비랜드(건물 · ebMsg는 eb_info만 · ebn) · ✨ 명품관(openLux · 치장 상점 버튼 · PLACES 칩) · 🔨 경매(auc_bid · openAuc) · 👑 1위의 응원 · 축복(cusOf 0 · cus_set/cbl 거절 · enhCU null) · 응원 상자 supBox · 손맛 왕 세금 KT_TAX_OFF · 용사 1위 통행세 hunterTax 0. 사냥 칩 → 정수(ess_chip)는 그대로.

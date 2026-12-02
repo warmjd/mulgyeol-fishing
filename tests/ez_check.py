@@ -1,6 +1,6 @@
 """🗺️ 동쪽 물가 · ⛵ 안개 섬 뱃삯 점검 (2026-12-02)
 온라인: 새 이웃은 안개 섬 전에는 동쪽 물가를 못 열어요 (서버가 거절)
-혼자 모드(0.0.0.0): 뱃삯 1,000만 → 안개 섬 · 숲 물가 2,000만 → 열림 · 산은 숲 다음 · 등불 6번째 빛 조건
+혼자 모드(0.0.0.0): 뱃삯 1,500만 → 안개 섬 · 숲 물가 3,000만 → 열림 · 구름 문 통행 값 전엔 천상계 문 닫힘 · 산은 숲 다음 · 등불 6번째 빛 조건
 로컬: 서버 PORT=8790 켜고  CHROME=/usr/bin/google-chrome python3 tests/ez_check.py
 """
 import asyncio, os, sys, time
@@ -49,29 +49,42 @@ async def main():
         if await pg.evaluate("ONLINE"):
             print('· 혼자 모드로 안 열려서 혼자 점검은 건너뛰어요')
         else:
-            r = await pg.evaluate("""(()=>{const o={};S.zones=[1,2,3,4,5];S.boat=1;S.gold=1.4e7;
+            r = await pg.evaluate("""(()=>{const o={};S.zones=[1,2,3,4,5];S.boat=1;S.gold=1.9e7;
               FISH.filter(f=>f.zone===5&&f.id<MAIN_N).slice(0,15).forEach(f=>{sdS()[f.id]=1});
               boardBoat.ok=1;boardBoat(true);boardBoat.ok=0;o.isle=hasZone(6);o.g1=S.gold;
               ezSheet(1);o.mtLock=!!document.querySelector('[data-ezo="1"][disabled]');closeSheet();
               ezSheet(0);o.fLock=!!document.querySelector('[data-ezo="0"][disabled]');closeSheet();
-              S.gold=2.5e7;ezSheet(0);document.querySelector('[data-ezo="0"]').click();o.ez=ezS().slice();o.g2=S.gold;
+              S.gold=3.5e7;ezSheet(0);document.querySelector('[data-ezo="0"]').click();o.ez=ezS().slice();o.g2=S.gold;
               o.reg=[ezReg(214),ezReg(250),ezReg(380),ezReg(100)];
-              o.kn6=KN[5][2]();o.trap13=trapZones().includes(13);o.trap10=trapZones().includes(16);return o})()""")
+              o.kn6=KN[5][2]();o.sky=(skyGateSheet(),!!document.querySelector('[data-skyg="go"]'));closeSheet();o.n=EZ_G.length;o.trap13=trapZones().includes(13);o.trap10=trapZones().includes(16);return o})()""")
             print('혼자 모드', r)
             if not r['isle'] or r['g1'] != 4e6:
-                bad('안개 섬 뱃삯 1,000만이 이상해요')
+                bad('안개 섬 뱃삯 1,500만이 이상해요')
+            if r['sky'] or r['n'] != 7:
+                bad('구름 문 통행 값 전인데 천상계 문이 열려요 (또는 물가 수가 7이 아니에요)')
             if not r['mtLock']:
                 bad('숲보다 산 물가가 먼저 열려요')
             if not r['fLock']:
                 bad('골드가 모자란데 숲 물가 버튼이 눌려요')
             if r['ez'] != [0] or r['g2'] != 5e6:
-                bad('숲 물가 2,000만 열기가 이상해요')
+                bad('숲 물가 3,000만 열기가 이상해요')
             if r['reg'] != [0, 1, 4, -1]:
                 bad('지역 찾기 ezReg가 이상해요')
             if r['kn6']:
                 bad('손맛 200종 전인데 등불 6번째 빛이 들어와요')
             if not r['trap13'] or r['trap10']:
                 bad('통발 물가가 이상해요 (숲 13은 열림 · 사탕 16은 닫힘)')
+            # 📒 낚시 일지: 쪽마다 창이 열리고 · 11쪽까지 마치면 정원 샘 앞에서 끝나요
+            st = await pg.evaluate("""(()=>{const o={};for(let i=0;i<=12;i++){S.knot={n:i,t:0};storyTalk();closeSheet()}S.knot={n:11,t:0};S.wend=0;
+              P.x=EDEN.cx*TS+8;P.y=EDEN.cy*TS+8;return 1})()""")
+            await pg.wait_for_timeout(2500)
+            end = await pg.evaluate("({n:knN(),w:!!S.wend,t:document.getElementById('sheettitle').textContent})")
+            print('일지 끝', end)
+            if end['n'] != 12 or not end['w']:
+                bad('정원 샘 앞에서 일지가 끝나지 않아요')
+            fr = await pg.evaluate("(()=>{edTick(1);return {on:FRU.on,act:edAct(EDEN.x0,EDEN.cy),sol:W.SOL[EDEN.cy][EDEN.x0]}})()")
+            if fr['on'] or fr['act'] or fr['sol']:
+                bad('정원지기 · 열매가 아직 남아 있어요 %s' % fr)
         await pg.close()
         await b.close()
         if errs:
