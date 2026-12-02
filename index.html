@@ -49,6 +49,7 @@
 #wfpill{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(148px + env(safe-area-inset-top,0px));z-index:4;border:2px solid #f0c050;border-radius:999px;background:rgba(255,250,232,.95);color:var(--ink);font:inherit;font-size:11.5px;padding:2px 10px 2px 8px;max-width:calc(100vw - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px}#wfpill[hidden]{display:none}body.wfon #qpanel{top:calc(178px + env(safe-area-inset-top,0px))}#wfpill img{height:14px;image-rendering:pixelated}#wfpill small{color:#9a8fb0;font-size:10.5px}#wfpill b{color:#c07800}
 #dkpill{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));z-index:4;border:2px solid var(--line);border-radius:999px;background:rgba(255,250,242,.94);color:var(--ink);font:inherit;font-size:11.5px;padding:3px 10px;max-width:calc(100vw - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dkpill[hidden]{display:none}#dkpill b{color:#e0507a}#dkpill{display:flex;align-items:center;gap:6px}#dkpill .dkc{overflow:hidden;text-overflow:ellipsis;min-width:0}#dkpill{padding:3px 8px 3px 7px;gap:4px}#dkpill u{text-decoration:none;display:inline-grid;place-items:center;width:12px;height:12px;border-radius:50%;background:#ffcf5a;color:#fff;font-size:9px;font-weight:800;margin:0 2px 0 5px;vertical-align:1px}#dkpill u+*{}#dkpill .dkc b{margin-left:2px}#dkpill em{font-style:normal;color:#9a8fb0;font-size:10.5px;margin-left:5px}#dkpill .dkd{display:flex;gap:2px;flex:none}#dkpill .dkd i{width:4px;height:4px;border-radius:50%;background:#e0d6ee}#dkpill .dkd i.on{background:#ff8fb1}#dkpill.flip .dkc{animation:dkflip .35s ease}@keyframes dkflip{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .adq{border:2px solid var(--line);border-radius:12px;padding:8px;margin:6px 0;background:var(--paper-2);font-size:13px}.adq.done{opacity:.6}
+#rideBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;border:2px solid #fff;border-radius:999px;background:rgba(74,61,107,.72);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:6px 14px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 #autoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;border:2px solid #fff;border-radius:999px;background:rgba(74,61,107,.78);color:#fff;font:inherit;font-size:12px;padding:4px 12px}#autoBtn.on{background:#ff8fb1}#autoBtn[hidden]{display:none}
 #eco.g-rare{background:radial-gradient(circle at 50% 45%,#0a1a33,#000 70%)}#eco.g-hero{background:radial-gradient(circle at 50% 45%,#24103a,#000 70%)}#eco.g-leg{background:radial-gradient(circle at 50% 45%,#3a2a05,#000 70%);animation:ecog 3s infinite alternate}
 #eco.g-myth{background:radial-gradient(circle at 50% 45%,#3a1a5a,#0a0520 60%,#000);animation:ecog 1.6s infinite alternate}@keyframes ecog{to{filter:brightness(1.6)}}.ecog{color:#ffd36e}#eco.g-myth .ecog{color:#e0c0ff}
@@ -5906,7 +5907,9 @@ let PH={on:false,f:0,tags:true};
 function photoOn(){PH.on=true;document.body.classList.add('photo');Snd.sfx('ui');let b=$('photoBar');if(!b){b=document.createElement('div');b.id='photoBar';document.body.appendChild(b);b.addEventListener('click',e=>{const t=e.target.closest('[data-ph]');if(!t)return;e.stopPropagation();const k=t.dataset.ph;if(k==='x')photoOff();else if(k==='shot')photoShot();else if(k==='tag'){PH.tags=!PH.tags;document.body.classList.toggle('notags',!PH.tags);photoBar()}else{PH.f=+k;$('cv').style.filter=PH_F[PH.f][1]==='none'?'':PH_F[PH.f][1];photoBar()}})}photoBar();b.hidden=false}
 function photoBar(){$('photoBar').innerHTML='<div class="phf">'+PH_F.map((f,i)=>'<button data-ph="'+i+'" class="'+(PH.f===i?'on':'')+'">'+f[0]+'</button>').join('')+'</div><div class="phb"><button data-ph="x">✕</button><button data-ph="shot" class="shot"></button><button data-ph="tag">'+(PH.tags?'🏷️':'🚫')+'</button></div>'}
 function photoOff(){PH.on=false;document.body.classList.remove('photo','notags');$('cv').style.filter='';const b=$('photoBar');if(b)b.hidden=true}
-function photoShot(){const src=$('cv'),c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.filter=PH_F[PH.f][1];x.drawImage(src,0,0);x.filter='none';
+function photoShot(){const src=$('cv'),c=document.createElement('canvas');   /* 2026-12-02 밤: 화면 크기 그대로(폰 해상도) · 픽셀은 또렷하게 · 글자 층도 같이 */
+  const dpr=Math.max(2,Math.min(3,window.devicePixelRatio||2)),k=Math.max(1,Math.min(Math.round(SC*dpr),Math.floor(1800/src.width)));c.width=src.width*k;c.height=src.height*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.filter=PH_F[PH.f][1];x.drawImage(src,0,0,c.width,c.height);
+  try{const tc=$('tcv');if(tc&&tc.width){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(tc,0,0,c.width,c.height);x.imageSmoothingEnabled=false}}catch(e){}x.filter='none';
   const fs=Math.max(12,c.width/32|0);x.font='bold '+fs+'px sans-serif';x.textAlign='right';x.fillStyle='rgba(255,255,255,.85)';x.strokeStyle='rgba(80,50,90,.5)';x.lineWidth=3;const d=new Date(),txt='물결마을 · '+(d.getMonth()+1)+'.'+d.getDate();x.strokeText(txt,c.width-fs*.6,c.height-fs*.6);x.fillText(txt,c.width-fs*.6,c.height-fs*.6);
   const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:90;opacity:.9;transition:opacity .5s';document.body.appendChild(fl);requestAnimationFrame(()=>{fl.style.opacity=0});setTimeout(()=>fl.remove(),600);Snd.sfx('tap');
   const url=c.toDataURL('image/png');diaryAdd('📷','사진을 한 장 찍었어요');photoOff();openSheet('📷 찰칵!','<img src="'+url+'" style="width:100%;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 0 rgba(90,70,140,.2);image-rendering:pixelated"><a class="btn pink" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="'+url+'" download="물결마을_'+Date.now()+'.png">💾 저장하기</a><div class="muted" style="font-size:11.5px;margin-top:6px;text-align:center">휴대폰에선 사진을 길게 눌러도 저장돼요</div>')}
@@ -6021,8 +6024,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 const PAINT_G=500000;
 function painterSpot(){const d=new Date(Date.now()+9*3600e3),k=d.getUTCDate()*7+d.getUTCMonth()*31+(d.getUTCHours()>=14?3:0);const L=CAT_POI.filter(q=>q[2]!=='마을 마당');for(let j=0;j<L.length;j++){const q=L[(k+j)%L.length];for(let r=0;r<6;r++)for(let dx=-r;dx<=r;dx++){const x=(q[0]+dx)*TS+8,y=(q[1]+r)*TS+12;if(catLand(x,y)&&catLand(x+14,y))return{x,y,n:q[2]}}}return{x:20*TS,y:26*TS,n:'마을 마당'}}
 let PSPOT=null,PSPOT_T=0;const pspot=()=>{const n=Date.now();if(!PSPOT||n-PSPOT_T>60000){PSPOT=painterSpot();PSPOT_T=n}return PSPOT};
-function painterNear(){if(!P||HUNT.on)return null;const p=pspot();if(Math.hypot(P.x-p.x,P.y-p.y)>22)return null;return{type:'x',fn:openPainter,label:'🎨 화가<br>그림 부탁'}}
-function painterDraw(list){if(!P)return;const p=pspot();if(Math.abs(p.x-P.x)>VW||Math.abs(p.y-P.y)>VH)return;list.push({y:p.y,fn:()=>{const X=Math.round(p.x),Y=Math.round(p.y),x=cx;
+function painterNear(){return null;   /* 2026-12-02 밤: 내 그림 · 떠돌이 화가 없앰 */
+if(!P||HUNT.on)return null;const p=pspot();if(Math.hypot(P.x-p.x,P.y-p.y)>22)return null;return{type:'x',fn:openPainter,label:'🎨 화가<br>그림 부탁'}}
+function painterDraw(list){return;
+if(!P)return;const p=pspot();if(Math.abs(p.x-P.x)>VW||Math.abs(p.y-P.y)>VH)return;list.push({y:p.y,fn:()=>{const X=Math.round(p.x),Y=Math.round(p.y),x=cx;
   x.fillStyle='rgba(0,0,0,.15)';x.beginPath();x.ellipse(X+6,Y,12,3,0,0,6.28);x.fill();
   x.fillStyle='#8a5a30';x.fillRect(X+10,Y-16,1,16);x.fillRect(X+16,Y-16,1,16);x.fillRect(X+13,Y-18,1,18);x.fillStyle='#fff8ec';x.fillRect(X+9,Y-17,9,8);x.fillStyle=['#7ac8ff','#ffb0c8','#a0e080'][(kstDay().length+((wt/4)|0))%3];x.fillRect(X+10,Y-14,7,3);x.fillStyle='#ffd84a';x.fillRect(X+14,Y-16,2,2);
   x.fillStyle='#5a7ac0';x.fillRect(X-4,Y-9,8,8);x.fillStyle='#ffd8b8';x.fillRect(X-3,Y-15,6,6);x.fillStyle='#3a2a2a';x.fillRect(X-1,Y-12,1,1);x.fillRect(X+2,Y-12,1,1);x.fillStyle='#c83a4a';x.fillRect(X-4,Y-17,8,2);x.fillRect(X-2,Y-18,4,1);x.fillStyle='#3a3a4a';x.fillRect(X-3,Y-1,2,1);x.fillRect(X+1,Y-1,2,1);
@@ -6144,6 +6149,11 @@ const RIDE_WHERE={cloudw:'☁️ 천상계 구름 도감 48종을 모두 채우�
 let RIDE={own:{},on:'',tk:0,p:0,g:{}};
 const rideDef=id=>RIDES.find(q=>q[0]===id);
 const rideMine=()=>RIDE.on&&RIDE.own[RIDE.on]?RIDE.on:'';
+/* 🐴 탈것 내리기 · 다시 타기 버튼 (2026-12-02 밤 · 조돌맹 「간단하게 내리는 버튼」) */
+let RIDE_LAST='';setInterval(()=>{let b=$('rideBtn');const on=rideMine(),last=on||(RIDE_LAST&&RIDE.own[RIDE_LAST]?RIDE_LAST:'');if(on)RIDE_LAST=on;
+  const show=!!last&&ONLINE&&typeof uiOpen!=='undefined'&&!uiOpen&&$('title').hidden&&typeof F!=='undefined'&&F.mode==='idle'&&!document.body.classList.contains('photo')&&!document.body.classList.contains('swingview')&&!(P&&(P.swing||P.onBoat||P.aboard!=null))&&!(typeof inRealm==='function'&&inRealm());
+  if(!b){if(!show)return;b=document.createElement('button');b.id='rideBtn';b.onclick=e=>{e.stopPropagation();const o=rideMine();if(o&&typeof blockedAt==='function'&&P&&blockedAt(P.x,P.y)){toast('🐴 건물 · 나무 위에선 못 내려요 · 땅으로 가요');return}Net.send({t:'ride_on',id:o?'':RIDE_LAST});Snd.sfx('ui')};document.body.appendChild(b)}
+  b.hidden=!show;if(!show)return;const d=rideDef(last),t=(on?'내리기 ':'타기 ')+(d?d[2]:'');if(b.textContent!==t)b.textContent=t},300);
 const rideParse=v=>{const m=/^([a-z]+)(\d)$/.exec(v||'');return m&&rideDef(m[1])?{id:m[1],st:+m[2]}:null};
 /* 🌾 새벽 들녘 농장 (2026-12-01 조돌맹 「낚시도 사냥도 안 하고 싶은 사람도 · 심고 · 팔고 · 돈 벌기」): 새벽 들판 남쪽 밭 16칸은 사람마다 자기 밭으로 보여요
    골드는 서버가 (심을 때 빼고 거둘 때 더해요) · server.js FARM_C와 같아요 [이름, 씨앗 값, 거둔 값, 자라는 분, 농장 Lv, (나무) 첫 열매 분] */
@@ -6915,8 +6925,8 @@ const petName=id=>PETS.find(p=>p.id===id).name;
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xac00;return w+(c>=0&&c<11172&&c%28?a:b)};
 const actorOf=id=>pets.find(a=>a.p.id===id);
 const fetchMax=L=>L<20?0:(L>=70?3:L>=30?2:1)+rk('tam','gift');
-const PET_SKILL={ruby:'물어오기 — 강화권 · 반짝 조각을 더 자주 물어와요',dot:'장난꾸러기 — 줄다리기 초록 막대가 넓어져요',nurung:'활달함 — 자동 낚시 하루 한도가 늘어요',kkam:'부엉이 눈 — 밤에 희귀 이상이 더 잘 걸려요',churi:'야무짐 — 물고기를 팔 때 골드를 더 받아요',arong:'반가움 — 친구를 만나면 하트를 더 많이 나눠요',kero:'느긋함 — 손맛 모드에서 더 오래 기다려 줘요'};
-const LV_RW=[[10,'칭호 · 고양이 짝꿍은 어디든 따라와요'],[20,'하루 1번 선물을 물어와요'],[30,'선물 하루 2번'],[40,'짝꿍 특기 · 짝꿍이면 내 행운 +3%'],[50,'반짝반짝 빛이 나요'],[70,'선물 하루 3번 · 강화권이 더 자주 나와요'],[99,'무지개 반짝이 · 짝꿍이면 내 행운 +5%']];
+const PET_SKILL={ruby:'물어오기 — 선물을 더 자주 물어와요',dot:'장난꾸러기 — 줄다리기 초록 막대가 넓어져요',nurung:'활달함 — 늘 신나게 졸졸 따라와요',kkam:'부엉이 눈 — 밤에 희귀 이상이 더 잘 걸려요',churi:'야무짐 — 물고기를 팔 때 골드를 더 받아요',arong:'반가움 — 친구를 만나면 하트를 더 많이 나눠요',kero:'느긋함 — 낚시하는 동안 곁에 앉아 기다려 줘요'};
+const LV_RW=[[10,'칭호 · 고양이 짝꿍은 어디든 따라와요'],[20,'하루 1번 선물을 물어와요'],[30,'선물 하루 2번'],[40,'짝꿍 특기 · 짝꿍이면 내 행운 +3%'],[50,'반짝반짝 빛이 나요'],[70,'선물 하루 3번'],[99,'무지개 반짝이 · 짝꿍이면 내 행운 +5%']];
 
 /* 골드 · 강화권 보상: 혼자 모드는 이 기기에서, 온라인은 서버가 하루 한 번씩 확인하고 줘요 (server.js pet_rw와 같은 규칙)
    돌려주는 값: 혼자 모드 {g,tk} · 온라인 null (서버 소식으로 알려 줘요) */
@@ -11016,7 +11026,7 @@ const cpS=()=>S.cp&&typeof S.cp==='object'&&S.cp.k?S.cp:null;
    기분 100 → 켜 둔 4분마다 -1 (가득 차면 약 6시간 40분) · 기분 80 이상이면 경험치 1.5배
    레벨 선물: CP_RW (server.js와 같아요 · 서버가 줘요) */
 const CPM={MAX:100,DEC:4,PAT:25,PAT_CD:20*60e3,TREAT:2};
-const CP_RW=[[10,'🎫 강화 상자(소)'],[20,'🎫 강화 상자(소)'],[30,'🎫 강화 상자(중)'],[40,'🎫 강화 상자(중)'],[50,'🎁 강화 상자(대)'],[60,'🎫 강화 상자(중)'],[70,'🎁 강화 상자(대)'],[80,'🎁 강화 상자(대)'],[90,'🎁 강화 상자(대)'],[99,'👑 강화 상자(특)']];
+const CP_RW=[[10,'💰 골드 상자(소)'],[20,'💰 골드 상자(소)'],[30,'💰 골드 상자(중)'],[40,'💰 골드 상자(중)'],[50,'💰 골드 상자(대)'],[60,'💰 골드 상자(중)'],[70,'💰 골드 상자(대)'],[80,'💰 골드 상자(대)'],[90,'💰 골드 상자(대)'],[99,'💰 골드 상자(특)']];
 const cpMood=c=>{if(typeof c.md!=='number')c.md=CPM.MAX;return c.md};
 function cpRwCheck(){const c=cpS();if(!c||!ONLINE||!Net.me)return;const L=cpLvOf(c.xp|0),got=Array.isArray(S.cprw)?S.cprw:[];if(!CP_RW.some(r=>L>=r[0]&&got.indexOf(r[0])<0))return;if(Date.now()-(cpRwCheck.t||0)<20000)return;cpRwCheck.t=Date.now();Net.flushSave(true);setTimeout(()=>Net.send({t:'cp_rw'}),1500)}
 function cpPlay(kind){const c=cpS();if(!c)return;cpMood(c);const now=Date.now();
@@ -11091,7 +11101,7 @@ function cpSheet(){const c=cpS();
 let CPF={k:'cat',c:0};
 function cpLvQ(){try{return cpLv()}catch(e){return 0}}
 /* 🎒 펫 탐험 (server CPX와 같아요) · 🌿 재능은 레벨이 되면 저절로 (누를 것 없어요) */
-const CPX={a:['🏡 마을 한 바퀴',30,1,'가끔 강화권'],b:['🌲 숲속 산책',60,10,'강화권'],c:['🏖️ 먼 바닷가',180,35,'강화권 1~2 · 가끔 꿈의 정수'],d:['🌄 긴 여행',360,70,'강화권 1~3 · 꿈의 정수']};
+const CPX={a:['🏡 마을 한 바퀴',30,1,'다녀온 이야기'],b:['🌲 숲속 산책',60,10,'다녀온 이야기'],c:['🏖️ 먼 바닷가',180,35,'다녀온 이야기'],d:['🌄 긴 여행',360,70,'다녀온 이야기']};   /* 2026-12-02 밤: 강화권 · 정수가 없어져서 보상 글 뺌 */
 const CPXS={x:null,at:0,told:0};const cpxEl=()=>CPXS.x?CPXS.x.el+(performance.now()-CPXS.at):0;
 const CP_TAL=[[15,'🔔','입질 알림','입질이 오면 펫이 「!」 하고 알려 줘요'],[25,'🎣','손재주','조절 바 +5%'],[30,'🧺','큰 바구니','통발 +2칸'],[35,'🎒','먼 산책','탐험 「먼 바닷가」 (3시간)'],[40,'💰','흥정 솜씨','판매가 +5%'],[45,'🍀','네잎 찾기','행운 +5%'],[55,'🎣','능숙한 손','조절 바 +5% 더'],[60,'🧺','더 큰 바구니','통발 +3칸 더'],[70,'🌄','긴 여행','탐험 「긴 여행」 (6시간)'],[80,'🍀','행운의 꼬리','행운 +10% 더'],[90,'🌌','별빛 선물','탐험 선물 골드 ×1.5']];
 function cpSheetMore(c,L){const si=cpStg(L),nx=CP_STG[si+1],x=CPXS.x;let h='<div class="sec" style="margin-top:8px">단계 <span class="cnt">'+CP_STG[si][1]+(nx?' → '+nx[1]+' (Lv'+nx[0]+')':' · 마지막 단계')+'</span></div><div style="display:flex;gap:3px;margin:2px 0 6px">'+CP_STG.map((s,i)=>'<span title="'+s[1]+'" style="flex:1;text-align:center;font-size:11px;padding:3px 0;border-radius:8px;background:'+(i<=si?'#ffe6f0':'#f2eef6')+';opacity:'+(i<=si?1:.55)+'">'+s[1].split(' ')[0]+'<br><small>Lv'+s[0]+'</small></span>').join('')+'</div>';
@@ -12215,7 +12225,7 @@ function openMenu(){PLACE_K=null;
   let h='<div class="mhead"><button class="mme" data-mn="me"><span class="mav">'+esc((ONLINE&&Net.me?Net.me.name:'나').slice(0,1))+'</span><span><b>'+esc(ONLINE&&Net.me?Net.me.name:'내 정보')+'</b><small>내 정보 · 기록 보기</small></span></button>'+
     '<div class="mq">'+T('nlog','🔔','#fff1d6','소식함',nl,0,'nlogDot')+T('mail','🎁','#ffe6ef','우편함',ml,1,'mailDot')+T('set','⚙️','#eceaf4','설정')+'</div></div>';
   h+=(mt?'<div class="mtrap"><span>내 통발 · '+esc(ZONES[mt.z-1].name)+' · '+trapN(mt,Date.now())+'/'+mt.cap+'마리</span></div>':'');
-  h+='<div class="mgrid" style="margin-top:10px">'+/* 🐴 탈것은 가방 「탈것」 칸 · 뽑기는 축제 광장 마구간 (2026-12-02 저녁) */T('today','📋','#e6f7e6','오늘')+T('diary','📔','#fff4dc','낚시 일기',0,1)+T('gallery','🖼️','#fff0e4','내 그림',0,1)+T('photo','📷','#e6f0ff','사진 찍기',0,1)/* 📰 업데이트 소식 타일 없앰 (2026-12-02 저녁 조돌맹 「업데이트 소식도 이제 없애자 · 필요 없어」) *//* 📖 안내서 타일 없앰 (2026-12-01 조돌맹 「복잡해서 없는 게 나아요」) */+'</div>';
+  h+='<div class="mgrid" style="margin-top:10px">'+/* 🐴 탈것은 가방 「탈것」 칸 · 뽑기는 축제 광장 마구간 (2026-12-02 저녁) */T('today','📋','#e6f7e6','오늘')+T('diary','📔','#fff4dc','낚시 일기',0,1)+T('photo','📷','#e6f0ff','사진 찍기',0,1)/* 📰 업데이트 소식 타일 없앰 (2026-12-02 저녁 조돌맹 「업데이트 소식도 이제 없애자 · 필요 없어」) *//* 📖 안내서 타일 없앰 (2026-12-01 조돌맹 「복잡해서 없는 게 나아요」) */+'</div>';
   h+='<div class="mfoot"><button class="btn ghost sm" data-mn="letter">운영자에게 쓰기</button>'+((matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'':'<button class="btn ghost sm" onclick="appInstall()">앱처럼 쓰기</button>')+''+(stuckHere()?'<button class="btn ghost sm" data-mn="home">갇혔어요 · 마을로</button>':'')+'</div>';
   openSheet('메뉴',h);
 }
