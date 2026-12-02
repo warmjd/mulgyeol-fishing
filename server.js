@@ -283,7 +283,7 @@ function cleanLook(l, save, color) {
    4) 골드는 판(줄어든) 물고기 값만큼만 늘어남 */
 /* 낚시터 문: 연 사람만 들어가요. 새로 연 문은 그 값만큼 골드가 줄어야 해요 (index.html ZONES의 gate와 같아야 해요) */
 const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000, 6: 15000000 };   /* 2026-12-02: 6 = 안개 섬 첫 뱃삯 (index.html ISLE_FARE) */
-const EZ_G = [3e7, 6e7, 8e7, 2e8, 4e8, 5e8, 7e8];   /* 2026-12-02 오후: 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 · 앞 물가 15~50시간쯤 */   /* 🗺️ 2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」: 동쪽 새 땅 물가를 지역마다 차례로 (숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을) · 앞 낚시터 열 시간쯤 벌이 · index.html EZ_G와 같아요 · s.ez (보존 목록) */   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
+const EZ_G = [3e7, 6e7, 8e7, 2e8, 4e8, 5e8, 3e8];   /* 2026-12-02 오후: 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 · 앞 물가 15~50시간쯤 */   /* 🗺️ 2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」: 동쪽 새 땅 물가를 지역마다 차례로 (숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을) · 앞 낚시터 열 시간쯤 벌이 · index.html EZ_G와 같아요 · s.ez (보존 목록) */   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
 const GATE_SD = { 2: 5, 3: 8, 4: 10, 5: 12, 6: 15 };   /* 2026-11-30 낚시터 순서대로 · index.html GATE_SD와 같이 */ //   // 앞 낚시터 손맛 조건 (예: { 2: 12 }). 지금은 골드만 내면 열려요 · index.html GATE_SD와 같아야 해요
 /* 이번 저장까지 '직접 낚은' 종 수: 서버가 이미 아는 손맛 + 이번에 도감이 늘어난 종만 (checkSdex와 같은 기준) */
 function sdCountZone(old, neu, z) { const os = (old && old.sdex) || {}, ns = (neu && neu.sdex) || {}, od = (old && old.dex) || {}, nd = (neu && neu.dex) || {}; let n = 0;
@@ -781,7 +781,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -795,6 +795,7 @@ wss.on('connection', (ws) => {
         const e = enhOf(m.data), out = [];
         enhDaily(e, out);
         if (!first) { let pts = 0, cnt = 0; const nsdP = m.data.sdex || {}; for (const k in newDex) { const dn = (newDex[k].n | 0) - (oldDex[k] ? oldDex[k].n | 0 : 0); if (dn > 0) cnt += dn; } for (const k in nsdP) { const dn = (nsdP[k] | 0) - (oldSd[k] | 0); if (dn > 0) pts += dn * ENH.PTS[Math.min(4, fishRar(+k) | 0)]; } if (pts) enhAddPoints(e, pts, out); if (cnt) wkAdd('fish', cnt); handBonus(ws, me, m.data, oldSd, e); honCheck(ws, me, m.data); }   // 강화 포인트 · 손맛 보너스는 직접 낚은 것만 (자동 낚시는 손맛 도감에 안 올라가요)
+        { const w = wkId(), ns = m.data.sdex || {}; let nn = 0; if (!first) for (const k in ns) if ((ns[k] | 0) > 0 && !((oldSd[k] | 0) > 0)) nn++; const W0 = m.data.wsd && m.data.wsd.w === w ? m.data.wsd : { w, n: 0 }; W0.n = (W0.n | 0) + nn; m.data.wsd = W0; }   /* 👑 2026-12-02: 이번 주 손으로 처음 만난 종 (이번 주 손맛 왕) */
         foldItems(m.data); me.save = m.data; lastSaveAt.set(me.key, now); if (tc) me.trapCred = null; rosterSet(me.key, me.name, m.data); shipSnap(me, m.data);
         if (first) togCheck();
         if (sFixed) send(ws, { t: 'sdex', sdex: m.data.sdex });   // 손맛 도감을 서버 기록에 맞춰요
@@ -980,7 +981,7 @@ setInterval(() => { const now = Date.now(); SW.forEach((w, i) => { const both = 
   if (!w.wf && now - w.bt >= 30 * 60e3) { w.wf = 1; broadcast({ t: 'sw_wish', i, ids: [w.s[0], w.s[1]], text: SW_WISH[Math.floor(Math.random() * SW_WISH.length)] }); } }); }, 20000);
 function swLeave(p) { SW.forEach((w, i) => { const k = w.s.indexOf(p.id); if (k >= 0) { w.s[k] = 0; broadcast(swPub(i)); } }); }
 const SKY_GOLD = [3e4, 8e4, 3e5, 1.5e6, 8e6, 4e7];   /* index.html SKY_PRICE와 같아요 */
-const FLAG_TK = 3, FLAG_G = 5e5,   /* 2026-11-30: 500만 → 50만 */ SFLAGS = ["sft_dr", "sft_pi", "sft_kn", "sft_st", "sft_sa", "sft_cr", "sft_ga", "sf_star", "sf_heart", "sf_fish", "sf_wave", "sf_rainbow", "sf_moon", "sf_sun", "sf_flower", "sf_clover", "sf_check", "sf_straw", "sf_anchor", "sf_cat", "sf_paw", "sf_snow", "sf_leaf", "sf_cloud", "sf_carp", "sf_fire", "sf_lantern", "sf_galaxy", "sf_crown", "sf_dragon", "sf_aurora"];   /* 🎨 깃발 치장 (index.html SFLAG와 같아요) */
+const FLAG_CAP = 3, FLAG_TK = 3, FLAG_G = 5e5,   /* 2026-11-30: 500만 → 50만 */ SFLAGS = ["sft_dr", "sft_pi", "sft_kn", "sft_st", "sft_sa", "sft_cr", "sft_ga", "sf_star", "sf_heart", "sf_fish", "sf_wave", "sf_rainbow", "sf_moon", "sf_sun", "sf_flower", "sf_clover", "sf_check", "sf_straw", "sf_anchor", "sf_cat", "sf_paw", "sf_snow", "sf_leaf", "sf_cloud", "sf_carp", "sf_fire", "sf_lantern", "sf_galaxy", "sf_crown", "sf_dragon", "sf_aurora"];   /* 🎨 깃발 치장 (index.html SFLAG와 같아요) */
 const sfOf = s => s && SFLAGS.includes(s.sflag) && ownsCos(s, s.sflag) ? s.sflag : '';
 /* 🌟 황금 깃발 (2026-11-18): 매주 낚시터 한 곳 · 그 주 깃발 주인은 강화 상자(특) + 2억 더 (지난주 사람들이 낚은 곳 중에서 뽑아요) */
 const FLAG_GZ0 = [1, 2, 3, 4, 5, 6, 8, 9, 10], FLAG_GG = 5e6;   /* 2026-11-30: 황금 깃발 2억 → 1천만 · 12-01 500만 (prizeG로 낚시터만큼) */
@@ -1002,7 +1003,8 @@ const flagCs = () => { const F = flagOf(), o = {}; if (F) for (const z in F.o) i
 const flagsMsg = () => ({ t: 'flags', o: flagPub(), f: flagSf(), ft: flagTs(), rv: flagRv(), cs: flagCs(), gz: (flagOf() || {}).gz || 0 });
 const flagSf = () => { const F = flagOf(), o = {}; if (F) for (const z in F.o) if (F.o[z].sf) o[z] = F.o[z].sf; return o; };
 function flagCatch(me, f, sh) { const F = flagOf(); if (!F || !me.here) return; const z = placeOf(f); if (!z || z === 7 || z > 30) return; const Z = F.z[z] = F.z[z] || {}; const e = Z[me.key] = Z[me.key] || { n: me.name, c: 0 }; e.c += (sh ? 3 : 1) * ((me.save && me.save.enh && me.save.enh.lv | 0) >= 39 ? 1.5 : 1); /* 반짝은 3마리로 (안내엔 안 써요) · +39 깃발 점수 ×1.5 */ e.n = me.name; vMark();
-  const cur = F.o[z]; if (!cur || (cur.k !== me.key && e.c > ((Z[cur.k] && Z[cur.k].c) | 0))) { const was = cur && cur.n, sf = sfOf(me.save), now = Date.now(), pv = F.pv && F.pv[z];
+  const cur = F.o[z]; if ((!cur || cur.k !== me.key) && Object.keys(F.o).filter(q => F.o[q] && F.o[q].k === me.key).length >= FLAG_CAP) return;   /* 🚩 2026-12-02: 한 사람 깃발은 3개까지 (헤비 유저가 모든 물가를 가져가지 않게) */
+  if (!cur || (cur.k !== me.key && e.c > ((Z[cur.k] && Z[cur.k].c) | 0))) { const was = cur && cur.n, sf = sfOf(me.save), now = Date.now(), pv = F.pv && F.pv[z];
     const t = pv && pv.k === me.key ? pv.t || now : now, wd = cur && cur.t ? Math.floor((now - cur.t) / 864e5) : 0; if (pv && pv.k !== me.key) delete F.pv[z];
     const cs = cstOf(me.save), wcs = cur && cur.cs || ''; F.o[z] = { k: me.key, n: me.name, sf, t, cs }; broadcast({ t: 'flag', z, n: me.name, was: was || '', sf, ft: t, wd, rv: 0, cs, wcs });
     if (cur && cur.k !== me.key) { const pk = [cur.k, me.key].sort().join('|'); F.sw = F.sw || {}; F.swn = F.swn || {}; F.sw[pk] = (F.sw[pk] | 0) + 1; F.swn[pk] = [cur.n, me.name]; if (F.sw[pk] === 5) broadcast(flagsMsg()); }
@@ -1274,8 +1276,8 @@ function onMsg(ws, me, m) {
       if (m.t === 'ez_get') return send(ws, { t: 'ez', ez });
       const r = m.r | 0; if (r < 0 || r >= EZ_G.length || ez.includes(r)) return send(ws, { t: 'ez', ez });
       const no = text => send(ws, { t: 'ez', ez, note: text });
-      if (!zonesOf(s).includes(6)) return no('🌫️ 안개 섬을 먼저 다녀와야 해요');
-      if (r > 0 && !ez.includes(r - 1)) return no('🗺️ 앞 물가부터 차례로 열어요');
+      if (r < 6 && !zonesOf(s).includes(6)) return no('🌫️ 안개 섬을 먼저 다녀와야 해요');
+      if (r > 0 && r < 6 && !ez.includes(r - 1)) return no('🗺️ 앞 물가부터 차례로 열어요');   /* ☁️ 6(구름 문)은 골드만 · 사냥 · 농사로만 노는 사람도 (2026-12-02) */
       const g = EZ_G[r], have = Number(s.gold) || 0; if (have < g) return no('골드가 모자라요 (' + g.toLocaleString() + ')');
       s.gold = have - g; s.ez = ez.concat([r]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
       if (r === 4) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
@@ -2316,7 +2318,7 @@ function vMark() { vDirty = true; }
 const WF_IDS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97];   // index.html과 같아요
 const wfWeek = () => Math.floor((Date.now() + 9 * 3600e3 - Date.UTC(2026, 0, 5)) / (7 * 864e5)), wfId = w => WF_IDS[((w % WF_IDS.length) + WF_IDS.length) % WF_IDS.length];
 function wfState() { const w = wfWeek(); V.wf = V.wf && typeof V.wf === 'object' ? V.wf : { w, top: {} }; V.wfHist = Array.isArray(V.wfHist) ? V.wfHist : [];
-  if (V.wf.w !== w) { const tops = Object.entries(V.wf.top || {}).sort((a, b) => b[1] - a[1]); if (tops.length) V.wfHist.unshift({ w: V.wf.w, id: wfId(V.wf.w), n: tops[0][0], len: tops[0][1], top3: tops.slice(0, 3) }); if (V.wfHist.length > 30) V.wfHist.length = 30; V.wf = { w, top: {} }; vMark(); }
+  if (V.wf.w !== w) { const prevW = V.wfHist[0] && V.wfHist[0].n, tops = Object.entries(V.wf.top || {}).sort((a, b) => b[1] - a[1]), win = tops.filter(t => t[0] !== prevW);   /* 🏅 2026-12-02: 지난주 우승자는 한 주 쉬어요 (기록 순위엔 그대로) */ if (win.length) V.wfHist.unshift({ w: V.wf.w, id: wfId(V.wf.w), n: win[0][0], len: win[0][1], top3: tops.slice(0, 3) }); if (V.wfHist.length > 30) V.wfHist.length = 30; V.wf = { w, top: {} }; vMark(); }
   return V.wf; }
 const wfPub = () => { const S = wfState(); return { w: S.w, id: wfId(S.w), top: Object.entries(S.top).sort((a, b) => b[1] - a[1]).slice(0, 10), hist: V.wfHist.slice(0, 10), ends: Date.UTC(2026, 0, 5) + (S.w + 1) * 7 * 864e5 - 9 * 3600e3 }; };
 async function socMsg(ws, me, m) {
@@ -3389,23 +3391,25 @@ const rosterCache = new Map();   // key -> {name, job, lv, sit}
 let vNote = null, rosterSig = '', rosterT = 0, vBoat = process.env.TEST_BOAT ? { by: '점검' } : null;   /* TEST_BOAT: 시험 서버에서만 마을 배가 있는 셈 (tests/playthrough.py late) */
 function rosterSet(key, name, save) {
   const j = save && save.job, job = j && ['fish', 'sch', 'cra', 'tam', 'mer'].includes(j.id) ? j.id : '';
-  rosterCache.set(key, { name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
+  rosterCache.set(key, { wsd: save && save.wsd && save.wsd.w === wkId() ? save.wsd.n | 0 : 0, wsk: wkId(), name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
   if (save && save.boat && !vBoat) vBoat = { by: name };
   rosterSoon();
 }
 const shN = s => { const d = (s && s.shiny && typeof s.shiny === 'object') ? s.shiny : {}; let n = 0; for (const k in d) if ((d[k] | 0) > 0) n++; return n; };
 const gtN = s => (s && s.giant && typeof s.giant === 'object') ? Object.keys(s.giant).length : 0;
 const dexIds = d => { const out = []; if (d && typeof d === 'object') for (const k in d) if (d[k] && d[k].n > 0 && validFish(+k)) out.push(+k); return out; };
-/* 👑 손맛 왕 (2026-11-05): 손맛 도감(직접 낚은 종 수) 1등만. 더 많이 낚아야 빼앗을 수 있고, 같으면 지금 왕이 지켜요 */
+/* 👑 손맛 왕 (2026-11-05 · 2026-12-02부터 「이번 주」): 이번 주 손으로 처음 만난 종이 가장 많은 사람 · 월요일마다 새로 · 같으면 지금 왕이 지켜요 (조돌맹 「헤비 유저가 다 가져가면 라이트 유저가 재미없어」) */
 let sdKing = null;
+const wsdOf = r => r && r.wsk === wkId() ? r.wsd | 0 : 0;
 function sdKingCheck(init) {
-  let best = null; for (const [k, r] of rosterCache) { const n = r.sd | 0; if (n > 0 && (!best || n > best.n)) best = { key: k, name: r.name, n }; }
+  if (sdKing && sdKing.w !== wkId()) sdKing = null;
+  let best = null; for (const [k, r] of rosterCache) { const n = wsdOf(r); if (n > 0 && (!best || n > best.n)) best = { key: k, name: r.name, n }; }
   if (!best) return;
-  if (sdKing && rosterCache.has(sdKing.key)) { const cur = rosterCache.get(sdKing.key).sd | 0; sdKing.n = cur; sdKing.name = rosterCache.get(sdKing.key).name; if (best.key !== sdKing.key && best.n <= cur) return; }
+  if (sdKing && rosterCache.has(sdKing.key)) { const cur = wsdOf(rosterCache.get(sdKing.key)); sdKing.n = cur; sdKing.name = rosterCache.get(sdKing.key).name; if (best.key !== sdKing.key && best.n <= cur) return; }
   if (sdKing && best.key === sdKing.key) return;
-  const prev = sdKing; sdKing = { key: best.key, name: best.name, n: best.n, since: Date.now() };
+  const prev = sdKing; sdKing = { key: best.key, name: best.name, n: best.n, since: Date.now(), w: wkId() };
   if (init) return;
-  broadcast({ t: 'news', text: prev ? '👑 손맛 왕좌가 바뀌었어요! ' + best.name + ' 님이 ' + prev.name + ' 님에게서 왕관을 빼앗았어요 (' + best.n + '종)' : '👑 첫 손맛 왕 탄생! ' + best.name + ' 님 (' + best.n + '종)' });
+  broadcast({ t: 'news', text: prev ? '👑 이번 주 손맛 왕이 바뀌었어요 · ' + best.name + ' 님 (이번 주 새로 ' + best.n + '종)' : '👑 이번 주 손맛 왕 · ' + best.name + ' 님 (새로 ' + best.n + '종)' });
   console.log('손맛 왕', best.name, best.n);
 }
 const kingPub = () => sdKing ? { name: sdKing.name, n: sdKing.n, since: sdKing.since } : null;
@@ -3497,10 +3501,11 @@ function celGear(s, g, sl) { const h = s.hunt = s.hunt || {}; h.inv = Array.isAr
 /* 🌾 새벽 들녘 농장 (2026-12-01 조돌맹 「낚시도 사냥도 안 하고 싶은 사람도 · 심고 팔고 돈 벌기」): 골드는 서버가 직접 (심을 때 빼고 · 거둘 때 더해요)
    FARM_C [이름, 씨앗 값, 거둔 값, 자라는 분, 농장 Lv, (나무면) 첫 열매 분] · index.html FARM_C와 같아요 · 나무는 한 번 심으면 열매가 계속 (3개까지 모여요) */
 const FARM_C = { radish: ['무', 20, 120, 5, 1], potato: ['감자', 60, 400, 15, 1], rice: ['벼', 150, 1000, 30, 2], carrot: ['당근', 400, 2600, 60, 3], corn: ['옥수수', 900, 5600, 120, 4], straw: ['딸기', 2000, 11000, 180, 5],
-  pump: ['호박', 5000, 26000, 360, 7], melon: ['수박', 12000, 62000, 600, 9], sunf: ['해바라기', 30000, 150000, 900, 11], apple: ['사과나무', 100000, 40000, 240, 13, 720], peach: ['복숭아나무', 300000, 110000, 360, 16, 1080] };
-const FARM_K = process.env.TEST_FARM ? 1 / 300 : 1;   /* 시험 서버만 빨리 자라요 */
+  pump: ['호박', 5000, 26000, 360, 7], melon: ['수박', 12000, 62000, 600, 9], sunf: ['해바라기', 30000, 150000, 900, 11], apple: ['사과나무', 100000, 40000, 240, 13, 720], peach: ['복숭아나무', 300000, 110000, 360, 16, 1080],
+  grape: ['포도나무', 1000000, 240000, 360, 19, 1440], tea: ['찻잎', 200000, 900000, 600, 22], gins: ['인삼', 1000000, 4600000, 1440, 26], lotus: ['연꽃', 2000000, 6800000, 1440, 30], smelon: ['별빛 수박', 4000000, 11000000, 1440, 35], mpeach: ['달빛 복숭아나무', 30000000, 2200000, 360, 40, 2880] };   /* 2026-12-02 조돌맹 「농사만 하고 싶은 사람도」: Lv19~40 작물 6종 · 한 칸 시간당 4만~36만 (같은 단계 낚시보다 낮게) */
+const FARM_K = process.env.TEST_FARM ? 1 / 300 : 1, FARM_GOLD = .04;   /* 황금 작물 4% · 값 5배 (나무 열매는 아니에요) */   /* 시험 서버만 빨리 자라요 */
 const FARM_MAX = 16, FARM_N0 = 3, farmSlotCost = n => Math.round(1000 * Math.pow(2, n - FARM_N0)), farmNeed = L => Math.round(60 * Math.pow(L, 1.8));
-function farmOf(s) { const f = s.farm && typeof s.farm === 'object' ? s.farm : (s.farm = { lv: 1, xp: 0, n: FARM_N0, p: [] }); f.lv = Math.max(1, Math.min(99, f.lv | 0)); f.xp = Math.max(0, Math.floor(+f.xp || 0)); f.n = Math.max(FARM_N0, Math.min(FARM_MAX, f.n | 0)); if (!Array.isArray(f.p)) f.p = []; if (f.p.length > FARM_MAX) f.p.length = FARM_MAX; return f; }
+function farmOf(s) { const f = s.farm && typeof s.farm === 'object' ? s.farm : (s.farm = { lv: 1, xp: 0, n: FARM_N0, p: [] }); f.lv = Math.max(1, Math.min(99, f.lv | 0)); f.xp = Math.max(0, Math.floor(+f.xp || 0)); f.n = Math.max(FARM_N0, Math.min(FARM_MAX, f.n | 0)); if (!Array.isArray(f.p)) f.p = []; if (f.p.length > FARM_MAX) f.p.length = FARM_MAX; if (!f.d || typeof f.d !== 'object') f.d = {}; if (!f.g || typeof f.g !== 'object') f.g = {}; return f; }   /* d: 작물 도감(거둔 수) · g: 황금 작물 */
 function farmTree(q, C, now) { if (!C[5] || !q) return; q.f = Math.max(0, Math.min(3, q.f | 0)); if (!q.nx) q.nx = q.t + C[5] * 60e3 * FARM_K; while (q.f < 3 && now >= q.nx) { q.f++; q.nx += C[3] * 60e3 * FARM_K; } }
 function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now(); if (m.t !== 'farm_get' && now - (me.fmT || 0) < 250) return; me.fmT = now; const F = farmOf(s); let dg = 0; const out = [];
   const gold = () => Number(s.gold) || 0, fin = () => { if (dg) { s.gold = gold() + dg; s.rev = (s.rev | 0) + 1; } queueSave(me.key, s); if (dg) sendEnh(ws, me, { dgold: dg, rev: s.rev }); send(ws, { t: 'farm', farm: F, now, note: out.join(' · ') || undefined }); };
@@ -3510,8 +3515,8 @@ function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Dat
   if (m.t === 'farm_plant') { const C = FARM_C[m.c]; if (!C || i < 0 || i >= F.n || F.p[i]) return fin(); if (F.lv < C[4]) return send(ws, { t: 'news', text: '🌾 농장 Lv' + C[4] + '부터 심을 수 있어요' }); if (gold() < C[1]) return send(ws, { t: 'news', text: '🌾 씨앗 값이 모자라요 (' + C[1].toLocaleString() + ')' }); dg -= C[1]; F.p[i] = { c: m.c, t: now }; return fin(); }
   if (m.t === 'farm_cut') { if (i >= 0 && i < F.n && F.p[i]) { F.p[i] = null; out.push('🪓 비웠어요'); } return fin(); }
   if (m.t === 'farm_harv') { let n = 0, xp = 0; for (let j = 0; j < F.n; j++) { if (m.i != null && m.i >= 0 && j !== i) continue; const q = F.p[j]; if (!q) continue; const C = FARM_C[q.c]; if (!C) { F.p[j] = null; continue; }
-      if (C[5]) { const full = (q.f | 0) >= 3; farmTree(q, C, now); if (q.f > 0) { dg += q.f * C[2]; xp += q.f * Math.ceil(C[2] / 10); n += q.f; if (full || q.f >= 3) q.nx = Math.max(q.nx, now + C[3] * 60e3 * FARM_K); q.f = 0; } continue; }
-      if (now >= q.t + C[3] * 60e3 * FARM_K) { dg += C[2]; xp += Math.ceil(C[2] / 10); n++; F.p[j] = null; } }
+      if (C[5]) { const full = (q.f | 0) >= 3; farmTree(q, C, now); if (q.f > 0) { dg += q.f * C[2]; xp += q.f * Math.ceil(C[2] / 10); n += q.f; F.d[q.c] = (F.d[q.c] | 0) + q.f; if (full || q.f >= 3) q.nx = Math.max(q.nx, now + C[3] * 60e3 * FARM_K); q.f = 0; } continue; }
+      if (now >= q.t + C[3] * 60e3 * FARM_K) { const gold = Math.random() < FARM_GOLD; dg += C[2] * (gold ? 5 : 1); xp += Math.ceil(C[2] / 10); n++; F.d[q.c] = (F.d[q.c] | 0) + 1; if (gold) { F.g[q.c] = (F.g[q.c] | 0) + 1; out.push('✨ 황금 ' + C[0] + '! (5배)'); if (F.g[q.c] === 1 && Object.keys(F.g).length === Object.keys(FARM_C).filter(k => !FARM_C[k][5]).length) broadcast({ t: 'news', text: '🌟 ' + me.name + ' 님이 황금 작물을 모두 거뒀어요' }); } F.p[j] = null; } }
     if (!n) return fin(); F.xp += xp; out.push('🌾 ' + n + '개 거뒀어요 · 골드 +' + dg.toLocaleString() + ' · 농장 경험치 +' + xp);
     while (F.xp >= farmNeed(F.lv) && F.lv < 99) { F.xp -= farmNeed(F.lv); F.lv++; out.push('🌱 농장 Lv' + F.lv + '!'); if (F.lv === 5 || F.lv === 10 || F.lv === 20) broadcast({ t: 'news', text: '🌾 ' + me.name + ' 님의 들녘이 농장 Lv' + F.lv + '이 됐어요' }); }
     return fin(); }
@@ -3591,7 +3596,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
     else if (st === 5 && a.ch === 4 && a.pick && c !== a.pick) { if (now - (a.sw || 0) < 7 * 864e5) return send(ws, { t: 'news', text: '🕯️ 길을 바꾸는 건 7일에 한 번이에요' }); a.pick = c; a.sw = now; a[c] = (a[c] | 0) + 1; }
     else return send(ws, celPub(s, me));
     s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, celPub(s, me)); });
-  if (m.t === 'cel_in') { if (!me.admin && !s.gin && !(Array.isArray(s.ez) && s.ez.includes(6))) return send(ws, { t: 'cel_no', msg: '☁️ 구름 문 통행 값을 먼저 내요 (산호 군도 물가 다음)' }); if (!me.admin && !goOpen()) return send(ws, { t: 'cel_no', msg: '☁️ 구름 위 나라는 아직 열리지 않았어요 · 마을 팻말에서 오픈 시각을 확인해요' }); if (!me.admin && !alOf(s).pick) return send(ws, { t: 'cel_no', msg: '🕯️ 갈림길에서 길을 고른 사람만 들어갈 수 있어요' });
+  if (m.t === 'cel_in') { if (!me.admin && !s.gin && !(Array.isArray(s.ez) && s.ez.includes(6))) return send(ws, { t: 'cel_no', msg: '☁️ 구름 문 통행 값을 먼저 내요' }); if (!me.admin && !goOpen()) return send(ws, { t: 'cel_no', msg: '☁️ 구름 위 나라는 아직 열리지 않았어요 · 마을 팻말에서 오픈 시각을 확인해요' }); if (!me.admin && !alOf(s).pick) return send(ws, { t: 'cel_no', msg: '🕯️ 갈림길에서 길을 고른 사람만 들어갈 수 있어요' });
     if (!me.admin && !s.gin) { s.gin = now; const ids = []; if (s.gpre) ids.push('t_glamp'); if (now < goAt() + 3600e3) ids.push('t_gday'); if (goFirst('foot', me.name, '👣 ' + me.name + ' 님이 구름 위 나라에 ' + (((V && V.gf && V.gf.foot) || []).length + 1) + '번째로 첫 발을 디뎠어요!')) ids.push('t_gfoot');
       const got = giveCos(s, ids); queueSave(me.key, s); if (got.length) send(ws, { t: 'cos_got', ids: got }); } const P = celPub(s, me); if (P.left <= 0) return send(ws, { t: 'cel_no', msg: '☁️ 오늘 구름 숨결을 다 썼어요 · 내일 다시 와요' }); me.celAt = now; me.celT = now;
     { const h = s.hunt = s.hunt || {}; if (!h.cst) { h.cst = 1; h.inv = Array.isArray(h.inv) ? h.inv : []; const got = []; for (const sl of ['w', 'a', 'h']) { if (h.inv.length >= 60) break; const it = celGear(s, 1, sl); it.rq = 1; h['ceq' + sl] = h.inv.indexOf(it); got.push(RPG_SN[sl]); } queueSave(me.key, s);   // ☁️ 첫 구름 장비 (나그네의 선물) · 구름 위에선 구름 장비만 써요
@@ -3809,9 +3814,9 @@ function cmpGet(ws, me) { withLock(me.key, async () => { const s = me.save; if (
 }).catch(e => console.error('cmp', e.message)); }
 function dayPts(me, s, oldSd) { const nsd = s.sdex || {}; let pts = 0; for (const k in nsd) { const dn = Math.max(0, (nsd[k] | 0) - (oldSd[k] | 0)); if (dn) pts += dn * (isMyth(+k) ? 100 : 1); } pts = Math.round(pts * (1 - .95 * (me.arx || 0))); return pts; }
 function dayAdd(key, name, n) { if (!V || !n) return; const d = kstDay(); if (!V.dk || V.dk.d !== d) { dayClose(); V.dk = { d, p: {} }; } const p = V.dk.p; p[key] = p[key] || { n: 0, name }; p[key].n += n; p[key].name = name; vMark(); dkSoon(); }
-function dayClose() { if (!V || !V.dk || V.dk.paid) return; const arr = Object.entries(V.dk.p).sort((a, b) => b[1].n - a[1].n); V.dk.paid = 1; if (!arr.length || V.dk.d === kstDay()) return; const [k, r] = arr[0];
+function dayClose() { if (!V || !V.dk || V.dk.paid) return; const arr = Object.entries(V.dk.p).sort((a, b) => b[1].n - a[1].n); V.dk.paid = 1; const prevK = V.dkLast && V.dkLast.k, arr2 = arr.filter(e => e[0] !== prevK); if (!arr2.length || V.dk.d === kstDay()) return; const [k, r] = arr2[0];   /* 🎣 2026-12-02: 어제 낚시왕은 하루 쉬어요 */
   addMail(k, '🎣 ' + V.dk.d + ' 하루 낚시왕! ' + r.n + '마리 · 강화 상자를 받았어요');   /* 2026-12-02: 골드 없음 */ enhPack(k, 'A', '🎣 어제의 낚시왕 강화 상자');
-  broadcast({ t: 'news', text: '🎣 어제의 낚시왕은 ' + r.name + ' 님! (' + r.n + '마리) 상금과 강화 상자를 받았어요' }); V.dkLast = { d: V.dk.d, name: r.name, n: r.n }; }
+  broadcast({ t: 'news', text: '🎣 어제의 낚시왕은 ' + r.name + ' 님! (' + r.n + '마리) 강화 상자를 받았어요' }); V.dkLast = { d: V.dk.d, name: r.name, n: r.n, k }; }
 const dkPub = () => { const d = kstDay(), dk = V && V.dk && V.dk.d === d ? V.dk : null; return { t: 'dayk', d, list: dk ? Object.values(dk.p).sort((a, b) => b.n - a.n).slice(0, 10) : [], last: V && V.dkLast || null, g: DAYK_G }; };
 let dkT = 0; function dkSoon() { if (dkT) return; dkT = setTimeout(() => { dkT = 0; broadcast(dkPub()); }, 1500); }
 setInterval(() => { if (V && V.dk && V.dk.d !== kstDay() && !V.dk.paid) { dayClose(); V.dk = { d: kstDay(), p: {} }; vMark(); dkSoon(); } }, 60000);
