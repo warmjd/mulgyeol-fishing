@@ -3536,7 +3536,7 @@ const PLOT_ROWS=[18,20,27,29],PLOT_X0=58,PLOT_N=10,PLOT_MAX=40;
 const landPlotXY=i=>[PLOT_X0+(i%PLOT_N),PLOT_ROWS[(i/PLOT_N)|0]];
 
 const ORCH=[[51,18],[54,18],[51,28],[54,28],[70,18],[70,28]];
-const HIVE_AT=[[46,24],[46,25],[24,20],[24,19],[10,20],[68,22],[70,22]];
+const HIVE_AT=[];   /* 벌집 없앰 (12-02 밤) */
 /* ⛵ 꽃배 (2026-11-05): 저마다 자기 꽃배 하나. 텃밭 · 과수원 · 벌집을 싣고 마을 꽃배 부두 ↔ 안개 섬 부두를 오가요 (server.js SHIP_N과 같아요)
    배 갑판은 꽃밭 언덕 동쪽 바다 위 「꽃배 선단」에 떠 있고, 부두에 묶인 배를 누르면 올라타요 */
 /* 2026-11-13: 정원 마당 8곳 → 「내 정원」 한 곳 (누구나 자기 정원이 보여요 · 자리 다툼 없음 · 심은 꽃 · 나무 · 꾸밈 그대로)
@@ -3615,7 +3615,7 @@ const SHIP_N=1,SHIP_W=24,SHIP_H=13,SHIP_PX=7,SHIP_PLOT_ROWS=[2,4,9,11];
 const shipO=i=>[155,36];   // 바닷가 (생활 거리 동쪽 · 모래사장에 걸쳐 반쯤 바다)
 const SHIP_ORCH=[[2,2],[4,2],[2,10],[4,10],[19,2],[19,10]],SHIP_HIVE=[[21,6],[21,8]],SHIP_HELM=[5,6],SHIP_MAST=[12,7],SHIP_EXIT=[5,0];   // 들어가는 곳은 위쪽 (모래사장 쪽)
 const VBERTH=[[62,41],[65,41],[62,44],[65,44],[62,47],[65,47],[62,50],[65,50]],IBERTH=[[15,64],[18,64],[15,66],[18,66],[15,68],[18,68],[15,70],[18,70]];
-for(let i=0;i<SHIP_N;i++){const[ox,oy]=shipO(i);SHIP_HIVE.forEach(([x,y])=>HIVE_AT.push([ox+x,oy+y]))}
+/* 꽃배 벌집도 없앰 */
 let SHIPS=[];
 const shipList=()=>[{name:(ONLINE&&Net.me&&Net.me.name)||'나',at:'v'}];
 const shipMine=i=>i===0;
@@ -3933,7 +3933,7 @@ function genWorld(){
   buildings.forEach(b=>{for(let y=b.y-b.h+1;y<=b.y;y++)for(let x=b.x;x<b.x+b.w;x++)SOL[y][x]=true});
   /* 소품 */
   const props=[];
-  const prop=(kind,x,y,solid)=>{props.push({kind:kind,x:x,y:y});if(solid!==false)SOL[y][x]=true};
+  const prop=(kind,x,y,solid)=>{if(kind==='barrel'||kind==='sign')return;   /* 팻말도 없앰 (12-02 밤 조돌맹 「팻말도 거슬려」) */if(kind==='lamp'||kind==='sign'||kind==='bench'||kind==='litter')solid=false;props.push({kind:kind,x:x,y:y});if(solid!==false)SOL[y][x]=true};   /* 2026-12-02 밤 조돌맹 「길을 막는 게 너무 많아 · 벌꿀 없애」: 벌집(barrel) 없음 · 가로등 · 팻말 · 벤치는 지나가요 */
   [[15,21],[19,21],[16,34],[18,34],[17,13]].forEach(p=>prop('lamp',p[0],p[1]));
   [[14,24],[20,24],[14,35],[20,35]].forEach(p=>prop('bench',p[0],p[1]));
   prop('litter',15,27); // 고양이 화장실
@@ -13138,7 +13138,7 @@ function flagPos(){if(FLAG_POS)return FLAG_POS;FLAG_POS={};const acc={};for(let 
   for(const z in acc){const L=acc[z],cx0=L.reduce((a,p)=>a+p[0],0)/L.length,cy0=L.reduce((a,p)=>a+p[1],0)/L.length;let best=null,bd=1e9;
     for(const[x,y]of L)for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const X=x+dx,Y=y+dy;if(!W.inb(X,Y)||W.SOL[Y][X]||W.T[Y][X]==='w'||Y>=VMH)continue;const d=Math.hypot(X-cx0,Y-cy0)+(W.T[Y][X]==='k'?60:0);if(d<bd){bd=d;best=[X,Y]}}
     if(best){FLAG_POS[z]=best}}return FLAG_POS}
-function drawFlags(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const FP=flagPos();for(const z in FP){const[tx,ty]=FP[z];if(tx<x0-2||tx>x1+2||ty<y0-3||ty>y1+2)continue;const own=FLAGS[z],X=tx*TS+8,Y=ty*TS+14,col=own?nameCol(own):'#f4f0e8';
+function drawFlags(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const FP=flagPos();for(const z in FP){const[tx,ty]=FP[z];if(tx<x0-2||tx>x1+2||ty<y0-3||ty>y1+2)continue;const own=FLAGS[z];if(!own)continue;const X=tx*TS+8,Y=ty*TS+14,col=own?nameCol(own):'#f4f0e8';   /* 주인 없는 깃발은 안 그려요 (12-02 밤) */
   list.push({y:Y,fn:()=>{const c=cx;
     const gold=+z===FLAG_GZ;if(gold){const g=c.createRadialGradient(X+5,Y-20,1,X+5,Y-20,18);g.addColorStop(0,'rgba(255,220,90,.5)');g.addColorStop(1,'rgba(255,220,90,0)');c.fillStyle=g;c.fillRect(X-14,Y-40,38,40)}
     const fd=own?flagDays(z):0,fs=flagStage(fd),nt=isNight(dayTint().ph);if(fs)drawFlagGrow(c,X,Y,fs,wt,col,nt,+z,(FLAGCS[z]||'').slice(4));
@@ -13184,7 +13184,7 @@ function mmSheet(){const H=MMH||{f:[],wf:[]},row=(ic,L,fmtx)=>{if(!L.length)retu
   h+='<div class="sec">🏅 주간 챔피언</div>'+row('🏅',H.wf||[],e=>(e.id!=null&&FISH[e.id]?esc(fishName(e.id))+' ':'')+(e.len|0)+'cm');
   openSheet('🪨 물결마을의 기억',h)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-s1hof]'))Net.send({t:'s1hof'})});
-function flagNear(){if(HUNT.on||CEL.on||inRealm()||!P)return null;const FP=flagPos();for(const z in FP){const[tx,ty]=FP[z];if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<20)return{type:'x',fn:()=>{flagSheet(+z);if(ONLINE&&Net.me)Net.send({t:'flag_get'})},label:'🚩<br>깃발'}}return null}
+function flagNear(){if(HUNT.on||CEL.on||inRealm()||!P)return null;const FP=flagPos();for(const z in FP){const[tx,ty]=FP[z];if(!FLAGS[z])continue;if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<20)return{type:'x',fn:()=>{flagSheet(+z);if(ONLINE&&Net.me)Net.send({t:'flag_get'})},label:'🚩<br>깃발'}}return null}
 function flagSheet(z0){if(z0!=null)flagSheet.z=z0;const me=Net.me&&Net.me.name,FP=flagPos(),zs=Object.keys(FP).map(Number).sort((a,b)=>a-b),B=FLAG_B||{};let mine=0;zs.forEach(z=>{if(FLAGS[z]&&FLAGS[z]===me)mine++});
   let h='<div class="wishc" style="font-size:12.5px;line-height:1.7">🎨 치장 상점 「🚩 깃발」에서 내 깃발 모양을 고를 수 있어요<br>🚩 이번 주 그 낚시터에서 <b>손으로 가장 많이 낚은 사람</b>의 깃발이 꽂혀요 (자동 낚시는 안 세요)<br>월요일 0시에 새로 · 지난주 깃발 하나마다 🎫 강화권 3 · 한 사람 깃발은 3개까지</div>'+(FLAG_GZ?'<div class="wishc" style="font-size:13px;line-height:1.7;background:#fff6d0;border-color:#ffd34d">🌟 <b>이번 주 황금 깃발: '+esc(zoneNm(FLAG_GZ))+'</b><br>이 깃발 주인은 다음 주에 👑 강화 상자(특)를 더 받아요 · 매주 월요일 다른 곳으로 옮겨 가요</div>':'')+'<div class="sec">내 깃발 <span class="cnt">'+mine+' / '+zs.length+'</span></div>';
   h+=zs.sort((a,b)=>(b===FLAG_GZ)-(a===FLAG_GZ)).map(z=>{const own=FLAGS[z],top=B[z]||[],hi=z===flagSheet.z;return'<div class="row" style="'+(hi?'background:#fff6e0;border-radius:10px;':z===FLAG_GZ?'background:#fffbe6;border-radius:10px;':'')+'padding:6px 4px">'+(z===FLAG_GZ?'🌟':'')+'<span style="width:12px;height:12px;border-radius:3px;background:'+(own?nameCol(own):'#e0dcd4')+'"></span><div class="nm"><div><b>'+esc(zoneNm(z))+'</b> · '+(own?esc(own)+(own===me?' (나)':''):'<span class="muted">비어 있어요</span>')+'</div>'+(top.length?'<div class="muted" style="font-size:12px">'+top.map((e,i)=>['🥇','🥈','🥉'][i]+' '+esc(e[0])+' '+e[1]+'마리').join(' · ')+'</div>':'')+'</div></div>'}).join('');
@@ -13697,9 +13697,9 @@ function ktApply(){if(!KT||!KT.p||!W||!W.props)return;if(!KTB)KTB={props:W.props
   for(const k in KTB.sol){const[x,y]=k.split(',').map(Number);W.SOL[y][x]=KTB.sol[k]}KTB.sol={};
   const keep=KTB.props.filter(p=>!((p.kind==='bench'||p.kind==='barrel')&&inV(p.x,p.y)&&rm.has(p.x+','+p.y)));
   KTB.props.forEach(p=>{if((p.kind==='bench'||p.kind==='barrel')&&rm.has(p.x+','+p.y)){const k=p.x+','+p.y;if(!(k in KTB.sol))KTB.sol[k]=W.SOL[p.y][p.x];W.SOL[p.y][p.x]=false}});
-  const add=(KT.p.add||[]).filter(a=>inV(a.x,a.y)&&W.T[a.y]&&'gps'.indexOf(W.T[a.y][a.x])>=0).map(a=>({kind:a.k==='hive'?'barrel':'bench',x:a.x,y:a.y,kt:1}));
+  const add=(KT.p.add||[]).filter(a=>a.k!=='hive'&&inV(a.x,a.y)&&W.T[a.y]&&'gps'.indexOf(W.T[a.y][a.x])>=0).map(a=>({kind:a.k==='hive'?'barrel':'bench',x:a.x,y:a.y,kt:1}));
   add.forEach(a=>{const k=a.x+','+a.y;if(!(k in KTB.sol))KTB.sol[k]=W.SOL[a.y][a.x];W.SOL[a.y][a.x]=true});
-  W.props=keep.concat(add);HIVE_AT.length=0;KTB.hive.filter(([x,y])=>!rm.has(x+','+y)).forEach(h=>HIVE_AT.push(h));add.filter(a=>a.kind==='barrel').forEach(a=>HIVE_AT.push([a.x,a.y]))}
+  W.props=keep.concat(add);HIVE_AT.length=0;KTB.hive.filter(([x,y])=>!rm.has(x+','+y)).forEach(h=>HIVE_AT.push(h));}
 function onKt(m){KT=m.kt||KT;if(m.king!==undefined)KING=m.king;try{ktApply()}catch(e){}if(ktOpenNow())renderKt();return true}
 const ktOpenNow=()=>!$('sheetwrap').hidden&&$('sheettitle').textContent==='👑 손맛 왕의 마을';
 function ktSpot(){const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS)+1;return[tx,ty]}
@@ -13722,7 +13722,7 @@ function renderKt(){const K=KT||{rate:0,got:0,tot:0,p:{rm:[],add:[]},req:[]},me=
   if(me){
     h+='<div class="sec">왕의 하루 한 번</div><div class="ktrow"><input id="ktNote" maxlength="60" placeholder="마을 공지 (하루 한 번, 모두에게 띄워요)"><button class="btn sm pink" data-kt="note">공지</button></div>';
     h+='<button class="btn mint" style="width:100%;margin:6px 0" data-kt="fest"'+(K.fest&&K.fest.until>now?' disabled':'')+'>🎉 손맛 축제 열기 · 30분 동안 모두 판매가 +10%</button>';
-    h+='<div class="sec">마을 꾸미기 <span class="cnt">새로 놓은 것 '+(K.p.add||[]).length+'/16</span></div>'+(inV?'<div class="ktrow3"><button class="btn sm" data-kt="add:bench">🪑 발밑에 벤치</button><button class="btn sm" data-kt="add:hive">🐝 발밑에 벌집</button><button class="btn sm ghost" data-kt="rm"'+(nb?'':' disabled')+'>🧹 '+(nb?(nb.kind==='bench'?'옆 벤치':'옆 벌집')+' 치우기':'가까이 없어요')+'</button></div>':'<div class="muted" style="font-size:12px">물결마을 안(광장 · 꽃길 근처)에서 할 수 있어요</div>');
+    h+='<div class="sec">마을 꾸미기 <span class="cnt">새로 놓은 것 '+(K.p.add||[]).length+'/16</span></div>'+(inV?'<div class="ktrow3"><button class="btn sm" data-kt="add:bench">🪑 발밑에 벤치</button><button class="btn sm ghost" data-kt="rm"'+(nb?'':' disabled')+'>🧹 '+(nb?(nb.kind==='bench'?'옆 벤치':'옆 벌집')+' 치우기':'가까이 없어요')+'</button></div>':'<div class="muted" style="font-size:12px">물결마을 안(광장 · 꽃길 근처)에서 할 수 있어요</div>');
     h+='<div class="sec">마을 사람 부탁 <span class="cnt">'+(K.req||[]).length+'</span></div>'+((K.req||[]).length?(K.req.map(r=>'<div class="rank"><span class="r">'+(r.k==='hive'?'🐝':'🪑')+'</span><span class="n">'+esc(r.n)+' · '+(r.op==='rm'?'치워 주세요':'놓아 주세요')+' <small class="muted">('+r.x+','+r.y+')'+(r.why?' '+esc(r.why):'')+'</small></span><span class="v"><button class="btn xs mint" data-kt="ok:'+r.id+'">허락</button> <button class="btn xs ghost" data-kt="no:'+r.id+'">거절</button> <button class="btn xs ghost" data-kt="go:'+r.x+','+r.y+'">보기</button></span></div>').join('')):'<div class="muted" style="font-size:12px">아직 부탁이 없어요</div>');
   }else{
     h+='<div class="sec">왕에게 부탁하기</div>'+(inV?'<div class="ktrow"><input id="ktWhy" maxlength="40" placeholder="한마디 (예: 낚시터 옆에 쉴 곳이 있으면 좋겠어요)"></div><div class="ktrow3"><button class="btn sm" data-kt="req:add:bench">🪑 여기 벤치</button><button class="btn sm" data-kt="req:add:hive">🐝 여기 벌집</button><button class="btn sm ghost" data-kt="req:rm"'+(nb?'':' disabled')+'>🧹 '+(nb?'옆에 있는 것 치워 주세요':'가까이 없어요')+'</button></div>':'<div class="muted" style="font-size:12px">물결마을 안에서 부탁할 수 있어요</div>');
