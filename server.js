@@ -533,7 +533,7 @@ const sdN = s => { const d = (s && s.sdex) || {}; let n = 0; for (const k in d) 
 /* 🐾 탈것 (2026-12-01 · 조돌맹 「순간이동은 없애고 탈것으로 · 느린 것부터 엄청 빠른 것까지 · 건물은 뛰어넘어요」)
    index.html RIDES와 같은 순서 · [id, 등급 0~5] · 등급별 속도는 화면이 RIDE_SPD로 · 같은 탈것을 또 뽑으면 ★ (최대 5 · ★마다 +4%) */
 const RIDES = [['snail', 0], ['turtle', 0], ['sheep', 1], ['pig', 1], ['deer', 2], ['frog', 2], ['fox', 3], ['wolf', 3], ['whale', 4], ['tiger', 4], ['dragon', 5], ['cloudw', 5]];
-const RIDE_RATE = [60, 30.4, 8, 1.4, 0.2, 0], RIDE_PRICE = 200000, RIDE_PITY = 150,   /* 12-01 조돌맹 「100번도 너무 쉬워 · 희소성」: 영웅 1.4% · 전설 0.2% (500번에 하나쯤) · 천장 150번은 영웅까지만 · 신화는 뽑기로 안 나와요 */
+const RIDE_RATE = [78, 18, 3.5, 0.45, 0.05, 0],   /* 12-02 밤 조돌맹 「너무 쉬워 · 확률 낮추고 천장 없애」 */ RIDE_PRICE = 200000, RIDE_PITY = 150,   /* 12-01 조돌맹 「100번도 너무 쉬워 · 희소성」: 영웅 1.4% · 전설 0.2% (500번에 하나쯤) · 천장 150번은 영웅까지만 · 신화는 뽑기로 안 나와요 */
   RIDE_GIFT = { 30: 'snail', 100: 'tk', 200: 'tk', 400: 'tk3' };   /* 손맛 도감 30종이면 달팽이 · 100 · 200 · 400종 뽑기권 */
 /* 🌌 신화 탈것은 이야기 끝에서만: ☁️ 구름 고래 = 구름 도감 48종 모두 (천상계) · 🐉 별빛 용 = 🏮 물빛 등불 열두 빛 (샘이 다시 흘러요) · 구름 도감 16 · 32종은 뽑기권 */
 const RIDE_CEL = { 16: 2, 32: 3 }, RIDE_CEL_ALL = 48;
@@ -541,8 +541,7 @@ const rideOf = s => { const r = s.ride && typeof s.ride === 'object' ? s.ride : 
 const RLOG = [];   /* 🐴 마구간 최근 뽑기 (메모리 · 다시 켜면 비어요) */
 function rideRoll(r) {
   let t; r.p++;
-  if (r.p >= RIDE_PITY) t = 3;
-  else { let x = Math.random() * 100; t = 0; for (; t < 4; t++) { if (x < RIDE_RATE[t]) break; x -= RIDE_RATE[t]; } }
+  { let x = Math.random() * 100; t = 0; for (; t < 4; t++) { if (x < RIDE_RATE[t]) break; x -= RIDE_RATE[t]; } }
   if (t >= 3) r.p = 0;
   const pool = RIDES.filter(q => q[1] === t), id = pool[(Math.random() * pool.length) | 0][0];
   const had = r.own[id] | 0; r.own[id] = Math.min(5, had + 1); return { id, t, dup: had > 0 };

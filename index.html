@@ -6144,7 +6144,7 @@ const RIDES=[['snail','달팽이 껍질차','🐌',0,'느릿느릿 · 그래도 
  ['whale','물빛 고래','🐋',4,'물 위를 헤엄쳐요'],['tiger','노을 호랑이','🐯',4,'노을빛 줄무늬로 쌩'],
  ['dragon','별빛 용','🐉',5,'날아서 물 위도 건너요'],['cloudw','구름 고래','☁️',5,'하늘을 둥실 · 물 위도 건너요']];
 const RIDE_TIER=[['느긋','#9aa3ad'],['일반','#6fae5f'],['희귀','#4f8fe0'],['영웅','#a35ee0'],['전설','#f0a020'],['신화','#ff5fa8']];
-const RIDE_SPD=[.7,1.2,1.45,1.75,2.1,2.5],RIDE_RATE=[60,30.4,8,1.4,.2,0],RIDE_PRICE=200000,RIDE_PITY=150;   /* 12-01 희소성: 신화는 뽑기로 안 나와요 (☁️ 구름 도감 48 · 🐉 등불 열두 빛) · 천장은 영웅까지 (server.js와 같아요) */
+const RIDE_SPD=[.7,1.2,1.45,1.75,2.1,2.5],RIDE_RATE=[78,18,3.5,.45,.05,0],RIDE_PRICE=200000,RIDE_PITY=150;   /* 12-01 희소성: 신화는 뽑기로 안 나와요 (☁️ 구름 도감 48 · 🐉 등불 열두 빛) · 천장은 영웅까지 (server.js와 같아요) */
 const RIDE_WHERE={cloudw:'☁️ 천상계 구름 도감 48종을 모두 채우면',dragon:'📒 할아버지의 낚시 일지를 끝까지 채우면'};
 let RIDE={own:{},on:'',tk:0,p:0,g:{}};
 const rideDef=id=>RIDES.find(q=>q[0]===id);
@@ -6325,7 +6325,7 @@ let RLOG_C=[];
 function rideShop(re){if(!re&&ONLINE&&Net.me)Net.send({t:'ride_get'});
   const lg=RLOG_C.slice(0,8).map(ev=>{const best=ev.g.reduce((a,b)=>b[1]>a[1]?b:a,ev.g[0]),tr=RIDE_TIER[best[1]]||RIDE_TIER[0];return'<div class="row" style="padding:6px 8px"><div class="nm"><b>'+esc(ev.n)+'</b> <span class="muted" style="font-size:11px">'+ago(ev.at)+'</span><div style="font-size:15px;letter-spacing:1px">'+ev.g.map(g=>{const d=rideDef(g[0]);return'<span title="'+(d?esc(d[1]):'')+'" style="'+(g[1]>=3?'filter:drop-shadow(0 0 3px '+(RIDE_TIER[g[1]]||RIDE_TIER[0])[1]+')':'')+'">'+(d?d[2]:'?')+'</span>'}).join('')+'</div></div><span style="color:'+tr[1]+';font-weight:800;font-size:12px">'+tr[0]+'</span></div>'}).join('');
   openSheet('🐴 탈것 마구간','<div class="wishc" style="font-size:12.5px;line-height:1.7">마구간 앞에서 뽑으면 지붕 위로 결과가 떠올라 <b>모두가 같이 구경</b>해요 · 같은 탈것을 또 만나면 ★ (최대 ★5) · 가진 탈것은 가방 「탈것」 칸에서 골라 타요</div>'+
-    '<div class="sec">🎰 만남 뽑기 <span class="cnt">🎟️ 뽑기권 '+(RIDE.tk|0)+' · '+(RIDE_PITY-(RIDE.p|0))+'번 안에 영웅</span></div>'+
+    '<div class="sec">🎰 만남 뽑기 <span class="cnt">🎟️ 뽑기권 '+(RIDE.tk|0)+'</span></div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm pink" data-ridepull="1">1번 · '+fmt(RIDE_PRICE)+'</button><button class="btn sm pink" data-ridepull="10">10번 · '+fmt(RIDE_PRICE*9)+'</button>'+(RIDE.tk>0?'<button class="btn sm" data-ridepull="t1">🎟️ 뽑기권 1장</button>':'')+(RIDE.tk>=10?'<button class="btn sm" data-ridepull="t10">🎟️ 10장</button>':'')+'</div>'+
     '<div class="muted" style="font-size:11.5px;margin-bottom:8px">확률 · '+RIDE_TIER.slice(0,5).map((t,i)=>t[0]+' '+RIDE_RATE[i]+'%').join(' · ')+' · 신화는 뽑기로 안 나와요 · 뽑기권은 손맛 도감 100 · 200 · 400종, 주간 낚시 대회 우승으로 받아요</div>'+
     '<div class="sec">👀 마을 사람들의 최근 뽑기</div>'+(lg||'<div class="muted" style="text-align:center;padding:10px">아직 아무도 안 뽑았어요 · 첫 손님이 되어 봐요</div>'))}
