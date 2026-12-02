@@ -679,8 +679,8 @@ wss.on('connection', (ws) => {
       try {
         const name = String(m.name || '').trim().replace(/\s+/g, ' ');
         const code = String(m.code || '').trim();
-        if (name.length < 2 || name.length > 10) return send(ws, { t: 'login_fail', msg: '닉네임은 2~10글자로 해 주세요.' });
-        if (!/^\d{4,8}$/.test(code)) return send(ws, { t: 'login_fail', msg: '코드는 숫자 4~8자리예요.' });
+        if (name.length < 2 || name.length > 10) return send(ws, { t: 'login_fail', msg: '아이디는 2~10글자로 해 주세요.' });
+        if (!/^\d{4,8}$/.test(code)) return send(ws, { t: 'login_fail', msg: '비밀번호는 숫자 4~8자리예요.' });
         if (players.size >= MAX_PLAYERS) return send(ws, { t: 'login_fail', msg: '마을이 꽉 찼어요. 잠시 뒤에 다시 와 주세요.' });
         if (ws.fails >= 5) return send(ws, { t: 'login_fail', msg: '잠시 뒤에 다시 시도해 주세요.' });
         const key = name.toLowerCase();
@@ -688,8 +688,8 @@ wss.on('connection', (ws) => {
         if (!row) { if (!ADMINS.has(key) && !invOk(m.inv)) { ws.fails++; return send(ws, { t: 'login_fail', msg: m.inv ? '초대 코드가 맞지 않거나 이미 쓰였어요.' : '처음 오는 이웃은 초대 코드가 필요해요 · 운영자에게 받아 주세요.', inv: 1 }); }
           await db.create(key, name, hashCode(code)); invMark(m.inv, name); row = { name, save: null }; isNew = true; }
         else if (!row.code_hash) { await db.setCode(key, hashCode(code)); }   /* 💾 백업에서 되살린 줄(code_hash 없음)은 처음 들어온 코드로 다시 정해요 */
-        else if (LOGIN_LOCK.has(key) && LOGIN_LOCK.get(key).until > Date.now()) return send(ws, { t: 'login_fail', msg: '코드를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.' });
-        else if (!checkCode(code, row.code_hash)) { ws.fails++; { const L = LOGIN_LOCK.get(key) || { n: 0, t0: Date.now(), until: 0 }; if (Date.now() - L.t0 > 15 * 60e3) { L.n = 0; L.t0 = Date.now(); } L.n++; if (L.n >= 8) { L.until = Date.now() + 15 * 60e3; L.n = 0; L.t0 = Date.now(); console.warn('🔒 코드 여러 번 틀림:', key); } LOGIN_LOCK.set(key, L); } await new Promise(r => setTimeout(r, 500)); return send(ws, { t: 'login_fail', msg: '코드가 맞지 않아요.' }); }
+        else if (LOGIN_LOCK.has(key) && LOGIN_LOCK.get(key).until > Date.now()) return send(ws, { t: 'login_fail', msg: '비밀번호를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.' });
+        else if (!checkCode(code, row.code_hash)) { ws.fails++; { const L = LOGIN_LOCK.get(key) || { n: 0, t0: Date.now(), until: 0 }; if (Date.now() - L.t0 > 15 * 60e3) { L.n = 0; L.t0 = Date.now(); } L.n++; if (L.n >= 8) { L.until = Date.now() + 15 * 60e3; L.n = 0; L.t0 = Date.now(); console.warn('🔒 코드 여러 번 틀림:', key); } LOGIN_LOCK.set(key, L); } await new Promise(r => setTimeout(r, 500)); return send(ws, { t: 'login_fail', msg: '비밀번호가 맞지 않아요.' }); }
         // 같은 닉네임이 이미 접속 중이면 예전 접속을 끊음
         for (const [ows, op] of [...players]) if (op.key === key) {
           endTrade(op, op.name + ' 님이 다른 기기로 옮겨 갔어요');
