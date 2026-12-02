@@ -1283,6 +1283,7 @@ function onMsg(ws, me, m) {
     }).catch(e => console.error('ez', e.message)); break;
     case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 */
       const s = me.save; if (!s) return; const r = rideOf(s), out = [];
+      if (me.admin && RIDES.some(q => (r.own[q[0]] | 0) < 5)) { for (const q of RIDES) r.own[q[0]] = 5; queueSave(me.key, s); }   /* 🛠️ 2026-12-02 조돌맹: 운영자는 미리 둘러보기용으로 탈것 12종 모두 ★5 (용 · 구름 고래는 물 위도) */
       if (m.t === 'ride_on') { const id = String(m.id || ''); r.on = id && r.own[id] ? id : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }
       if (m.t === 'ride_gift') {   /* 손맛 도감 30 · 100 · 200 · 400종 선물 (한 번씩) */
         const fl = s.farm ? s.farm.lv | 0 : 0, hl = s.hu ? s.hu.lv | 0 : 0, n = Math.max(sdN(s), fl >= 6 || hl >= 8 ? 30 : 0);   /* 🌾 농장 Lv6 · ⚔️ 용사 Lv8도 첫 탈것 (낚시만 길이 아니에요 · 2026-12-01) */ for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
