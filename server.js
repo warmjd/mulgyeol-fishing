@@ -328,7 +328,7 @@ function checkSave(old, neu, elapsedMs, extra, gx) {
   if (!Number.isFinite(g1) || g1 < 0) return '골드가 이상해요';
   // 판매가 보너스(도감 · 단골 2배 · 상인 · 요리 · 정복 · 시세)를 다 겹쳐도 넘지 않게 넉넉히 4배
   // (예전엔 return이 주석 안에 들어가 있어서 이 검사가 꺼져 있었어요)
-  if (g1 - g0 + gateCost > soldValue * 8 * (gx || 1) * enhSell(old.enh && old.enh.lv) + 50) return gateCost ? '문 값을 내지 않고 낚시터가 열렸어요' : '판 것보다 골드가 많이 늘었어요';
+  if (g1 - g0 + gateCost > soldValue * 8 * (gx || 1) * enhSell(old.enh && old.enh.lv) + 50) { console.warn('골드 점검', { g0, g1, gateCost, soldValue, rev0: old.rev | 0, rev1: neu.rev | 0 }); return gateCost ? '문 값을 내지 않고 낚시터가 열렸어요' : '판 것보다 골드가 많이 늘었어요'; }
   const nav = navCost(old.nav, neu.nav); if (nav < 0) return '섬 장비 기록이 이상해요';
   const sh0 = itemsOf(old).shard | 0, sh1 = itemsOf(neu).shard | 0;
   if (sh1 > sh0 - nav) return nav ? '안개 조각이 모자란데 섬 장비가 올랐어요' : '안개 조각이 저절로 늘었어요';
@@ -781,7 +781,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -3391,7 +3391,7 @@ const rosterCache = new Map();   // key -> {name, job, lv, sit}
 let vNote = null, rosterSig = '', rosterT = 0, vBoat = process.env.TEST_BOAT ? { by: '점검' } : null;   /* TEST_BOAT: 시험 서버에서만 마을 배가 있는 셈 (tests/playthrough.py late) */
 function rosterSet(key, name, save) {
   const j = save && save.job, job = j && ['fish', 'sch', 'cra', 'tam', 'mer'].includes(j.id) ? j.id : '';
-  rosterCache.set(key, { wsd: save && save.wsd && save.wsd.w === wkId() ? save.wsd.n | 0 : 0, wsk: wkId(), name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
+  rosterCache.set(key, { wfx: save && save.wfx && save.wfx.w === wkId() ? save.wfx.n | 0 : 0, wsd: save && save.wsd && save.wsd.w === wkId() ? save.wsd.n | 0 : 0, wsk: wkId(), name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
   if (save && save.boat && !vBoat) vBoat = { by: name };
   rosterSoon();
 }
@@ -3515,10 +3515,10 @@ function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Dat
   if (m.t === 'farm_plant') { const C = FARM_C[m.c]; if (!C || i < 0 || i >= F.n || F.p[i]) return fin(); if (F.lv < C[4]) return send(ws, { t: 'news', text: '🌾 농장 Lv' + C[4] + '부터 심을 수 있어요' }); if (gold() < C[1]) return send(ws, { t: 'news', text: '🌾 씨앗 값이 모자라요 (' + C[1].toLocaleString() + ')' }); dg -= C[1]; F.p[i] = { c: m.c, t: now }; return fin(); }
   if (m.t === 'farm_cut') { if (i >= 0 && i < F.n && F.p[i]) { F.p[i] = null; out.push('🪓 비웠어요'); } return fin(); }
   if (m.t === 'farm_harv') { let n = 0, xp = 0; for (let j = 0; j < F.n; j++) { if (m.i != null && m.i >= 0 && j !== i) continue; const q = F.p[j]; if (!q) continue; const C = FARM_C[q.c]; if (!C) { F.p[j] = null; continue; }
-      if (C[5]) { const full = (q.f | 0) >= 3; farmTree(q, C, now); if (q.f > 0) { dg += q.f * C[2]; xp += q.f * Math.ceil(C[2] / 10); n += q.f; F.d[q.c] = (F.d[q.c] | 0) + q.f; if (full || q.f >= 3) q.nx = Math.max(q.nx, now + C[3] * 60e3 * FARM_K); q.f = 0; } continue; }
-      if (now >= q.t + C[3] * 60e3 * FARM_K) { const gold = Math.random() < FARM_GOLD; dg += C[2] * (gold ? 5 : 1); xp += Math.ceil(C[2] / 10); n++; F.d[q.c] = (F.d[q.c] | 0) + 1; if (gold) { F.g[q.c] = (F.g[q.c] | 0) + 1; out.push('✨ 황금 ' + C[0] + '! (5배)'); if (F.g[q.c] === 1 && Object.keys(F.g).length === Object.keys(FARM_C).filter(k => !FARM_C[k][5]).length) broadcast({ t: 'news', text: '🌟 ' + me.name + ' 님이 황금 작물을 모두 거뒀어요' }); } F.p[j] = null; } }
-    if (!n) return fin(); F.xp += xp; out.push('🌾 ' + n + '개 거뒀어요 · 골드 +' + dg.toLocaleString() + ' · 농장 경험치 +' + xp);
-    while (F.xp >= farmNeed(F.lv) && F.lv < 99) { F.xp -= farmNeed(F.lv); F.lv++; out.push('🌱 농장 Lv' + F.lv + '!'); if (F.lv === 5 || F.lv === 10 || F.lv === 20) broadcast({ t: 'news', text: '🌾 ' + me.name + ' 님의 들녘이 농장 Lv' + F.lv + '이 됐어요' }); }
+      if (C[5]) { const full = (q.f | 0) >= 3; farmTree(q, C, now); if (q.f > 0) { dg += q.f * C[2]; xp += q.f * Math.ceil(C[3] / 2); n += q.f; F.d[q.c] = (F.d[q.c] | 0) + q.f; if (full || q.f >= 3) q.nx = Math.max(q.nx, now + C[3] * 60e3 * FARM_K); q.f = 0; } continue; }
+      if (now >= q.t + C[3] * 60e3 * FARM_K) { const gold = Math.random() < FARM_GOLD; dg += C[2] * (gold ? 5 : 1); xp += Math.ceil(C[3] / 2); n++; F.d[q.c] = (F.d[q.c] | 0) + 1; if (gold) { F.g[q.c] = (F.g[q.c] | 0) + 1; out.push('✨ 황금 ' + C[0] + '! (5배)'); if (F.g[q.c] === 1 && Object.keys(F.g).length === Object.keys(FARM_C).filter(k => !FARM_C[k][5]).length) broadcast({ t: 'news', text: '🌟 ' + me.name + ' 님이 황금 작물을 모두 거뒀어요' }); } F.p[j] = null; } }
+    if (!n) return fin(); F.xp += xp; { const w = wkId(); s.wfx = s.wfx && s.wfx.w === w ? s.wfx : { w, n: 0 }; s.wfx.n += xp; rosterSet(me.key, me.name, s); }   /* 🌾 이번 주 농부 왕 (농장 경험치 = 기른 시간) */ out.push('🌾 ' + n + '개 거뒀어요 · 골드 +' + dg.toLocaleString() + ' · 농장 경험치 +' + xp);
+    while (F.xp >= farmNeed(F.lv) && F.lv < 99) { F.xp -= farmNeed(F.lv); F.lv++; out.push('🌱 농장 Lv' + F.lv + '!'); if (F.lv % 5 === 0) { enhPack(me.key, F.lv % 20 === 0 ? 'A' : F.lv % 10 === 0 ? 'B' : 'C', '🌱 농장 Lv' + F.lv + ' 선물'); if (F.lv % 10 === 0) { rideOf(s).tk += 1; out.push('🎟️ 탈것 뽑기권 +1'); } }   /* 2026-12-02: 5레벨마다 강화 상자 · 10레벨마다 탈것 뽑기권 (Lv99까지) */ if (F.lv === 5 || F.lv === 10 || F.lv === 20) broadcast({ t: 'news', text: '🌾 ' + me.name + ' 님의 들녘이 농장 Lv' + F.lv + '이 됐어요' }); }
     return fin(); }
 }
 /* 🌲 마을 들판 처치: 용사 무기로 · 칩 · 골드(20초씩 모아서) · 정수 · 보통 사냥 장비 · 용사 경험치는 화면이 (보통 사냥과 같아요) */
@@ -3596,7 +3596,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
     else if (st === 5 && a.ch === 4 && a.pick && c !== a.pick) { if (now - (a.sw || 0) < 7 * 864e5) return send(ws, { t: 'news', text: '🕯️ 길을 바꾸는 건 7일에 한 번이에요' }); a.pick = c; a.sw = now; a[c] = (a[c] | 0) + 1; }
     else return send(ws, celPub(s, me));
     s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, celPub(s, me)); });
-  if (m.t === 'cel_in') { if (!me.admin && !s.gin && !(Array.isArray(s.ez) && s.ez.includes(6))) return send(ws, { t: 'cel_no', msg: '☁️ 구름 문 통행 값을 먼저 내요' }); if (!me.admin && !goOpen()) return send(ws, { t: 'cel_no', msg: '☁️ 구름 위 나라는 아직 열리지 않았어요 · 마을 팻말에서 오픈 시각을 확인해요' }); if (!me.admin && !alOf(s).pick) return send(ws, { t: 'cel_no', msg: '🕯️ 갈림길에서 길을 고른 사람만 들어갈 수 있어요' });
+  if (m.t === 'cel_in') { if (!me.admin && !s.gin && !(Array.isArray(s.ez) && s.ez.includes(6)) && ((s.hu && s.hu.lv) | 0) < 40) return send(ws, { t: 'cel_no', msg: '☁️ 구름 문 통행 값을 먼저 내요 (용사 Lv40이면 그냥 지나가요)' });   /* 2026-12-02: 사냥 길은 골드가 적어서 용사 Lv40이면 통행 값 없이 */ if (!me.admin && !goOpen()) return send(ws, { t: 'cel_no', msg: '☁️ 구름 위 나라는 아직 열리지 않았어요 · 마을 팻말에서 오픈 시각을 확인해요' }); if (!me.admin && !alOf(s).pick) return send(ws, { t: 'cel_no', msg: '🕯️ 갈림길에서 길을 고른 사람만 들어갈 수 있어요' });
     if (!me.admin && !s.gin) { s.gin = now; const ids = []; if (s.gpre) ids.push('t_glamp'); if (now < goAt() + 3600e3) ids.push('t_gday'); if (goFirst('foot', me.name, '👣 ' + me.name + ' 님이 구름 위 나라에 ' + (((V && V.gf && V.gf.foot) || []).length + 1) + '번째로 첫 발을 디뎠어요!')) ids.push('t_gfoot');
       const got = giveCos(s, ids); queueSave(me.key, s); if (got.length) send(ws, { t: 'cos_got', ids: got }); } const P = celPub(s, me); if (P.left <= 0) return send(ws, { t: 'cel_no', msg: '☁️ 오늘 구름 숨결을 다 썼어요 · 내일 다시 와요' }); me.celAt = now; me.celT = now;
     { const h = s.hunt = s.hunt || {}; if (!h.cst) { h.cst = 1; h.inv = Array.isArray(h.inv) ? h.inv : []; const got = []; for (const sl of ['w', 'a', 'h']) { if (h.inv.length >= 60) break; const it = celGear(s, 1, sl); it.rq = 1; h['ceq' + sl] = h.inv.indexOf(it); got.push(RPG_SN[sl]); } queueSave(me.key, s);   // ☁️ 첫 구름 장비 (나그네의 선물) · 구름 위에선 구름 장비만 써요
@@ -3776,6 +3776,7 @@ const xKingPub = () => { const o = {}; { const eb = Object.entries((V && V.ebTop
   { const H = V && Array.isArray(V.wfHist) ? V.wfHist[0] : null; o.wf = H && H.w === wfWeek() - 1 ? { name: H.n, n: H.len, id: H.id } : null; }
   /* 숨은 것 (안내 안 해요): ⚔️ 오래 사냥한 3명 (처치 수) · 🔨 경매 단골 (낙찰 합계 1위) */
   { const t = [...rosterCache.values()].filter(r => (r.cpl | 0) >= 10).sort((a, b) => b.cpl - a.cpl)[0]; o.cpk = t ? { name: t.name, n: t.cpl } : null; }   /* 🐾 반려 1위 */
+  { const ks = sdKing && sdKing.key, t = [...rosterCache.entries()].filter(([k, r]) => k !== ks && r.wsk === wkId() && (r.wfx | 0) > 0).sort((a, b) => b[1].wfx - a[1].wfx)[0]; o.fk = t ? { name: t[1].name, n: t[1].wfx } : null; }   /* 🌾 이번 주 농부 왕 (2026-12-02 · 손맛 왕과 같은 사람이면 다음 사람 · 왕관은 한 사람에 하나) */
   o.hk = [...rosterCache.values()].filter(r => (r.hk | 0) >= 3000).sort((a, b) => b.hk - a.hk).slice(0, 3).map(r => r.name);
   { const A = {}; for (const h of (V && V.auc && V.auc.hist) || []) A[h.name] = (A[h.name] || 0) + (h.bid || 0); const t = Object.entries(A).sort((a, b) => b[1] - a[1])[0]; o.auc = t ? t[0] : ''; }
   return o; };
