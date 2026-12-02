@@ -2832,7 +2832,7 @@ function stampMigrate(ws, s) {
   if (a + c) send(ws, { t: 'enh', enh: enhOf(s), note: ['📖 도감이 도장 3개로 바뀌었어요! 지금까지 찍은 도장 보상: 강화권 +' + (a + c) + (a ? ' (예전 손맛은 절반)' : '')] });
   if (sh.length) send(ws, { t: 'shb', shb: b });
 }
-const SHX_PRICE = 1e6, BAIT_SHOP = { b_scr: 2e5, b_gear: 3e5 };   /* 2026-12-02: 확률을 사는 미끼는 없앴어요 (index.html BAIT_SHOP와 같아요) */   // 🪱 물결 상점 미끼 (index.html BAIT_SHOP와 같아요)
+const SHX_PRICE = 1e6, BAIT_SHOP = {};   /* 2026-12-02: 확률을 사는 미끼는 없앴어요 (index.html BAIT_SHOP와 같아요) */   // 🪱 물결 상점 미끼 (index.html BAIT_SHOP와 같아요)
 const baitUsed = (o, nw, k) => Math.max(0, (((o && o.items) || {})[k] | 0) - (((nw && nw.items) || {})[k] | 0));   // 💎 반짝 3배 미끼 (2026-11-11): 상점 1개 100만 · 던질 때 1개 · 그 판에 낚은 물고기 반짝 확률 3배
 /* ✨ 반짝 (2026-11-12): 입질 순간 서버가 반짝을 정하고, 반짝이면 무조건 어려운 줄다리기 · 끝까지 감아야 반짝으로 남아요 */
 const SH_X = +process.env.SH_X || 1;   // 시험용 배율 (평소 1)

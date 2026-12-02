@@ -7862,13 +7862,13 @@ function renderCraft(){
   body().innerHTML=h;
 }
 function updateItemHud(){const el=$('itpill');if(!el)return;const b=S.bait&&itN(S.bait)>0?S.bait:null,bf=Object.keys(buffS()).filter(buffOn);
-  const b2=S.bait2&&itN(S.bait2)>0?S.bait2:null,t=(b?ITEMS[b].ic+' '+ITEMS[b].n.replace(/ 미끼$/,'')+' ×'+itN(b):'🪱 미끼 끼우기')+(b2?' + '+ITEMS[b2].ic+'×'+itN(b2):'')+(bf.length?' '+bf.map(k=>ITEMS[k].ic).join(''):'')+(typeof fortOn==='function'&&fortOn()?' '+FORT[S.fort.k][1]+FORT[S.fort.k][0]:'');el.hidden=false;el.classList.toggle('none',!b);if(el.textContent!==t)el.textContent=t}
+  const b2=S.bait2&&itN(S.bait2)>0?S.bait2:null,t=(b?ITEMS[b].ic+' '+ITEMS[b].n.replace(/ 미끼$/,'')+' ×'+itN(b):'🪱 미끼 끼우기')+(b2?' + '+ITEMS[b2].ic+'×'+itN(b2):'')+(bf.length?' '+bf.map(k=>ITEMS[k].ic).join(''):'')+(typeof fortOn==='function'&&fortOn()?' '+FORT[S.fort.k][1]+FORT[S.fort.k][0]:'');const any=b||b2||bf.length||(typeof fortOn==='function'&&fortOn())||Object.keys(S.inv||{}).some(k=>ITEMS[k]&&/^b_/.test(k)&&itN(k)>0);el.hidden=!any;el.classList.toggle('none',!b);if(el.textContent!==t)el.textContent=t}
 /* 🪱 미끼 고르기 (2026-11-11): 화면 왼쪽 위 미끼 버튼 → 가진 미끼를 한눈에 · 바로 끼우기 · 상점 미끼 탭으로 */
 function openBaitPick(){Snd.sfx('ui');const ids=ITEM_IDS.filter(k=>ITEMS[k].bait&&itN(k)>0);
   let h='<div class="muted" style="text-align:center;margin-bottom:8px">끼운 미끼는 던질 때마다 1개씩 써요 · 자동 낚시엔 안 써요</div><div class="wishc" style="font-size:12px;line-height:1.6;background:#fff8ec;border-color:#f0d8a8">🧺 <b>덧미끼</b> · 공방 장인이 만든 미끼는 상점 미끼와 <b>함께</b> 끼울 수 있어요 (힘이 겹쳐요). 👯 쌍둥이 · 🖐️ 손맛 미끼는 장인만 만들어요.'+(S.bait2&&itN(S.bait2)?'<br>지금 덧미끼: '+ITEMS[S.bait2].ic+' '+ITEMS[S.bait2].n+' ×'+itN(S.bait2):'')+'</div>';
   h+=ids.length?ids.map(k=>{const I=ITEMS[k],on=S.bait===k;return'<div class="row'+(on?' on':'')+'" style="'+(on?'background:#fff0f6;border-radius:12px':'')+'"><span style="font-size:24px;width:32px;text-align:center">'+I.ic+'</span><div class="nm"><div><b>'+esc(I.n)+'</b> <span class="muted" style="font-size:12px">'+itN(k)+'개</span></div><div class="muted" style="font-size:12px">'+esc(I.d)+'</div></div><div class="go" style="display:flex;flex-direction:column;gap:4px"><button class="btn sm '+(on?'pink':'mint')+'" data-bpk="'+k+'">'+(on?'끼움 ✓':'끼우기')+'</button>'+(I.cb?'<button class="btn xs '+(S.bait2===k?'pink':'ghost')+'" data-bpk2="'+k+'">'+(S.bait2===k?'덧미끼 ✓':'🧺 덧미끼')+'</button>':'')+'</div></div>'}).join('')
     :'<p class="note" style="text-align:center">가진 미끼가 없어요</p>';
-  h+='<div class="fg-btns">'+(S.bait?'<button class="btn ghost" data-bpk="_off">미끼 빼기</button>':'')+'<button class="btn pink" data-bpk="_shop">🛒 미끼 사러 가기</button></div>';
+  h+='<div class="fg-btns">'+(S.bait?'<button class="btn ghost" data-bpk="_off">미끼 빼기</button>':'')+'</div>';
   openSheet('🪱 미끼 고르기',h)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bpk2]');if(!t)return;const k=t.dataset.bpk2;Snd.sfx('tap');S.bait2=S.bait2===k?null:k;if(S.bait===k&&S.bait2)S.bait=null;toast(S.bait2?'🧺 덧미끼로 '+ITEMS[k].n+'를 끼웠어요 · 상점 미끼와 함께 써요':'덧미끼를 뺐어요');saveState();updateItemHud();openBaitPick()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bpk]');if(!t)return;const k=t.dataset.bpk;Snd.sfx('tap');
@@ -10398,7 +10398,7 @@ function bobPrevStart(){if(BPV.on)return;BPV.on=true;BPV.P=[];let last=performan
 
 /* ----- 상점 ----- */
 let shopTab='sell';
-const BAIT_SHOP=[['b_scr',2e5],['b_gear',3e5]];   /* 2026-12-02: 골드로 확률을 사는 미끼(전설 · 신화 · 반짝 3배 · 월척 · 보물 · 초월)는 상점에서 없앴어요 · 공방 장인 미끼는 그대로 */   // server.js BAIT_SHOP와 같아요
+const BAIT_SHOP=[];   /* 2026-12-02 밤: 상점 미끼 · 장비 강화 탭 모두 없앰 (조돌맹) */   /* 2026-12-02: 골드로 확률을 사는 미끼(전설 · 신화 · 반짝 3배 · 월척 · 보물 · 초월)는 상점에서 없앴어요 · 공방 장인 미끼는 그대로 */   // server.js BAIT_SHOP와 같아요
 function openShop(){openSheet('물결 상점','');renderShop();if(KINGS&&KINGS.auc&&Net.me&&KINGS.auc===Net.me.name&&!openShop.g){openShop.g=1;setTimeout(()=>toast('🛍️ 어서 오세요, 단골님! 오늘도 반가워요'),400)}}
 /* 상점의 설렘: 처음 파는 물고기는 값이 ??? · 팔아 보면 그때 알아요 */
 const soldKnown=id=>{if(!S.soldK||typeof S.soldK!=='object'){S.soldK={};if((S.stats&&S.stats.sold)>0)Object.keys(S.dex).forEach(k=>S.soldK[k]=1)}return!!S.soldK[id]};   // 예전부터 하던 친구는 이미 아는 물고기는 값을 알아요
@@ -10410,7 +10410,7 @@ function sellWow(f,p,first){coinRain(p);
   else if(f.rar>=3)showBanner('💰 '+f.name+' → '+fmt(p)+' 골드!');
   else toast('+'+fmt(p)+' 골드')}
 function renderShop(){
-  const tabs='<div class="tabs"><button class="tab'+(shopTab==='sell'?' on':'')+'" data-tab="sell">물고기 팔기</button><button class="tab'+(shopTab==='gear'?' on':'')+'" data-tab="gear">장비 강화</button><button class="tab'+(shopTab==='bait'?' on':'')+'" data-tab="bait">💎 미끼</button></div>';
+  shopTab='sell';const tabs='';
   let h=tabs;
   if(shopTab==='bait'){const cur=S.bait&&itN(S.bait)>0?S.bait:null;
     h+='<div class="wishc" style="background:linear-gradient(#f0f8ff,#fff);border-color:#a8d8f0;text-align:center;line-height:1.6">지금 끼운 미끼 · '+(cur?'<b>'+ITEMS[cur].ic+' '+esc(ITEMS[cur].n)+'</b> 남은 <b>'+itN(cur)+'개</b>':'<b>없음</b>')+'<br><span class="muted" style="font-size:12px">던질 때마다 1개씩 · 한 번에 한 종류만 · 자동 낚시엔 안 써요</span></div>';
