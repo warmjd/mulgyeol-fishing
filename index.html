@@ -11,8 +11,8 @@
 .askbox{background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:18px 16px 14px;width:min(340px,100%);text-align:center;box-shadow:0 8px 0 rgba(90,70,140,.25)}
 .askt{font-size:17px;margin-bottom:8px}.askp{font-size:20px;margin:6px 0}.askbtn{display:flex;gap:8px;margin-top:14px}.askbtn .btn{flex:1}
 #unbBtn{position:fixed;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top,0px));z-index:6;border:2px solid var(--line);border-radius:999px;background:rgba(255,250,242,.95);color:var(--ink);font:inherit;font-size:13px;padding:6px 14px}#unbBtn[hidden]{display:none}
-#mmap{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(88px + env(safe-area-inset-top,0px));z-index:4;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#cfe6c6;box-shadow:0 2px 0 rgba(120,100,170,.15);width:112px;height:80px}#mmap[hidden],#mmTog[hidden]{display:none}
-#mmc{display:block;width:112px;height:80px;image-rendering:pixelated}#mmX{position:absolute;right:2px;top:2px;width:18px;height:18px;border:0;border-radius:50%;background:rgba(74,61,107,.55);color:#fff;font-size:10px;line-height:18px;padding:0}
+#mmap{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(88px + env(safe-area-inset-top,0px));z-index:4;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#cfe6c6;opacity:.9;width:84px;height:60px}   /* 2026-12-02: 작게 (예전 112×80) */#mmap[hidden],#mmTog[hidden]{display:none}
+#mmc{display:block;width:84px;height:60px;image-rendering:pixelated}#mmX{position:absolute;right:1px;top:1px;width:15px;height:15px;border:0;border-radius:50%;background:rgba(74,61,107,.45);color:#fff;font-size:9px;line-height:15px;padding:0}
 #mmTog{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(88px + env(safe-area-inset-top,0px));z-index:4;border:2px solid var(--line);border-radius:999px;background:rgba(255,250,242,.94);color:var(--ink);font:inherit;font-size:12px;padding:4px 10px}
 #act .aic{display:block;line-height:0;margin-bottom:2px;opacity:.9}#act span{display:block}
 #act.k-fish{background:var(--pink);box-shadow:0 5px 0 #e58aa6;color:#6b2a45}
@@ -131,7 +131,7 @@ button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
 #region.on{opacity:1;transform:translateX(-50%)}
 #toast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-6px);opacity:0;transition:.25s;background:rgba(74,61,107,.82);color:#fff;border-radius:12px;padding:6px 12px;font-size:12.5px;z-index:30;pointer-events:none;max-width:78vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-#hint{position:fixed;left:50%;bottom:calc(210px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(255,250,242,.94);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-size:14px;text-align:center;line-height:1.5;z-index:5;pointer-events:none;width:max-content;max-width:84vw}
+#hint{position:fixed;left:50%;bottom:calc(210px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(255,250,242,.82);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:#7a6a8a;text-align:center;line-height:1.4;z-index:5;pointer-events:none;width:max-content;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 2026-12-02: 작고 담백하게 */
 #stick{position:fixed;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:128px;height:128px;border-radius:50%;background:rgba(255,250,242,.55);border:2px solid rgba(255,255,255,.8);z-index:5;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,250,242,.96);border:2px solid var(--line);box-shadow:0 3px 0 rgba(120,100,170,.2)}
 #act{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:50%;background:var(--pink);border:3px solid #fff;box-shadow:0 5px 0 #e58aa6;font-size:17px;color:#6b2a45;z-index:5;touch-action:none;line-height:1.2;padding:0}
@@ -5902,7 +5902,8 @@ function xkFx(nm,x,y){if(!nm)return;const X=Math.round(x),Y=Math.round(y),PR=hon
     const jp=(wt%6)/6;if(jp<.22){const k=jp/.22;cx.save();cx.globalAlpha=Math.min(1,(1-k)*2.2);cx.font='bold 9px sans-serif';cx.textAlign='center';cx.lineWidth=2.5;cx.strokeStyle='#ffe27a';for(let i=0;i<3;i++){const tx=X+(i-1)*9*(.4+k*.6),ty=Y-26-k*12-(i===1?3:0);cx.strokeText('7',tx,ty);cx.fillStyle='#d8102a';cx.fillText('7',tx,ty)}cx.restore();
       if(jp<.012)for(let j=0;j<8;j++)parts.push({x:X+(Math.random()-.5)*14,y:Y-24,vx:(Math.random()-.5)*50,vy:-25-Math.random()*20,life:.9,t:0,c:j%3?'#ffd34d':'#ff4a5a',g:110,s:2})}}}
 /* 📰 업데이트 소식 (메뉴에서 언제든) · 새 항목이 생기면 UPD_VER를 올리면 메뉴에 빨간 점 */
-const UPD_VER='new10',UPD_LOG=[
+const UPD_VER='new11',UPD_LOG=[
+ ['🍃 화면이 더 담백하게','🍃',[['🧭 첫 안내 한 줄','처음 들어오면 보이던 큰 「첫 걸음」 상자가 작은 한 줄 안내로 바뀌었어요'],['🗺️ 미니맵 작게','오른쪽 위 미니맵이 조금 작아졌어요 · ✕로 끌 수 있어요']]],
  ['📒 할아버지의 낚시 일지','📒',[['📒 이야기가 바뀌었어요','예전 「🏮 물빛 등불」 이야기는 없어지고 <b>물결 할아버지의 낚시 일지</b>가 됐어요 · 나그네는 할아버지의 오랜 친구 · 일지 12쪽을 따라 연못에서 구름 위까지 · 마지막 쪽은 정원 연못에서 · 쪽 사이 기다림은 없어요'],['🌿 정원지기 · 금빛 열매 없앰','매일 굴러오던 금빛 열매와 정원지기 · 함께 걷기 · 정원 일기는 없어졌어요 · 정원 문은 늘 열려 있어요'],['🐉 별빛 용','일지를 끝까지 채우면 만나요 (예전엔 등불 열두 빛)']]],
  ['🗺️ 돈은 다음 물가를 여는 데','🗺️',[['⛵ 안개 섬 첫 뱃삯','안개 섬은 처음 한 번 뱃삯 1,500만 골드를 내고 가요 · 달빛 호수에서 손으로 15종을 만나야 배에 탈 수 있어요 · 그 뒤로는 언제든 오가요'],['🗺️ 동쪽 물가를 차례로','동쪽 새 땅의 물가는 이제 차례로 골드를 내고 열어요 · 🌲 물안개 숲 3,000만 → ⛰️ 물결 산 6,000만 → 🏡 새벽 들판 8,000만 → ❄️ 눈꽃 고원 2억 → 🍭 사탕 마을 4억 → 🐚 산호 군도 5억 → ☁️ 천상계 구름 문 7억 · 잠긴 물가에서 찌를 던지면 여는 창이 떠요 (예전엔 안개 섬만 다녀오면 동쪽 물가가 모두 열렸고 산호 군도는 그냥 갈 수 있었어요)'],['☁️ 구름 문 통행 값','천상계 가는 길에 ⑤ 구름 문 통행 값이 더해졌어요 (산호 군도 다음 · 한 번만)'],['🏆 대회 · 깃발은 명예로','어제의 낚시왕 · 주간 대회 · 낚시터 깃발 · 황금 깃발 · 섬 대회 · 성실 보상 · 반려동물 선물에서 골드는 없어졌어요 · 칭호 · 강화 상자 · 강화권 · 뽑기권은 그대로'],['🪱 상점 미끼 정리','물결 상점에서 전설 · 신화 · 반짝 3배 · 월척 · 보물 · 초월 미끼는 없어졌어요 · 주문서 · 장비 미끼와 공방 장인 미끼는 그대로'],['🧹 없어진 것','🎰 은비랜드(칩 게임 · 골드로 칩 사기 · 주간 숫자) · ✨ 명품관 · 🔨 주간 경매 · 👑 1위의 응원 · 축복 · 응원 상자 · 손맛 왕 세금 · 용사 1위 통행세가 없어졌어요 · 사냥 칩으로 꿈의 정수 바꾸기는 그대로예요']]],
  ['🔇 더 조용하고 가볍게','🔇',[['🔇 누를 때 소리 없앰','버튼 · 창을 누를 때마다 나던 소리는 없어졌어요 · 낚시 · 사냥 같은 게임 소리만 남아요'],['📖 안내서 없앰','메뉴의 📖 안내서는 없어졌어요 · 마을을 걸으며 주민에게 물어봐요'],['📚 도감은 도감관에서','화면 아래 「도감」 버튼은 없어지고 📚 도감관에 들어가면 볼 수 있어요'],['🐾 마을 동물 길 찾기','고양이 · 강아지들이 건물 · 울타리에 끼지 않고 길을 찾아 돌아다녀요'],['🐴 탈것 창 소리','탈것 창을 열면 소리가 계속 반복되던 문제를 고쳤어요'],['⚔️ 사냥터 몬스터를 모두 함께','꿈의 문 사냥터 몬스터가 이제 서버 하나예요 · 같은 사냥터에 들어온 모두가 같은 몬스터 · 같은 체력을 보고 함께 쓰러뜨려요 (조금 이상 때린 사람 모두 보상) · 우두머리도 함께 · 한 사냥터 몬스터 수는 9마리'],['⚔️ 들판 몬스터 순하게','⛰️ 산기슭 언덕 · ❄️ 눈꽃 언덕 몬스터 체력 · 공격을 낮췄어요 (그 레벨에 맞게)']]],
@@ -8489,12 +8490,12 @@ function hideHint(){if(fstepCur()>=0)return;const h=$('hint');if(h&&!h.hidden){h
 /* 🧭 첫 걸음 (2026-11-29 · 정식 오픈 점검): 새 이웃에게 「지금 할 일」을 한 줄씩 · 아래 안내 칸 자리 · 누르면 길 안내 · 다 하면 사라져요 */
 const FSTEP=[
   /* 2026-12-01 조돌맹 「낚시를 억지로 하게 만들지 말자」: 첫 걸음은 하나 · 낚시 · 사냥 · 농사 무엇이든 한 번 해 보면 끝 */
-  [()=>(S.stats.catches|0)>=1||(huS().kills|0)>=1||(farmD()&&(farmD().xp|0)>0),()=>'🧭 마음 가는 대로 골라요 · 🎣 물가에서 오른쪽 버튼으로 낚시 · ⚔️ 동쪽 숲속 빈터의 몬스터 · 🌾 새벽 들녘 밭에 씨앗 심기',null]];
+  [()=>(S.stats.catches|0)>=1||(huS().kills|0)>=1||(farmD()&&(farmD().xp|0)>0),()=>'물가에서 낚시, 숲에서 사냥, 들판에서 농사 · 마음 가는 대로',null]];   /* 2026-12-02 조돌맹 「크고 지저분 · 이모티콘 많아」: 한 줄 · 이모지 없이 */
 function fstepCur(){if(!S||S.fst===99)return -1;if((S.stats.catches|0)>=150){S.fst=99;return -1}   /* 이미 많이 낚은 이웃은 안내 끝 (팔기를 안 해도 계속 남지 않게) */for(let i=0;i<FSTEP.length;i++)if(!FSTEP[i][0]())return i;S.fst=99;return -1}
 function fstepTick(){const h=$('hint');if(!h||!P||!$('title').hidden)return;const i=fstepCur();
-  if(i<0){if(!h.hidden){h.hidden=true;S.hinted=true;if(fstepTick.i!=null)toast('🧭 첫 걸음 끝! 이제 마을을 마음껏 둘러봐요 · 건물에 들어가고 주민에게 말을 걸어 봐요');saveState()}return}
+  if(i<0){if(!h.hidden){h.hidden=true;S.hinted=true;if(fstepTick.i!=null)toast('이제 마을을 둘러보며 주민에게 말을 걸어 봐요');saveState()}return}
   if(fstepTick.i!==i){if(fstepTick.i!=null&&fstepTick.i<i){Snd.sfx('page')}fstepTick.i=i}
-  const html='<b style="color:#8a6fd0">첫 걸음 '+(i+1)+'/'+FSTEP.length+'</b> · '+FSTEP[i][1]();if(h.dataset.k!==html){h.dataset.k=html;h.innerHTML=html}
+  const html=FSTEP[i][1]();if(h.dataset.k!==html){h.dataset.k=html;h.innerHTML=html}
   h.style.pointerEvents=FSTEP[i][2]?'auto':'none';h.hidden=uiOpen||F.mode!=='idle'||HUNT.on||inRealm()||inSea()}
 setInterval(fstepTick,700);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hint')){const i=fstepCur();const t=i>=0&&FSTEP[i][2];if(!t)return;
