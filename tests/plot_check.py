@@ -59,6 +59,18 @@ async def main():
         print('놓은 수', st)
         if st['n'] != len(puts):
             bad('놓은 수 %d / %d' % (st['n'], len(puts)))
+        # 가방에 남은 게 없으면 놓기 모드가 끝나요
+        await pg.evaluate("FD.deco='mh2';Net.send({t:'farm_get'})")
+        await pg.wait_for_timeout(900)
+        if await pg.evaluate("FD.deco"):
+            bad('가방이 비었는데 놓기 모드가 남아 있어요')
+        # 꾸미기 창 미리보기
+        await pg.evaluate("FD.cat='n';FD.pv='mtree';farmSheet(null,1)")
+        await pg.wait_for_timeout(600)
+        if not await pg.evaluate("!!document.querySelector('#sheetbody img[src^=\"data:image\"]')"):
+            bad('꾸미기 창에 미리보기 그림이 없어요')
+        await pg.screenshot(path='/tmp/plot_shop.png')
+        await pg.evaluate("closeSheet()")
         # 겹쳐 놓기는 막혀요
         await pg.evaluate("Net.send({t:'vl_put',v:myName(),id:'bush',x:7,y:3})")
         await pg.wait_for_timeout(600)
