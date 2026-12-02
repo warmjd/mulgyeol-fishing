@@ -906,56 +906,40 @@ function topCGive(ws, p) { return;   /* 2026-12-02 저녁: 예전 5,000억 위�
 /* 🙈 서로 안 보이기 (2026-11-24 · 조돌맹): 두 사람은 마을에서 서로의 모습 · 말풍선 · 얼음 동상이 안 보여요 (순위 · 기록은 그대로) */
 const HIDE_PAIRS = [];   /* 2026-12-02 해제 (조돌맹) */
 function hideOf(n) { const out = []; for (const [a, b] of HIDE_PAIRS) { if (a === n) out.push(b); else if (b === n) out.push(a); } return out; }
-/* 🏘️ 우리 마을 땅 (2026-11-24 · 조돌맹 「마을마다 들어와서 집 짓고 꾸미고 이름 남기고」)
-   V.vgl = { 마을이름: { s: 땅 번호, ch: 촌장 key, chn: 촌장 이름, t, it: [[dx,dy,k,owner이름]...], gb: [[이름, 글, t]...], vis: {d, n:[이름...]}, vn: 누적 방문 } }
-   땅은 client EAST.VPLOT[s] (가로 VPW · 세로 VPH) · 칸 좌표는 땅 안 상대값 · 꾸밈 물건 가격 VL_ITEMS (client 같은 표) */
-const VG_BIG = ['house', 'arch', 'cafe', 'stage', 'monu'], VPN = 6, VPW = 22, VPH = 13, VL_MAX = 160, VG_FLW = ['fr', 'fy', 'fp', 'fb', 'fw', 'fg', 'fv'], VG_WDAY = 20, VG_MUS_STEP = 10;
-const VL_ITEMS = { fr: 5e4, fy: 5e4, fp: 5e4, fb: 5e4, fw: 5e4, bush: 2e5, tree: 5e5, bench: 3e5, lamp: 4e5, fence: 5e4, path: 2e4, house: 1e7, well: 8e5, mail: 2e5 };
-function vgL() { if (!V.vgl || typeof V.vgl !== 'object') V.vgl = {}; return V.vgl; }
-function vgWk(v) { const w = wkId(); if (!v.wk || v.wk.w !== w) v.wk = { w, s: 0 }; return v.wk; }
-function vgPt(v, n, bank) { vgWk(v).s += n; if (bank) v.bank = (v.bank || 0) + bank; }
-/* 🏆 마을 대항 (주간): 월요일이 되면 지난주 점수 1등 마을에 금빛 리본 + 금고 5천만 */
-function vgWeekly() { if (!V) return; const L = vgL(), w = wkId(); if (V.vgwk === w) return; const prev = V.vgwk; V.vgwk = w; if (!prev) { vMark(); return; } let best = null; for (const [n, v] of Object.entries(L)) if (v.wk && v.wk.w === prev && (!best || v.wk.s > best[1])) best = [n, v.wk.s]; if (best && best[1] > 0) { V.vgwin = { n: best[0], w }; L[best[0]].bank = (L[best[0]].bank || 0) + 5e7; broadcast({ t: 'big', text: '🏆 지난주 마을 대항 1등은 「' + best[0] + '」 마을! 금빛 리본 · 마을 금고 +5천만' }); } vMark(); broadcast(vgPub()); }
-setInterval(() => { try { vgWeekly(); } catch (e) { } }, 60000);
-const VG_LM = { arch: [3e7, 2, '🌸 꽃 아치'], cafe: [5e7, 3, '☕ 마을 카페'], stage: [1e8, 4, '🎪 마을 무대'], monu: [2e8, 5, '🗿 마을 기념비'] };
-function vgPub() { const out = []; for (const [n, v] of Object.entries(vgL())) out.push({ n, s: v.s, chn: v.chn, it: v.it || [], vn: v.vn | 0, lv: vgLv(v), bank: v.bank || 0, ws: vgWk(v).s, pu: v.pu || 0 }); return { t: 'vls', v: out, win: V && V.vgwin ? V.vgwin.n : '' }; }
-function vgLv(v) { const it = v.it || [], homes = it.filter(q => q[2] === 'house').length, deco = it.length - homes; return Math.min(10, 1 + Math.floor(homes / 2) + Math.floor(deco / 25) + Math.floor((v.vn | 0) / 30) + Math.floor((v.mu ? Object.keys(v.mu).length : 0) / 15)); }
-function vgMine(me) { const n = me.save && me.save.vg; return n && vgL()[n] ? n : null; }
+/* 🪧 내 땅 (2026-12-03 · 조돌맹 「한 명의 땅 · 팻말엔 아이디 · 방명록만 · 꾸밈은 맵에 있는 것들도」)
+   V.vgl = { 주인 이름: { s: 땅 번호, ch: 주인 key, chn: 주인 이름, t, it: [[꾸밈 id, dx, dy]...], gb: [[이름, 글, t]...], vis: {d, n:[이름...]}, vn } }
+   땅은 client EAST.VPLOT[s] (가로 VPW · 세로 VPH) · 칸 좌표는 땅 안 상대값 (왼쪽 위) · 꾸밈은 ISL_OBJ · 가방은 쉼터 가방(farmOf(s).inv)을 같이 써요 (치우면 가방으로) */
+const VPN = 6, VPW = 22, VPH = 13, VL_OMAX = [VPW * VPH, 150];
+const VG_OLD = { path: 'st', fr: 'tulr', fy: 'tuly', fp: 'tulp', fb: 'lav', fw: 'daisy', fg: 'glow', fv: 'glow', fence: 'fence', bush: 'bush', tree: 'oak', bench: 'bench', lamp: 'lamp', well: 'well', mail: 'mail', house: 'mh0' };
+function vgL() { if (!V.vgl || typeof V.vgl !== 'object') V.vgl = {};
+  if (!V.vgv2) { const o = {}; for (const v of Object.values(V.vgl)) { if (!v || !v.chn || o[v.chn]) continue; const it = [];   /* 예전 마을 땅 → 주인 한 사람의 땅 · 예전 꾸밈은 비슷한 것으로 */
+      for (const q of v.it || []) { if (!Array.isArray(q)) continue; if (typeof q[0] === 'string') { it.push(q.slice(0, 3)); continue; } const id = VG_OLD[q[2]]; if (!id || !ISL_OBJ[id]) continue; it.push([id, q[0] | 0, (q[1] | 0) - (q[2] === 'house' ? 2 : 0)]); }
+      o[v.chn] = { s: v.s | 0, ch: v.ch, chn: v.chn, t: v.t || Date.now(), it, gb: Array.isArray(v.gb) ? v.gb.filter(g => g && g[1]).slice(0, 40) : [], vis: { d: '', n: [] }, vn: v.vn | 0 }; }
+    V.vgl = o; V.vgv2 = 1; vMark(); }
+  return V.vgl; }
+function vgPub() { const out = []; for (const [n, v] of Object.entries(vgL())) out.push({ n, s: v.s, chn: v.chn, it: v.it || [] }); return { t: 'vls', v: out }; }
+function vgOcc(v) { const g = {}, o = {}; for (const it of v.it || []) { const D = ISL_OBJ[it[0]]; if (!D) continue; for (let dx = 0; dx < D[1]; dx++) for (let dy = 0; dy < D[2]; dy++) (D[3] ? o : g)[(it[1] + dx) + ',' + (it[2] + dy)] = it; } return { g, o }; }
 function vgMsg(ws, me, m) {
   const L = vgL(), s = me.save; if (!s) return;
-  if (m.t === 'vl_claim') { const n = s.vg; if (!n) return send(ws, { t: 'news', text: '🏘️ 먼저 내 정보에서 이웃 마을 이름을 정해 주세요' }); if (L[n]) return send(ws, { t: 'news', text: '🏘️ 「' + n + '」 마을은 이미 땅이 있어요' }); const sl = m.s | 0; if (sl < 0 || sl >= VPN || Object.values(L).some(v => v.s === sl)) return send(ws, { t: 'news', text: '그 땅은 이미 주인이 있어요' });
-    L[n] = { s: sl, ch: me.key, chn: me.name, t: Date.now(), it: [], gb: [], vis: { d: '', n: [] }, vn: 0 }; vMark(); broadcast(vgPub()); broadcast({ t: 'big', text: '🏘️ 「' + n + '」 마을이 새 땅에 자리를 잡았어요! 촌장: ' + me.name }); return; }
-  const n = m.v; const v = L[n]; if (!v) return;
-  if (m.t === 'vl_put' || m.t === 'vl_del') { if (s.vg !== n) return send(ws, { t: 'news', text: '우리 마을 땅만 꾸밀 수 있어요' }); const dx = m.x | 0, dy = m.y | 0; if (dx < 1 || dy < 1 || dx >= VPW - 1 || dy >= VPH - 1) return;
-    const at = (v.it || []).findIndex(q => q[0] === dx && q[1] === dy);
-    if (m.t === 'vl_del') { if (at < 0) return; const q = v.it[at]; if (q[3] !== me.name && v.ch !== me.key) return send(ws, { t: 'news', text: '내가 놓은 것만 치울 수 있어요 (촌장은 다 돼요)' }); v.it.splice(at, 1); vMark(); broadcast({ t: 'vlu', v: n, del: [dx, dy] }); return; }
-    const k = String(m.k || ''), cost = VL_ITEMS[k] || (VG_LM[k] ? 1 : 0); if (!cost) return; const occ = (x, y) => (v.it || []).some(q => VG_BIG.includes(q[2]) ? (x >= q[0] && x <= q[0] + 2 && y >= q[1] - 2 && y <= q[1]) : (q[0] === x && q[1] === y));
-    if (k !== 'house' && occ(dx, dy)) return send(ws, { t: 'news', text: '그 자리엔 이미 뭔가 있어요' }); if ((v.it || []).length >= VL_MAX) return send(ws, { t: 'news', text: '🏘️ 마을 땅이 꽉 찼어요 (' + VL_MAX + '개)' });
-    if (k === 'house') { if (v.it.some(q => q[2] === 'house' && q[3] === me.name)) return send(ws, { t: 'news', text: '🏠 집은 한 사람에 한 채예요 (예전 집을 치우면 다시 지을 수 있어요)' }); if (dx > VPW - 4 || dy < 3) return send(ws, { t: 'news', text: '집은 땅 가장자리에서 조금 안쪽에 지어요' }); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (occ(dx + i, dy - j)) return send(ws, { t: 'news', text: '집 지을 자리(3×3칸)가 비어 있어야 해요' }); }
-    if ((Number(s.gold) || 0) < cost) return send(ws, { t: 'news', text: '골드가 모자라요 (' + cost.toLocaleString() + ')' });
-    if (VG_LM[k]) { const L2 = VG_LM[k]; if (vgLv(v) < L2[1]) return send(ws, { t: 'news', text: L2[2] + '은(는) 마을 Lv' + L2[1] + '부터 지을 수 있어요' }); if (v.it.some(q => q[2] === k)) return send(ws, { t: 'news', text: L2[2] + '은(는) 마을에 하나만 지어요' }); if ((v.bank || 0) < L2[0]) return send(ws, { t: 'news', text: '🏦 마을 금고가 모자라요 (' + L2[0].toLocaleString() + ')' }); if (dx > VPW - 4 || dy < 3) return; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (occ(dx + i, dy - j)) return send(ws, { t: 'news', text: '3×3칸이 비어 있어야 해요' });
-      v.bank -= L2[0]; const q2 = [dx, dy, k, me.name]; v.it.push(q2); vgPt(v, 10); vMark(); broadcast({ t: 'vlu', v: n, put: q2, lv: vgLv(v), bank: v.bank }); broadcast({ t: 'news', text: '🏘️ 「' + n + '」 마을에 ' + L2[2] + '이(가) 생겼어요!' }); return; }
-    const q = [dx, dy, k, me.name]; if (k === 'house') q.push(Math.max(0, Math.min(7, m.c | 0))); if (VG_FLW.includes(k)) q.push(0, Date.now(), 0, ''); v.it.push(q); vMark();
-    vgPt(v, 1); changeBag(me.key, { g: -cost }, null).catch(() => { }); broadcast({ t: 'vlu', v: n, put: q, lv: vgLv(v) }); return; }
-  if (m.t === 'vl_visit') { if (s.vg === n) return; const d = kstDay(); if (!v.vis || v.vis.d !== d) v.vis = { d, n: [] }; if (v.vis.n.includes(me.name)) return; v.vis.n.push(me.name); v.vn = (v.vn | 0) + 1; vgPt(v, 3, (v.it || []).some(q => q[2] === 'cafe') ? 2e6 : 1e6); v.gb = v.gb || []; v.gb.unshift([me.name, '', Date.now()]); v.gb.length = Math.min(v.gb.length, 40); vMark();
-    for (const [w2, p2] of players) if (p2.save && p2.save.vg === n && w2 !== ws) send(w2, { t: 'news', text: '👣 ' + me.name + ' 님이 우리 마을 「' + n + '」에 놀러 왔어요' }); return; }
-  if (m.t === 'vl_gb') { const txt = String(m.m || '').replace(/[<>]/g, '').trim().slice(0, 40); if (!txt) return; v.gb = v.gb || []; const d = kstDay(); s.vgb = s.vgb && s.vgb.d === d ? s.vgb : { d, n: [] }; if (s.vgb.n.includes(n)) return send(ws, { t: 'news', text: '✏️ 방명록은 마을마다 하루 한 번이에요' }); s.vgb.n.push(n); queueSave(me.key, s);
-    v.gb.unshift([me.name, txt, Date.now()]); v.gb.length = Math.min(v.gb.length, 40); vgPt(v, 2, 5e5); vMark(); send(ws, { t: 'vl_gbl', v: n, gb: v.gb, vis: v.vis ? v.vis.n.length : 0, vn: v.vn | 0, chn: v.chn, mu: v.mu || {} });
-    for (const [w2, p2] of players) if (p2.save && p2.save.vg === n && w2 !== ws) send(w2, { t: 'news', text: '✏️ ' + me.name + ' 님이 「' + n + '」 방명록에 글을 남겼어요' }); return; }
-  if (m.t === 'vl_water') { const q = (v.it || []).find(q => q[0] === (m.x | 0) && q[1] === (m.y | 0) && VG_FLW.includes(q[2])); if (!q) return; const d = kstDay(); s.vgw = s.vgw && s.vgw.d === d ? s.vgw : { d, n: 0, f: [] }; if (s.vgw.n >= VG_WDAY) return send(ws, { t: 'news', text: '💧 오늘 물뿌리개가 비었어요 (하루 ' + VG_WDAY + '번)' });
-    const fk = n + ':' + q[0] + ',' + q[1]; if (s.vgw.f.includes(fk)) return send(ws, { t: 'news', text: '💧 이 꽃엔 오늘 이미 물을 줬어요' }); s.vgw.n++; s.vgw.f.push(fk); queueSave(me.key, s);
-    while (q.length < 8) q.push(0); q[5] = (q[5] || Date.now()) - 6 * 3600e3; q[6] = (q[6] | 0) + 1; q[7] = me.name; vMark(); broadcast({ t: 'vlu', v: n, upd: q });
-    if (Date.now() - q[5] > 48 * 3600e3 && Math.random() < .07) { const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]]; const mate = nb.map(([a, b]) => v.it.find(z => z[0] === q[0] + a && z[1] === q[1] + b && VG_FLW.includes(z[2]) && z[2] !== q[2])).find(Boolean);
-      if (mate) { const occ = (x, y) => v.it.some(z => VG_BIG.includes(z[2]) ? (x >= z[0] && x <= z[0] + 2 && y >= z[1] - 2 && y <= z[1]) : (z[0] === x && z[1] === y)); const sp = nb.map(([a, b]) => [q[0] + a, q[1] + b]).filter(([x, y]) => x >= 1 && y >= 1 && x < VPW - 1 && y < VPH - 1 && !occ(x, y)); if (sp.length && v.it.length < VL_MAX) { const [x, y] = sp[(Math.random() * sp.length) | 0], nk = Math.random() < .3 ? 'fv' : 'fg', nq = [x, y, nk, me.name, 0, Date.now() - 48 * 3600e3, 0, '']; v.it.push(nq); vMark(); broadcast({ t: 'vlu', v: n, put: nq }); broadcast({ t: 'news', text: (nk === 'fv' ? '🌈 무지개꽃' : '🌟 금빛꽃') + '이 「' + n + '」 마을에 피었어요! (' + me.name + ' 님이 물을 줬어요)' }); } } }
-    return; }
-  if (m.t === 'vl_give') { if (s.vg !== n) return send(ws, { t: 'news', text: '우리 마을 박물관에만 기증할 수 있어요' }); const id = String(m.id | 0); if (!validFish(+id)) return; v.mu = v.mu || {}; if (v.mu[id]) return send(ws, { t: 'news', text: '🐟 이미 마을 박물관에 있는 물고기예요' }); if (!s.inv || (s.inv[id] | 0) < 1) return send(ws, { t: 'news', text: '가방에 그 물고기가 없어요' });
-    v.mu[id] = me.name; vgPt(v, 5, 2e6); vMark(); changeBag(me.key, { [id]: -1 }, null).catch(() => { }); const c = Object.keys(v.mu).length;
-    send(ws, { t: 'vl_gbl', v: n, gb: v.gb || [], vis: v.vis && v.vis.d === kstDay() ? v.vis.n.length : 0, vn: v.vn | 0, chn: v.chn, mu: v.mu });
-    if (c % VG_MUS_STEP === 0) { broadcast({ t: 'news', text: '🐟 「' + n + '」 마을 박물관이 ' + c + '종이 됐어요! 마을 사람 모두에게 강화권 +' + (c / VG_MUS_STEP * 2) }); for (const [w2, p2] of players) if (p2.save && p2.save.vg === n) withLock(p2.key, async () => { const e = enhOf(p2.save); e.tk = Math.min(ENH.TK_MAX, (e.tk | 0) + c / VG_MUS_STEP * 2); queueSave(p2.key, p2.save); sendEnh(w2, p2, { note: ['🐟 마을 박물관 ' + c + '종 기념 · 강화권 +' + (c / VG_MUS_STEP * 2)] }); }).catch(() => { }); }
-    broadcast({ t: 'vlu', v: n, lv: vgLv(v) }); return; }
-  if (m.t === 'vl_party') { if (v.ch !== me.key) return send(ws, { t: 'news', text: '촌장만 잔치를 열 수 있어요' }); if (!(v.it || []).some(q => q[2] === 'stage')) return send(ws, { t: 'news', text: '🎪 마을 무대가 있어야 잔치를 열어요' }); const d = kstDay(); if (v.pd === d) return send(ws, { t: 'news', text: '🎉 잔치는 하루 한 번이에요' }); v.pd = d; v.pu = Date.now() + 3600e3; vgPt(v, 5); vMark(); broadcast(vgPub()); broadcast({ t: 'big', text: '🎉 「' + n + '」 마을 잔치가 열렸어요! 1시간 동안 그 마을 땅에서 낚시 행운 ↑ · 놀러 오세요' }); return; }
-  if (m.t === 'vl_gb_get') return send(ws, { t: 'vl_gbl', v: n, gb: v.gb || [], vis: v.vis && v.vis.d === kstDay() ? v.vis.n.length : 0, vn: v.vn | 0, chn: v.chn, mu: v.mu || {} });
-  if (m.t === 'vl_chief') { if (v.ch !== me.key) return; const to = String(m.to || ''), k2 = keyByName(to); if (!k2) return send(ws, { t: 'news', text: '그런 이름이 없어요' }); v.ch = k2; v.chn = to; vMark(); broadcast(vgPub()); broadcast({ t: 'news', text: '🏘️ 「' + n + '」 촌장이 ' + to + ' 님으로 바뀌었어요' }); return; }
+  const gbl = (n, v) => send(ws, { t: 'vl_gbl', v: n, gb: v.gb || [], vn: v.vn | 0, chn: v.chn });
+  if (m.t === 'vl_claim') { const n = me.name; if (L[n] || Object.values(L).some(v => v.ch === me.key)) return send(ws, { t: 'news', text: '🪧 땅은 한 사람에 한 곳이에요' }); const sl = m.s | 0; if (sl < 0 || sl >= VPN || Object.values(L).some(v => v.s === sl)) return send(ws, { t: 'news', text: '그 땅은 이미 주인이 있어요' });
+    L[n] = { s: sl, ch: me.key, chn: me.name, t: Date.now(), it: [], gb: [], vis: { d: '', n: [] }, vn: 0 }; vMark(); broadcast(vgPub()); send(ws, { t: 'news', text: '🪧 이제 여기가 ' + n + ' 님의 땅이에요 · 땅 안에서 「꾸미기」' }); return; }
+  const n = String(m.v || ''); const v = L[n]; if (!v) return;
+  const mine = v.ch === me.key;
+  if (m.t === 'vl_leave') { if (!mine) return; withLock(me.key, async () => { const F = farmOf(s); for (const it of v.it || []) if (ISL_OBJ[it[0]]) F.inv[it[0]] = Math.min(999, (F.inv[it[0]] | 0) + 1); delete L[n]; vMark(); queueSave(me.key, s); send(ws, { t: 'farm', d: { inv: F.inv } }); broadcast(vgPub()); send(ws, { t: 'news', text: '🪧 땅을 내놓았어요 · 꾸밈은 가방으로 돌아왔어요' }); }).catch(() => { }); return; }
+  if (m.t === 'vl_put') { if (!mine) return send(ws, { t: 'news', text: '내 땅만 꾸밀 수 있어요' }); const id = String(m.id || ''), D = ISL_OBJ[id], x = m.x, y = m.y; if (!D || /^alof/.test(id) || !Number.isInteger(x) || !Number.isInteger(y)) return;
+    if (x < 0 || y < 0 || x + D[1] > VPW || y + D[2] > VPH) return send(ws, { t: 'news', text: '🪧 땅 안에만 놓을 수 있어요' });
+    const occ = vgOcc(v), lay = D[3] ? 1 : 0; for (let dx = 0; dx < D[1]; dx++) for (let dy = 0; dy < D[2]; dy++) if ((lay ? occ.o : occ.g)[(x + dx) + ',' + (y + dy)]) return send(ws, { t: 'news', text: '🪑 여기엔 이미 뭔가 있어요' });
+    if ((v.it || []).filter(it => ISL_OBJ[it[0]] && (ISL_OBJ[it[0]][3] ? 1 : 0) === lay).length >= VL_OMAX[lay]) return send(ws, { t: 'news', text: '🪑 더 놓을 수 없어요' });
+    withLock(me.key, async () => { const F = farmOf(s); if (!((F.inv[id] | 0) > 0)) return send(ws, { t: 'news', text: '🪑 가방에 없어요 · 먼저 사요' }); F.inv[id]--; if (!F.inv[id]) delete F.inv[id]; const q = [id, x, y]; v.it = v.it || []; v.it.push(q); vMark(); queueSave(me.key, s); send(ws, { t: 'farm', d: { inv: F.inv } }); broadcast({ t: 'vlu', v: n, put: q }); }).catch(() => { }); return; }
+  if (m.t === 'vl_del') { if (!mine) return; const occ = vgOcc(v), key = (m.x | 0) + ',' + (m.y | 0), it = occ.o[key] || occ.g[key]; if (!it) return;
+    withLock(me.key, async () => { const i = v.it.indexOf(it); if (i < 0) return; v.it.splice(i, 1); const F = farmOf(s); F.inv[it[0]] = Math.min(999, (F.inv[it[0]] | 0) + 1); vMark(); queueSave(me.key, s); send(ws, { t: 'farm', d: { inv: F.inv } }); broadcast({ t: 'vlu', v: n, del: [it[1], it[2], it[0]] }); }).catch(() => { }); return; }
+  if (m.t === 'vl_visit') { if (mine) return; const d = kstDay(); if (!v.vis || v.vis.d !== d) v.vis = { d, n: [] }; if (v.vis.n.includes(me.name)) return; v.vis.n.push(me.name); v.vn = (v.vn | 0) + 1; vMark();
+    for (const [w2, p2] of players) if (p2.key === v.ch && w2 !== ws) send(w2, { t: 'news', text: '👣 ' + me.name + ' 님이 내 땅에 놀러 왔어요' }); return; }
+  if (m.t === 'vl_gb') { const txt = String(m.m || '').replace(/[<>]/g, '').trim().slice(0, 40); if (!txt) return; v.gb = v.gb || []; const d = kstDay(); s.vgb = s.vgb && s.vgb.d === d ? s.vgb : { d, n: [] }; if (s.vgb.n.includes(n)) return send(ws, { t: 'news', text: '✏️ 방명록은 한 곳에 하루 한 번이에요' }); s.vgb.n.push(n); queueSave(me.key, s);
+    v.gb.unshift([me.name, txt, Date.now()]); v.gb.length = Math.min(v.gb.length, 40); vMark(); gbl(n, v);
+    for (const [w2, p2] of players) if (p2.key === v.ch && w2 !== ws) send(w2, { t: 'news', text: '✏️ ' + me.name + ' 님이 내 땅 방명록에 글을 남겼어요' }); return; }
+  if (m.t === 'vl_gb_get') return gbl(n, v);
 }
 /* 🌱 시즌 2 (2026-11-24 · 조돌맹 「아예 처음부터 · 시즌 2로 새 출발」) */
 /* 🎉 정식 오픈 (2026-11-25 · 조돌맹 「시즌 2라고 할 필요 없이 · 시즌 1은 테스트 · 명예의 전당 필요 없고 테스트 참여 멤버만 기록」):
@@ -1284,7 +1268,7 @@ function onMsg(ws, me, m) {
       if (m.rn != null) { const v = cl(m.rn, 10); if (v.length < 2) return send(ws, { t: 'news', text: '실명은 두 글자 이상 적어 주세요' }); if (s.rn && !me.admin) return send(ws, { t: 'news', text: '실명은 한 번 정하면 운영자만 바꿀 수 있어요' }); s.rn = v; out.push('👤 실명을 「' + v + '」(으)로 정했어요'); }
       if (m.vg != null) { const v = cl(m.vg, 8); if (s.vgt && Date.now() - s.vgt < 3600e3 && !me.admin) return send(ws, { t: 'news', text: '🏘️ 이웃 마을은 1시간에 한 번 바꿀 수 있어요' }); s.vg = v; s.vgt = Date.now(); out.push(v ? '🏘️ 이웃 마을: ' + v : '🏘️ 이웃 마을을 비웠어요'); }
       s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'prof_ok', rn: s.rn || '', vg: s.vg || '', rev: s.rev, note: out }); break; }
-    case 'vl_claim': case 'vl_put': case 'vl_del': case 'vl_visit': case 'vl_gb': case 'vl_gb_get': case 'vl_chief': case 'vl_water': case 'vl_give': case 'vl_party': try { vgMsg(ws, me, m); } catch (e) { console.error('vl', e.message); } break;
+    case 'vl_claim': case 'vl_put': case 'vl_del': case 'vl_visit': case 'vl_gb': case 'vl_gb_get': case 'vl_leave': try { vgMsg(ws, me, m); } catch (e) { console.error('vl', e.message); } break;
     case 's1hof': return send(ws, { t: 's1hof', h: V && V.s1hof || null });
     case 'ez_get': case 'ez_open': withLock(me.key, async () => {   /* 🗺️ 동쪽 물가 열기 (2026-12-02) */
       const s = me.save; if (!s) return; const ez = Array.isArray(s.ez) ? s.ez.filter(r => Number.isInteger(r) && r >= 0 && r < EZ_G.length) : [];
@@ -3106,7 +3090,10 @@ const ISL_OBJ = {   // [가격, 가로, 세로, 층(0 땅 · 1 물건)]
   tulr: [5e4, 1, 1, 1], tuly: [5e4, 1, 1, 1], tulp: [5e4, 1, 1, 1], daisy: [5e4, 1, 1, 1], sunf: [1e5, 1, 1, 1], lav: [1e5, 1, 1, 1], rose: [3e5, 1, 1, 1], glow: [1e6, 1, 1, 1],
   tent: [5e6, 2, 2, 1], cottage: [2e7, 3, 3, 1], greenh: [4e7, 3, 2, 1], rhouse: [5e7, 3, 3, 1], windm: [6e7, 2, 2, 1], light: [8e7, 2, 2, 1], castle2: [2e8, 4, 3, 1],
   fence: [3e4, 1, 1, 1], wfence: [5e4, 1, 1, 1], sign: [5e4, 1, 1, 1], mail: [1e5, 1, 1, 1], lamp: [2e5, 1, 1, 1], bench: [3e5, 2, 1, 1], fire: [5e5, 1, 1, 1], flag: [5e5, 1, 1, 1],
-  pic: [8e5, 2, 2, 1], swing: [1e6, 2, 1, 1], hammock: [2e6, 2, 1, 1], arch: [3e6, 2, 1, 1], cathouse: [3e6, 1, 1, 1], well: [3e6, 1, 1, 1], fount: [1e7, 2, 2, 1], statue: [2e7, 2, 2, 1], easel: [5e5, 1, 1, 1], alof_bench: [3e6, 2, 1, 1], alof_cabin: [5e7, 3, 3, 1] };
+  pic: [8e5, 2, 2, 1], swing: [1e6, 2, 1, 1], hammock: [2e6, 2, 1, 1], arch: [3e6, 2, 1, 1], cathouse: [3e6, 1, 1, 1], well: [3e6, 1, 1, 1], fount: [1e7, 2, 2, 1], statue: [2e7, 2, 2, 1], easel: [5e5, 1, 1, 1], alof_bench: [3e6, 2, 1, 1], alof_cabin: [5e7, 3, 3, 1],
+  /* 🏘️ 마을에 있는 것들 (2026-12-03 · client ISL_OBJ 같은 순서) */
+  mtree: [3e5, 1, 1, 1], msakura: [5e5, 1, 1, 1], mteal: [5e5, 1, 1, 1], mautumn: [5e5, 1, 1, 1], mrock: [5e4, 1, 1, 1], mcrys: [1e6, 1, 1, 1], mflower: [2e4, 1, 1, 1], mreed: [2e4, 1, 1, 1],
+  mlamp: [2e5, 1, 1, 1], mbench: [2e5, 1, 1, 1], mfence: [2e4, 1, 1, 1], mh0: [1e7, 3, 3, 1], mh1: [1e7, 3, 3, 1], mh2: [1e7, 3, 3, 1], mh3: [1e7, 3, 3, 1] };
 const islMax = id => ISL_OBJ[id][3] === 0 ? 320 : 40;
 const islOf = s => { const h = s.isl && typeof s.isl === 'object' ? s.isl : (s.isl = {}); h.lv = Math.max(0, Math.min(3, h.lv | 0));
   h.own = h.own && typeof h.own === 'object' ? h.own : {}; h.items = Array.isArray(h.items) ? h.items : []; h.gb = Array.isArray(h.gb) ? h.gb : []; return h; };

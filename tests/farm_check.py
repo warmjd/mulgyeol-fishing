@@ -30,6 +30,7 @@ async def main():
         await pg.fill('#tCode', '1234')
         await pg.evaluate("document.getElementById('tStart').click()")
         await pg.wait_for_timeout(5000)
+        await pg.evaluate("try{closeSheet()}catch(e){}")
         await pg.evaluate("Net.send({t:'farm_get'})")
         await pg.wait_for_timeout(1200)
         r = await pg.evaluate("""(()=>{P.x=280*TS+8;P.y=85*TS+12;P.dir='down';return {f:!!FARM,n:FARM&&FARM.n,g:S.gold}})()""")
@@ -38,7 +39,7 @@ async def main():
         await pg.wait_for_timeout(400)
         await pg.evaluate("Net.send({t:'farm_plant',xy:[[280,86]],c:'radish'})")
         await pg.wait_for_timeout(1200)
-        r = await pg.evaluate("({k:Object.keys(FARM.p).length,g:S.gold,in:FD.in,hud:!!document.getElementById('fHud')&&!document.getElementById('fHud').hidden&&document.getElementById('fHud').textContent})")
+        r = await pg.evaluate("({ui:uiOpen,t:$('sheettitle').textContent,k:Object.keys(FARM.p).length,g:S.gold,in:FD.in,hud:!!document.getElementById('fHud')&&!document.getElementById('fHud').hidden&&document.getElementById('fHud').textContent})")
         if r['k'] or r['g'] != 60 or not r['in'] or '쉼터' not in (r['hud'] or ''):
             bad('온라인 쉼터가 이상해요 (심겨 버렸거나 안내 줄이 없어요) %s' % r)
         else:
