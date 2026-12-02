@@ -2617,7 +2617,7 @@ const enhSpeed=lv=>1;   /* 2026-12-01 조돌맹 「이동은 탈것으로」: �
 const REC_ENH={1:0,2:1,3:2,4:3,5:4,6:6,7:5,8:2,9:7,10:7,11:8,13:9,14:10,15:10,16:12,17:12,18:14,19:14};   /* 2026-12-01: 강화가 천천히 오르게 바뀌어서 섬 · 새 땅 권장도 낮췄어요 (안개 섬 +14 → +6 · 달콤 · 소복 +20/+22 → +12/+14) */   // 달콤섬 +20 · 소복섬 +22   // 2026-11-09: 섬은 지금 친구들 강화에 맞춰
 const recGap=z=>{const g=Math.max(0,(REC_ENH[z]|0)-((S.enh&&S.enh.lv)|0));return z>=16&&z<=19?g*3:g};   // 달콤 · 소복은 모자란 단계마다 세 배로 어려워요
 /* 강화로 열리는 새 능력 */
-const ENH_MILE=[[3,'자동 챔질 · 입질을 놓쳐도 낚싯대가 알아서','✨'],[5,'두 마리 확률 ×2 · 거대 개체 등장','🐟'],[7,'그물 · 흔한 물고기는 한 번에 3마리','🕸️'],[8,'자동 낚시 · 켜 두면 흔한 물고기가 걸려요','🎣'],[10,'월척 · 크기 1.3배 개체 · 칭호','⚡'],[12,'줄다리기 자석 막대','🧲'],[15,'전설 재도전 · 신화 확률 ×2 · 칭호','🌈'],[18,'반짝 개체 확률 ×2','💎'],[20,'신화 확률 ×3 · 황금 낚싯줄 · 칭호 · 자동 낚시 1분 30초마다','👑'],[21,'별빛 오라 · 강화 효과가 우주빛으로','🌌'],[22,'희귀 이상 +10% · 머리 위로 별똥별','🌠'],[24,'줄다리기 막대 +10%','🎯'],[25,'빛의 날개 · 칭호 「별의 낚시꾼」','🪽'],[27,'통발 +10칸','🪤'],[28,'반짝 개체 ×1.5','✨'],[30,'물결 후광 · 발밑 마법진 · 칭호','🔱']];
+const ENH_MILE=[[3,'자동 챔질 · 입질을 놓쳐도 낚싯대가 알아서','✨'],[5,'두 마리 확률 ×2 · 거대 개체 등장','🐟'],[7,'그물 · 흔한 물고기는 한 번에 3마리','🕸️'],[10,'월척 · 크기 1.3배 개체 · 칭호','⚡'],[12,'줄다리기 자석 막대','🧲'],[15,'전설 재도전 · 신화 확률 ×2 · 칭호','🌈'],[18,'반짝 개체 확률 ×2','💎'],[20,'신화 확률 ×3 · 황금 낚싯줄 · 칭호','👑'],[21,'별빛 오라 · 강화 효과가 우주빛으로','🌌'],[22,'희귀 이상 +10% · 머리 위로 별똥별','🌠'],[24,'줄다리기 막대 +10%','🎯'],[25,'빛의 날개 · 칭호 「별의 낚시꾼」','🪽'],[27,'통발 +10칸','🪤'],[28,'반짝 개체 ×1.5','✨'],[30,'물결 후광 · 발밑 마법진 · 칭호','🔱']];
 const giantP=lv=>lv<5?0:lv<10?.02+.006*(lv-5):lv<15?.08+.008*(lv-10):.16+.012*(lv-15);   // +20이면 22%
 const giantS=()=>{if(!S.giant||typeof S.giant!=='object')S.giant={};return S.giant};
 let recWarned={};
@@ -7475,7 +7475,7 @@ function jobCard(){
 }
 /* ----- 마을 의뢰판: 친구 의뢰는 그 물건을 만드는 직업만 해결해요. 골드는 교환소가 맡아 둬요. 마을(NPC) 의뢰는 매일 바뀌어요 ----- */
 const RQ={list:null,npc:null,ndone:[],draft:null};
-function openReq(){TR.tab='rq';openTrade('rq')}
+function openReq(){TR.tab='board';openTrade('board')}   /* 2026-12-02 밤: 의뢰판 없앰 */
 function loadReq(){RQ.list=null;Net.flushSave(true);Net.send({t:'rq_list'})}
 const rqName=k=>k.indexOf('f:')===0?fishName(+k.slice(2)):ITEMS[k]?ITEMS[k].ic+' '+ITEMS[k].n:k;
 const rqHave=k=>k.indexOf('f:')===0?(S.inv[+k.slice(2)]||0):itN(k);
@@ -8613,7 +8613,7 @@ const isNight=ph=>ph>.76&&ph<.95;
 /* ----- 토스트 · 힌트 ----- */
 let toastT=0;
 function toast(msg){if(typeof F!=='undefined'&&F.mode==='result'&&HOLD){TQ.push(msg);return}toastNow(msg)}
-function noTk(msg){msg=String(msg==null?'':msg);const BAD=/강화권|꿈의 정수|💠|반짝 조각|별의 조각|🌠 |⭐ 별|별 \+/;if(!BAD.test(msg))return msg;return msg.split(' · ').map(x=>x.replace(/(🎫\s*)?(낚시\s*)?강화권\s*[+×]?\s*[\d,]+\s*장?!?|💠\s*(꿈의 정수\s*)?[+×]?\s*[\d,]+\s*개?|(꿈의 정수|반짝 조각|별의 조각)\s*[+×]\s*[\d,]+\s*개?|🌠\s*[+×]?\s*[\d,]+|⭐\s*별\s*\+\s*[\d,]+/g,'').replace(/\s*[,·]\s*$/,'').trim()).filter(x=>x&&!BAD.test(x)&&!/^[!?.·,\s]*$/.test(x)&&!/^\([^)]*\)$/.test(x)).join(' · ').trim()}   /* 💰 2026-12-02 저녁: 강화는 골드로만 · 예전 보상 글에서 강화권 · 정수 · 조각 · 별 말만 빼요 (나머지 글은 그대로) */
+function noTk(msg){msg=String(msg==null?'':msg);const BAD=/강화권|꿈의 정수|💠|반짝 조각|별의 조각|🌠 |⭐ 별|별 \+|도토리|🌰/;if(!BAD.test(msg))return msg;return msg.split(' · ').map(x=>x.replace(/(🎫\s*)?(낚시\s*)?강화권\s*[+×]?\s*[\d,]+\s*장?!?|💠\s*(꿈의 정수\s*)?[+×]?\s*[\d,]+\s*개?|(꿈의 정수|반짝 조각|별의 조각)\s*[+×]\s*[\d,]+\s*개?|🌠\s*[+×]?\s*[\d,]+|⭐\s*별\s*\+\s*[\d,]+|🌰\s*(도토리\s*)?[+×]?\s*[\d,]+\s*개?|도토리\s*[+×]\s*[\d,]+\s*개?/g,'').replace(/\s*[,·]\s*$/,'').trim()).filter(x=>x&&!BAD.test(x)&&!/^[!?.·,\s]*$/.test(x)&&!/^\([^)]*\)$/.test(x)).join(' · ').trim()}   /* 💰 2026-12-02 저녁: 강화는 골드로만 · 예전 보상 글에서 강화권 · 정수 · 조각 · 별 말만 빼요 (나머지 글은 그대로) */
 function toastNow(msg){msg=noTk(msg);if(!msg)return;const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
 function hideHint(){if(fstepCur()>=0)return;const h=$('hint');if(h&&!h.hidden){h.hidden=true;S.hinted=true}}
 /* 🧭 첫 걸음 (2026-11-29 · 정식 오픈 점검): 새 이웃에게 「지금 할 일」을 한 줄씩 · 아래 안내 칸 자리 · 누르면 길 안내 · 다 하면 사라져요 */
@@ -12076,19 +12076,10 @@ function todayHtml(){const id=jkey(),D=jdS(),dn=D.done[id]||[],b=vdayB(),e=S.enh
   let h='';   /* 🏘️ 오늘의 마을 일은 2026-12-02에 없앴어요 */
   const shN=S.shd&&S.shd.w===wkId()?S.shd.n|0:0;
   h+='<div class="sec" style="margin-top:10px">🗓️ 이번 주 <span class="cnt">월요일에 다시 · 몰아서 해도 돼요</span></div>'+
-    todayRow('⚓','배낚시',((PTY&&PTY.today)|0)+' / '+PT_DAY+'번',PT_MIN+'명이 모이면 출항')+todayRow('🔹','안개 조각 모으기',shN+' / '+SHARD_DAY,'안개 섬 물고기를 직접 낚으면')+todayRow('🏘️','주간 마을 목표','행사 게시판','다 같이 채우고 보상은 각자');
-  h+='<div class="sec" style="margin-top:10px">⏳ 쌓여 있는 것 <span class="cnt">놓쳐도 손해 없어요</span></div>'+
-    todayRow('🪓','벌목 기력',Math.floor(chopE().v)+' / '+chopMax(),axeLv()?'하루 '+chopCap()+'씩 차요 · 나무 한 그루에 1':'도끼는 꽃밭 언덕 관리소에서')+
-    todayRow('🍯','벌집 꿀',Math.floor(hiveTick())+' / 30통','꽃이 많이 필수록 빨리 차요')+
-    (myShip()>=0?todayRow('💧','정원 물 주기',gdS().wd===kstDay()?'오늘 줌 ✓':'아직','하루 한 번 · 안 줘도 시들지 않아요 (조금 늦게 필 뿐)'):'')+
-    todayRow('🪨','석청 바위','20시간마다','안개 섬 바위마다 다시 차요');
-  h+='<div class="sec" style="margin-top:10px">💰 내 재화 <span class="cnt">4가지</span></div>'+
-    todayRow('💰','골드',fmt(S.gold),'낚시로 벌고, 무엇이든 사요 · 눌러서 자세히','gold')+
-    todayRow('🔹','안개 조각',fmt(itN('shard')),'안개 섬에서만 · 섬 장비 · 정원 나무','shard')+
-    todayRow('🌰','도토리',fmt(MED.n|0),'친구랑 함께 놀면 · 행사 · 부탁 · 마을 일 · 주간 목표 → 도토리 상점','med')+
-
-    '<div style="display:flex;gap:6px;margin-top:8px">'+(ONLINE?'<button class="btn sm pink" data-today="shop" style="flex:1">🌰 도토리 상점</button>':'')+'<button class="btn sm ghost" data-cur="gold" style="flex:1">📦 재화 알아보기</button></div>'+
-    '<div class="muted" style="font-size:12px;margin-top:6px">🎰 은비랜드 칩은 은비랜드 안에서만 써요 · 재료는 가방 → 🎒 물건</div>';
+    todayRow('⚓','배낚시',((PTY&&PTY.today)|0)+' / '+PT_DAY+'번',PT_MIN+'명이 모이면 출항')+todayRow('🔹','안개 조각 모으기',shN+' / '+SHARD_DAY,'안개 섬 물고기를 직접 낚으면');
+  h+='<div class="sec" style="margin-top:10px">💰 내 재화</div>'+
+    todayRow('💰','골드',fmt(S.gold),'낚시로 벌고, 다음 물가를 여는 데 써요','gold')+
+    todayRow('🔹','안개 조각',fmt(itN('shard')),'안개 섬에서만','shard');   /* 2026-12-02 밤: 쌓여 있는 것 · 도토리 · 도토리 상점 없앰 */
   return h}
 function todayClick(t){const v=t.dataset.today;
   if(v==='claim'){vdaySent=0;vdayTry();setTimeout(()=>{if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='📋 오늘')body().innerHTML=todayHtml()},1500);return true}
@@ -12305,7 +12296,7 @@ function loadBoard(){TR.err='';TR.wait=performance.now();Net.flushSave(true);Net
 const tradeOpen=()=>!$('sheetwrap').hidden&&$('sheettitle').textContent==='교환소';
 function renderTrade(){
   if(!tradeOpen())return;
-  let h='<div class="tabs"><button class="tab'+(TR.tab==='board'?' on':'')+'" data-tr="tab" data-v="board">게시판</button><button class="tab'+(TR.tab==='direct'?' on':'')+'" data-tr="tab" data-v="direct">직접 교환</button><button class="tab'+(TR.tab==='fr'?' on':'')+'" data-tr="tab" data-v="fr">친구 물고기</button><button class="tab'+(TR.tab==='rq'?' on':'')+'" data-tr="tab" data-v="rq">📜 의뢰</button></div>';
+  let h='<div class="tabs"><button class="tab'+(TR.tab==='board'?' on':'')+'" data-tr="tab" data-v="board">게시판</button><button class="tab'+(TR.tab==='direct'?' on':'')+'" data-tr="tab" data-v="direct">직접 교환</button><button class="tab'+(TR.tab==='fr'?' on':'')+'" data-tr="tab" data-v="fr">친구 물고기</button></div>';
   if(TR.ipick&&TR.ses)h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn ghost sm" data-tr="ipk" data-v="">◀ 돌아가기</button><div class="muted" style="font-size:13px">올릴 아이템</div></div>'+(ITEM_IDS.filter(k=>itN(k)>0&&k!=='shard').map(k=>'<div class="row"><span style="font-size:22px;width:30px;text-align:center">'+ITEMS[k].ic+'</span><div class="nm">'+ITEMS[k].n+' ×'+itN(k)+'</div><div class="go"><button class="btn sm" data-tr="ipk" data-v="'+k+'">올리기</button></div></div>').join('')||'<div class="muted" style="text-align:center;padding:16px">아이템이 없어요</div>');
   else if(TR.pick)h+=pickHtml();
   else if(TR.tab==='board')h+=TR.view==='write'?writeHtml():boardHtml();
@@ -13464,7 +13455,7 @@ function evDrawables(list,x0,x1,y0,y1){EVS.forEach(e=>{const tx=e.x/TS,ty=e.y/TS
 function nearEv(mine){if(!ONLINE||!Net.me||!P)return null;let best=null,bd=22;EVS.forEach(e=>{if((e.host===Net.me.name)!==mine)return;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}});return best}
 const evLabel=e=>({cup:'대회판',bounty:'수배지',stall:'포장<br>마차',play:'놀이터',auc:'장터'})[e.kind];
 /* ----- 행사 화면 ----- */
-function openEvents(sel,tab){if(!ONLINE||!Net.me){toast('행사는 친구들과 함께하는 온라인에서 열려요');return}EVU.sel=sel||null;EVU.pick=false;EVU.tab=tab||'ev';Snd.sfx('ui');openSheet('마을 행사','');Net.send({t:'ev_list'});Net.send({t:'vil'});Net.send({t:'rrec_get'});renderEv()}
+function openEvents(sel,tab){if(!ONLINE||!Net.me){toast('행사는 친구들과 함께하는 온라인에서 열려요');return}EVU.sel=sel||null;EVU.pick=false;EVU.tab=(tab==='rec'?'rec':'ev');Snd.sfx('ui');openSheet('마을 행사','');Net.send({t:'ev_list'});Net.send({t:'vil'});Net.send({t:'rrec_get'});renderEv()}
 function renderEv(){
   if(EVU.pick)return renderBountyPick();
   let h='';const me=myName(),kind=EV_KIND[EVU.kind]?EVU.kind:'cup',job='';   /* 2026-12-01 직업 없음: 누구나 다섯 행사 중 골라 열어요 */
@@ -13633,8 +13624,8 @@ function vfDrawables(list,x0,x1,y0,y1){if(vSt()<1||x1<35)return;VF.forEach((f,i)
 /* ----- 행사 허브의 탭들 ----- */
 const wkLeftTxt=()=>{const t=new Date(Date.now()+9*3600e3),dow=(t.getUTCDay()+6)%7;return(7-dow)+'일 남음'};
 function hubTop(){const v=VIL||{},f=v.fest,tg=v.tog||{};
-  return'<div class="hub-top"><div><small>오늘 도토리</small><b>🌰 '+MED.t+' / '+MED.cap+'</b></div><div><small>내 도토리</small><b>'+MED.n+'</b></div><div class="'+(f?'hot':'')+'"><small>축제 시간</small><b>'+(f?'🎉 지금!':'밤 '+(v.festH||21)+'시')+'</b></div><div class="'+(tg.on?'hot':'')+'"><small>함께 접속</small><b>👥 '+(tg.n|0)+'명</b></div></div>'}
-function hubTabs(){return'<div class="tabs scroll">'+[['ev','행사'],['raid','레이드 모집'],['wk','주간 목표'],['shop','도토리 상점'],['vf','마을 발전'],['rec','기록']].map(t=>'<button class="tab'+(EVU.tab===t[0]?' on':'')+'" data-hub="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'}
+  return'<div class="hub-top"><div class="'+(f?'hot':'')+'"><small>축제 시간</small><b>'+(f?'🎉 지금!':'밤 '+(v.festH||21)+'시')+'</b></div><div class="'+(tg.on?'hot':'')+'"><small>함께 접속</small><b>👥 '+(tg.n|0)+'명</b></div></div>'}
+function hubTabs(){return'<div class="tabs scroll">'+[['ev','행사'],['rec','기록']]   /* 2026-12-02 밤: 레이드 · 주간 목표 · 도토리 상점 · 마을 발전 없앰 */.map(t=>'<button class="tab'+(EVU.tab===t[0]?' on':'')+'" data-hub="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'}
 function renderWk(){const w=VIL&&VIL.wk;if(!w)return'<div class="muted">불러오는 중…</div>';const c=S.wkc&&S.wkc.id===w.id?S.wkc:{got:[]},all=w.goals.every(g=>g.p>=g.n);
   let h='<div class="wk-head">이번 주 마을 목표 <span>'+wkLeftTxt()+'</span></div>';
   h+=w.goals.map((g,i)=>{const done=g.p>=g.n,got=c.got.indexOf(i)>=0;return'<div class="wk-goal'+(done?' done':'')+'"><div class="t">'+esc(g.t)+'</div><div class="sbar"><i style="width:'+Math.min(100,g.p/g.n*100)+'%"></i><span>'+fmt(g.p)+' / '+fmt(g.n)+'</span></div>'+
