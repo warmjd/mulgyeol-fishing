@@ -462,6 +462,11 @@ function tradeRule(a, b) {
   const all = [a || {}, b || {}];
   if (all.some(o => (o['i:shard'] | 0) > 0)) return '안개 조각은 주고받을 수 없어요';
   if (!all.some(o => Object.keys(o).some(k => o[k] > 0))) return '올린 것이 없어요';
+  /* 💰 2026-12-02 밤 (재화가 골드 하나라서): 골드만 주는 교환은 안 돼요 · 받는 물고기 · 물건 값(파는 값)의 3배까지만 골드를 낼 수 있어요 */
+  for (const [o, q] of [[all[0], all[1]], [all[1], all[0]]]) { const g = Number(o.g) || 0; if (g <= 0) continue;
+    let v = 0; for (const k in q) { const n = Math.max(0, Number(q[k]) || 0); if (!n || k === 'g') continue; if (k.startsWith('i:')) v += n * (ITEM_NPC[k.slice(2)] || 1000); else if (validFish(+k)) v += n * fishPrice(+k); }
+    if (v <= 0) return '골드만 주는 교환은 할 수 없어요 · 물고기나 물건과 바꿔요';
+    if (g > Math.max(3000, v * 3)) return '골드가 너무 많아요 · 받는 것 값의 3배(' + Math.round(Math.max(3000, v * 3)).toLocaleString() + ')까지예요'; }
   return null;
 }
 const ITEM_NPC = { knack: 3000, flesh: 80, scale: 2500, note: 3000, shell: 300, weed: 300, pearl: 4000, feather: 3000, thread: 6000, sail: 30000, toy: 4000, map: 40000, b_dough: 150, b_shine: 1500, b_legend_n: 150000, b_legend: 150000, soup: 900, grill: 900, snack: 600, charm: 5000, b_shine_p: 6000, charm_p: 15000, b_legend_p: 400000 };   // index.html ITEMS의 npc와 같아야 해요
@@ -757,6 +762,7 @@ wss.on('connection', (ws) => {
       withLock(me.key, () => {
         const now = Date.now(), tc = me.trapCred && now - me.trapCred.t < 120000 ? me.trapCred.n : 0, err = checkSave(me.save, m.data, now - (lastSaveAt.get(me.key) || 0), tc, cuTop(me.key, 'sd') ? 1 : 2);   /* 🪤 통발로 한 번에 많이 걷은 만큼은 봐줘요 (2026-11-18 고침) */
         if (err === 'stale') return;                    // 교환 전 옛 가방: 무시 (곧 새 가방이 다시 와요)
+        if (!err) try { susCheck(me, me.save, m.data, now - (lastSaveAt.get(me.key) || 0)); } catch (e) { }
         if (err) {
           console.warn('저장 거절', me.name, err);
           if (me.save) return send(ws, { t: 'sync', save: me.save, msg: '가방을 서버 기록에 맞췄어요 (' + err + ')' });
@@ -2898,7 +2904,11 @@ function mentorCheck(me, s, oldSd) {
   }
 }
 /* ---------- 직업 3.0: 누르는 기술 (index.html SK와 같아요). 쿨타임은 서버가 save.skc에 지켜요 ---------- */
-const CERRS = [];   // 🐞 화면 오류 (메모리에만)
+const CERRS = [];
+/* 🕵️ 2026-12-02 밤: 너무 운 좋은 낚시는 막지 않고 운영자 「화면 오류」 목록에 적어 둬요 (화면이 물고기를 정해서 · 재화가 골드 하나라 이게 제일 큰 구멍) */
+function susCheck(me, old, neu, ms) { if (!old || !neu || me.admin) return; const od = old.dex || {}, nd = neu.dex || {}; let my = 0, lg = 0;
+  for (const k in nd) { const dn = (nd[k] && nd[k].n | 0) - (od[k] ? od[k].n | 0 : 0); if (dn <= 0) continue; if (isMyth(+k) || isUlt(+k)) my += dn; else if ((fishRar(+k) | 0) >= 4) lg += dn; }
+  const mins = Math.max(1, ms / 60000); if (my > 1 + mins / 20 || lg > 3 + mins / 3) { CERRS.push({ at: Date.now(), n: me.name, w: '의심', m: '저장 한 번에 신화 ' + my + ' · 전설 ' + lg + ' (' + Math.round(mins) + '분 사이)', s: '' }); while (CERRS.length > 60) CERRS.shift(); console.warn('의심 낚시', me.name, my, lg, Math.round(mins)); } }   // 🐞 화면 오류 (메모리에만)
 const SKILLS = {
   focus: { job: 'fish', node: 'focus', dur: () => 10, cd: s => 180 - 45 * jobRank(s, 'fish', 'focus2') },
   legend: { job: 'fish', node: 'cap', daily: true },
