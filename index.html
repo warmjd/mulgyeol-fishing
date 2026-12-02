@@ -9190,7 +9190,9 @@ function skyIcon(e){if(SKYI[e.id])return SKYI[e.id];let c;
 const skyURL=e=>skyIcon(e).toDataURL();
 /* 상태 */
 const SKYF={m:'off'};
-function skyCanCast(){return!!(P&&!HUNT.on&&F.mode==='idle'&&!F.afk&&P.y<3.4*TS&&P.y<99*TS&&!(typeof inSea==='function'&&inSea())&&SKF.on&&SKF.hy>VH*.22)}
+/* ☁️ 2026-12-02 밤: 탈것이 울타리를 넘게 되면서 처음부터 하늘낚시가 됐어요 → 달빛 호수(5)를 연 뒤부터 */
+const skyOpen=()=>(typeof isAdmin==='function'&&isAdmin())||hasZone(5);let SKY_LK_T=0;
+function skyCanCast(){if(P&&P.y<3.4*TS&&!skyOpen()){const n=Date.now();if(n-SKY_LK_T>60000&&F.mode==='idle'){SKY_LK_T=n;toast('☁️ 하늘은 아직 멀어요 · 달빛 호수를 열면 하늘에도 낚싯대를 던질 수 있어요')}return false}return!!(P&&!HUNT.on&&F.mode==='idle'&&!F.afk&&P.y<3.4*TS&&P.y<99*TS&&!(typeof inSea==='function'&&inSea())&&SKF.on&&SKF.hy>VH*.22)}
 function skyStart(){if(!skyCanCast())return;F.mode='sky';SKYF.m='wait';SKYF.t=1.2+3.5+Math.random()*6*(ST.wait||1);SKYF.cast=0;SKYF.trail=[];SKYF.burst=0;SKYF.lx=Math.max(24,Math.min(VW-24,(VW/2)+(Math.random()-.5)*90));SKYF.lk=.38+Math.random()*.28;SKYF.met=null;SKYF.e=null;SKYF.hold=false;
   SKYF.wh=0;if(!S.skyHint){S.skyHint=1;showBanner('☁️ 하늘낚시! 별 등불이 반짝이면 눌러요 · 걸리면 누르고 떼서 빛의 원 안에 손님을 담아요',4200)}}
 function skyEnd(msg){if(F.mode!=='sky')return;F.mode='idle';SKYF.m='off';SKYF.met=null;if(msg)toast(msg)}
