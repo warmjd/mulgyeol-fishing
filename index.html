@@ -3910,7 +3910,7 @@ function genWorld(){
     {id:'trade',x:12,y:28,w:3,h:3,door:[13,29],opts:{wall:[252,246,232],roof:[246,196,140],roofD:[220,164,110],door:[176,140,110],kind:'trade'}},
     {id:'forge',x:24,y:27,w:3,h:3,door:[25,28],opts:{wall:[255,244,230],roof:[236,150,120],roofD:[206,116,92],door:[150,116,100],kind:'forge'}},
     /* 🎰 은비랜드 건물은 2026-12-02에 없앴어요 */
-    {id:'aqua',x:36,y:21,w:3,h:3,door:[37,22],opts:{wall:[236,248,255],roof:[110,190,236],roofD:[80,156,210],door:[120,170,210],kind:'aqua'}},
+    /* 🐠 물결 수족관 건물 없앰 (2026-12-02 저녁 조돌맹 「수족관이랑 우리 집 꾸미기 없애」) */
     {id:'home',x:28,y:19,w:3,h:3,door:[29,20],opts:{wall:[255,244,232],roof:[214,150,120],roofD:[184,120,96],door:[170,120,90],kind:'home'}},
     {id:'st_roof',x:109,y:35,w:3,h:3,door:[110,36],st:'roof',opts:{wall:[140,100,76],roof:[90,66,52],roofD:[64,46,36],door:[70,48,36],kind:'st_roof'}},
     {id:'isleshop',x:19,y:80,w:3,h:3,door:[20,81],opts:{wall:[236,246,244],roof:[90,170,170],roofD:[60,130,136],door:[120,150,160],kind:'isleshop'}},
@@ -6045,7 +6045,7 @@ function pressAct(){
     else if(a.type==='roster')openPlace('roster',openRoster);
     else if(a.type==='statue')openPlace('statue',openHall);
     else if(a.type==='evboard')openPlace('evboard',()=>openEvents());
-    else if(a.type==='ebland')openEb();else if(a.type==='aqua')openAqua();else if(a.type==='home')openPlace('home',openHome);
+    else if(a.type==='ebland')openEb();else if(a.type==='home')openPlace('home',openPetsOverview);   /* 🏠 우리 집 꾸미기 없앰 · 집에선 동물 친구 · 반려동물만 */
     else if(a.type==='ev'){openEvents(a.ev)}
     else if(a.type==='party')openParty();
     else if(a.type==='market')openMarket();
@@ -9486,7 +9486,7 @@ const PLACES={evboard:['🎪 행사 게시판',[['ev','🎪','행사'],['dayk','
  trade:['🔁 교환소',[['trade','🔁','교환']]],   /* 2026-12-02: 경매 없앰 */
  lib:['📚 도감관',[['lib','📚','도감'],['skyd','☁️','하늘 도감']]],
  roster:['📋 마을 현황판',[['roster','🏘️','마을 사람들'],['tree','⭐','마을 생활'],['kt','👑','왕의 마을']]],
- home:['🏠 우리 집',[['myhome','🏠','우리 집'],['pets','🐾','동물 친구'],['cp','🐶','반려동물']]],
+ home:['🏠 우리 집',[['pets','🐾','동물 친구'],['cp','🐶','반려동물']]],   /* 2026-12-02 저녁: 집 꾸미기 없앰 */
  hunthut:['🌀 꿈의 문',[['hunt','⚔️','사냥터'],['raid','🌑','레이드']]],
  statue:['🗿 광장 동상',[['hall','🗿','동상'],['kt','👑','왕의 마을']]]};
 function placeBarFill(){const el=$('sheetplace');if(!el)return;const P_=PLACE_K&&PLACES[PLACE_K];if(!P_){el.hidden=true;el.innerHTML='';return}const cc=actN();
@@ -10728,7 +10728,7 @@ $('sheetbody').addEventListener('click',e=>{
     if(k==='home'){goHome();return}
     if(k==='ride'){rideSheet();return}
     if(k==='lib'){openDex();return}
-    if(k==='myhome'){openHome();return}
+    if(k==='myhome'){openPetsOverview();return}
     if(k==='hall'){openHall();return}
     if(k==='trapgo'){const mt=myTrap();if(!mt)return;closeSheet();if((mt.y>=60)!==onIsle()||inSea()){toast(mt.y>=60?'통발은 안개 섬에 있어요. 물결호를 타고 가요':'통발은 마을에 있어요. 물결호를 타고 돌아가요');return}GUIDE={id:'trap',x:mt.x*TS+8,y:mt.y*TS+20,n:'내 통발',ic:'🪤'};Snd.sfx('ui');return}
     if(k==='nlog'){S.nlogSeen=Date.now();openNlog();return}
@@ -10757,8 +10757,7 @@ $('sheetbody').addEventListener('click',e=>{
     if(k==='tree'){openTree();return}
     if(k==='ev'){openEvents();return}
     if(k==='eb'){openEb();return}
-    if(k==='aq'){openAqua();return}
-    if(k==='home'){openHome();return}
+    if(k==='aq'){return}   /* 수족관 없앰 */
     if(k==='isl'){openIsland();return}
     if(k==='craft'){openCraft();return}
     if(k==='lux'){openLux();return}
@@ -12085,7 +12084,7 @@ setInterval(()=>{if(!P||!$('title')||!$('title').hidden||!$('sheetwrap').hidden|
 /* ===== 길 안내: 메뉴에서 장소를 누르면 화살표가 그 건물 문까지 데려다줘요 ===== */
 const GO_PLACES=[['garden','🌷','꽃밭 언덕',[57,23],()=>{const n=bloomCount();return n?'활짝 '+n+'송이':'꽃 · 나무 · 꿀'}],['shipdock','🏝️','섬 나루터',[63,47],()=>'내 섬으로 가는 배'],['myyard','🌷','내 정원 (부서진 꽃배)',[160,34],()=>{const n=shipBloom(gdS());return n?'활짝 '+n+'송이':'꽃 · 나무 · 꾸미기'}],['forge','🔨','강화소',null,()=>'+'+S.enh.lv+' · 강화권 '+S.enh.tk],['shop','🛒','물결 상점',null,()=>'팔기 · 장비'],['boutique','🎀','치장 상점',null,()=>S.btqSeen!==NEW_DAY?'🆕 신제품!':'옷 · 한정'],['trade','🔁','교환소',null,()=>'게시판 · 교환'],
  ['lib','📚','도감관',null,()=>'도감'],['evboard','🎪','행사 게시판',[21,24],()=>EVS.length?EVS.length+'개 열림':'행사'],['roster','📋','마을 현황판',[13,24],()=>'마을 사람들'],
- ['aqua','🐠','수족관',null,()=>'축제 광장'],['hunthut','🌀','꿈의 문 (사냥터)',null,()=>'물결 용사 Lv'+huS().lv],['home','🏠','우리 집',null,()=>'다리 옆'],['islport','🏝️','섬 나루터',[116,41],()=>'내 섬 · 친구 섬'],['street','🏙️','물결 생활 거리',[100,37],()=>'라운지 · 무너진 자리'],['party','⚓','물결 어선',[17,46],()=>PTY&&PTY.state==='lobby'?PTY.members.length+'명 탐':PTY&&PTY.state==='sea'?'바다 위':'배낚시'],['boat','⛵','물결호 부두',[17,57],()=>boatReady()?'안개 섬':'배 만들기'],['grand','🔮','파도 할멈',[12,37],()=>S.fortd===kstDay()?'오늘 운세 봤어요':'오늘의 운세'],['fount','⛲','새벽 들판 분수',[295,EAST.road-1],()=>fountOn()?'행운 중':'소원 동전']];
+ ['hunthut','🌀','꿈의 문 (사냥터)',null,()=>'물결 용사 Lv'+huS().lv],['home','🏠','우리 집',null,()=>'다리 옆'],['islport','🏝️','섬 나루터',[116,41],()=>'내 섬 · 친구 섬'],['street','🏙️','물결 생활 거리',[100,37],()=>'라운지 · 무너진 자리'],['party','⚓','물결 어선',[17,46],()=>PTY&&PTY.state==='lobby'?PTY.members.length+'명 탐':PTY&&PTY.state==='sea'?'바다 위':'배낚시'],['boat','⛵','물결호 부두',[17,57],()=>boatReady()?'안개 섬':'배 만들기'],['grand','🔮','파도 할멈',[12,37],()=>S.fortd===kstDay()?'오늘 운세 봤어요':'오늘의 운세'],['fount','⛲','새벽 들판 분수',[295,EAST.road-1],()=>fountOn()?'행운 중':'소원 동전']];
 let GUIDE=null;
 function goPos(id){const g=GO_PLACES.find(x=>x[0]===id);if(!g)return null;if(id==='hunthut'){if(!huDisc())return null;const[hx,hy]=hPort();return[hx*TS+8,(hy+1)*TS+8]}if(g[3])return[g[3][0]*TS+8,g[3][1]*TS+8];const d=W.doors[id];return d?[((d.x0+d.x1)/2)*TS+8,d.y*TS+10]:null}
 function goGuide(id){const g=GO_PLACES.find(x=>x[0]===id),p=goPos(id);if(!g||!p)return;
