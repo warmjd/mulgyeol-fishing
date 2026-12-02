@@ -713,7 +713,7 @@ wss.on('connection', (ws) => {
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
-        send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0 });
+        send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && !V.tnOff ? 1 : 0 });
         if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
         for (const [ows, op] of players) if (ows !== ws) send(ws, { t: 'join', id: op.id, name: op.name, color: op.color, x: op.x, y: op.y, d: op.d, here: op.here, look: op.look });
@@ -1623,6 +1623,7 @@ function onMsg(ws, me, m) {
         const L = Object.entries(V.inv || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 20).map(([k, r]) => k + ' · ' + (r.u ? '✅ ' + r.u : Date.now() - r.at > INV_MS ? '⌛ 지남' : '⏳ 안 씀') + (r.f ? ' (' + r.f + ')' : ''));
         return ok('🎟️ 초대 코드' + (INVITE_OFF ? ' (지금은 꺼져 있어요 · INVITE_OFF)' : '') + '\n' + (L.join('\n') || '아직 없어요')); }
       if (m.op === 'reset_all') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.rsN = (V.season | 0) + 1; vMark(); setTimeout(() => { try { seasonGo(null); } catch (e) { } }, 300); return ok('🧹 모두 처음부터 · 곧 모두 다시 접속돼요'); }
+      if (m.op === 'tn') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tnOff = !V.tnOff; vMark(); broadcast({ t: 'tn', on: V.tnOff ? 0 : 1 }); return ok(V.tnOff ? '🧪 테스트 중 안내를 껐어요' : '🧪 테스트 중 안내를 켰어요'); }   /* 2026-12-02 · 들어올 때 「테스트 중 · 기록이 지워질 수 있어요」 */
       if (m.op === 'launch') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); if ((V.season | 0) >= 4) return ok('이미 새 출발했어요'); if (m.at === 'def') delete V.lnAt; else V.lnAt = Math.max(0, +m.at || 0); vMark(); broadcast({ t: 'ln', at: launchAt() }); const t = launchAt(); return ok(t ? '🌅 새 출발: ' + new Date(t + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + ' (한국 시각)' : '🌅 새 출발 꺼짐'); }
       if (m.op === 'tst') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tsl = Array.isArray(V.tsl) ? V.tsl : []; const nm = String(m.n || '').trim();
         const names = () => V.tsl.map(k => (rosterCache.get(k) || {}).name || k).join(' · ') || '아직 없어요';

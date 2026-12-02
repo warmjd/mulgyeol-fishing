@@ -6347,6 +6347,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   Net.send({t:'ride_on',id:t.dataset.ride});Snd.sfx('ui')});
 setInterval(()=>{if(ONLINE&&Net.me&&typeof sdTotal==='function'){const n=sdTotal(),g=RIDE.g||{};const cn=Object.keys((typeof CEL!=='undefined'&&CEL.celd)||{}).filter(k=>CEL.celd[k]>0).length;if([30,100,200,400].some(k=>n>=k&&!g[k])||[16,32].some(k=>cn>=k&&!g['c'+k])||(cn>=48&&!g.cw)||(S.wend&&!g.dr))Net.send({t:'ride_gift'})}},20000);
 function startCast(c){
+  if(rideOnNow()&&blockedAt(P.x,P.y)){toast('🐴 건물 · 나무 위에선 못 던져요 · 땅으로 내려와요');Snd.sfx('no');return}   /* 2026-12-02 탈것으로 건물에 겹친 채 던지면 꼬였어요 */
   if(W.Z[c.y][c.x]===22&&!S.wend&&!isAdmin()){toast('🌳 정원 연못은 아직 잠잠해요 · 물고기들이 누군가를 기다리고 있는 것 같아요');Snd.sfx('no');return}   /* 2026-11-30 조돌맹: 정원에선 엔딩(온 세상의 반지 · S.wend) 전까지 낚시 안 돼요 */
   {const z=W.Z[c.y][c.x];if(z&&z<=6&&!hasZone(z)&&!isAdmin()&&c.x<OLDW){toast('🔒 「'+ZONES[z-1].name+'」 낚시터 문을 열어야 여기 물고기를 낚을 수 있어요');Snd.sfx('no');return}   /* 🐾 탈것이 울타리 밖 물가까지 가도 문 연 낚시터만 */
   if(z===23&&!isAdmin()&&!ezHas(5)){ezSheet(5);Snd.sfx('no');return}   /* 🐚 산호 군도도 골드로 (2026-12-02 오후) */
@@ -8913,7 +8914,7 @@ function render(dt){
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){drawables.push({y:p.y*TS+15,fn:()=>peakDraw(p)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
-  drawables.push({y:P.y+(P.sit?4:0),fn:drawPlayer});drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
+  drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
   updatePets(dt);updateSparks(dt);
   drawables.push({y:-1e9,fn:hsDraw});drawables.push({y:1e7-2,fn:chgDraw});
@@ -9294,7 +9295,12 @@ function drawWeather(dt){
 
 /* ----- 메인 업데이트 ----- */
 let last=0,saveT=0,lastTrack='',lastRegion='';
+/* 🐴 탈것에서 내려온 자리가 건물 · 나무 · 물이면 가장 가까운 땅으로 (2026-12-02 · 겹친 채 갇히던 것) */
+let RUNST=0;function rideUnstick(dt){if(!P||rideOnNow()||P.aboard!=null||P.sit||P.swing||P.onBoat||(typeof SAIL!=='undefined'&&SAIL)||inRealm())return;if(!blockedAt(P.x,P.y)||(boatOK()&&boatPass(P.x,P.y))){RUNST=0;return}
+  if((RUNST+=dt)<.25)return;RUNST=0;const tx0=Math.floor(P.x/TS),ty0=Math.floor(P.y/TS);
+  for(let r=1;r<=14;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const tx=tx0+dx,ty=ty0+dy;if(!W.inb(tx,ty))continue;const x=(tx+.5)*TS,y=(ty+.75)*TS;if(!blockedAt(x,y)){P.x=x;P.y=y;return}}}
 function update(dt){
+  try{rideUnstick(dt)}catch(e){}
   if(CEL.on){celUpdate(dt);saveT+=dt;if(saveT>8){saveT=0;saveState()}if(ONLINE)Net.tick(dt);return}
   riftTick(dt);
   if(HUNT.on){huUpdate(dt);saveT+=dt;if(saveT>8){saveT=0;saveState()}if(ONLINE)Net.tick(dt);return}
@@ -10548,7 +10554,7 @@ function openAdmin(){
   if(T==='op'){
     if(!(ONLINE&&Net.me))h+='<div class="muted" style="font-size:12px">운영 도구는 서버에 운영자 계정으로 로그인하면 써요.</div>';
     else{
-     h+='<div class="sec">🌅 새 출발 <span class="cnt">'+(SEASON>=4?'했어요 · 이제 버그만 고쳐요':'누르는 순간 모두 처음부터')+'</span></div>'+(SEASON>=4?'<div class="warps" style="margin-bottom:8px"><button data-adm="rsall">🧹 모두 다시 처음부터</button></div>':'<div class="warps" style="margin-bottom:8px"><button data-adm="lnnow">🌅 지금 새 출발 (모두 처음부터)</button></div>');
+     h+='<div class="sec">🌅 새 출발 <span class="cnt">'+(SEASON>=4?'했어요 · 이제 버그만 고쳐요':'누르는 순간 모두 처음부터')+'</span></div>'+(SEASON>=4?'<div class="warps" style="margin-bottom:8px"><button data-adm="rsall">🧹 모두 다시 처음부터</button><button data-adm="tntog">🧪 테스트 중 안내 · '+(TESTN?'켜짐 → 끄기':'꺼짐 → 켜기')+'</button></div>':'<div class="warps" style="margin-bottom:8px"><button data-adm="lnnow">🌅 지금 새 출발 (모두 처음부터)</button></div>');
      h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">새 이웃은 이 코드가 있어야 가입 · 한 번만 · 45일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
      h+='<div class="sec">💾 백업 <span class="cnt">일주일에 한 번</span></div><div class="warps"><button data-adm="bk">💾 모든 저장 내려받기 (JSON)</button></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">안전한 곳에 보관해요 · 코드(비밀번호)는 빠져 있어요</div>';
      h+='<div class="sec">🚑 자주 쓰는 도움 <span class="cnt">👥 유저 탭에서 친구를 골라요</span></div><div class="warps"><button data-adm="tab" data-v="users">🏠 갇힌 친구 빼내기 · 위치 보기</button><button data-adm="tab" data-v="gift">🎁 선물 · 고장 보상</button><button data-adm="tab" data-v="vil">📣 마을 공지</button></div>';
@@ -10633,6 +10639,7 @@ function admClick(t){
   if(a==='e30'){Net.send({t:'adm',op:'e30',v});return true}
   if(a==='bk'){Net.send({t:'adm',op:'bk_tok'});toast('💾 백업 파일을 만들고 있어요…');return true}
   if(/^ln/.test(a)){const D=864e5,send=at=>Net.send({t:'adm',op:'launch',at});if(a==='ln-'||a==='ln+'){send(Math.max(Date.now()+6e4,(LAUNCH||Date.now())+(a==='ln+'?D:-D)));return true}if(a==='lndef'){send('def');return true}if(a==='lnoff'){send(0);return true}
+    if(a==='tntog'){Net.send({t:'adm',op:'tn'});setTimeout(()=>{try{openAdmin()}catch(e){}},700);return true}
     if(a==='rsall'){askConfirm('🧹 모두 다시 처음부터?','모든 이웃의 도감 · 골드 · 가방 · 강화 · 탈것 · 쉼터 · 마을 기록이 지워져요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저','다음',()=>askConfirm('🧹 마지막 확인','지금 바로 모두 다시 접속돼요','처음부터',()=>Net.send({t:'adm',op:'reset_all'})));return}
     if(a==='lnnow'){askConfirm('🌅 지금 새 출발할까요?','모든 이웃의 기록이 처음부터 시작돼요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저 받아 두세요 · 테스트 개척 주민 지명도 먼저','다음',()=>askConfirm('🌅 마지막 확인','지금 바로 모두 다시 접속돼요','새 출발',()=>send(Date.now())));return true}}
   if(a==='kn+'||a==='kn-'||a==='kn0'){const k=knS();k.n=a==='kn0'?0:Math.max(0,Math.min(KN.length-1,(k.n|0)+(a==='kn+'?1:-1)));k.t=0;nagnePlace.k='';saveState(true);toast('🏮 빛 '+k.n+' / '+KN.length);return true}
@@ -12538,7 +12545,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
   posKey:'',
   onMsg(m){
     if(onEvMsg(m)||onEbMsg(m)||onVilMsg(m)||celOnMsg(m))return;
-    if(m.t==='login_ok'){const first=!this.me;setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
+    if(m.t==='login_ok'){const first=!this.me;TESTN=!!m.tn;if(TESTN&&first)setTimeout(testNotice,2200);setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
       try{localStorage.setItem(LOGIN_KEY,JSON.stringify(this.creds))}catch(e){}
       this.lastPos='';netBanner();if(first&&this.onLogin)this.onLogin(m);else this.flushSave(true);
       if(typeof cpLookStr==='function')S.cos.look.cp=cpLookStr();this.send({t:'look',look:S.cos.look});refreshMe()}
@@ -12562,6 +12569,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='s')m.p.forEach(a=>{const o=others.get(a[0]);if(!o)return;o.tx=a[1];o.ty=a[2];o.d=a[3];o.m=a[4]&1;o.boat=(a[4]&2)>0;o.cel=(a[4]&4)>0;{const nb=a[5]|0;if(nb!==o.b&&nb>0){o.castAt=performance.now();o.landed=0;o._b=nb}o.b=nb;const nf=a[6]|0;if(nf!==o.fs){if(nf===4||(o.fs===3&&nf===0&&nb===0))o.yankAt=performance.now();if(nf===2)o.biteAt=performance.now();o.fs=nf}}if(!o.seen){o.x=o.tx;o.y=o.ty;o.seen=true}});
     /* 3단계: 친구의 외형 · 말 · 감정표현 */
     else if(m.t==='look'){const o=others.get(m.id);if(o){o.look=cleanLook(m.look,o.color);setTag(o,o.name,o.look.ti,o.look.e)}}
+    else if(m.t==='tn'){TESTN=!!m.on}
     else if(m.t==='hide'){HIDE=new Set(m.n||[]);for(const [id,o] of [...others])if(HIDE.has(o.name)){if(o.tag)o.tag.remove();others.delete(id)}}
     else if(m.t==='say'){const o=others.get(m.id);if(o)showSay(o,cleanText(m.text))}
     else if(m.t==='emo'){const o=others.get(m.id);if(o&&SP.emo[m.k])o.emo={k:m.k,at:performance.now()}}
@@ -13603,6 +13611,9 @@ function vilHud(){const el=$('vibe');if(!el)return;el.hidden=true;return;   // 2
 if(!ONLINE||!Net.me||!VIL){el.hidden=true;return}
   const a=[];if(VIL.fest)a.push('🎉 축제');if(VIL.tog&&VIL.tog.on)a.push('👥 '+VIL.tog.n+'명 +'+Math.round(VIL.tog.p*100)+'%');if(boomOn())a.push('🔮 대박 '+mmss(VIL.boom.until-Date.now()));if(cheerLuck())a.push('📣 응원 +'+Math.round(cheerLuck()*100)+'%');if((S.rest|0)>0)a.push('🌙 휴식 '+S.rest);
   el.textContent=a.join(' · ');el.hidden=false;el.classList.toggle('fest',!!VIL.fest)}
+/* 🧪 테스트 중 안내 (2026-12-02 · 조돌맹 · 운영 탭에서 끄기) */
+var TESTN=false;function testNotice(){if(!TESTN)return;openSheet('🧪 지금은 테스트 중이에요','<div style="font-size:14px;line-height:1.8;text-align:center">물결마을은 아직 <b>준비하며 고치는 중</b>이에요.<br>마을이 바뀌거나 멈출 수 있고,<br><b>기록(도감 · 골드 · 가방)이 언제든 처음으로 돌아갈 수 있어요.</b><br><span style="font-size:12.5px;color:#8a7f99">이상한 점은 메뉴 → 운영자에게 쓰기로 알려 주세요</span></div><div class="fg-btns"><button class="btn pink" data-tnok="1">알겠어요</button></div>')}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tnok]');if(t)closeSheet()});
 function showBanner(t){t=noTk(t);if(!t)return;const b=$('banner');if(!b)return toast(t);b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(showBanner.t);showBanner.t=setTimeout(()=>b.classList.remove('on'),5200)}
 /* 발전 기금 시설: 다 지으면 축제 광장에 생겨요 */
 const VF_POS={fountain:[[40,24],[41,24]],stage:[[36,25],[37,25]],carousel:[[44,27],[45,27]],tower:[[47,23]]};

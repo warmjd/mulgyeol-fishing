@@ -317,3 +317,5 @@
 - 👀 같이 구경: server RLOG (최근 12번 · ride_get/ride_pull 응답에 log) · 뽑으면 broadcast 'ride_show' {n, g:[[id,등급]]} → client RSHOW · rideShowDraw (마구간 지붕 위 판 · 영웅 이상은 빛 · 가루).
 - 🎒 가방 「탈것」 탭 (rideOwnHtml · 고르기/내리기 · 못 만난 탈것 흐리게).
 - 🪧 도트 간판: SIGN_K (건물 → 아이콘 + 이름) · SIGN_ICON 12칸 픽셀 그림 · signImg 캐시 · bSignDraw = 문 왼쪽 매단 나무 간판 + 지붕 앞 이름판. 새 건물엔 SIGN_K 한 줄.
+- 🐴 12-02 밤: 탈것으로 건물 · 나무 위에 겹친 채 내리면 갇히던 것 → rideUnstick (update 맨 앞 · 0.25초 뒤 가장 가까운 빈 땅으로) · 겹친 동안 던지기 막음(startCast) · 그림은 건물 위로(drawables y +1e6).
+- 🧪 테스트 중 안내 (12-02 밤 · 조돌맹): server V.tnOff (없으면 켜짐) · login_ok tn · op 'tn' 켜고 끄기(🏠 운영 「🧪 테스트 중 안내」) · broadcast 'tn' · client TESTN · testNotice() 접속 때 한 번 창. ⚠️ season이 이미 5라 「🌅 지금 새 출발」(op launch)은 「이미 새 출발했어요」로 막혀요 → 진짜 시작은 「🧹 모두 다시 처음부터」 + 테스트 안내 끄기.
