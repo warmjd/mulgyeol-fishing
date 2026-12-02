@@ -1567,7 +1567,7 @@ function onMsg(ws, me, m) {
         item = mkItem(tier, rollG(gw)); invPut(h, item); if (item.g >= 5) broadcast({ t: 'big', g: item.g, text: (item.g >= 6 ? '🌌🌌 ' : '🎁 ') + me.name + ' 님이 사냥터에서 【' + RPG_GN[item.g] + '】 ' + RPG_SN[item.t] + '을(를) 주웠어요!' }); }
       queueSave(me.key, s); send(ws, { t: 'hunt', hunt: h, c: e.c, gain: c, drop: got, item, pt, es: enhOf(s).es | 0 });
     }); break;
-    case 'trap_list': case 'trap_set': case 'trap_claim': case 'trap_take': case 'trap_peek': case 'trap_note': case 'trap_skin': case 'trap_bait': trapMsg(ws, me, m); break;
+    case 'trap_list': case 'trap_set': case 'trap_claim': case 'trap_take': case 'trap_peek': case 'trap_note': case 'trap_skin': case 'trap_bait': if (m.t === 'trap_set' && !me.admin) { send(ws, { t: 'news', text: '통발은 없어졌어요 · 물고기는 손으로 낚아요' }); break; } trapMsg(ws, me, m); break;   /* 🎣 2026-12-03 통발 없앰 (놓아 둔 것은 걷을 수 있어요) */
     /* ----- 은비랜드 ----- */
     case 'eb_info': case 'eb_buy': case 'eb_shop': case 'eb_slot': case 'eb_race': case 'eb_hilo': case 'eb_wheel': case 'eb_egg': case 'eb_vip': ebMsg(ws, me, m); break;
     case 'ebn_pick': case 'ebn_get': break;   /* 2026-12-02: 은비 주간 숫자 없앰 */   /* ⚠️ 11/16에 위 줄을 덮어써서 은비랜드가 멈췄었어요 (11/17 고침) */
@@ -2826,7 +2826,7 @@ const SHX_PRICE = 1e6, BAIT_SHOP = {};   /* 2026-12-02: 확률을 사는 미끼�
 const baitUsed = (o, nw, k) => Math.max(0, (((o && o.items) || {})[k] | 0) - (((nw && nw.items) || {})[k] | 0));   // 💎 반짝 3배 미끼 (2026-11-11): 상점 1개 100만 · 던질 때 1개 · 그 판에 낚은 물고기 반짝 확률 3배
 /* ✨ 반짝 (2026-11-12): 입질 순간 서버가 반짝을 정하고, 반짝이면 무조건 어려운 줄다리기 · 끝까지 감아야 반짝으로 남아요 */
 const SH_X = +process.env.SH_X || 1;   // 시험용 배율 (평소 1)
-const shinyP = (me, s, id, bx) => SH_X * (cblOn() && V.cbl.k !== me.key ? 1.3 : 1) * (shKingKey() === me.key ? 1.15 : 1) * ((s && s.enh && s.enh.lv | 0) >= 36 ? 1.2 : 1) * (cuTop(me.key, 'sh') ? 1 : 3) * (s && s.shcx && s.shcx[id] ? 2 : 1) * /* ✨ 내가 완성한 반짝 챕터 물고기 ×2 */   /* 반짝 1위 +15% (말 안 해요) */ ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id))) * (((s.enh && s.enh.lv) | 0) >= 18 ? 2 : 1) * (((s.enh && s.enh.lv) | 0) >= 28 ? 1.5 : 1) * (me.shx && Date.now() < me.shx ? 3 : 1) * (hsBoost(me, 'shiny') ? 2 : 1) * (fireOn() ? 1.5 : 1) * (shfOn() ? 1.5 : 1) * (bx ? 3 : 1);
+const shinyP = (me, s, id, bx) => SH_X * ((s && s.enh && s.enh.lv | 0) >= 36 ? 1.2 : 1) * ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id))) * (((s.enh && s.enh.lv) | 0) >= 18 ? 2 : 1) * (((s.enh && s.enh.lv) | 0) >= 28 ? 1.5 : 1);   /* 🎣 2026-12-03 조돌맹 「기능은 낚싯대 강화 하나」: 반짝 확률도 강화 단계로만 (왕 · 축복 · 챕터 · 미끼 · 축제 · 따라잡기 없음) */
 function shinyAsk(ws, me, m) { const s = me.save, id = m.f | 0; if (!s || !validFish(id) || isGet(id)) return; const now = Date.now(); if (now - (me.shqT || 0) < 1200) return send(ws, { t: 'shq', f: id, sh: false }); me.shqT = now;
   const bx = m.bx && (((s.items || {}).b_shx) | 0) > 0, sh = Math.random() < shinyP(me, s, id, bx); me.shP = { f: id, t: now, sh }; send(ws, { t: 'shq', f: id, sh }); }
 /* ✨ 반짝 챕터 완성 (2026-11-18 · 조돌맹): 반짝 도감 한 페이지를 다 모으면 · 마을 전체 소식 + 30분 반짝 축제 · 강화 상자(특) ×3 · 그 챕터 반짝 ×2 · 밤하늘에 내 별자리 · 최초 완성자 기록 */
@@ -3400,7 +3400,7 @@ async function ptEnd() {
 
 /* ---------- 직업 현황판 · 예보 ---------- */
 const rosterCache = new Map();   // key -> {name, job, lv, sit}
-let vNote = null, rosterSig = '', rosterT = 0, vBoat = process.env.TEST_BOAT ? { by: '점검' } : null;   /* TEST_BOAT: 시험 서버에서만 마을 배가 있는 셈 (tests/playthrough.py late) */
+let vNote = null, rosterSig = '', rosterT = 0, vBoat = { by: '물결마을' };   /* 2026-12-03 조돌맹 「돈 하나로」: 물결호는 늘 부두에 (공방 재료로 짓지 않아요 · 첫 뱃삯 골드만) */   /* TEST_BOAT: 시험 서버에서만 마을 배가 있는 셈 (tests/playthrough.py late) */
 function rosterSet(key, name, save) {
   const j = save && save.job, job = j && ['fish', 'sch', 'cra', 'tam', 'mer'].includes(j.id) ? j.id : '';
   rosterCache.set(key, { wfx: save && save.wfx && save.wfx.w === wkId() ? save.wfx.n | 0 : 0, wsd: save && save.wsd && save.wsd.w === wkId() ? save.wsd.n | 0 : 0, wsk: wkId(), name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
@@ -3526,7 +3526,10 @@ const farmIn = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= FL.x
 const farmDay = () => Math.floor((Date.now() + 9 * 3600e3) / 864e5);
 function farmOf(s) { const f = s.farm && typeof s.farm === 'object' ? s.farm : (s.farm = { lv: 1, xp: 0, n: FARM_N0, p: {} }); f.lv = Math.max(1, Math.min(99, f.lv | 0)); f.xp = Math.max(0, Math.floor(+f.xp || 0)); f.n = Math.max(FARM_N0, Math.min(FARM_MAX, f.n | 0));
   if (Array.isArray(f.p)) { const o = {}; f.p.forEach((q, i) => { if (q) o[(288 + (i % 8) * 2) + ',' + (84 + ((i / 8) | 0) * 3)] = q; }); f.p = o; }   /* 예전 16칸 → 같은 자리 그대로 */
-  if (!f.p || typeof f.p !== 'object') f.p = {}; if (!Array.isArray(f.o)) f.o = []; if (!f.inv || typeof f.inv !== 'object') f.inv = {}; if (!f.d || typeof f.d !== 'object') f.d = {}; if (!f.g || typeof f.g !== 'object') f.g = {}; f.rp = !!f.rp; return f; }   /* d: 작물 도감(거둔 수) · g: 황금 작물 */
+  if (!f.p || typeof f.p !== 'object') f.p = {}; if (!Array.isArray(f.o)) f.o = []; if (!f.inv || typeof f.inv !== 'object') f.inv = {}; if (!f.d || typeof f.d !== 'object') f.d = {}; if (!f.g || typeof f.g !== 'object') f.g = {}; f.rp = !!f.rp;
+  /* 🪧 2026-12-03 조돌맹 「꾸미는 곳은 내 땅 하나」: 쉼터에 놓았던 것 · 내 섬에서 산 것은 한 번 가방으로 (압수 없이) */
+  if (!f.om) { f.om = 1; for (const it of f.o) if (ISL_OBJ[it[0]]) f.inv[it[0]] = Math.min(999, (f.inv[it[0]] | 0) + 1); f.o = []; const h = s.isl && typeof s.isl === 'object' ? s.isl : null; if (h && h.own && typeof h.own === 'object') for (const id in h.own) if (ISL_OBJ[id] && !/^alof/.test(id)) f.inv[id] = Math.min(999, (f.inv[id] | 0) + (h.own[id] | 0)); }
+  return f; }   /* d: 작물 도감(거둔 수) · g: 황금 작물 */
 function farmOcc(F) { const g = {}, o = {}; for (const it of F.o) { const D = ISL_OBJ[it[0]]; if (!D) continue; for (let dx = 0; dx < D[1]; dx++) for (let dy = 0; dy < D[2]; dy++) (D[3] ? o : g)[(it[1] + dx) + ',' + (it[2] + dy)] = it; } return { g, o }; }
 function farmTree(q, C, now) { if (!C[5] || !q) return; q.f = Math.max(0, Math.min(3, q.f | 0)); if (!q.nx) q.nx = q.t + C[5] * 60e3 * FARM_K; while (q.f < 3 && now >= q.nx) { q.f++; q.nx += C[3] * 60e3 * FARM_K; } }
 function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now(); if (m.t !== 'farm_get' && now - (me.fmT || 0) < 200) return; me.fmT = now; const F = farmOf(s); let dg = 0, oCh = false; const out = [], pd = {};
