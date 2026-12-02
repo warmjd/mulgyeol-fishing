@@ -61,8 +61,8 @@
 .eqs.big{min-height:96px}.eqs.big img{height:52px}.eqs.me{grid-row:span 1;min-height:96px;background:radial-gradient(circle at 50% 40%,#5a3a5a,#2a1c14)}.eqs.me img{height:64px;max-height:none}.eqs.me em{position:absolute;right:4px;top:3px;font-style:normal;font-size:11px;color:#fff;background:#e0507a;border-radius:6px;padding:0 4px}
 .eqs.sm{min-height:44px;flex-direction:row;gap:6px}.eqs.sm img{max-height:26px}.eqe{font-style:normal;font-size:10px;color:#8a7a68}.eqt{font-style:normal;font-size:10px;color:#fff;line-height:1.2;text-align:center}
 .eqbar{display:flex;justify-content:space-between;gap:4px;margin-top:6px;background:#2a1c14;border:2px solid #9a7a48;border-radius:10px;padding:4px 8px;color:#ffe27a;font-size:11.5px;flex-wrap:wrap}
-.bgrid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:#2a1c14;border:3px solid #5a3a22;border-radius:12px;padding:6px}
-.bcl{position:relative;aspect-ratio:1;border:2px solid;border-radius:8px;background:#3a2a20;padding:2px;display:grid;place-items:center}.bcl img{max-width:92%;max-height:80%;image-rendering:pixelated}.bcl span{position:absolute;right:2px;bottom:0;font-size:10px;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000}.bcl.on{box-shadow:0 0 0 2px #ffd34d}
+.bgrid2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#2a1c14;border:3px solid #5a3a22;border-radius:12px;padding:6px}
+.bcl{position:relative;border:2px solid;border-radius:8px;background:#3a2a20;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0}.bcl img{width:78%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}.bcl b{font-weight:600;font-size:10.5px;line-height:1.2;color:#f6ead8;width:100%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.bcl span{position:absolute;right:2px;bottom:0;font-size:10px;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000}.bcl.on{box-shadow:0 0 0 2px #ffd34d}
 .bsel{display:flex;gap:10px;align-items:center;background:var(--paper-2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px}.bsel img{height:30px;image-rendering:pixelated}
 #rhy{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));width:min(320px,86vw);height:auto;z-index:20;border-radius:14px;border:2px solid #fff;image-rendering:auto}#rhy[hidden]{display:none}#bossui s{color:#ff8a9a;text-decoration:none;font-size:.9em}
 .ptr{width:100%;border-collapse:collapse;font-size:12.5px}.ptr th{font-weight:600;color:var(--ink-soft);text-align:left;padding:4px}.ptr td{padding:6px 4px;border-top:1px dashed var(--line);vertical-align:top}.ptr s{color:#e0607a;text-decoration:none}.ptr tr.mvp td{background:#fff8dc}
@@ -9539,20 +9539,21 @@ function fishGridHtml(){const ids=Object.keys(S.inv).map(Number).filter(i=>S.inv
   if(!ids.length)return'<div class="muted" style="padding:18px;text-align:center">아직 잡은 물고기가 없어요.</div>';
   const res=reservedMats();let h='';
   if(BAGSEL>=0&&S.inv[BAGSEL]>0){const f=FISH[BAGSEL],rs=Math.min(S.inv[BAGSEL],res[BAGSEL]||0);h+='<div class="bsel"><img src="'+fishURL(BAGSEL)+'" alt=""><div style="flex:1"><b>'+esc(f.name)+'</b> '+rarTagF(f)+(f.get?' <span class="tag" style="background:#5cbf6a">갯것</span>':'')+'<div class="muted" style="font-size:12px">×'+S.inv[BAGSEL]+' · '+(soldKnown(BAGSEL)?fmt(sellPrice(f))+' 골드':'값은 팔아 봐야 알아요')+(rs?' · 장비 재료로 '+rs+'마리':'')+' · '+esc(ZONES[f.zone-1].name)+'</div></div></div>'}
-  return h+'<div class="bgrid2">'+ids.map(id=>{const f=FISH[id];return'<button class="bcl'+(BAGSEL===id?' on':'')+'" data-bsel="'+id+'" style="border-color:'+(f.myth?'#9a7aff':RARITY[f.rar].color)+'"><img src="'+fishURL(id)+'" alt="'+esc(f.name)+'"><span>'+S.inv[id]+'</span></button>'}).join('')+'</div>'}
+  return h+'<div class="bgrid2">'+ids.map(id=>{const f=FISH[id];return'<button class="bcl'+(BAGSEL===id?' on':'')+'" data-bsel="'+id+'" style="border-color:'+(f.myth?'#9a7aff':RARITY[f.rar].color)+'"><img src="'+fishURL(id)+'" alt="'+esc(f.name)+'"><b>'+esc(f.name)+'</b><span style="top:2px;bottom:auto">×'+S.inv[id]+'</span></button>'}).join('')+'</div>'}
 function renderBag(){
   const shN=Object.keys(shbS()).reduce((a,k)=>a+(shbS()[k]|0),0);
-  let h=equipHtml()+'<div class="tabs bagtabs"><button class="tab'+(bagTab==='fish'?' on':'')+'" data-bt="fish">물고기</button><button class="tab'+(bagTab==='sh'?' on':'')+'" data-bt="sh">✨ 반짝'+(shN?' '+shN:'')+'</button><button class="tab'+(bagTab==='item'?' on':'')+'" data-bt="item">🎒 물건</button><button class="tab'+(bagTab==='gear'?' on':'')+'" data-bt="gear">⚔️ 장비</button><button class="tab'+(bagTab==='look'?' on':'')+'" data-bt="look">꾸미기</button></div>';
-  if(bagTab==='sh'){body().innerHTML=h+shBagHtml();return}
+  /* 2026-12-02 저녁 조돌맹 「장비 칸 · 반짝 칸 · 치장 별 칸 없애고 심플하게 · 물고기는 이름 보여 줘」: 탭은 물고기 · 물건 · 꾸미기 셋 · 반짝 물고기는 물고기 탭 아래 (있을 때만) */
+  if(bagTab==='sh'||bagTab==='gear')bagTab='fish';
+  let h=equipHtml()+'<div class="tabs bagtabs"><button class="tab'+(bagTab==='fish'?' on':'')+'" data-bt="fish">물고기</button><button class="tab'+(bagTab==='item'?' on':'')+'" data-bt="item">물건</button><button class="tab'+(bagTab==='look'?' on':'')+'" data-bt="look">꾸미기</button></div>';
   if(bagTab==='item'){body().innerHTML=h+itemBagHtml();return}
   if(bagTab==='gear'){body().innerHTML=h+gearBagHtml();return}
   if(bagTab==='fish'){const res=reservedMats();let all=0,cnt=0;Object.keys(S.inv).forEach(k=>{const n=S.inv[k]-(res[k]||0);if(n>0){all+=n*sellPrice(FISH[k]);cnt+=n}});
-    if(cnt)h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="muted" style="flex:1;font-size:12px">장비 재료는 남기고 팔아요.</div><button class="btn pink sm" data-sellbag="1">'+cnt+'마리 다 팔기</button></div>'}
+    if(cnt)h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="flex:1"></div><button class="btn pink sm" data-sellbag="1">'+cnt+'마리 다 팔기</button></div>'}
   if(bagTab==='fish'){const e=S.enh,lying=dropPending();
     h+='<div class="pcard"><img src="'+SP.crystal.toDataURL()+'" alt=""><div style="flex:1"><div>반짝 조각 <b>×'+e.pc+'</b> <span class="muted">('+ENH.PIECE_PER+'개면 강화권 1장)</span></div>'+
       '<div class="muted" style="font-size:12px">강화권 '+e.tk+'장 · 오늘 주운 조각 '+e.pcd+'/'+ENH.PIECE_CAP+(lying?' · 땅에 떨어진 조각 '+lying+'개':'')+'</div>'+
       '<div class="muted" style="font-size:12px">나무 흔들기 · 반짝이는 곳 · 벤치 · 쓰다듬기 · 화장실 청소로 떨어져요</div></div></div>'}
-  h+=bagTab==='fish'?'<div id="bagl">'+fishGridHtml()+'</div>':lookHtml();
+  h+=bagTab==='fish'?'<div id="bagl">'+fishGridHtml()+'</div>'+(shN?'<div class="sec" style="margin-top:12px">✨ 반짝 물고기 <span class="cnt">'+shN+'</span></div>'+shBagHtml():''):lookHtml();
   body().innerHTML=h;
 }
 /* 꾸미기: 가진 것만 보여요 (사기 · 입어 보기는 치장 상점) */
@@ -9563,7 +9564,7 @@ function lookHtml(){
   h+='<div style="text-align:center;margin:-4px 0 10px">'+(ti?'<span class="ttl">「'+esc(ti.name)+'」</span>':'<span class="muted">칭호 없음</span>')+'</div>';
   const hairs=HAIRS.map((c,i)=>i).filter(i=>i<HAIR_FREE||owns('hc'+i));
   const sw=(key,list,arr,cur)=>'<div class="sws">'+list.map(i=>{const c=arr[i],col=Array.isArray(c[0])?c[0]:c;return'<button class="sw'+(cur===i?' on':'')+'" data-look="'+key+':'+i+'" style="background:rgb('+col.join(',')+')" aria-label="'+(i+1)+'번 색"></button>'}).join('')+'</div>';
-  h+=cupHtml();
+  /* 치장 별 칸 없앰 (2026-12-02 저녁) · 이미 올린 별의 행운 · 판매가는 그대로 */
   h+='<div class="sec">머리색</div>'+sw('h',hairs,HAIRS,L.h|0)+'<div class="sec">피부색</div>'+sw('k',SKINS.map((c,i)=>i),SKINS,L.k|0)+'<div class="sec">옷 색</div>'+sw('s',SHIRTS.map((c,i)=>i),SHIRTS,L.s|0);
   if(LOOKF)h+='<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><b style="flex:1">'+(COS_KINDS[LOOKF]||'')+' 고르기</b><button class="btn ghost sm" data-eqs="">전체 보기</button></div>';
   (LOOKF?[LOOKF]:LOOK_KINDS).forEach(k=>{
@@ -10482,7 +10483,7 @@ function openAdmin(){
   if(T==='op'){
     if(!(ONLINE&&Net.me))h+='<div class="muted" style="font-size:12px">운영 도구는 서버에 운영자 계정으로 로그인하면 써요.</div>';
     else{
-     h+='<div class="sec">🌅 새 출발 <span class="cnt">'+(SEASON>=4?'했어요 · 이제 버그만 고쳐요':'누르는 순간 모두 처음부터')+'</span></div>'+(SEASON>=4?'':'<div class="warps" style="margin-bottom:8px"><button data-adm="lnnow">🌅 지금 새 출발 (모두 처음부터)</button></div>');
+     h+='<div class="sec">🌅 새 출발 <span class="cnt">'+(SEASON>=4?'했어요 · 이제 버그만 고쳐요':'누르는 순간 모두 처음부터')+'</span></div>'+(SEASON>=4?'<div class="warps" style="margin-bottom:8px"><button data-adm="rsall">🧹 모두 다시 처음부터</button></div>':'<div class="warps" style="margin-bottom:8px"><button data-adm="lnnow">🌅 지금 새 출발 (모두 처음부터)</button></div>');
      h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">새 이웃은 이 코드가 있어야 가입 · 한 번만 · 14일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
      h+='<div class="sec">💾 백업 <span class="cnt">일주일에 한 번</span></div><div class="warps"><button data-adm="bk">💾 모든 저장 내려받기 (JSON)</button></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">안전한 곳에 보관해요 · 코드(비밀번호)는 빠져 있어요</div>';
      h+='<div class="sec">🚑 자주 쓰는 도움 <span class="cnt">👥 유저 탭에서 친구를 골라요</span></div><div class="warps"><button data-adm="tab" data-v="users">🏠 갇힌 친구 빼내기 · 위치 보기</button><button data-adm="tab" data-v="gift">🎁 선물 · 고장 보상</button><button data-adm="tab" data-v="vil">📣 마을 공지</button></div>';
@@ -10575,6 +10576,7 @@ function admClick(t){
   if(a==='e30'){Net.send({t:'adm',op:'e30',v});return true}
   if(a==='bk'){Net.send({t:'adm',op:'bk_tok'});toast('💾 백업 파일을 만들고 있어요…');return true}
   if(/^ln/.test(a)){const D=864e5,send=at=>Net.send({t:'adm',op:'launch',at});if(a==='ln-'||a==='ln+'){send(Math.max(Date.now()+6e4,(LAUNCH||Date.now())+(a==='ln+'?D:-D)));return true}if(a==='lndef'){send('def');return true}if(a==='lnoff'){send(0);return true}
+    if(a==='rsall'){askConfirm('🧹 모두 다시 처음부터?','모든 이웃의 도감 · 골드 · 가방 · 강화 · 탈것 · 쉼터 · 마을 기록이 지워져요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저','다음',()=>askConfirm('🧹 마지막 확인','지금 바로 모두 다시 접속돼요','처음부터',()=>Net.send({t:'adm',op:'reset_all'})));return}
     if(a==='lnnow'){askConfirm('🌅 지금 새 출발할까요?','모든 이웃의 기록이 처음부터 시작돼요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저 받아 두세요 · 테스트 개척 주민 지명도 먼저','다음',()=>askConfirm('🌅 마지막 확인','지금 바로 모두 다시 접속돼요','새 출발',()=>send(Date.now())));return true}}
   if(a==='kn+'||a==='kn-'||a==='kn0'){const k=knS();k.n=a==='kn0'?0:Math.max(0,Math.min(KN.length-1,(k.n|0)+(a==='kn+'?1:-1)));k.t=0;nagnePlace.k='';saveState(true);toast('🏮 빛 '+k.n+' / '+KN.length);return true}
   if(a==='knend'){knS().n=KN.length-1;storyEnd();return true}

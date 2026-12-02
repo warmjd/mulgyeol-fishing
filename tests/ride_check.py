@@ -40,7 +40,7 @@ async def main():
         await pg.wait_for_timeout(2500)
         r = await pg.evaluate("({own:RIDE.own,p:RIDE.p,g:S.gold})")
         print('뽑기 10번', json.dumps(r, ensure_ascii=False))
-        if sum(r['own'].values()) != 10:
+        if sum(r['own'].values()) != 10 and not (sum(r['own'].values()) < 10 and 5 in r['own'].values()):   # 같은 것이 ★5를 넘으면 더 안 쌓여요
             bad('뽑기 10번인데 탈것이 %d' % sum(r['own'].values()))
         if round(g0 - r['g']) != 1800000:
             bad('10번 값이 %s' % (g0 - r['g']))

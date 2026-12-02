@@ -716,8 +716,8 @@ wss.on('connection', (ws) => {
         try { mvpGift(ws, p, 'day'); } catch (e) { }
         try { const e0 = p.save && p.save.enh; if (e0 && (e0.lv | 0) >= 30 && V && !V.e30) setTimeout(() => enhFirst(p, 29, 30), 3000); } catch (e) { }   /* 이미 +30인 사람이 있으면 문 열기 */
         try { topCGive(ws, p); } catch (e) { }
-        try { const s0 = p.save; if (s0 && (s0.arkd | 0) > 0) { s0.cmp = Array.isArray(s0.cmp) ? s0.cmp : []; if (!s0.cmp.includes('ark_ref')) { s0.cmp.push('ark_ref'); const g = (s0.arkd | 0) * ARK_REF; const got = giveCos(s0, ['t_ark']); queueSave(p.key, s0); setTimeout(() => { changeBag(p.key, { g }, '⛵ 물결호에 실었던 재료 ' + (s0.arkd | 0).toLocaleString() + '개를 골드로 돌려드려요 · ' + g.toLocaleString() + ' 골드').catch(() => { }); if (got.length) send(ws, { t: 'cos_got', ids: got }); }, 6000); } } } catch (e) { }
-        { const C = COMP[p.name], s0 = p.save; if (C && s0) { s0.cmp = Array.isArray(s0.cmp) ? s0.cmp : []; if (!s0.cmp.includes(C[0])) { s0.cmp.push(C[0]); queueSave(p.key, s0);
+        if (false) try { const s0 = p.save; if (s0 && (s0.arkd | 0) > 0) { s0.cmp = Array.isArray(s0.cmp) ? s0.cmp : []; if (!s0.cmp.includes('ark_ref')) { s0.cmp.push('ark_ref'); const g = (s0.arkd | 0) * ARK_REF; const got = giveCos(s0, ['t_ark']); queueSave(p.key, s0); setTimeout(() => { changeBag(p.key, { g }, '⛵ 물결호에 실었던 재료 ' + (s0.arkd | 0).toLocaleString() + '개를 골드로 돌려드려요 · ' + g.toLocaleString() + ' 골드').catch(() => { }); if (got.length) send(ws, { t: 'cos_got', ids: got }); }, 6000); } } } catch (e) { }
+        { const C = null && COMP[p.name], s0 = p.save; if (C && s0) { s0.cmp = Array.isArray(s0.cmp) ? s0.cmp : []; if (!s0.cmp.includes(C[0])) { s0.cmp.push(C[0]); queueSave(p.key, s0);
           setTimeout(() => { enhPack(p.key, C[1], C[3]); changeBag(p.key, { g: C[2] }, C[3] + ' · 골드 ' + C[2].toLocaleString()).catch(() => { }); }, 4000); } } }
         if (V && V.plq) send(ws, { t: 'plq', l: Object.values(V.plq) }); send(ws, e30Pub()); send(ws, cusPub()); send(ws, vgPub()); { const h = hideOf(p.name); if (h.length) send(ws, { t: 'hide', n: h }); } if (V && V.skyc && V.skyc.length) send(ws, { t: 'skyc', l: V.skyc });
         { const s0 = p.save; if (s0 && s0.lo && Date.now() - s0.lo > 7 * 864e5 && !p.admin) { const n = Math.max(3, Math.min(40, rosterCache.size - 1)); send(ws, { t: 'wb', n, d: Math.floor((Date.now() - s0.lo) / 864e5) }); broadcast({ t: 'news', text: '🌸 ' + p.name + ' 님이 오랜만에 마을에 돌아왔어요!' }, ws); } }
@@ -887,7 +887,7 @@ setInterval(() => { for (const [ws, p] of players) { if (!p.save || p.admin) con
 /* 🏆 강화 1위 위로 (2026-11-19 · 한 번만): 치킨을 뺀 가장 높은 단계(max) 사람을 V.cmpTop에 한 번 정해 두고, 접속하면 선물 */
 const TOPC = { id: 'c1119top', g: 5e11, tk: 300, es: 500, sf: 30, pack: 3, txt: '🏆 물결마을 강화소 · 가장 먼 길을 먼저 걸어 준 대장장이께 드리는 감사 선물' };
 function topCPick() { if (!V || V.cmpTop || !rankCache.size) return; let b = null; for (const [k, r] of rankCache) { if (r.name === '치킨') continue; if (!b || (r.max | 0) > (b.r.max | 0) || ((r.max | 0) === (b.r.max | 0) && (r.lv | 0) > (b.r.lv | 0))) b = { k, r }; } if (b) { V.cmpTop = b.k; vMark(); console.log('cmpTop', b.r.name, b.r.max); } }
-function topCGive(ws, p) { topCPick(); const s0 = p.save; if (!s0 || !V || p.key !== V.cmpTop) return; s0.cmp = Array.isArray(s0.cmp) ? s0.cmp : []; if (s0.cmp.includes(TOPC.id)) return; s0.cmp.push(TOPC.id); queueSave(p.key, s0);
+function topCGive(ws, p) { return;   /* 2026-12-02 저녁: 예전 5,000억 위로 선물이 초기화 뒤 다시 정해져 리치맨에게 들어갔어요 → 없앰 (옛 선물 · 보상은 모두 꺼요) */ topCPick(); const s0 = p.save; if (!s0 || !V || p.key !== V.cmpTop) return; s0.cmp = Array.isArray(s0.cmp) ? s0.cmp : []; if (s0.cmp.includes(TOPC.id)) return; s0.cmp.push(TOPC.id); queueSave(p.key, s0);
   setTimeout(() => { changeBag(p.key, { g: TOPC.g }, TOPC.txt + ' · 골드 ' + TOPC.g.toLocaleString()).catch(() => { }); enhPack(p.key, 'S', TOPC.txt, TOPC.pack).catch(() => { });
     const l = liveByKey(p.key); if (l) { const e = enhOf(l[1].save); e.tk = Math.min(ENH.TK_MAX, (e.tk | 0) + TOPC.tk); e.es = Math.min(ES_MAX, (e.es | 0) + TOPC.es); e.sf = (e.sf | 0) + TOPC.sf; queueSave(p.key, l[1].save); sendEnh(l[0], l[1], { note: ['🏆 감사 선물 · 🎫 강화권 +' + TOPC.tk + ' · 💠 꿈의 정수 +' + TOPC.es + ' · 🌠 별의 조각 +' + TOPC.sf] }); } }, 5000); }
 /* 🙈 서로 안 보이기 (2026-11-24 · 조돌맹): 두 사람은 마을에서 서로의 모습 · 말풍선 · 얼음 동상이 안 보여요 (순위 · 기록은 그대로) */
@@ -950,14 +950,16 @@ function vgMsg(ws, me, m) {
 /* 2026-11-25 조돌맹: 칭호는 자동 말고 운영자가 대여섯 명 지명 (op 'tst' · V.tsl 명단 키) */
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
-  return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: s.cmp || [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look } }; }
+  return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look } }; }
 const S2_RESET_V = ['flag', 'fpend', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
 const LAUNCH_DEF = 0;   /* 2026-11-30 조돌맹 「날짜는 내가 버튼 눌러서」: 정해 둔 날짜 없음 · 운영자 시험 탭 「🌅 새 출발」 버튼으로만 (op 'launch' at: 지금) */
 const launchAt = () => V && V.lnAt != null ? +V.lnAt : LAUNCH_DEF;
-const openV = () => { const t = launchAt(); return t > 0 && Date.now() >= t ? 4 : 3; };
+/* 🧹 모두 처음부터 (2026-12-02 저녁 조돌맹 「오천억 어디서? 아예 초기화하고 전부 다」): RESET_V보다 낮으면 서버가 켜질 때 저절로 한 번 더 새 출발 · 운영자 「🧹 모두 다시 처음부터」는 V.rsN = 지금 번호 + 1 */
+const RESET_V = 5;
+const openV = () => { const t = launchAt(); return Math.max(t > 0 && Date.now() >= t ? 4 : 3, RESET_V, (V && V.rsN) | 0); };
 function seasonGo(ws) { const OV = openV(); if ((V.season | 0) >= OV) return send(ws, { t: 'news', text: '이미 새 출발했어요' });
   V.season = OV; V.s2 = []; { const D0 = vDefault(); for (const k of S2_RESET_V) { if (k in D0) V[k] = D0[k]; else delete V[k]; } }   /* 처음 값이 있는 건 처음 값으로 (없애면 안 지켜진 곳에서 멈출 수 있어요) */ rosterCache.clear(); rankCache.clear(); champ = null; vMark();
   broadcast({ t: 'champ', c: null }); broadcast({ t: 'big', text: OV >= 4 ? '🌅 물결마을 새 출발! 모두 처음부터 새로 시작해요 · 나그네가 마을 어귀에서 기다려요' : '🌅 물결마을 새 출발! 모두 처음부터 시작해요' });
@@ -1611,6 +1613,7 @@ function onMsg(ws, me, m) {
         if (n) { const c = invNew(n, me.name, f); return ok('🎟️ 새 초대 코드 (14일 · 한 번만)' + (f ? ' · ' + f : '') + '\n' + c.join('\n')); }
         const L = Object.entries(V.inv || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 20).map(([k, r]) => k + ' · ' + (r.u ? '✅ ' + r.u : Date.now() - r.at > INV_MS ? '⌛ 지남' : '⏳ 안 씀') + (r.f ? ' (' + r.f + ')' : ''));
         return ok('🎟️ 초대 코드' + (INVITE_OFF ? ' (지금은 꺼져 있어요 · INVITE_OFF)' : '') + '\n' + (L.join('\n') || '아직 없어요')); }
+      if (m.op === 'reset_all') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.rsN = (V.season | 0) + 1; vMark(); setTimeout(() => { try { seasonGo(null); } catch (e) { } }, 300); return ok('🧹 모두 처음부터 · 곧 모두 다시 접속돼요'); }
       if (m.op === 'launch') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); if ((V.season | 0) >= 4) return ok('이미 새 출발했어요'); if (m.at === 'def') delete V.lnAt; else V.lnAt = Math.max(0, +m.at || 0); vMark(); broadcast({ t: 'ln', at: launchAt() }); const t = launchAt(); return ok(t ? '🌅 새 출발: ' + new Date(t + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + ' (한국 시각)' : '🌅 새 출발 꺼짐'); }
       if (m.op === 'tst') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tsl = Array.isArray(V.tsl) ? V.tsl : []; const nm = String(m.n || '').trim();
         const names = () => V.tsl.map(k => (rosterCache.get(k) || {}).name || k).join(' · ') || '아직 없어요';
