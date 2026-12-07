@@ -4056,7 +4056,7 @@ function openWorldMap(){Snd.sfx('page');const H=110,c=document.createElement('ca
   EAST.STOPS.forEach(s=>{if(s[4]==null)return;x.fillStyle='#ff5d97';x.fillRect(s[4]-2,s[5]-2,5,5)});
   if(P){x.fillStyle='#ffffff';x.fillRect((P.x/TS|0)-3,(P.y/TS|0)-3,7,7);x.fillStyle='#e0507e';x.fillRect((P.x/TS|0)-2,(P.y/TS|0)-2,5,5)}
   const url=c.toDataURL();openSheet('🗺️ 온 마을 지도','<div class="muted" style="font-size:12px;margin-bottom:6px">흰 테두리 분홍 점 = 나 · 옆으로 밀어서 보세요</div><div id="wmapS" style="overflow-x:auto;border-radius:12px;border:2px solid #e8def0"><img src="'+url+'" style="height:300px;max-width:none;width:auto;image-rendering:pixelated;display:block"></div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;font-size:11.5px">'+['🏘️ 물결마을','🌲 물안개 숲','⛰️ 물결 산','🏡 새벽 들판','❄️ 눈꽃 고원','🍭 사탕 마을'].map(n=>'<span style="background:#f4eefa;border-radius:10px;padding:3px 8px">'+n+'</span>').join('')+'</div>');setTimeout(()=>{const e=$('wmapS');if(e&&P)e.scrollLeft=Math.max(0,(P.x/TS)*(300/110)-e.clientWidth/2)},30)}
-function eastPropDraw(p){const x=p.x*TS,y=p.y*TS,c=cx;
+function eastPropDraw(p,C_,ox,oy){const x=ox!=null?ox:p.x*TS,y=oy!=null?oy:p.y*TS,c=C_||cx;
   if(p.kind==='vfsign'){const k=Object.keys(EAST.VF).find(q=>EAST.VF[q][0]===p.x),q=EAST.VF[k];c.fillStyle='#8a5a2a';c.fillRect(x+7,y+4,2,12);c.fillStyle='#c89058';c.fillRect(x-4,y-2,24,9);c.fillStyle='#e8b878';c.fillRect(x-3,y-1,22,2);c.fillStyle='#ff5a7a';c.fillRect(x+3,y+2,3,3);c.fillRect(x+10,y+2,3,3);if(q)worldTag([[q[4]+' · Lv'+q[5]+'~','#4a3d6b',true]],x+8,y-4);return}
   if(p.kind==='fsign'){c.fillStyle='#7a5030';c.fillRect(x+7,y,2,16);c.fillRect(x+1,y+4,14,2);c.fillStyle='#d8b070';c.fillRect(x+4,y-6,8,8);c.fillStyle='#4a3020';c.fillRect(x+6,y-3,1,1);c.fillRect(x+9,y-3,1,1);c.fillStyle='#e85a4a';c.fillRect(x+2,y-8,12,3);worldTag([['🌾 내 들녘 · 새벽 들녘','#4a3d6b',true]],x+8,y-12);return}
   if(p.kind==='palm'){const sw=Math.round(Math.sin(wt*1.1+p.x)*1.2);c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(x+8,y+15,7,2,0,0,6.28);c.fill();for(let i=0;i<12;i++){c.fillStyle=i%2?'#b88a58':'#a07444';c.fillRect(x+6+Math.round(i*.4),y+14-i*2,3,2)}
@@ -4071,7 +4071,16 @@ function eastPropDraw(p){const x=p.x*TS,y=p.y*TS,c=cx;
   /* ⛲ 분수 */c.fillStyle='rgba(0,0,0,.15)';c.fillRect(x-10,y+12,36,4);c.fillStyle='#c8c0d8';c.fillRect(x-10,y+2,36,11);c.fillStyle='#7ab8e8';c.fillRect(x-8,y+3,32,8);c.fillStyle='#e0dcea';c.fillRect(x+5,y-8,6,12);c.fillStyle='#bfe4ff';const h=Math.sin(wt*4)*1.5;c.fillRect(x+7,y-16+h,2,9);
   for(let i=0;i<4;i++){const a=(wt*2+i*1.6)%3;c.fillStyle='rgba(220,240,255,'+(1-a/3)+')';c.fillRect(x+8+(i%2?1:-1)*(2+a*3),y-14+a*a*2.5+h,1.5,1.5)}}
 /* ⛰️ 봉우리 그림 (직접 그린 픽셀) */
-function peakDraw(p){const c=cx,bx=p.x*TS+8,by=p.y*TS+16,v=(p.x*7+p.y*3)%3,h=34+v*6,w=26+v*4;
+/* 🧱 그려 두는 소품 (2026-12-07 · 「모든 구조물 입체」): 가만히 있는 소품은 한 번만 작은 캔버스에 그려 테두리 명암(volCan)을 넣고 해 그림자도 드리워요 */
+function volCan(cv_){const g=cv_.getContext('2d'),W_=cv_.width,H_=cv_.height;let im;try{im=g.getImageData(0,0,W_,H_)}catch(e){return cv_}const d=im.data,O=(x,y)=>x<0||y<0||x>=W_||y>=H_||d[(y*W_+x)*4+3]<200,o=new Uint8ClampedArray(d);
+  for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const i=(y*W_+x)*4;if(O(x,y))continue;let f=0;if(O(x-1,y)||O(x,y-1))f-=.18;else if(O(x-2,y)||O(x,y-2))f-=.07;if(O(x+1,y)||O(x,y+1))f+=.22;else if(O(x+2,y))f+=.08;if(!f)continue;
+    const c=[d[i],d[i+1],d[i+2]],m=f>0?darken(c,f):lighten(c,-f);o[i]=m[0];o[i+1]=m[1];o[i+2]=m[2]}im.data.set(o);g.putImageData(im,0,0);return cv_}
+const PBAKE={},PBK={lhouse:1,whrock:1,shellp:1,scope:1,peak:1};
+function propBaked(p,fn){const big=p.kind==='peak',W_=big?112:80,H_=big?96:80,OX=big?48:32,OY=big?72:56,key=p.kind+(p.x*7+p.y*3)%3+(p.kind==='lhouse'&&isNight(dayTint().ph)?'n':'');
+  let c=PBAKE[key];if(!c){c=document.createElement('canvas');c.width=W_;c.height=H_;const g=c.getContext('2d');fn(p,g,OX,OY);volCan(c);PBAKE[key]=c}
+  cx.drawImage(c,p.x*TS-OX,p.y*TS-OY);return c}
+function propCast(p){if(!HD.on||!PBK[p.kind])return;const c=PBAKE[p.kind+(p.x*7+p.y*3)%3+(p.kind==='lhouse'&&isNight(dayTint().ph)?'n':'')];if(!c)return;const big=p.kind==='peak';hdCast(c,p.x*TS-(big?48:32),p.y*TS-(big?72:56),p.x*TS+8,p.y*TS+15,.7)}
+function peakDraw(p,C_,ox,oy){const c=C_||cx,bx=(ox!=null?ox:p.x*TS)+8,by=(oy!=null?oy:p.y*TS)+16,v=(p.x*7+p.y*3)%3,h=34+v*6,w=26+v*4;
   c.fillStyle='rgba(0,0,0,.16)';c.fillRect(bx-w,by-3,w*2,4);
   for(let i=0;i<h;i++){const k=i/h,hw=Math.round(w*(1-k)),y=by-i;c.fillStyle=i<h*.62?(i%5===0?'#8a8f9c':'#9aa0ad'):'#f4f7fb';c.fillRect(bx-hw,y,hw,1);c.fillStyle=i<h*.62?'#7c818e':'#dfe6ef';c.fillRect(bx,y,hw,1)}
   c.fillStyle='#6f7480';c.fillRect(bx-Math.round(w*.45),by-Math.round(h*.25),3,2);c.fillRect(bx+Math.round(w*.3),by-Math.round(h*.4),2,2);
@@ -8995,7 +9004,7 @@ function statueCan(c){
     fx.globalCompositeOperation='source-atop';const g=fx.createLinearGradient(0,0,0,42);g.addColorStop(0,'rgba(255,240,170,.62)');g.addColorStop(1,'rgba(214,150,40,.62)');fx.fillStyle=g;fx.fillRect(0,0,32,42);
     x.drawImage(f,4,3);
   }else{x.fillStyle='#e4dccd';x.fillRect(14,30,12,14);x.fillStyle='#b8ad9c';x.font='9px sans-serif';x.fillText('?',17,40)}
-  statueC={k:k,c:cv};return cv;
+  volCan(cv);statueC={k:k,c:cv};return cv;
 }
 function drawStatue(){
   const c=champ(),X=17*TS+8,Y=25*TS+15,p=.5+.5*Math.sin(wt*2),lv=c?c.lv:0;
@@ -9298,7 +9307,7 @@ function render(dt){
   W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
   drawables.push({y:1e8,fn:rideShowDraw});
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
-  W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){drawables.push({y:p.y*TS+15,fn:()=>peakDraw(p)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
+  W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   if(!P.sit&&!P.onBoat)try{hdCast(SP.pl[P.dir][0],P.x-8,P.y-21,P.x,P.y-1,.7)}catch(e){}
   drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
