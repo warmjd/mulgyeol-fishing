@@ -9143,7 +9143,7 @@ function hdBegin(cX,cY,dt){HD.on=hdOn();if(!HD.on)return;
   let sun;try{sun=skyNow()}catch(e){sun={sa:30,saz:180}}const day=sun.sa>-2,alt=Math.max(6,sun.sa),L=Math.max(.35,Math.min(1.1,1/Math.tan(alt*Math.PI/180)*.55));
   HD.dx=day?Math.sin((sun.saz+180)*Math.PI/180)*L:.25;HD.dy=day?.42*Math.min(1,L+.2):.3;HD.a=day?(.24+.08*Math.min(1,L)):.12}
 /* 발 자리(fx, fy)에 서 있는 그림 img(왼쪽 위 ix, iy)의 그림자 */
-function hdCast(img,ix,iy,fx,fy,sh){if(!HD.on)return;const g=HD.sg,h=fy-iy;{const r=HD.rg;r.save();r.translate(0,fy*2+2);r.scale(1,-1);r.drawImage(img,ix,iy);r.restore()}g.save();g.translate(fx,fy);g.transform(1,0,-HD.dx*(sh||1),-HD.dy*(sh||1),0,0);g.drawImage(hdSil(img),ix-fx,iy-fy);g.restore()}
+function hdCast(img,ix,iy,fx,fy,sh){if(!HD.on)return;ix=Math.round(ix);iy=Math.round(iy);fx=Math.round(fx);fy=Math.round(fy);   /* 반올림: 걸을 때 그림자 · 반사가 그림보다 반 칸씩 떨리지 않게 */const g=HD.sg,h=fy-iy;{const r=HD.rg;r.save();r.translate(0,fy*2+2);r.scale(1,-1);r.drawImage(img,ix,iy);r.restore()}g.save();g.translate(fx,fy);g.transform(1,0,-HD.dx*(sh||1),-HD.dy*(sh||1),0,0);g.drawImage(hdSil(img),ix-fx,iy-fy);g.restore()}
 function hdShadowsFlush(cX,cY){if(!HD.on)return;const g=HD.sg;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#2c2458';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';   /* 그림자 색은 검정 대신 남보라 */
   cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=HD.a;cx.drawImage(HD.sl,0,0);cx.restore()}
 /* ② 땅 경계 섞기: 풀밭이 길 · 모래로 들쭉날쭉 번져요 (네모 칸 경계가 덜 보이게) */
@@ -9158,12 +9158,12 @@ function hdEdges(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y+
 function hdReflect(x0,x1,y0,y1,cX,cY){if(!HD.on||!HD.rg)return;const g=HD.rg,m=HD.mg;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,VW,VH);m.fillStyle='#000';let any=0;
   for(let y=y0;y<=y1;y++){const R=W.T[y];if(!R)continue;for(let x=x0;x<=x1;x++)if(R[x]==='w'){m.fillRect(x*TS-cX,y*TS-cY,TS,TS);any=1}}
   if(!any)return;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(HD.ml,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,110,190,.28)';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';
-  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.34;for(let yy=0;yy<VH;yy+=4){const o=Math.round(Math.sin(wt*2.2+(yy+cY)*.3)*1.2);cx.drawImage(HD.rl,0,yy,VW,4,o,yy,VW,4)}cx.restore()}
+  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.3;cx.drawImage(HD.rl,0,0);cx.restore()}
 /* ⑥ 빛 번짐: 밝은 곳(등불 · 창문 · 반짝이)이 부드럽게 번져요 · 3장면에 한 번만 계산 */
-function hdBloom(night,eve){if(!HD.on||HD.noBloom||!night&&!eve)return;   /* 낮엔 파스텔 그림이 뿌옇게 번져서 안 해요 */const bw=Math.ceil(VW/5),bh=Math.ceil(VH/5);if(!HD.bc||HD.bc.width!==bw||HD.bc.height!==bh){HD.bc=document.createElement('canvas');HD.bc.width=bw;HD.bc.height=bh;HD.bcg=HD.bc.getContext('2d',{willReadFrequently:true})}
-  HD.bf=(HD.bf|0)+1;if(HD.bf%6===1){try{const g=HD.bcg;g.imageSmoothingEnabled=true;g.clearRect(0,0,bw,bh);g.drawImage(cv,0,0,VW,VH,0,0,bw,bh);const im=g.getImageData(0,0,bw,bh),d=im.data,th=night?185:eve?215:236;
+function hdBloom(night,eve,cX,cY){if(!HD.on||HD.noBloom||!night&&!eve)return;   /* 낮엔 파스텔 그림이 뿌옇게 번져서 안 해요 · 2026-12-07 움직일 때 흔들려서 땅에 붙인 5px 격자로 모아요 */const K=5,bw=Math.ceil(VW/K)+2,bh=Math.ceil(VH/K)+2;if(!HD.bc||HD.bc.width!==bw||HD.bc.height!==bh){HD.bc=document.createElement('canvas');HD.bc.width=bw;HD.bc.height=bh;HD.bcg=HD.bc.getContext('2d',{willReadFrequently:true})}
+  HD.bf=(HD.bf|0)+1;if(HD.bf%6===1){try{const g=HD.bcg;g.imageSmoothingEnabled=true;g.clearRect(0,0,bw,bh);const mx=((cX%K)+K)%K,my=((cY%K)+K)%K;HD.bx=cX-mx;HD.by=cY-my;g.drawImage(cv,0,0,VW,VH,mx/K,my/K,VW/K,VH/K);const im=g.getImageData(0,0,bw,bh),d=im.data,th=night?185:eve?215:236;
     for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(l<th)d[i+3]=0;else d[i+3]=Math.min(255,(l-th)*255/(256-th)*1.6)}g.putImageData(im,0,0)}catch(e){HD.noBloom=1;return}}
-  cx.save();cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='lighter';cx.globalAlpha=night?.55:eve?.26:.2;cx.drawImage(HD.bc,0,0,bw,bh,-2,-2,VW+4,VH+4);cx.globalAlpha*=.6;cx.drawImage(HD.bc,0,0,bw,bh,-8,-8,VW+16,VH+16);cx.restore();cx.imageSmoothingEnabled=false}
+  cx.save();cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='lighter';cx.globalAlpha=night?.55:eve?.26:.2;const X=HD.bx-cX,Y=HD.by-cY;cx.drawImage(HD.bc,0,0,bw,bh,X-1,Y-1,bw*K+2,bh*K+2);cx.globalAlpha*=.6;cx.drawImage(HD.bc,0,0,bw,bh,X-5,Y-5,bw*K+10,bh*K+10);cx.restore();cx.imageSmoothingEnabled=false}
 /* 💧 물 깊이 · 물가 거품 · 둑 그림자 (2026-12-07): 물가에서 멀수록 짙게 · 물가엔 일렁이는 거품 · 북쪽 둑 아래 그늘 */
 function hdWD(x,y){const k=y*MW+x;HD.wd=HD.wd||new Uint8Array(MW*MH).fill(255);let d=HD.wd[k];if(d!==255)return d;d=5;
   for(let r=1;r<=4&&d===5;r++)for(let dy=-r;dy<=r&&d===5;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const R=W.T[y+dy];if(!R||R[x+dx]===undefined)continue;if(R[x+dx]!=='w'){d=r;break}}
@@ -9174,11 +9174,11 @@ function hdWater(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;
    if(any){g.clearRect(0,0,HD.dc.width,HD.dc.height);g.putImageData(im,0,0);cx.save();cx.imageSmoothingEnabled=true;cx.drawImage(HD.dc,0,0,w,h,(x0-1)*TS,(y0-1)*TS,w*TS,h*TS);cx.restore();cx.imageSmoothingEnabled=false}}for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const px_=x*TS,py_=y*TS,d=hdWD(x,y);
   const m=W.MASK[y][x];if(!m)continue;
   if(m&1){cx.fillStyle='rgba(30,40,90,.22)';cx.fillRect(px_,py_+1,TS,3);cx.fillStyle='rgba(30,40,90,.12)';cx.fillRect(px_,py_+4,TS,2)}   /* 북쪽 둑 그늘 */
-  cx.fillStyle='rgba(255,255,255,.75)';const t=wt*1.6;
+  cx.fillStyle='rgba(255,255,255,.6)';const t=0;   /* 거품은 가만히 (움직이면 물가가 어른거렸어요) */
   for(let i=0;i<TS;i+=2){const w=Math.sin(t+(px_+i)*.45+py_*.3),o=w>.2?1:0,q=Math.sin(t*1.3+(py_+i)*.5+px_*.2)>.2?1:0;
     if(m&1&&o)cx.fillRect(px_+i,py_+(T[y-1]&&T[y-1][x]==='g'?6:1)+(w>.7?1:0),2,1);if(m&4&&o)cx.fillRect(px_+i,py_+TS-2-(w>.7?1:0),2,1);if(m&8&&q)cx.fillRect(px_+1,py_+i,1,2);if(m&2&&q)cx.fillRect(px_+TS-2,py_+i,1,2)}}}}
 /* ☁️ 구름 그림자 · 🌅 빛줄기 (2026-12-07): 낮엔 큰 구름 그림자가 천천히 땅 위를 지나가요 · 해 뜰 녘 · 질 녘엔 비스듬한 빛줄기 */
-function hdSky(cX,cY,dtn,night){if(!HD.on||night)return;const ph=dtn.ph;
+function hdSky(cX,cY,dtn,night){return;   /* 구름 그림자 · 빛줄기는 뺐어요 (화면이 오락가락해 보였어요) */const ph=dtn.ph;
   cx.save();cx.setTransform(1,0,0,1,0,0);const sp=wt*5,PX=720,PY=560,CL=[[0,40,300],[300,300,240],[520,150,200]];   /* 구름 무늬는 720×560마다 되풀이 · 모든 화면에서 같은 자리 */
   for(const[a,b,r]of CL){const wx=((a+sp)%PX+PX)%PX,wy=b+Math.sin(wt*.05+a)*20;for(let kx=Math.floor((cX-r-wx)/PX);kx<=Math.floor((cX+VW+r-wx)/PX);kx++)for(let ky=Math.floor((cY-r-wy)/PY);ky<=Math.floor((cY+VH+r-wy)/PY);ky++){
     const X=wx+kx*PX-cX,Y=wy+ky*PY-cY;cx.save();cx.translate(X,Y);cx.scale(1,.55);const g=cx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(30,40,80,.09)');g.addColorStop(.55,'rgba(30,40,80,.06)');g.addColorStop(1,'rgba(30,40,80,0)');cx.fillStyle=g;cx.fillRect(-r,-r,r*2,r*2);cx.restore()}}
@@ -9197,7 +9197,7 @@ function hdBanks(x0,x1,y0,y1){const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];i
   if(m&1&&T[y-1]&&T[y-1][x]==='g')cx.drawImage(hdRock('n',v),px_,py_);if(m&4&&T[y+1]&&T[y+1][x]==='g')cx.drawImage(hdRock('s',v),px_,py_+TS-2);
   if(m&8&&R[x-1]==='g')cx.drawImage(hdRock('w',v),px_,py_);if(m&2&&R[x+1]==='g')cx.drawImage(hdRock('e',v),px_+TS-4,py_)}}}
 /* 🌳 바람: 나무 윗부분이 살짝 흔들려요 (아래는 그대로 · 칸 씨앗으로 따로따로) */
-function hdTree(s,x,y,seed){if(!HD.on){cx.drawImage(s,x,y);return}s=hdLit(s);const h=s.height,w=s.width,o=Math.sin(wt*1.1+seed*.7)+Math.sin(wt*2.3+seed)*.35,a=Math.round(o*1.2),b=Math.round(o*.6),h1=Math.round(h*.45),h2=Math.round(h*.25);
+function hdTree(s,x,y,seed){if(!HD.on){cx.drawImage(s,x,y);return}s=hdLit(s);cx.drawImage(s,x,y);return;   /* 2026-12-07 흔들림은 뺐어요 (도트가 1px씩 튀어 어지러웠어요) */const h=s.height,w=s.width,o=Math.sin(wt*1.1+seed*.7)+Math.sin(wt*2.3+seed)*.35,a=Math.round(o*1.2),b=Math.round(o*.6),h1=Math.round(h*.45),h2=Math.round(h*.25);
   cx.drawImage(s,0,0,w,h1,x+a,y,w,h1);cx.drawImage(s,0,h1,w,h2,x+b,y+h1,w,h2);cx.drawImage(s,0,h1+h2,w,h-h1-h2,x,y+h1+h2,w,h-h1-h2)}
 /* 🌧️ 비: 물에 빗방울 파문 · 길에 물웅덩이 · 땅에 튀는 물방울 */
 function hdRain(x0,x1,y0,y1,dt){if(!HD.on)return;let rain=false;try{rain=weatherNow()==='rain'}catch(e){}HD.pw=Math.max(0,Math.min(1,(HD.pw||0)+(rain?dt/40:-dt/90)));if(HD.pw<=0)return;const T=W.T;
@@ -9219,25 +9219,22 @@ function hdLit(img){if(!HD.on)return img;const side=HD.dx<=0?1:0;let e=HD.lit&&H
 function hdTuft(v){HD.tf=HD.tf||[];if(HD.tf[v])return HD.tf[v];const c=document.createElement('canvas');c.width=7;c.height=6;const g=c.getContext('2d');const C=[['#8cc47e','#a8d898','#6aa864'],['#9ccc84','#b8e0a0','#78b06a'],['#86c08c','#a4d8a8','#5e9e6a']][v%3];
   const bl=[[1,2,4],[3,0,6],[5,1,5]];bl.forEach(([x,top,h],i)=>{g.fillStyle=C[2];g.fillRect(x,5,1,1);g.fillStyle=C[0];g.fillRect(x,top+1,1,5-top-1);g.fillStyle=C[1];g.fillRect(x,top,1,1)});return HD.tf[v]=c}
 function hdGrass(x0,x1,y0,y1){const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='g')continue;const hsh=(x*73856093^y*19349663)>>>0;if(hsh%5)continue;
-  const im=hdTuft(hsh%3),px_=x*TS+(hsh>>>3)%9,py_=y*TS+(hsh>>>7)%9,o=Math.round(Math.sin(wt*1.6+x*.6+y*.4)*.9+windAt(x,y)*.5);
+  const im=hdTuft(hsh%3),px_=x*TS+(hsh>>>3)%9,py_=y*TS+(hsh>>>7)%9,o=0;
   cx.drawImage(im,0,3,7,3,px_,py_+3,7,3);cx.drawImage(im,0,0,7,3,px_+o,py_,7,3)}}}
-function hdGlint(x0,x1,y0,y1,night){if(night)return;const T=W.T,t=wt;cx.fillStyle='rgba(255,255,255,.9)';for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w'||hdWD(x,y)<2)continue;
+function hdGlint(x0,x1,y0,y1,night){return;const T=W.T,t=wt;cx.fillStyle='rgba(255,255,255,.9)';for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w'||hdWD(x,y)<2)continue;
   const hsh=(x*2654435761^y*40503)>>>0,ph=(t*.8+(hsh%1000)/137)%4;if(ph>.35)continue;const a=1-Math.abs(ph-.175)/.175,px_=x*TS+(hsh>>>5)%14,py_=y*TS+(hsh>>>9)%14;
   cx.globalAlpha=a;cx.fillRect(px_,py_,1,1);if(a>.6){cx.fillRect(px_-1,py_,3,1);cx.fillRect(px_,py_-1,1,3)}}}cx.globalAlpha=1}
-function hdMotes(cX,cY,dtn,night,dt){const ph=dtn.ph,gold=!night&&(ph<.16||ph>.55&&ph<.76);HD.mo=HD.mo||[];const M=HD.mo;
+function hdMotes(cX,cY,dtn,night,dt){return;const ph=dtn.ph,gold=!night&&(ph<.16||ph>.55&&ph<.76);HD.mo=HD.mo||[];const M=HD.mo;
   if(gold&&M.length<26&&Math.random()<dt*6)M.push({x:cX+Math.random()*VW,y:cY+Math.random()*VH,vx:(Math.random()-.5)*3,vy:-1-Math.random()*2,t:0,l:4+Math.random()*4});
   cx.fillStyle='#fff2c8';for(let i=M.length-1;i>=0;i--){const m=M[i];m.t+=dt;if(m.t>m.l||Math.abs(m.x-cX-VW/2)>VW){M.splice(i,1);continue}m.x+=(m.vx+Math.sin(m.t*1.3+i)*2)*dt;m.y+=m.vy*dt;
     cx.globalAlpha=Math.sin(m.t/m.l*Math.PI)*.8;cx.fillRect(Math.round(m.x),Math.round(m.y),1,1)}cx.globalAlpha=1}
-function hdPost(dtn,night){if(!HD.on)return;const ph=dtn.ph;
+function hdPost(dtn,night){return;   /* 안개 · 해 쪽 빛 · 위아래 흐림은 억지스러워서 뺐어요 */const ph=dtn.ph;
   /* 공기 원근: 위쪽 옅은 하늘빛 안개 */
   let g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,night?'rgba(90,100,170,.10)':'rgba(214,230,246,.07)');g.addColorStop(.3,'rgba(214,230,246,0)');g.addColorStop(1,'rgba(214,230,246,0)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH);
   /* 따뜻한 색 · 해 쪽 빛 (낮) */
   if(!night){const gold=ph>.62&&ph<.78||ph<.3?1:0;    const sx=HD.dx<0?VW*1.05:-VW*.05,rg=cx.createRadialGradient(sx,-VH*.05,0,sx,-VH*.05,VH*.9);rg.addColorStop(0,gold?'rgba(255,190,120,.14)':'rgba(255,240,200,.10)');rg.addColorStop(1,'rgba(255,240,200,0)');cx.globalCompositeOperation='screen';cx.fillStyle=rg;cx.fillRect(0,0,VW,VH);cx.globalCompositeOperation='source-over'}
-  /* 미니어처 심도: 위 · 아래 띠 흐리게 (작게 줄인 그림을 띠마다 옅어지게 겹쳐요 · 가림 캔버스 없이 가볍게) */
-  const bw=Math.ceil(VW/4),bh=Math.ceil(VH/4);if(!HD.bl||HD.bl.width!==bw||HD.bl.height!==bh){HD.bl=document.createElement('canvas');HD.bl.width=bw;HD.bl.height=bh;HD.bg=HD.bl.getContext('2d')}
-  const b=HD.bg;b.imageSmoothingEnabled=true;b.drawImage(cv,0,0,VW,VH,0,0,bw,bh);cx.save();cx.imageSmoothingEnabled=true;const n=5,tb=VH*.18,bb=VH*.15;
-  for(let i=0;i<n;i++){const a=(1-i/n)*.8;cx.globalAlpha=a;let y=tb*i/n,h=tb/n;cx.drawImage(HD.bl,0,y/4,bw,h/4,0,y,VW,h);h=bb/n;y=VH-bb*(i+1)/n;cx.drawImage(HD.bl,0,y/4,bw,h/4,0,y,VW,h)}
-  cx.restore();cx.imageSmoothingEnabled=false}
+  /* 미니어처 심도(위 · 아래 흐림)는 움직일 때 어른거려서 뺐어요 (2026-12-07 조돌맹 「흔들리고 정신없어」) */
+}
 function render(dt){
   if(CEL.on){wt+=dt;FXDT=dt;celRender(dt);return}if(HUNT.on){wt+=dt;FXDT=dt;huRender(dt);return}
   wt+=dt;FXDT=dt;
@@ -9328,7 +9325,7 @@ function render(dt){
   if(SEAV&&(night||dtn.ph>.62&&dtn.ph<.76)){cx.globalCompositeOperation='lighter';const sx=279+2-cX+SEA.sx,sy=1726+54-cY+SEA.bob,g=cx.createRadialGradient(sx,sy,0,sx,sy,46);g.addColorStop(0,'rgba(255,226,150,.6)');g.addColorStop(1,'rgba(255,226,150,0)');cx.fillStyle=g;cx.fillRect(sx-46,sy-46,92,92);cx.globalCompositeOperation='source-over'}   // 돛대 등불
   try{skyGlint(cX,cY,x0,x1,y0,y1);drawSkyFront();skyDraw(cX,cY);riftDraw()}catch(e){}
   if(DARK.t>0){DARK.t-=dt;cx.fillStyle='rgba(20,18,60,'+Math.min(.32,DARK.t*.25)+')';cx.fillRect(0,0,VW,VH)}
-  if(!RLM){hdSky(cX,cY,dtn,night);hdBloom(night,dtn.ph>.62&&dtn.ph<.8);hdPost(dtn,night)}
+  if(!RLM){hdSky(cX,cY,dtn,night);hdBloom(night,dtn.ph>.62&&dtn.ph<.8,cX,cY);hdPost(dtn,night)}
   // 비네팅
   const vg=cx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(80,60,130,0)');vg.addColorStop(1,'rgba(80,60,130,.22)');cx.fillStyle=vg;cx.fillRect(0,0,VW,VH);
 }
