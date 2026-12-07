@@ -6389,7 +6389,7 @@ function pressAct(){
   }else if(F.mode==='wait'&&F.afk){stopAfk('자동 낚시를 멈췄어요')}
   else if(F.mode==='wait'){F.mode='idle';Snd.sfx('back');toast('너무 일찍 당겼어요');Snd.setIntense(false)}
   else if(F.mode==='bite')hook();
-  else if(F.mode==='nibble'){Snd.sfx('tap');if(!F.nibHint){F.nibHint=1;toast('아직이에요! 찌가 쑥 들어갈 때 눌러요')}}   // 퇴근 모드: 일찍 눌러도 물고기가 도망가지 않아요
+  else if(F.mode==='nibble'){if(!S.nibHint||easyMode()){if(!S.nibHint){S.nibHint=1;saveState()}toast('아직이에요 · 찌가 깔짝이는 건 맛보기예요 · 찌가 확 움직일 때 당겨요');return}F.mode='idle';Snd.sfx('miss');toast('너무 일찍 당겨서 물고기가 눈치챘어요');Snd.setIntense(false)}   /* 12-07: 깔짝임에 당기면 놓쳐요 (처음 한 번 · 느긋하게 모드는 봐줘요) */   // 퇴근 모드: 일찍 눌러도 물고기가 도망가지 않아요
   else if(F.mode==='reel')inp.hold=true;
   else if(F.mode==='result'){closeResult();const a=nearAction();if(F.mode==='idle'&&a&&a.type==='fish')startCast(a.cast)} // 확인 = 바로 다시 던지기
 }
@@ -6874,6 +6874,16 @@ const fishType=f=>{const t=f.spec&&f.spec.tpl;if(TPL_TYPE[t])return TPL_TYPE[t];
 /* 퇴근 모드 (2026-11-04 저녁): 너무 어렵다는 의견 → 서툰 실력(폰으로 대충) 기준으로 다시 맞춤
    초보 실력 잡힘률 흔함 100 · 보통 97 · 희귀 92 · 영웅 80 · 전설 60 · 신화 30~60% (시뮬레이션) · 줄이 끊어지는 일은 없어요 */
 const BAR_CAP=[62,56,48,42,38],BAR_FLOOR=[52,46,38,32,28],REEL_GK=[1,1,.9,.75,.6],REEL_LK=[8.73,5.18,2.32,1.13,.73],MYTH_G=.97,REEL_GAIN=1.1,FISH_SPD=.9;
+/* 🎣 12-07 찌 성격 (조돌맹 「물고기마다 찌가 빨리 사라지고 · 타이밍 다르고 · 훼이크 · 짧고」): 물고기 종류마다 입질 모양이 달라요
+   quick 쏙 (작은 물고기 · 찌가 순식간에 빨려 들어가요 · 아주 짧게) · lift 올림 (붕어 · 잉어 · 찌가 솟아올라 눕는 순간) · drag 끌고 가기 (메기 · 장어 · 오징어 · 찌가 옆으로 미끄러져요) · sink 묵직 (큰 바다 물고기 · 천천히 깊게 잠겨요)
+   깔짝임(가짜 입질)은 등급이 높을수록 많고 · 희귀부터는 거의 잠길 듯한 훼이크도 섞여요 · 깔짝일 때 당기면 물고기가 눈치채요 (느긋하게 모드는 봐줘요) */
+const BOB_K={minnow:'quick',small:'quick',goby:'quick',needle:'quick',flyer:'quick',clown:'quick',butterfly:'quick',file:'quick',mackerel:'quick',goldfish:'quick',
+  carp:'lift',koi:'lift',trout:'lift',perch:'lift',bass:'lift',puffer:'lift',sunfish:'lift',
+  cat:'drag',eel:'drag',moray:'drag',ribbon:'drag',squid:'drag',ray:'drag',flat:'drag',turtle:'drag',seahorse:'drag',jelly:'drag',
+  tuna:'sink',sail:'sink',bill:'sink',shark:'sink',wshark:'sink',hammer:'sink',whale:'sink',dolphin:'sink',sturgeon:'sink',angler:'sink',lion:'sink',dragon:'sink'};
+const BOB_WIN={quick:.75,lift:1.35,drag:1.6,sink:1.9};
+function bobPat(f){if(!f)return'lift';if(f._bp)return f._bp;let k='';try{k=BOB_K[f2Gene(f).kind]||''}catch(e){}if(!k)k=(f.len|0)&&f.len<15?'quick':'lift';return f._bp=k}
+const bobWin=f=>Math.max(.5,BOB_WIN[bobPat(f)]-((f.myth?5:f.rar)|0)*.1+(easyMode()?.6:0));
 const NIB=[[0,0],[0,1],[1,2],[2,3],[2,2]];   // 희귀도별 가짜 입질 횟수 (최소 · 최대)
 const VIB=[[60],[35,70,60],[25,60,25,60,90],[20,40,20,40,20,40,160],[120,90,320,120,420]];
 let SHK={t:0,a:0},DARK={t:0};
@@ -6882,14 +6892,14 @@ function biteFx(f){const r=f.myth?4:f.rar,b=bobberPos();
   for(let i=0;i<2+r;i++)setTimeout(()=>ripple(b[0],b[1]),i*110);splashFx(b[0],b[1]);if(r>=3)setTimeout(()=>splashFx(b[0]+(Math.random()-.5)*6,b[1]),180)}
 function slowAlert(){try{if(ECO.on)ecoOff()}catch(e){}try{navigator.vibrate&&navigator.vibrate([220,120,220,120,320])}catch(e){}Snd.sfx('bite')}
 function slowAgain(msg){F.mode='wait';F.t=0;F.wait=20+Math.random()*25;toast('🍃 '+msg)}
-function startNibble(){if(F.zone>=40){F.fish=celPick(F.zone);F.shq=false;F.shOk=false;const n=NIB[F.fish.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;if(!F.nib){biteFx(F.fish)}return}   // ☁️ 구름 호수
+function startNibble(){if(F.zone>=40){F.fish=celPick(F.zone);F.shq=false;F.shOk=false;const n=NIB[F.fish.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));F.bp=bobPat(F.fish);F.bdir=Math.random()<.5?-1:1;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(F.fish)}return}   // ☁️ 구름 호수
   RT.x=ONLINE&&Net.me&&!isAdmin()&&F.zone!==8?(RT.t||{r:-1,m:0}):null;RT.t=null;
   if(F.slowFish)slowAlert();let U=F.slowFish?null:RT.x?(RT.x.m&&!(F.zone>=1&&F.zone<=6)?ultRoll(1):null):ultRoll();F.fish=F.slowFish||U||surpFish(rollFish(F.zone,condNow(F.target)),F.zone);F.shq=false;F.shOk=false;if(!U&&!F.slowFish&&!RT.x&&(F.hsK==='myth'||F.hsK==='legend')&&!F.fish.boss){for(let i=0;i<2;i++){const g=rollFish(F.zone,condNow(F.target));if(g&&!g.boss&&(g.myth?5:g.rar)>(F.fish.myth?5:F.fish.rar))F.fish=g}}
   if(RT.x&&!rtOk(F.fish))F.fish=rtDown(F.zone,condNow(F.target));RT.x=null;const f=F.fish,n=NIB[f.myth?4:f.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));
-  F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;if(!F.nib){biteFx(f)}
+  F.bp=bobPat(f);F.bdir=Math.random()<.5?-1:1;if(F.bp==='quick'&&Math.random()<.5)F.nib++;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(f)}
   if(!F.afk&&ONLINE&&Net.me&&!F.fish.boss&&!F.fish.get){F.shq=null;Net.send({t:'shq',f:F.fish.id,bx:F.bait==='b_shx'?1:0})}}
 function stepNibble(dt){F.nibT-=dt;F.dip=Math.max(0,F.dip-dt*4);
-  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
+  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=((F.fish.myth?4:F.fish.rar)>=2&&Math.random()<.4)?2.4:1;const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
     else{F.mode='bite';F.t=0;biteFx(F.fish)}}}
 /* 섬 숙련 (2026-11-09): 섬에서는 낚싯대 +17부터 단계마다 4%씩 쉬워져요 (최대 30%) */
 const isleEase=()=>onIsle()&&ENH_LV()>=17?Math.max(.7,1-.04*(ENH_LV()-16)):1;
@@ -7062,7 +7072,7 @@ function updateFishing(dt){
       if(F.afk){if(F.wait<=0)afkBite();break}
       if(F.wait<=0)startNibble();break;
     case'nibble':stepNibble(dt);break;
-    case'bite':if(F.t>(easyMode()?2.8:2.2)-F.fish.diff*.3+(ST.biteX||0)+(F.slowFish?4:0)){if(F.slowFish){slowAgain('물고기가 찌를 건드리고 갔어요… 아직 근처에 있어요');break}F.mode='idle';Snd.sfx('miss');toast('물고기가 눈치채고 떠났어요');Snd.setIntense(false)}break;
+    case'bite':if(F.t>bobWin(F.fish)+(ST.biteX||0)+(F.slowFish?4:0)){if(F.slowFish){slowAgain('물고기가 찌를 건드리고 갔어요… 아직 근처에 있어요');break}F.mode='idle';Snd.sfx('miss');toast('물고기가 눈치채고 떠났어요');Snd.setIntense(false)}break;
     case'reel':stepReel(dt);break;
     case'pull':if(F.t>=.38)finishCatch();break;
   }
@@ -8725,7 +8735,8 @@ function goHome(){const now=Date.now();if(!stuckHere()&&!isAdmin()){toast('🏠 
 let stuckN=0,wallN=0;
 setInterval(()=>{if(!P||($('title')&&!$('title').hidden))return;
   stuckN=lostAtSea()?stuckN+1:0;if(stuckN>=2){stuckN=0;seaHome('⚓ 배낚시가 끝나서 항구로 돌아왔어요')}
-  wallN=(P.aboard==null&&!P.sit&&!SAIL&&!P.onBoat&&F.mode==='idle'&&blockedAt(P.x,P.y))?wallN+1:0;if(wallN>=3){wallN=0;forceTp(W.spawn.x,W.spawn.y,'끼어 있어서 마을 광장으로 옮겨 줬어요')}},2000);
+  /* 12-07 조돌맹 「끼면 마을 광장으로 옮기지 말고」: 탈것을 타고 지붕 · 나무 위에 있는 건 끼인 게 아니에요 · 걸어서 끼었으면 rideUnstick이 가장 가까운 빈 땅으로 살짝 옮겨요 (광장 순간이동 없음) */
+  wallN=0},2000);
 
 /* ========== 배낚시 장면 3.0: 진짜 배를 타고 먼바다에 나온 느낌 ==========
    흐르는 바다 · 출렁이는 선체 · 뱃머리 물보라 · 항적 · 돛 · 조타실 · 어창 · 만선 풍어기
@@ -9123,13 +9134,18 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
       cx.drawImage(fishCan(F.fish.id),Math.round(x-fishCan(F.fish.id).width/2),Math.round(y))}
     else{
       let dy=Math.sin(wt*3)*.8,dx=0;
-      if(F.mode==='nibble'){dy=F.dip*2.2}
-      if(F.mode==='bite'){const k=1+(F.fish.myth?4:F.fish.rar)*.45;dy=(Math.sin(F.t*40)*1.6+3.5)*k;dx=Math.sin(F.t*33)*k}   /* 찌가 쑥 잠겨요 */
+      let bA=1;
+      if(F.mode==='nibble'){dy=F.dip*2.2*(F.dipK||1);if(F.bp==='drag')dx=F.dip*1.5*(F.bdir||1)}
+      if(F.mode==='bite'){const t=F.t,b=F.bp||'lift';   /* 찌 성격마다 다르게 (bobPat) */
+        if(b==='quick'){dy=Math.min(8,t*45);bA=dy>5?.35:1}
+        else if(b==='lift'){dy=t<.3?-t/.3*4:-4;dx=t<.3?0:(F.bdir||1)*Math.min(2,(t-.3)*8)}
+        else if(b==='drag'){dx=(F.bdir||1)*Math.min(10,t*9);dy=1.5+Math.sin(t*14)*.6}
+        else{dy=Math.min(7,t*5);bA=dy>5?.5:1}}
       if(F.mode==='reel'){const rb=reelBob();if(rb){dx=rb[0]-bp[0];dy=rb[1]-bp[1]}else{dx=Math.sin(wt*9)*1.5;dy=Math.sin(wt*13)}}
       if(F.mode==='reel'&&F.reel){const r=F.reel,X=bp[0]+dx,Y=bp[1]+dy+5,dir=(r.ft||50)>(r.fp||50)?1:-1,sz=3+Math.min(4,(F.fish&&F.fish.rar)|0),wg=Math.sin(wt*(r.dash>0?30:14))*1.5;   /* 🐟 물속 물고기 그림자 · 꼬리 흔들기 */
         cx.save();cx.globalAlpha=r.jmp>0?.15:.32;cx.fillStyle='#12305a';cx.beginPath();cx.ellipse(X+dir*3,Y,sz+2,sz*.55,0,0,6.283);cx.fill();cx.beginPath();cx.moveTo(X-dir*(sz-1),Y);cx.lineTo(X-dir*(sz+4),Y-2.5+wg);cx.lineTo(X-dir*(sz+4),Y+2.5+wg);cx.closePath();cx.fill();cx.restore()}
       lineBetween(tip,[bp[0]+dx,bp[1]+dy],F.mode==='reel'?0:5);
-      bobFx(cx,L.bob,bp[0]+dx,bp[1]+dy,parts,FXDT);drawBob(bc,bp[0]+dx,bp[1]+dy);
+      bobFx(cx,L.bob,bp[0]+dx,bp[1]+dy,parts,FXDT);if(bA<1)cx.globalAlpha=bA;drawBob(bc,bp[0]+dx,bp[1]+dy);cx.globalAlpha=1;
 
     }
   }
@@ -9944,11 +9960,11 @@ function updateActBtn(a){
   switch(F.mode){
     case'idle':if(a){txt=a.label;cls=''}break;
     case'cast':txt='...';break;
-    case'wait':case'nibble':case'bite':txt='챔질';cls='';break;   /* 12-07 조돌맹 「찌만 보고 낚게」: 입질 때 버튼이 달라지지 않아요 */
-    case'reel':txt='누르고<br>있기';cls='hot';break;
+    case'wait':case'nibble':case'bite':txt='당기기';cls='';break;   /* 12-07 조돌맹 「찌만 보고 낚게」: 입질 때 버튼이 달라지지 않아요 */
+    case'reel':txt='감기';cls='hot';break;
     case'pull':txt='...';break;
     case'sky':txt=SKYF.m==='bite'?'지금!':SKYF.m==='reel'?'누르고<br>떼고':SKYF.met&&!SKYF.met.ok?'🌠 소원':'기다리는 중';cls=SKYF.m==='bite'||SKYF.m==='reel'||(SKYF.met&&!SKYF.met.ok)?'hot':'off';break;
-    case'result':txt=a&&a.type==='fish'?'다시<br>던지기':'확인';cls='';break;
+    case'result':txt=a&&a.type==='fish'?'낚시':'확인';cls='';break;   /* 12-07 조돌맹 「심플하게」: 낚시 · 당기기 · 감기 */
   }
   if(F.afk&&F.mode==='wait'){txt='자동<br><small>'+(F.wait>=60?Math.ceil(F.wait/60)+'분':Math.ceil(F.wait)+'초')+'</small>';cls=''}
   if(uiOpen){txt='—';cls='off'}
@@ -12495,7 +12511,7 @@ function natAction(tx,ty){
   if(myShip()>=0)for(const i in gdS().o){const o=gdS().o[i],[x,y]=myTreeXY(i);if(Math.abs(x-tx)+Math.abs(y-ty)<=1){if(fruitReady(o))return{type:'nat_fruit',i,label:'열매<br>따기'};if(orchStage(o)===3&&!SAPLINGS[o.k][3])return{type:'nat_chop',i,label:'벌목'};if(orchStage(o)<3&&gdS().wd!==kstDay())return{type:'nat_water',i:-1,label:'오늘<br>물 주기'};return{type:'nat_tinfo',i,label:'자라는<br>중'}}}
   for(const[x,y]of HIVE_AT)if(Math.abs(x-tx)+Math.abs(y-ty)<=1)return{type:'nat_hive',label:'꿀<br>뜨기'};
   if(Math.abs(tx-57)+Math.abs(ty-22)<=1)return{type:'garden',label:'꽃밭<br>관리소'};
-  if(ty>=60&&ty<100){const r=W.props.find(p=>p.kind==='rock'&&Math.abs(p.x-tx)+Math.abs(p.y-ty)<=1);if(r)return{type:'nat_rock',r,label:'석청<br>찾기'}}
+  /* 12-07: 석청 찾기는 없앴어요 (예전 물결호 키우기 재료 · 이제 쓸 곳이 없어요) */
   const b=nearBug();if(b)return{type:'nat_bug',b,label:'잡기'};
   return null}
 function natPress(a){

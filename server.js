@@ -303,6 +303,17 @@ function navCost(o, n) {
   const la = o.lamp | 0, lb = n.lamp | 0; if (lb < la || lb > 5) return -1; for (let L = la; L < lb; L++) c += LAMP_SH[L];
   return c;
 }
+/* 🛡️ 이 낚시터 물고기를 낚을 수 있었나 (index.html zoneOk + startCast 동쪽 물가 규칙) · 동쪽 지역마다 그 물에 있는 낚시터 번호 (consistency EZ_ZONES) */
+const EZ_ZONES = [[3, 4, 7, 11, 13, 14, 19], [10, 11], [5, 15, 23], [18, 19], [16, 17]];
+function zoneCanFish(z, nz, ez) {
+  if (z === 1 || z === 7 || z === 20 || z === 21 || z === 22 || z === 0) return true;   /* 21 깊은 물은 멀리 던지는 낚싯대(치장)로 · 20 · 22는 화면도 늘 열려 있어요 */
+  if (z === 8 && nz.includes(3)) return true;
+  if (z >= 2 && z <= 6 && nz.includes(z)) return true;
+  if (z >= 9 && z <= 19 && nz.includes(6)) return true;
+  if (z === 23) return ez.includes(5);
+  for (let r = 0; r < EZ_ZONES.length; r++) if (ez.includes(r) && EZ_ZONES[r].includes(z)) return true;
+  return false;
+}
 function checkSave(old, neu, elapsedMs, extra, gx, admin) {
   if (!neu || typeof neu !== 'object') return '저장 형식이 이상해요';
   old = old || { inv: {}, dex: {}, gold: 60, rev: 0 };
@@ -328,7 +339,7 @@ function checkSave(old, neu, elapsedMs, extra, gx, admin) {
   let gateCost = 0; for (const z of nz) if (oz.indexOf(z) < 0) { if (z >= 3 && z <= 5 && nz.indexOf(z - 1) < 0) return '낚시터는 앞에서부터 차례로 열어요'; gateCost += GATE_PRICE[z] || 0; if (GATE_SD[z] && sdCountZone(old, neu, z - 1) < GATE_SD[z]) return '앞 낚시터에서 직접 낚은 물고기가 모자라요'; }
   if (nz.indexOf(6) >= 0 && oz.indexOf(6) < 0 && !vBoat) return '물결호가 없는데 섬에 갔어요';
   /* 🛡️ 2026-12-07 새 출발 전 점검: 안 연 낚시터(2~6)의 물고기는 새로 낚을 수 없어요 · 동쪽 들판 호수(달빛 호수 물고기)는 동쪽 물가 2번이 열려 있으면 돼요 */
-  if (!admin) { const ez = Array.isArray(old.ez) ? old.ez : []; for (const k in nd) { const dn = nd[k].n | 0, da = od[k] ? od[k].n | 0 : 0; if (dn <= da) continue; const z = placeOf(+k); if (z >= 2 && z <= 6 && nz.indexOf(z) < 0 && !(z === 5 && ez.includes(2))) { console.warn('안 연 낚시터 물고기', k, z); return '아직 안 연 낚시터의 물고기가 있어요'; } } }
+  if (!admin) { const ez = Array.isArray(old.ez) ? old.ez : []; for (const k in nd) { const dn = nd[k].n | 0, da = od[k] ? od[k].n | 0 : 0; if (dn <= da) continue; const z = placeOf(+k); if (!zoneCanFish(z, nz, ez)) { console.warn('안 연 낚시터 물고기', k, z); return '아직 안 연 낚시터의 물고기가 있어요'; } } }   /* 12-07: 섬 · 동쪽 물가 · 산호 군도까지 (index.html zoneOk · startCast와 같은 규칙) */
   const g0 = old.gold == null ? 60 : Number(old.gold) || 0, g1 = neu.gold;   /* 오픈 초기화 저장에 gold가 없던 사람 (11-26) */
   if (!Number.isFinite(g1) || g1 < 0) return '골드가 이상해요';
   // 판매가 보너스(도감 · 단골 2배 · 상인 · 요리 · 정복 · 시세)를 다 겹쳐도 넘지 않게 넉넉히 4배
@@ -4051,5 +4062,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX] })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));
