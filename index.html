@@ -9158,7 +9158,7 @@ function hdReflect(x0,x1,y0,y1,cX,cY){if(!HD.on||!HD.rg)return;const g=HD.rg,m=H
   if(!any)return;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(HD.ml,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,110,190,.28)';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';
   cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.34;for(let yy=0;yy<VH;yy+=3){const o=Math.round(Math.sin(wt*2.2+(yy+cY)*.35)*1.2);cx.drawImage(HD.rl,0,yy,VW,3,o,yy,VW,3)}cx.restore()}
 /* ⑥ 빛 번짐: 밝은 곳(등불 · 창문 · 반짝이)이 부드럽게 번져요 · 3장면에 한 번만 계산 */
-function hdBloom(night,eve){if(!HD.on||HD.noBloom)return;const bw=Math.ceil(VW/4),bh=Math.ceil(VH/4);if(!HD.bc||HD.bc.width!==bw||HD.bc.height!==bh){HD.bc=document.createElement('canvas');HD.bc.width=bw;HD.bc.height=bh;HD.bcg=HD.bc.getContext('2d',{willReadFrequently:true})}
+function hdBloom(night,eve){if(!HD.on||HD.noBloom||!night&&!eve)return;   /* 낮엔 파스텔 그림이 뿌옇게 번져서 안 해요 */const bw=Math.ceil(VW/4),bh=Math.ceil(VH/4);if(!HD.bc||HD.bc.width!==bw||HD.bc.height!==bh){HD.bc=document.createElement('canvas');HD.bc.width=bw;HD.bc.height=bh;HD.bcg=HD.bc.getContext('2d',{willReadFrequently:true})}
   HD.bf=(HD.bf|0)+1;if(HD.bf%3===1){try{const g=HD.bcg;g.imageSmoothingEnabled=true;g.clearRect(0,0,bw,bh);g.drawImage(cv,0,0,VW,VH,0,0,bw,bh);const im=g.getImageData(0,0,bw,bh),d=im.data,th=night?185:eve?215:236;
     for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(l<th)d[i+3]=0;else d[i+3]=Math.min(255,(l-th)*255/(256-th)*1.6)}g.putImageData(im,0,0)}catch(e){HD.noBloom=1;return}}
   cx.save();cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='lighter';cx.globalAlpha=night?.55:eve?.26:.2;cx.drawImage(HD.bc,0,0,bw,bh,-2,-2,VW+4,VH+4);cx.globalAlpha*=.6;cx.drawImage(HD.bc,0,0,bw,bh,-8,-8,VW+16,VH+16);cx.restore();cx.imageSmoothingEnabled=false}
@@ -9174,7 +9174,7 @@ function hdWater(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;
   if(m&1){cx.fillStyle='rgba(30,40,90,.22)';cx.fillRect(px_,py_+1,TS,3);cx.fillStyle='rgba(30,40,90,.12)';cx.fillRect(px_,py_+4,TS,2)}   /* 북쪽 둑 그늘 */
   cx.fillStyle='rgba(255,255,255,.75)';const t=wt*1.6;
   for(let i=0;i<TS;i+=2){const w=Math.sin(t+(px_+i)*.45+py_*.3),o=w>.2?1:0,q=Math.sin(t*1.3+(py_+i)*.5+px_*.2)>.2?1:0;
-    if(m&1&&o)cx.fillRect(px_+i,py_+1+(w>.7?1:0),2,1);if(m&4&&o)cx.fillRect(px_+i,py_+TS-2-(w>.7?1:0),2,1);if(m&8&&q)cx.fillRect(px_+1,py_+i,1,2);if(m&2&&q)cx.fillRect(px_+TS-2,py_+i,1,2)}}}}
+    if(m&1&&o)cx.fillRect(px_+i,py_+(T[y-1]&&T[y-1][x]==='g'?6:1)+(w>.7?1:0),2,1);if(m&4&&o)cx.fillRect(px_+i,py_+TS-2-(w>.7?1:0),2,1);if(m&8&&q)cx.fillRect(px_+1,py_+i,1,2);if(m&2&&q)cx.fillRect(px_+TS-2,py_+i,1,2)}}}}
 /* ☁️ 구름 그림자 · 🌅 빛줄기 (2026-12-07): 낮엔 큰 구름 그림자가 천천히 땅 위를 지나가요 · 해 뜰 녘 · 질 녘엔 비스듬한 빛줄기 */
 function hdSky(cX,cY,dtn,night){if(!HD.on||night)return;const ph=dtn.ph;
   cx.save();cx.setTransform(1,0,0,1,0,0);const sp=wt*5,PX=720,PY=560,CL=[[0,40,300],[300,300,240],[520,150,200]];   /* 구름 무늬는 720×560마다 되풀이 · 모든 화면에서 같은 자리 */
@@ -9183,6 +9183,26 @@ function hdSky(cX,cY,dtn,night){if(!HD.on||night)return;const ph=dtn.ph;
   const gold=ph<.14||ph>.56&&ph<.74;if(gold){cx.globalCompositeOperation='screen';const L=HD.dx<0?1:-1;for(let i=0;i<5;i++){const x=VW*(.1+i*.22)+Math.sin(wt*.2+i)*12,a=.05+.03*Math.sin(wt*.5+i*2);
     cx.save();cx.translate(x,0);cx.transform(1,0,.55*L,1,0,0);const g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'rgba(255,214,150,'+a+')');g.addColorStop(1,'rgba(255,214,150,0)');cx.fillStyle=g;cx.fillRect(-8-i*2,0,16+i*5,VH);cx.restore()}}
   cx.restore()}
+/* 🪨 바위 둑 (2026-12-07): 풀밭과 물이 만나는 곳에 돌 둑 · 북쪽은 물로 떨어지는 바위 벽 · 옆 · 남쪽은 작은 돌 테두리 (모래 해변엔 안 둬요) */
+function hdRock(k,v){HD.rk=HD.rk||{};const key=k+v;if(HD.rk[key])return HD.rk[key];const N=k==='n',S_=k==='s',W2=N||S_?16:4,H2=N?6:S_?3:16,c=document.createElement('canvas');c.width=W2;c.height=H2;const g=c.getContext('2d');
+  let sd=(v+3)*7919+k.charCodeAt(0)*104729;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;const P2=[['#8e86a8','#b6aec8','#6a6484','#d6cfe2'],['#9a8fa6','#c2b8cc','#726a88','#e0d8ea'],['#a89a8c','#cbbfae','#7c7062','#e8dece']][v%3];
+  const stone=(x,y,w,h)=>{g.fillStyle=P2[0];g.fillRect(x,y,w,h);g.fillStyle=P2[1];g.fillRect(x,y,w,1);g.fillRect(x,y,1,h-1);g.fillStyle=P2[2];g.fillRect(x,y+h-1,w,1);g.fillRect(x+w-1,y+1,1,h-1);if(w>3&&r()<.5){g.fillStyle=P2[3];g.fillRect(x+1,y,1,1)}};
+  if(N){let x=-1;while(x<16){const w=3+((r()*4)|0);stone(x,0,w,4+((r()*2)|0));x+=w}g.fillStyle='rgba(40,40,80,.35)';g.fillRect(0,H2-1,16,1)}
+  else if(S_){let x=-1;while(x<16){const w=2+((r()*3)|0);stone(x,(r()*1.5)|0,w,2);x+=w}}
+  else{let y=-1;while(y<16){const h=2+((r()*3)|0);stone(k==='w'?0:1,y,3,h);y+=h}}
+  return HD.rk[key]=c}
+function hdBanks(x0,x1,y0,y1){const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const m=W.MASK[y][x];if(!m)continue;const v=(x*13+y*7)%3,px_=x*TS,py_=y*TS;
+  if(m&1&&T[y-1]&&T[y-1][x]==='g')cx.drawImage(hdRock('n',v),px_,py_);if(m&4&&T[y+1]&&T[y+1][x]==='g')cx.drawImage(hdRock('s',v),px_,py_+TS-2);
+  if(m&8&&R[x-1]==='g')cx.drawImage(hdRock('w',v),px_,py_);if(m&2&&R[x+1]==='g')cx.drawImage(hdRock('e',v),px_+TS-4,py_)}}}
+/* 🌳 바람: 나무 윗부분이 살짝 흔들려요 (아래는 그대로 · 칸 씨앗으로 따로따로) */
+function hdTree(s,x,y,seed){if(!HD.on){cx.drawImage(s,x,y);return}const h=s.height,w=s.width,o=Math.sin(wt*1.1+seed*.7)+Math.sin(wt*2.3+seed)*.35,a=Math.round(o*1.2),b=Math.round(o*.6),h1=Math.round(h*.45),h2=Math.round(h*.25);
+  cx.drawImage(s,0,0,w,h1,x+a,y,w,h1);cx.drawImage(s,0,h1,w,h2,x+b,y+h1,w,h2);cx.drawImage(s,0,h1+h2,w,h-h1-h2,x,y+h1+h2,w,h-h1-h2)}
+/* 🌧️ 비: 물에 빗방울 파문 · 길에 물웅덩이 · 땅에 튀는 물방울 */
+function hdRain(x0,x1,y0,y1,dt){if(!HD.on)return;let rain=false;try{rain=weatherNow()==='rain'}catch(e){}HD.pw=Math.max(0,Math.min(1,(HD.pw||0)+(rain?dt/40:-dt/90)));if(HD.pw<=0)return;const T=W.T;
+  for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){const t=R[x];if((t==='p'||t==='s')&&((x*92821+y*68917)%7)===0){const px_=x*TS+((x*37+y)%6)+2,py_=y*TS+((x*11+y*29)%7)+4,w=5+((x+y)%4);
+    cx.globalAlpha=HD.pw*.55;cx.fillStyle='#7f9cc4';cx.beginPath();cx.ellipse(px_+w/2,py_+2,w/2+1,2.2,0,0,6.28);cx.fill();cx.fillStyle='#c4d8f0';cx.fillRect(px_+1,py_+1,Math.max(1,w-4),1);cx.globalAlpha=1}}}
+  if(!rain)return;const n=Math.round((x1-x0+1)*(y1-y0+1)*dt*.25);for(let i=0;i<n;i++){const x=x0+((Math.random()*(x1-x0+1))|0),y=y0+((Math.random()*(y1-y0+1))|0),R=T[y];if(!R)continue;const wx=x*TS+Math.random()*TS,wy=y*TS+Math.random()*TS;
+    if(R[x]==='w')ripples.push({x:wx,y:wy,r:.5,life:.5});else if(Math.random()<.4)for(let k=0;k<2;k++)parts.push({x:wx,y:wy,vx:(Math.random()-.5)*14,vy:-10-Math.random()*8,life:.25,t:0,c:'rgba(210,226,250,.85)',g:80,s:1})}}
 function hdPost(dtn,night){if(!HD.on)return;const ph=dtn.ph;
   /* 공기 원근: 위쪽 옅은 하늘빛 안개 */
   let g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,night?'rgba(90,100,170,.10)':'rgba(214,230,246,.07)');g.addColorStop(.3,'rgba(214,230,246,0)');g.addColorStop(1,'rgba(214,230,246,0)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH);
@@ -9214,7 +9234,7 @@ function render(dt){
   cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -9229,7 +9249,7 @@ function render(dt){
     if(d.k==='flower')drawables.push({y:d.y*TS+1,fn:()=>{const im=SP.flower[d.c][d.v],o=windAt(d.x,d.y);if(!o){cx.drawImage(im,d.x*TS,d.y*TS);return}cx.drawImage(im,0,9,16,7,d.x*TS,d.y*TS+9,16,7);cx.drawImage(im,0,4,16,5,d.x*TS+Math.round(o*.5),d.y*TS+4,16,5);cx.drawImage(im,0,0,16,4,d.x*TS+o,d.y*TS,16,4)}});
     else drawables.push({y:d.y*TS+12,fn:()=>cx.drawImage(SP.reed[d.v],d.x*TS+Math.round(Math.sin(wt*1.5+d.x)*.8)+windAt(d.x,d.y),d.y*TS)})});
   if(shaking){shaking.time+=dt;if(shaking.time>.6)shaking=null}
-  W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*40)*1.5):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>cx.drawImage(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height)})}});
+  W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*40)*1.5):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>hdTree(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height,t.x*3+t.y)})}});
   drawFishBoat(drawables);realmFieldTick(dt);vfTick(dt);farmTick();if(RLM){realmDraws(drawables,x0,x1,y0,y1);realmHoldDraw(drawables);realmFieldDraws(drawables)}else if(VFX.f)realmFieldDraws(drawables);
   W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
   drawables.push({y:1e8,fn:rideShowDraw});
