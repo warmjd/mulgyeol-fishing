@@ -6918,7 +6918,7 @@ const bobNight=()=>{try{return skyNow().sa<-4||weatherNow()==='rain'||weatherNow
 const bobVis=()=>{const p=bobPerf();return Math.max(.45,p.v*(bobNight()&&!p.glow?.8:1))};
 const bobPerfTxt=id=>{const p=bobPerfOf(id),st=Math.max(1,Math.min(7,Math.round((p.v-.45)/.12)));return'또렷 '+'●'.repeat(st)+'○'.repeat(7-st)+'<br>여유 +'+p.w.toFixed(1)+'초'+(p.f?' · 깔짝 -'+Math.round(p.f*100)+'%':'')+(p.glow?' · 밤 또렷':'')+(p.ring?' · 큰 물결':'')+(p.t>=4?' · 입질 반짝':'')};
 function bobPat(f){if(!f)return'lift';if(f._bp)return f._bp;let k='';try{k=BOB_K[f2Gene(f).kind]||''}catch(e){}if(!k)k=(f.len|0)&&f.len<15?'quick':'lift';return f._bp=k}
-const bobWin=f=>Math.max(.45,BOB_WIN[bobPat(f)]*.85-((f.myth?5:f.rar)|0)*.1+bobPerf().w+(easyMode()?.6:0));   /* 12-08: 기본은 15% 짧게 · 찌가 여유를 더해요 */
+const bobWin=f=>Math.max(.45,BOB_WIN[bobPat(f)]*.85-((f.myth?5:f.rar)|0)*.1+(easyMode()?.6:0));   /* 12-08: 기본은 15% 짧게 · 찌는 여유를 안 줘요 (보이는 것만 달라요) */
 const NIB=[[0,0],[0,1],[1,2],[2,3],[2,2]];   // 희귀도별 가짜 입질 횟수 (최소 · 최대)
 const VIB=[[60],[35,70,60],[25,60,25,60,90],[20,40,20,40,20,40,160],[120,90,320,120,420]];
 let SHK={t:0,a:0},DARK={t:0};
@@ -6931,10 +6931,10 @@ function startNibble(){if(F.zone>=40){const ct=ONLINE&&Net.me&&!isAdmin()?(RT.t?
   RT.x=ONLINE&&Net.me&&!isAdmin()&&F.zone!==8?(RT.t||{r:-1,m:0}):null;RT.t=null;
   if(F.slowFish)slowAlert();let U=F.slowFish?null:RT.x?(RT.x.m&&!(F.zone>=1&&F.zone<=6)?ultRoll(1):null):ultRoll();F.fish=F.slowFish||U||surpFish(rollFish(F.zone,condNow(F.target)),F.zone);F.shq=false;F.shOk=false;if(!U&&!F.slowFish&&!RT.x&&(F.hsK==='myth'||F.hsK==='legend')&&!F.fish.boss){for(let i=0;i<2;i++){const g=rollFish(F.zone,condNow(F.target));if(g&&!g.boss&&(g.myth?5:g.rar)>(F.fish.myth?5:F.fish.rar))F.fish=g}}
   if(RT.x&&!rtOk(F.fish))F.fish=rtDown(F.zone,condNow(F.target));RT.x=null;const f=F.fish,n=NIB[f.myth?4:f.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));
-  F.bp=bobPat(f);F.bdir=Math.random()<.5?-1:1;if(F.bp==='quick'&&Math.random()<.5)F.nib++;if(Math.random()<.5)F.nib++;if(Math.random()<bobPerf().f)F.nib=Math.max(0,F.nib-1);if(Math.random()<bobPerf().f*.5)F.nib=Math.max(0,F.nib-1);F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(f)}
+  F.bp=bobPat(f);F.bdir=Math.random()<.5?-1:1;if(F.bp==='quick'&&Math.random()<.5)F.nib++;if(Math.random()<.5)F.nib++;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(f)}
   if(!F.afk&&ONLINE&&Net.me&&!F.fish.boss&&!F.fish.get){F.shq=null;Net.send({t:'shq',f:F.fish.id,bx:F.bait==='b_shx'?1:0})}}
 function stepNibble(dt){F.nibT-=dt;F.dip=Math.max(0,F.dip-dt*4);
-  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=1&&Math.random()<.55*(1-bobPerf().f))?2.2+Math.random()*.8:.6+Math.random()*.6)*bobVis();   /* 12-08: 깔짝임 세기가 들쭉날쭉 · 훼이크는 찌가 좋을수록 드물어요 */const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
+  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=1&&Math.random()<.55)?(2.2+Math.random()*.8)*(1-.55*bobPerf().f):.6+Math.random()*.6)*bobVis();   /* 12-08: 훼이크는 늘 같은 만큼 · 좋은 찌일수록 훼이크가 진짜 입질보다 얕게 보여 눈으로 구분돼요 */const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
     else{F.mode='bite';F.t=0;biteFx(F.fish)}}}
 /* 섬 숙련 (2026-11-09): 섬에서는 낚싯대 +17부터 단계마다 4%씩 쉬워져요 (최대 30%) */
 const isleEase=()=>onIsle()&&ENH_LV()>=17?Math.max(.7,1-.04*(ENH_LV()-16)):1;
@@ -10838,7 +10838,7 @@ function openIsleShop(){btqTry=null;btqIsle=true;btqTab='isle';openSheet('🏝�
 function tierTag(c){const t=tierOfCos(c);return t>=0?'<span class="tierb" style="background:'+TIERS[t].c+'">'+TIERS[t].n+'</span>':''}
 function cardHtml(c,btn){const have=owns(c.id),ic=cosIcon(c.id),t=tierOfCos(c);
   return'<div class="ccard'+(btqTry===c.id?' sel':'')+(have?' have':'')+(t>=2?' glowc':'')+'" data-btry="'+c.id+'"'+(t>=0?' style="border-color:'+TIERS[t].c+'"':'')+'>'+(isNew(c)&&!have?'<span class="nwb">NEW</span>':'')+
-    (ic?'<img class="ci" src="'+ic+'" alt="">':c.k==='title'?'<span class="tcard">'+titleHtml(Object.assign({},c,{name:TG_NAME[c.tg|0]}),'tcn')+'</span>':'<span class="ttl sm">「」</span>')+tierTag(c)+'<div class="cn">'+(c.k==='title'?'「'+esc(c.name)+'」':esc(c.name))+'</div>'+(c.k==='rod'&&ROD_PERK[c.id]?'<div class="rpk">'+rodPerkTxt(c.id)+'</div>':'')+(c.k==='bob'?'<div class="rpk">'+bobPerfTxt(c.id)+'</div>':'')+((c.k==='rod'||c.k==='bob')?sigDescHtml(c):'')+(c.lim?'<div class="limb">'+LIMS[c.lim].n+(limOn(c)?'':' · 쉬는 중')+'</div>':'')+btn+'</div>'}
+    (ic?'<img class="ci" src="'+ic+'" alt="">':c.k==='title'?'<span class="tcard">'+titleHtml(Object.assign({},c,{name:TG_NAME[c.tg|0]}),'tcn')+'</span>':'<span class="ttl sm">「」</span>')+tierTag(c)+'<div class="cn">'+(c.k==='title'?'「'+esc(c.name)+'」':esc(c.name))+'</div>'+(c.k==='rod'&&ROD_PERK[c.id]?'<div class="rpk">'+rodPerkTxt(c.id)+'</div>':'')+((c.k==='rod'||c.k==='bob')?sigDescHtml(c):'')+(c.lim?'<div class="limb">'+LIMS[c.lim].n+(limOn(c)?'':' · 쉬는 중')+'</div>':'')+btn+'</div>'}
 function renderBoutique(){
   if(btqIsle&&btqTab!=='isle')btqTab='isle';
   const T=BTQ_TABS.find(t=>t[0]===btqTab)||BTQ_TABS[0],kinds=T[2],shopable=c=>c.price!==0&&!c.pv&&!c.lux&&c.k!=='trap'&&!(c.egg&&!owns(c.id));
@@ -10862,7 +10862,7 @@ function renderBoutique(){
   /* ✨ 명품관 버튼은 2026-12-02에 없앴어요 */
   h+='<div class="btq-tools"><input id="btqQ" type="search" placeholder="🔍 이름으로 찾기" value="'+esc(btqQ)+'" autocomplete="off"><button class="fchip'+(hideOwn?' on':'')+'" data-bhide="1">'+(hideOwn?'✓ ':'')+'산 것 숨기기</button><button class="fchip" data-bsort="1">'+({'':'추천순','lo':'싼 순','hi':'비싼 순'}[btqSort])+' ⇅</button></div>';
   if(btqTab==='season')h+='<div class="pv-top">🗓️ <b>시즌 한정</b> · 그 기간에만 살 수 있어요. 지나가면 내년까지 기다려야 해요!<br><small>'+Object.keys(LIMS).map(k=>LIMS[k].n+' '+mdText(LIMS[k].from)+'~'+mdText(LIMS[k].to)).join(' · ')+'</small></div>';
-  if(btqTab==='bob')h+='<div class="pv-top">🎣 <b>찌가 낚시 실력이에요</b> · 좋은 찌일수록 입질이 또렷하고, 당길 여유가 길고, 깔짝임(훼이크)이 줄어요. 빛나는 찌는 밤 · 비 · 안개에도 잘 보여요.</div>';
+  if(btqTab==='bob')h+='<div class="pv-top">🎣 좋은 찌일수록 물 위의 작은 움직임까지 또렷하게 보여요.</div>';
   if(btqTab==='rodbob')h+='<div class="pv-top">💎 찌와 낚싯대는 낚시할 때 모두에게 보여요. <span style="color:'+TIERS[0].c+'">레어</span> · <span style="color:'+TIERS[1].c+'">에픽</span> · <span style="color:'+TIERS[2].c+'">유니크</span> · <span style="color:'+TIERS[3].c+'">레전더리</span> · <span style="color:'+TIERS[4].c+'">미스틱</span></div>';
   if(sets.length)h+='<div class="fchips"><button class="fchip'+(!btqSet?' on':'')+'" data-bset="">전체</button>'+sets.map(x=>'<button class="fchip'+(btqSet===x?' on':'')+'" data-bset="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
   const list=pool.filter(c=>!btqSet||c.set===btqSet).sort((a,b)=>btqSort==='lo'?(a.price||0)-(b.price||0):btqSort==='hi'?(b.price||0)-(a.price||0):(owns(b.id)?0:1)-(owns(a.id)?0:1)||((a.price===undefined)-(b.price===undefined))||(btqTab==='new'?(b.price||0)-(a.price||0):(a.price||0)-(b.price||0)));
