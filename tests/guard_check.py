@@ -1,0 +1,46 @@
+"""🛡️ 안 연 낚시터 물고기 점검 (2026-12-07)
+새 이웃이 화면에서 시냇가 너머(낚시터 3) 물고기를 도감에 몰래 넣고 저장하면 서버가 거절해서 되돌리는지 봐요.
+연못(낚시터 1) 물고기는 그대로 받아 줘야 해요.
+python3 tests/guard_check.py   (메모리 서버)
+"""
+import asyncio, os, time
+from playwright.async_api import async_playwright
+
+URL = os.environ.get('SMOKE_URL', 'http://localhost:8790/')
+fails = []
+
+
+def bad(m):
+    print('❌', m)
+    fails.append(m)
+
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
+        pg = await (await b.new_context(viewport={'width': 390, 'height': 844})).new_page()
+        await pg.goto(URL)
+        await pg.wait_for_timeout(2500)
+        await pg.fill('#tName', '지킴점검%d' % (int(time.time()) % 10000))
+        await pg.fill('#tCode', '1234')
+        await pg.evaluate("document.getElementById('tStart').click()")
+        await pg.wait_for_timeout(5000)
+        ids = await pg.evaluate("(()=>{const a=FISH.find(f=>f.zone===1&&f.rar===1),c=FISH.find(f=>f.zone===3&&f.rar===1);return [a.id,c.id]})()")
+        ok_id, bad_id = ids
+        # 1) 연못 물고기: 받아 줘야 해요
+        await pg.evaluate("(id=>{S.dex[id]=S.dex[id]||{n:0};S.dex[id].n=(S.dex[id].n|0)+1;S.inv[id]=(S.inv[id]|0)+1;Net.flushSave(true)})(%d)" % ok_id)
+        await pg.wait_for_timeout(2500)
+        if not await pg.evaluate("!!(S.dex[%d]&&S.dex[%d].n>0)" % (ok_id, ok_id)):
+            bad('연못 물고기 저장이 거절됐어요')
+        # 2) 안 연 낚시터(3) 물고기: 거절하고 되돌려야 해요
+        await pg.evaluate("(id=>{S.dex[id]={n:1};S.inv[id]=1;Net.flushSave(true)})(%d)" % bad_id)
+        await pg.wait_for_timeout(3500)
+        left = await pg.evaluate("!!(S.dex[%d]&&S.dex[%d].n>0)" % (bad_id, bad_id))
+        print('안 연 낚시터 물고기 남음?', left)
+        if left:
+            bad('안 연 낚시터 물고기가 그대로 남았어요')
+        await b.close()
+    print('✅ 지킴 점검 통과' if not fails else '❌ %d개 실패' % len(fails))
+    raise SystemExit(1 if fails else 0)
+
+asyncio.run(main())

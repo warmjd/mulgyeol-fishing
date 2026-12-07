@@ -300,7 +300,7 @@ function navCost(o, n) {
   const la = o.lamp | 0, lb = n.lamp | 0; if (lb < la || lb > 5) return -1; for (let L = la; L < lb; L++) c += LAMP_SH[L];
   return c;
 }
-function checkSave(old, neu, elapsedMs, extra, gx) {
+function checkSave(old, neu, elapsedMs, extra, gx, admin) {
   if (!neu || typeof neu !== 'object') return '저장 형식이 이상해요';
   old = old || { inv: {}, dex: {}, gold: 60, rev: 0 };
   if ((neu.rev | 0) < (old.rev | 0)) return 'stale';
@@ -324,6 +324,8 @@ function checkSave(old, neu, elapsedMs, extra, gx) {
   if (oz.some(z => nz.indexOf(z) < 0)) return '열었던 낚시터가 사라졌어요';
   let gateCost = 0; for (const z of nz) if (oz.indexOf(z) < 0) { if (z >= 3 && z <= 5 && nz.indexOf(z - 1) < 0) return '낚시터는 앞에서부터 차례로 열어요'; gateCost += GATE_PRICE[z] || 0; if (GATE_SD[z] && sdCountZone(old, neu, z - 1) < GATE_SD[z]) return '앞 낚시터에서 직접 낚은 물고기가 모자라요'; }
   if (nz.indexOf(6) >= 0 && oz.indexOf(6) < 0 && !vBoat) return '물결호가 없는데 섬에 갔어요';
+  /* 🛡️ 2026-12-07 새 출발 전 점검: 안 연 낚시터(2~6)의 물고기는 새로 낚을 수 없어요 · 동쪽 들판 호수(달빛 호수 물고기)는 동쪽 물가 2번이 열려 있으면 돼요 */
+  if (!admin) { const ez = Array.isArray(old.ez) ? old.ez : []; for (const k in nd) { const dn = nd[k].n | 0, da = od[k] ? od[k].n | 0 : 0; if (dn <= da) continue; const z = placeOf(+k); if (z >= 2 && z <= 6 && nz.indexOf(z) < 0 && !(z === 5 && ez.includes(2))) { console.warn('안 연 낚시터 물고기', k, z); return '아직 안 연 낚시터의 물고기가 있어요'; } } }
   const g0 = old.gold == null ? 60 : Number(old.gold) || 0, g1 = neu.gold;   /* 오픈 초기화 저장에 gold가 없던 사람 (11-26) */
   if (!Number.isFinite(g1) || g1 < 0) return '골드가 이상해요';
   // 판매가 보너스(도감 · 단골 2배 · 상인 · 요리 · 정복 · 시세)를 다 겹쳐도 넘지 않게 넉넉히 4배
@@ -760,7 +762,7 @@ wss.on('connection', (ws) => {
     } else if (m.t === 'save' && m.data && typeof m.data === 'object') {
       if (V && (V.season | 0) >= 2 && me.save && (me.save.season | 0) !== V.season) return;   /* 🎉 오픈 전에 접속한 화면의 옛 저장은 받지 않아요 (다시 접속하면 새로 시작) */
       withLock(me.key, () => {
-        const now = Date.now(), tc = me.trapCred && now - me.trapCred.t < 120000 ? me.trapCred.n : 0, err = checkSave(me.save, m.data, now - (lastSaveAt.get(me.key) || 0), tc, cuTop(me.key, 'sd') ? 1 : 2);   /* 🪤 통발로 한 번에 많이 걷은 만큼은 봐줘요 (2026-11-18 고침) */
+        const now = Date.now(), tc = me.trapCred && now - me.trapCred.t < 120000 ? me.trapCred.n : 0, err = checkSave(me.save, m.data, now - (lastSaveAt.get(me.key) || 0), tc, cuTop(me.key, 'sd') ? 1 : 2, me.admin);   /* 🪤 통발로 한 번에 많이 걷은 만큼은 봐줘요 (2026-11-18 고침) */
         if (err === 'stale') return;                    // 교환 전 옛 가방: 무시 (곧 새 가방이 다시 와요)
         if (!err) try { susCheck(me, me.save, m.data, now - (lastSaveAt.get(me.key) || 0)); } catch (e) { }
         if (err) {
