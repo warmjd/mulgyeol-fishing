@@ -2291,7 +2291,18 @@ function buildHouse(o){/* o:{wall,roof,roofD,door,kind} → 48x50 */
     fillR(b,4,16,40,1,o.roofD);
   }
   fillR(b,36,0,5,9,o.roofD);fillR(b,35,0,7,2,lighten(o.roofD,.2));
-  outlineBuf(b,OUT);return b}
+  houseVol(b,o);outlineBuf(b,OUT);return b}
+/* 🏠 집 입체 (2026-12-07 · 조돌맹 「구조물이 평면 · 입체적으로」): 해는 왼쪽 위 · 오른쪽 옆벽 · 처마 그늘 · 지붕 두 면 · 문 · 창 들어간 그늘 · 돌 기초 · 굴뚝 옆면 */
+function houseVol(b,o){const g=(x,y)=>{if(x<0||y<0||x>=b.w||y>=b.h)return null;const i=(y*b.w+x)*4;return b.d[i+3]?[b.d[i],b.d[i+1],b.d[i+2]]:null},sh=(x,y,t)=>{const c=g(x,y);if(c)px(b,x,y,t>0?darken(c,t):lighten(c,-t))},eq=(c,d)=>c&&d&&c[0]===d[0]&&c[1]===d[1]&&c[2]===d[2];
+  /* 오른쪽 옆벽: 앞벽보다 어둡게 · 아래 기초까지 */for(let y=21;y<47;y++){const wc=darken(o.wall,.28);for(let x=43;x<46;x++)px(b,x,y,x===43?darken(o.wall,.36):wc)}for(let y=24;y<44;y+=5)px(b,44,y,darken(o.wall,.42));
+  /* 지붕 두 면: 오른쪽 반은 조금 어둡게 · 처마 끝 두께 */for(let y=2;y<21;y++)for(let x=24;x<47;x++){const c=g(x,y);if(eq(c,o.roof)||eq(c,o.roofD))sh(x,y,.1)}
+  for(let x=1;x<47;x++){if(eq(g(x,20),o.roofD))px(b,x,20,darken(o.roofD,.18))}
+  /* 처마 그늘: 벽 위쪽 3줄 */for(let x=5;x<46;x++){sh(x,21,.3);sh(x,22,.18);sh(x,23,.08)}
+  /* 앞벽: 왼쪽은 살짝 밝게 · 오른쪽 끝은 살짝 어둡게 */for(let y=24;y<44;y++){sh(5,y,-.12);sh(6,y,-.06);sh(41,y,.06);sh(42,y,.12)}
+  /* 문 · 창 들어간 그늘 (왼쪽 · 위 테두리 안쪽) */for(let y=30;y<46;y++)sh(21,y,.22);for(let x=21;x<27;x++)sh(x,30,.22);
+  for(const wx of[9,31]){for(let x=wx+1;x<wx+7;x++)sh(x,28,.18);for(let y=28;y<35;y++)sh(wx+1,y,.12);for(let x=wx;x<wx+8;x++)sh(x,37,.14)}
+  /* 돌 기초 */const S1=[196,186,206],S2=[168,158,184],S3=[226,220,234];for(let x=4;x<46;x++){const st=((x+1)>>2)&1;px(b,x,44,x>42?darken(S1,.2):S3);px(b,x,45,x>42?darken(S2,.2):st?S1:S2);px(b,x,46,x>42?darken(S2,.3):S2);if(((x+1)&3)===0&&x<43){px(b,x,45,darken(S2,.25));px(b,x,46,darken(S2,.25))}}
+  /* 굴뚝 옆면 */for(let y=0;y<9;y++){sh(39,y,.18);sh(40,y,.26)}}
 
 /* ---------- 합성 도우미 ---------- */
 
@@ -4486,15 +4497,19 @@ function cosIcon(id){
   else return'';
   return lookURL[id]=cvURL(cv);
 }
+/* 🧱 소품 입체 (2026-12-07): 테두리 안쪽 한 칸 · 해(왼쪽 위) 쪽은 밝게 · 오른쪽 · 아래는 어둡게 · 아랫부분은 땅 그늘 (가로등 · 벤치 · 바위 · 울타리 · 문 · 팻말) */
+function bufVol(b){const W_=b.w,H_=b.h,d=b.d,O=(x,y)=>{if(x<0||y<0||x>=W_||y>=H_)return true;const i=(y*W_+x)*4;return d[i+3]===0||(d[i]===OUT[0]&&d[i+1]===OUT[1]&&d[i+2]===OUT[2])},o=new Uint8ClampedArray(d);
+  for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const i=(y*W_+x)*4;if(O(x,y))continue;let f=0;if(O(x-1,y)||O(x,y-1))f-=.16;if(O(x+1,y)||O(x,y+1))f+=.2;if(y>H_*.7)f+=.06;
+    const c=[d[i],d[i+1],d[i+2]],m=f>0?darken(c,f):lighten(c,-f);o[i]=m[0];o[i+1]=m[1];o[i+2]=m[2]}d.set(o);return b}
 function toCan(buf){const c=document.createElement('canvas');c.width=buf.w;c.height=buf.h;const x=c.getContext('2d'),id=x.createImageData(buf.w,buf.h);id.data.set(buf.d);x.putImageData(id,0,0);return c}
 function buildSprites(){SP.crystal=toCan(crystalSprite());
   SP.grass=[0,1,2].map(v=>toCan(grassTile(v)));SP.path=[0,1].map(v=>toCan(pathTile(v)));SP.cream=[0,1].map(v=>toCan(creamTile(v)));SP.snowt=[0,1].map(v=>toCan(snowTile(v)));SP.sand=[0,1].map(v=>toCan(sandTile(v)));
   SP.plank=toCan(plankTile());SP.hgrass=[0,1,2].map(v=>{const b=grassTile(v);for(let i=0;i<b.d.length;i+=4){b.d[i]=Math.min(255,b.d[i]+14);b.d[i+1]=Math.min(255,b.d[i+1]+10);b.d[i+2]=Math.min(255,b.d[i+2]+8)}return toCan(b)});SP.ed={face:[0,1,2].map(v=>toCan(EDA.cliff('face',v))),base:[0,1,2].map(v=>toCan(EDA.cliff('base',v))),fall:[0,1,2,3].map(f=>toCan(EDA.fall(f))),fallT:[0,1,2,3].map(f=>toCan(EDA.fall(f,1))),splash:[0,1].map(f=>toCan(EDA.splash(f))),stone:[0,1,2].map(v=>toCan(EDA.stone(v))),stair:[0,1].map(v=>toCan(EDA.stair(v)))};SP.water={};for(let z=1;z<=22;z++)SP.water[z]=[0,1,2,3].map(f=>toCan(waterTile(f,z)));for(let z=40;z<=46;z++)SP.water[z]=[0,1,2,3].map(f=>toCan(waterTile(f,z)));SP.water[12]=SP.water[3];
-  SP.fenceH=toCan(fenceTile('h'));SP.fenceV=toCan(fenceTile('v'));SP.gateC=toCan(gateTile(false));SP.gateO=toCan(gateTile(true));
+  SP.fenceH=toCan(bufVol(fenceTile('h')));SP.fenceV=toCan(bufVol(fenceTile('v')));SP.gateC=toCan(bufVol(gateTile(false)));SP.gateO=toCan(bufVol(gateTile(true)));
   SP.treeBy={};SP.house={};
   W.buildings.forEach(b=>SP.house[b.id]=toCan(buildHouse(b.opts)));
-  SP.lamp=toCan(lampSprite());SP.bench=toCan(benchSprite());SP.barrel=toCan(hiveSprite());SP.rock=toCan(rockSprite());
-  SP.sign=toCan(signSprite([150,120,170]));SP.bob=toCan(lanternBobber());SP.bang=toCan(bangSprite());SP.heart=toCan(heartSprite());
+  SP.lamp=toCan(bufVol(lampSprite()));SP.bench=toCan(bufVol(benchSprite()));SP.barrel=toCan(bufVol(hiveSprite()));SP.rock=toCan(bufVol(rockSprite()));
+  SP.sign=toCan(bufVol(signSprite([150,120,170])));SP.bob=toCan(lanternBobber());SP.bang=toCan(bangSprite());SP.heart=toCan(heartSprite());
   SP.pet=buildPetSprites();SP.litter=[toCan(litterSprite(false)),toCan(litterSprite(true))];
   // 내 모습 · 친구 모습은 외형마다 한 번만 만들어 둠
   SP.looks={};SP.pl=lookSprites(S.cos.look);
@@ -9205,7 +9220,7 @@ function hdBanks(x0,x1,y0,y1){const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];i
   if(m&1&&T[y-1]&&T[y-1][x]==='g')cx.drawImage(hdRock('n',v),px_,py_);if(m&4&&T[y+1]&&T[y+1][x]==='g')cx.drawImage(hdRock('s',v),px_,py_+TS-2);
   if(m&8&&R[x-1]==='g')cx.drawImage(hdRock('w',v),px_,py_);if(m&2&&R[x+1]==='g')cx.drawImage(hdRock('e',v),px_+TS-4,py_)}}}
 /* 🌳 바람: 나무 윗부분이 살짝 흔들려요 (아래는 그대로 · 칸 씨앗으로 따로따로) */
-function hdTree(s,x,y,seed){if(!HD.on){cx.drawImage(s,x,y);return}s=hdLit(s);cx.drawImage(s,x,y);return;   /* 2026-12-07 흔들림은 뺐어요 (도트가 1px씩 튀어 어지러웠어요) */const h=s.height,w=s.width,o=Math.sin(wt*1.1+seed*.7)+Math.sin(wt*2.3+seed)*.35,a=Math.round(o*1.2),b=Math.round(o*.6),h1=Math.round(h*.45),h2=Math.round(h*.25);
+function hdTree(s,x,y,seed){if(!HD.on){cx.drawImage(s,x,y);return}cx.drawImage(s,x,y);return;   /* 2026-12-07 흔들림은 뺐어요 (도트가 1px씩 튀어 어지러웠어요) */const h=s.height,w=s.width,o=Math.sin(wt*1.1+seed*.7)+Math.sin(wt*2.3+seed)*.35,a=Math.round(o*1.2),b=Math.round(o*.6),h1=Math.round(h*.45),h2=Math.round(h*.25);
   cx.drawImage(s,0,0,w,h1,x+a,y,w,h1);cx.drawImage(s,0,h1,w,h2,x+b,y+h1,w,h2);cx.drawImage(s,0,h1+h2,w,h-h1-h2,x,y+h1+h2,w,h-h1-h2)}
 /* 🌧️ 비: 물에 빗방울 파문 · 길에 물웅덩이 · 땅에 튀는 물방울 */
 function hdRain(x0,x1,y0,y1,dt){if(!HD.on)return;let rain=false;try{rain=weatherNow()==='rain'}catch(e){}HD.pw=Math.max(0,Math.min(1,(HD.pw||0)+(rain?dt/40:-dt/90)));if(HD.pw<=0)return;const T=W.T;
@@ -9280,10 +9295,10 @@ function render(dt){
   if(shaking){shaking.time+=dt;if(shaking.time>.6)shaking=null}
   W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*40)*1.5):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>hdTree(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height,t.x*3+t.y)})}});
   drawFishBoat(drawables);realmFieldTick(dt);vfTick(dt);farmTick();if(RLM){realmDraws(drawables,x0,x1,y0,y1);realmHoldDraw(drawables);realmFieldDraws(drawables)}else if(VFX.f)realmFieldDraws(drawables);
-  W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(hdLit(SP.house[b.id]),hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
+  W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
   drawables.push({y:1e8,fn:rideShowDraw});
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
-  W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){drawables.push({y:p.y*TS+15,fn:()=>peakDraw(p)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s.height>14?hdLit(s):s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
+  W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){drawables.push({y:p.y*TS+15,fn:()=>peakDraw(p)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){drawables.push({y:p.y*TS+15,fn:()=>eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   if(!P.sit&&!P.onBoat)try{hdCast(SP.pl[P.dir][0],P.x-8,P.y-21,P.x,P.y-1,.7)}catch(e){}
   drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
