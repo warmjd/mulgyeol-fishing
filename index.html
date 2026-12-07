@@ -9135,16 +9135,36 @@ const HD={sl:null,sg:null,bl:null,bg:null,sil:new WeakMap(),dx:0,on:false,a:0};
 const hdOn=()=>!S.hdOff&&!inRealm()&&!(typeof SEA!=='undefined'&&atSeaView());
 function hdSil(img){let c=HD.sil.get(img);if(c)return c;c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);HD.sil.set(img,c);return c}
 function hdBegin(cX,cY){HD.on=hdOn();if(!HD.on)return;if(!HD.sl||HD.sl.width!==VW||HD.sl.height!==VH){HD.sl=document.createElement('canvas');HD.sl.width=VW;HD.sl.height=VH;HD.sg=HD.sl.getContext('2d');HD.sg.imageSmoothingEnabled=false}
+  if(!HD.rl||HD.rl.width!==VW||HD.rl.height!==VH){HD.rl=document.createElement('canvas');HD.rl.width=VW;HD.rl.height=VH;HD.rg=HD.rl.getContext('2d');HD.rg.imageSmoothingEnabled=false;HD.ml=document.createElement('canvas');HD.ml.width=VW;HD.ml.height=VH;HD.mg=HD.ml.getContext('2d')}
+  HD.rg.setTransform(1,0,0,1,0,0);HD.rg.clearRect(0,0,VW,VH);HD.rg.translate(-cX,-cY);
   const g=HD.sg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,VW,VH);g.translate(-cX,-cY);
   let sun;try{sun=skyNow()}catch(e){sun={sa:30,saz:180}}const day=sun.sa>-2,alt=Math.max(6,sun.sa),L=Math.max(.35,Math.min(1.1,1/Math.tan(alt*Math.PI/180)*.55));
   HD.dx=day?Math.sin((sun.saz+180)*Math.PI/180)*L:.25;HD.dy=day?.42*Math.min(1,L+.2):.3;HD.a=day?(.24+.08*Math.min(1,L)):.12}
 /* 발 자리(fx, fy)에 서 있는 그림 img(왼쪽 위 ix, iy)의 그림자 */
-function hdCast(img,ix,iy,fx,fy,sh){if(!HD.on)return;const g=HD.sg,h=fy-iy;g.save();g.translate(fx,fy);g.transform(1,0,-HD.dx*(sh||1),-HD.dy*(sh||1),0,0);g.drawImage(hdSil(img),ix-fx,iy-fy);g.restore()}
+function hdCast(img,ix,iy,fx,fy,sh){if(!HD.on)return;const g=HD.sg,h=fy-iy;{const r=HD.rg;r.save();r.translate(0,fy*2+2);r.scale(1,-1);r.drawImage(img,ix,iy);r.restore()}g.save();g.translate(fx,fy);g.transform(1,0,-HD.dx*(sh||1),-HD.dy*(sh||1),0,0);g.drawImage(hdSil(img),ix-fx,iy-fy);g.restore()}
 function hdShadowsFlush(cX,cY){if(!HD.on)return;const g=HD.sg;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#2c2458';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';   /* 그림자 색은 검정 대신 남보라 */
   cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=HD.a;cx.drawImage(HD.sl,0,0);cx.restore()}
+/* ② 땅 경계 섞기: 풀밭이 길 · 모래로 들쭉날쭉 번져요 (네모 칸 경계가 덜 보이게) */
+const HD_SOFT={p:1,s:1,c:1,n:1};
+function hdFringe(dir,v){const k=dir+v;HD.fr=HD.fr||{};if(HD.fr[k])return HD.fr[k];const c=document.createElement('canvas'),hz=dir==='l'||dir==='r';c.width=hz?3:16;c.height=hz?16:3;const g=c.getContext('2d');let sd=(v+1)*9301+dir.charCodeAt(0)*49297;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<16;i++){const L=r()<.25?0:r()<.55?1:r()<.85?2:3;for(let j=0;j<L;j++){g.fillStyle=j===L-1?'rgb(174,214,164)':'rgb(196,230,182)';const a=dir==='r'?j:dir==='l'?2-j:i,b=dir==='d'?j:dir==='u'?2-j:i;if(hz)g.fillRect(a,i,1,1);else g.fillRect(i,b,1,1)}}
+  return HD.fr[k]=c}
+function hdEdges(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='g')continue;const v=(x*7+y*13)&1,px_=x*TS,py_=y*TS;
+  if(HD_SOFT[R[x+1]])cx.drawImage(hdFringe('r',v),px_+TS,py_);if(HD_SOFT[R[x-1]])cx.drawImage(hdFringe('l',v),px_-3,py_);
+  if(T[y+1]&&HD_SOFT[T[y+1][x]])cx.drawImage(hdFringe('d',v),px_,py_+TS);if(T[y-1]&&HD_SOFT[T[y-1][x]])cx.drawImage(hdFringe('u',v),px_,py_-3)}}}
+/* ⑤ 물 반사: 서 있는 것들을 뒤집어 물에만 비춰요 (물결 따라 일렁) */
+function hdReflect(x0,x1,y0,y1,cX,cY){if(!HD.on||!HD.rg)return;const g=HD.rg,m=HD.mg;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,VW,VH);m.fillStyle='#000';let any=0;
+  for(let y=y0;y<=y1;y++){const R=W.T[y];if(!R)continue;for(let x=x0;x<=x1;x++)if(R[x]==='w'){m.fillRect(x*TS-cX,y*TS-cY,TS,TS);any=1}}
+  if(!any)return;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(HD.ml,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,110,190,.28)';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';
+  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.34;for(let yy=0;yy<VH;yy+=3){const o=Math.round(Math.sin(wt*2.2+(yy+cY)*.35)*1.2);cx.drawImage(HD.rl,0,yy,VW,3,o,yy,VW,3)}cx.restore()}
+/* ⑥ 빛 번짐: 밝은 곳(등불 · 창문 · 반짝이)이 부드럽게 번져요 · 3장면에 한 번만 계산 */
+function hdBloom(night,eve){if(!HD.on||HD.noBloom)return;const bw=Math.ceil(VW/4),bh=Math.ceil(VH/4);if(!HD.bc||HD.bc.width!==bw||HD.bc.height!==bh){HD.bc=document.createElement('canvas');HD.bc.width=bw;HD.bc.height=bh;HD.bcg=HD.bc.getContext('2d',{willReadFrequently:true})}
+  HD.bf=(HD.bf|0)+1;if(HD.bf%3===1){try{const g=HD.bcg;g.imageSmoothingEnabled=true;g.clearRect(0,0,bw,bh);g.drawImage(cv,0,0,VW,VH,0,0,bw,bh);const im=g.getImageData(0,0,bw,bh),d=im.data,th=night?185:eve?205:236;
+    for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(l<th)d[i+3]=0;else d[i+3]=Math.min(255,(l-th)*255/(256-th)*1.6)}g.putImageData(im,0,0)}catch(e){HD.noBloom=1;return}}
+  cx.save();cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='lighter';cx.globalAlpha=night?.55:eve?.4:.22;cx.drawImage(HD.bc,0,0,bw,bh,-2,-2,VW+4,VH+4);cx.globalAlpha*=.6;cx.drawImage(HD.bc,0,0,bw,bh,-8,-8,VW+16,VH+16);cx.restore();cx.imageSmoothingEnabled=false}
 function hdPost(dtn,night){if(!HD.on)return;const ph=dtn.ph;
   /* 공기 원근: 위쪽 옅은 하늘빛 안개 */
-  let g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,night?'rgba(90,100,170,.10)':'rgba(214,230,246,.12)');g.addColorStop(.3,'rgba(214,230,246,0)');g.addColorStop(1,'rgba(214,230,246,0)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH);
+  let g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,night?'rgba(90,100,170,.10)':'rgba(214,230,246,.07)');g.addColorStop(.3,'rgba(214,230,246,0)');g.addColorStop(1,'rgba(214,230,246,0)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH);
   /* 따뜻한 색 · 해 쪽 빛 (낮) */
   if(!night){const gold=ph>.62&&ph<.78||ph<.3?1:0;    const sx=HD.dx<0?VW*1.05:-VW*.05,rg=cx.createRadialGradient(sx,-VH*.05,0,sx,-VH*.05,VH*.9);rg.addColorStop(0,gold?'rgba(255,190,120,.14)':'rgba(255,240,200,.10)');rg.addColorStop(1,'rgba(255,240,200,0)');cx.globalCompositeOperation='screen';cx.fillStyle=rg;cx.fillRect(0,0,VW,VH);cx.globalCompositeOperation='source-over'}
   /* 미니어처 심도: 위 · 아래 띠 흐리게 */
@@ -9173,7 +9193,7 @@ function render(dt){
   cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -9207,7 +9227,7 @@ function render(dt){
   if(SEAV)seaDrawables(drawables);
   const dl=SEAV?drawables.filter(d=>d.y>=99*TS||d.y===-1e9):drawables;   // 바다 위에선 섬 나무 같은 게 끼어들지 않게
   if(SEAV){cx.save();cx.translate(SEA.sx,SEA.bob)}
-  if(!SEAV)hdShadowsFlush(cX,cY);
+  if(!SEAV){hdReflect(x0,x1,y0,y1,cX,cY);hdShadowsFlush(cX,cY)}
   dl.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
   if(SEAV){cx.restore();drawSeaAbove(dt)}
   drawWalkGuide(cX,cY);drawActRing();drawGroupAura();mistAmbient(dt,cX,cY);lanternDraw(cX,cY);
@@ -9242,7 +9262,7 @@ function render(dt){
   if(SEAV&&(night||dtn.ph>.62&&dtn.ph<.76)){cx.globalCompositeOperation='lighter';const sx=279+2-cX+SEA.sx,sy=1726+54-cY+SEA.bob,g=cx.createRadialGradient(sx,sy,0,sx,sy,46);g.addColorStop(0,'rgba(255,226,150,.6)');g.addColorStop(1,'rgba(255,226,150,0)');cx.fillStyle=g;cx.fillRect(sx-46,sy-46,92,92);cx.globalCompositeOperation='source-over'}   // 돛대 등불
   try{skyGlint(cX,cY,x0,x1,y0,y1);drawSkyFront();skyDraw(cX,cY);riftDraw()}catch(e){}
   if(DARK.t>0){DARK.t-=dt;cx.fillStyle='rgba(20,18,60,'+Math.min(.32,DARK.t*.25)+')';cx.fillRect(0,0,VW,VH)}
-  if(!RLM)hdPost(dtn,night);
+  if(!RLM){hdBloom(night,dtn.ph>.62&&dtn.ph<.8);hdPost(dtn,night)}
   // 비네팅
   const vg=cx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(80,60,130,0)');vg.addColorStop(1,'rgba(80,60,130,.22)');cx.fillStyle=vg;cx.fillRect(0,0,VW,VH);
 }
