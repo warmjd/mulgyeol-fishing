@@ -10832,7 +10832,7 @@ function lgDraw(x,now){const W=320,H=220,rr=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRe
 let btqTab='hat',btqSet='',btqTry=null,btqDay='',btqSort='',btqQ='';
 function openBoutique(){btqTry=null;if(S.btqSeen!==NEW_DAY)btqTab='new';openSheet('치장 상점','',()=>{btqTry=null});renderBoutique()}
 function tryLook(){const L=Object.assign({},S.cos.look),c=btqTry&&COS_BY[btqTry];if(c){if(c.k==='dye')L.h=c.hc;else if(c.k==='hstyle')L.hs=c.hs;else if(['hat','outfit','face','back'].indexOf(c.k)>=0)L[LOOK_KEY[c.k]]=c.id}return lookSprites(L)}
-const BTQ_TABS=[['new','🆕 신제품',[]],['hat','모자',['hat']],['outfit','옷',['outfit']],['face','얼굴',['face']],['back','망토·날개',['back']],['hair','헤어',['dye','hstyle']],['rodbob','💎 낚싯대·찌',['rod','bob']],['season','🗓️ 시즌 한정',[]],['sflag','🚩 깃발',['sflag']],['title','🏷️ 칭호',['title']],['deco','👣 발자국·이름표',['foot','frame']],['pv','✨ 이번 주',[]],['isle','🏝️ 섬 한정',[]]];
+const BTQ_TABS=[['new','🆕 신제품',[]],['hat','모자',['hat']],['outfit','옷',['outfit']],['face','얼굴',['face']],['back','망토·날개',['back']],['hair','헤어',['dye','hstyle']],['bob','🎣 찌',['bob']],['rodbob','💎 낚싯대',['rod']],['season','🗓️ 시즌 한정',[]],['sflag','🚩 깃발',['sflag']],['title','🏷️ 칭호',['title']],['deco','👣 발자국·이름표',['foot','frame']],['pv','✨ 이번 주',[]],['isle','🏝️ 섬 한정',[]]];
 let btqIsle=false,btqAsk='',btqAskT=0;
 function openIsleShop(){btqTry=null;btqIsle=true;btqTab='isle';openSheet('🏝️ 안개 섬 상점','',()=>{btqTry=null;btqIsle=false});renderBoutique()}
 function tierTag(c){const t=tierOfCos(c);return t>=0?'<span class="tierb" style="background:'+TIERS[t].c+'">'+TIERS[t].n+'</span>':''}
@@ -10850,7 +10850,7 @@ function renderBoutique(){
   const tpvOn=tc&&(tc.k==='title'||tc.k==='frame'||tc.k==='foot'),tpvT=tc&&tc.k==='title'?tc:COS_BY[S.cos.look.ti],tpvF=tc&&tc.k==='frame'?tc.id:S.cos.look.tf;
   let h='<div class="btq-prev">'+(tpvOn?'<div class="tpv"><span class="ntag tpvn'+(tpvF?' '+tpvF:'')+'">'+(tpvT?titleHtml(tpvT):'')+esc(ONLINE&&Net.me?Net.me.name:'나')+'</span>'+(tc.k==='foot'?'<div class="muted" style="font-size:11.5px;margin-top:4px">👣 걸을 때 발밑에 '+esc(FX_NAME[FOOT_FX[tc.id]]||'')+'이(가) 톡톡</div>':'')+'</div>':'')+(tc&&BIGCOS[tc.id]?'<div class="prev">'+['down','right','up'].map(d=>'<img src="'+bigPrevURL(Object.assign({},S.cos.look,tc.k==='hat'?{hat:tc.id}:{bk:tc.id}),d,pl[d][0])+'" alt="">').join('')+'</div>':'<div class="prev"><img src="'+pl.down[0].toDataURL()+'" alt=""><img src="'+pl.right[0].toDataURL()+'" alt=""><img src="'+pl.up[0].toDataURL()+'" alt=""></div>')+
     '<div class="btq-cap">'+(tc?'입어 보는 중 · <b>'+esc(tc.name)+'</b>'+(tc.k==='rod'?' <small>🎣 꾹 던지기 최대 '+CAST_MAX[rodReachOf(tc.id)]+'칸</small>':'')+(tc.lim?' <small>('+limText(tc)+')</small>':''):'카드를 누르면 입어 볼 수 있어요')+'<span class="gold"><span class="coin"></span> '+fmt(S.gold)+'</span></div></div>';
-  const showPrev=(tc&&(tc.k==='rod'||tc.k==='bob'))||btqTab==='rodbob';
+  const showPrev=(tc&&(tc.k==='rod'||tc.k==='bob'))||btqTab==='rodbob'||btqTab==='bob';
   if(showPrev)h=h.slice(0,-6)+'<canvas id="bobprev" width="200" height="74" class="bobprev"></canvas></div>';   // 2026-11-09: 찌 · 낚싯대 미리보기도 위에 붙어 있게
   const showSf=(tc&&tc.k==='sflag')||btqTab==='sflag';
   if(showSf)h=h.slice(0,-6)+'<canvas id="sfprev" width="264" height="96" class="bobprev" style="width:264px;height:96px"></canvas><div class="muted" style="font-size:11.5px;text-align:center">☀️ 낮 · 🌙 밤 · 내가 차지한 낚시터 물가에서 이렇게 펄럭여요</div></div>';
@@ -10862,6 +10862,7 @@ function renderBoutique(){
   /* ✨ 명품관 버튼은 2026-12-02에 없앴어요 */
   h+='<div class="btq-tools"><input id="btqQ" type="search" placeholder="🔍 이름으로 찾기" value="'+esc(btqQ)+'" autocomplete="off"><button class="fchip'+(hideOwn?' on':'')+'" data-bhide="1">'+(hideOwn?'✓ ':'')+'산 것 숨기기</button><button class="fchip" data-bsort="1">'+({'':'추천순','lo':'싼 순','hi':'비싼 순'}[btqSort])+' ⇅</button></div>';
   if(btqTab==='season')h+='<div class="pv-top">🗓️ <b>시즌 한정</b> · 그 기간에만 살 수 있어요. 지나가면 내년까지 기다려야 해요!<br><small>'+Object.keys(LIMS).map(k=>LIMS[k].n+' '+mdText(LIMS[k].from)+'~'+mdText(LIMS[k].to)).join(' · ')+'</small></div>';
+  if(btqTab==='bob')h+='<div class="pv-top">🎣 <b>찌가 낚시 실력이에요</b> · 좋은 찌일수록 입질이 또렷하고, 당길 여유가 길고, 깔짝임(훼이크)이 줄어요. 빛나는 찌는 밤 · 비 · 안개에도 잘 보여요.</div>';
   if(btqTab==='rodbob')h+='<div class="pv-top">💎 찌와 낚싯대는 낚시할 때 모두에게 보여요. <span style="color:'+TIERS[0].c+'">레어</span> · <span style="color:'+TIERS[1].c+'">에픽</span> · <span style="color:'+TIERS[2].c+'">유니크</span> · <span style="color:'+TIERS[3].c+'">레전더리</span> · <span style="color:'+TIERS[4].c+'">미스틱</span></div>';
   if(sets.length)h+='<div class="fchips"><button class="fchip'+(!btqSet?' on':'')+'" data-bset="">전체</button>'+sets.map(x=>'<button class="fchip'+(btqSet===x?' on':'')+'" data-bset="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
   const list=pool.filter(c=>!btqSet||c.set===btqSet).sort((a,b)=>btqSort==='lo'?(a.price||0)-(b.price||0):btqSort==='hi'?(b.price||0)-(a.price||0):(owns(b.id)?0:1)-(owns(a.id)?0:1)||((a.price===undefined)-(b.price===undefined))||(btqTab==='new'?(b.price||0)-(a.price||0):(a.price||0)-(b.price||0)));

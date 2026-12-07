@@ -1360,6 +1360,7 @@ function onMsg(ws, me, m) {
         const fl = s.farm ? s.farm.lv | 0 : 0, hl = s.hu ? s.hu.lv | 0 : 0, n = sdN(s);   /* 🌾 농장 Lv6 · ⚔️ 용사 Lv8도 첫 탈것 (낚시만 길이 아니에요 · 2026-12-01) */ for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
           if (v === 'tk') { r.tk++; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +1'); } else if (v === 'tk3') { r.tk += 3; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +3'); }
           else { r.own[v] = Math.max(1, r.own[v] | 0); out.push('🐌 손맛 도감 ' + k + '종! 첫 탈것 「달팽이 껍질차」가 찾아왔어요 · 느리지만 건물도 넘어가요'); } }
+        if (n >= 10 && !r.g.b1) { r.g.b1 = 1; const got = giveCos(s, ['b_pebble']); if (got.length) { send(ws, { t: 'cos_got', ids: got, quiet: 1 }); out.push('🎣 손맛 도감 10종! 첫 레어 찌 「조약돌 찌」가 왔어요 · 치장 상점 찌 칸에서 끼워 봐요'); } }   /* 첫 찌 선물 (2026-12-08) */
         const cn = Object.keys(s.celd || {}).filter(k => s.celd[k] > 0).length;
         for (const k of Object.keys(RIDE_CEL)) { const g = 'c' + k; if (cn < +k || r.g[g]) continue; r.g[g] = 1; r.tk += RIDE_CEL[k]; out.push('☁️ 구름 도감 ' + k + '종! 탈것 뽑기권 +' + RIDE_CEL[k]); }
         if (cn >= RIDE_CEL_ALL && !r.g.cw) { r.g.cw = 1; r.own.cloudw = Math.max(1, r.own.cloudw | 0); out.push('☁️ 구름 도감을 모두 채웠어요! 구름 고래가 노래하며 내려왔어요 · 신화 탈것 「구름 고래」'); broadcast({ t: 'big', text: '☁️🐋 ' + me.name + ' 님의 구름 도감이 가득 찼어요 · 구름 고래가 마을로 내려왔어요' }); }

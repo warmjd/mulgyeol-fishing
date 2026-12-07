@@ -108,6 +108,8 @@ async def online(b):
     await pg.evaluate("try{closeSheet()}catch(e){}")
     # 새 친구 그림
     # 등불 빛 사이 기다림 없음 (2026-12-02 조돌맹: 조건만 채우면 바로)
+    if not await pg.evaluate("BTQ_TABS.some(t=>t[0]==='bob'&&t[2][0]==='bob')"):
+        bad('치장 상점에 찌 칸이 없어요')
     if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()===0;S.knot=o;return ok})()"):
         bad('등불 빛 사이에 기다림이 남아 있어요 (knLeft)')
     # 👔 직업 없음 (2026-12-01): 누구나 공방 · 직업 기술 버튼 없음
