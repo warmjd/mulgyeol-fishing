@@ -548,6 +548,7 @@ details.more summary::-webkit-details-marker{display:none}
 .fg-odds small{display:block;font-size:11px;color:var(--ink-soft)}.fg-odds b{font-size:20px;font-weight:400}
 .mini{height:5px;border-radius:3px;background:#e4dcec;overflow:hidden;margin:4px 8px 0}.mini i{display:block;height:100%;background:#ff9a7a}
 .fg-btns{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:10px}.fg-btns .btn{font-size:16px;min-height:50px}
+.fg-new{margin-top:8px;display:flex;flex-direction:column;gap:4px}.fg-new div{background:#fff8e6;border:1.5px solid #ffd98a;border-radius:12px;padding:6px 10px;font-size:13px;text-align:left}.fg-new span{margin-right:4px}.fg-new b{color:#e07a2c;margin-right:2px}
 .fg-next{display:flex;gap:10px;align-items:center;background:#fff;border:2px dashed #f0d2a6;border-radius:16px;padding:10px 12px;margin-bottom:8px;font-size:14px}.fg-next .ic{font-size:24px}.fg-next small{color:var(--ink-soft);font-size:11px}
 /* 행사 · 프로필 */
 .pf-job{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;background:#fff}
@@ -11489,8 +11490,9 @@ function forgeGo(n){
 function forgeShow(rolls,from,to){
   const up=rolls.filter(r=>r.ds>0).reduce((a,r)=>a+r.ds,0),lost=rolls.filter(r=>r.ds<0).length,jack=rolls.some(r=>r.k==='jack');
   FG.last=rolls.map(r=>'<i class="'+(r.ds>0?(r.sure?'jk':'ok'):'no')+'">'+(r.ds>0?(r.sure?'🎯 +'+r.to:'+'+r.to):'✕')+'</i>').join('')+'<div class="fg-sum">'+(to>from?'🎉 +'+from+' → +'+to+'!':'아쉬워요 · 확정까지 '+sureLeft(S.enh)+'번')+'</div>';
-  const lvUp=to>from;
-  if(lvUp){toast('🎉 +'+to+' 달성!');Snd.sfx(to>=10?'page':'buy');if(P)sparkFx(P.x,P.y-20,to>=10?34:18,['#ffd27a','#ffffff','#ffb3c8'])}
+  const lvUp=to>from,gotM=ENH_MILE.filter(a=>a[0]>from&&a[0]<=to);   /* 12-08: 오른 단계에서 새로 생긴 것을 바로 보여 줘요 */
+  if(gotM.length)FG.last+='<div class="fg-new">'+gotM.map(a=>'<div><span>'+a[2]+'</span><b>+'+a[0]+'</b> '+esc(a[1])+'</div>').join('')+'</div>';
+  if(lvUp){toast('🎉 +'+to+' 달성!');if(gotM.length){const g=gotM[gotM.length-1];setTimeout(()=>showBanner(g[2]+' +'+g[0]+' · '+g[1]),700)}Snd.sfx(to>=10?'page':'buy');if(P)sparkFx(P.x,P.y-20,to>=10?34:18,['#ffd27a','#ffffff','#ffb3c8'])}
   else{toast('아쉬워요… 확정 게이지가 찼어요');Snd.sfx('miss')}
   if(rolls.some(r=>r.sm))setTimeout(()=>{showBanner('🔨 대장장이: 「오늘은 내가 한 번 봐줬어. 너무 애쓰지 마」');Snd.sfx('sparkle')},900);
   enhTitles();recalc();refreshMe();updateTrapDot();if(forgeOpen())renderForge();saveState();
