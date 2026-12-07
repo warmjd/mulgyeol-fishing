@@ -24,7 +24,7 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: 서버 켜기 (메모리 저장 · Supabase 없이)
         run: |
-          TEST_FARM=1 INVITE_OFF=1 PORT=8790 node server.js > server.log 2>&1 &
+          TEST_FARM=1 TEST_SKY=1 INVITE_OFF=1 PORT=8790 node server.js > server.log 2>&1 &
           python3 -m http.server 8811 > /dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:8790/health && break; sleep 1; done
       - name: 봇 점검 (낚시 · 강화 · 문 · 메뉴 · 저장 거절)
@@ -39,6 +39,8 @@ jobs:
         run: python3 tests/plot_check.py
       - name: 안 연 낚시터 물고기 지킴
         run: python3 tests/guard_check.py
+      - name: 하늘낚시 지킴 점검
+        run: python3 tests/sky_check.py
       - name: 서버 기록
         if: always()
         run: tail -60 server.log
