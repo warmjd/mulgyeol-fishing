@@ -169,6 +169,9 @@ const isSea2 = id => id >= SEA2_FIRST && id < SEA2_FIRST + SEA2_R.length;
 const FISH_MAX = SEA2_FIRST + SEA2_R.length;
 const ZONE_PRICE = [8, 30, 90, 280, 950, 2000, 400, 100, 1200, 1500, 2600, 400, 3000, 3400, 4200, 7000, 8000, 10000, 12000, 3000, 9000, 2600, 4000], RAR_MULT = [1, 2.2, 5, 20, 120];   // 2026-11-09: 영웅 · 전설 값 올림 (index.html RARITY와 같아요)
 const rarOf = i => i < 8 ? 0 : i < 14 ? 1 : i < 18 ? 2 : i < 19 ? 3 : 4;
+/* 💰 2026-12-07 조돌맹 「잡을 때 손맛 돈 말고 팔 때 설레게」: 손맛 보너스(값 ×5)를 없애고 그만큼 파는 값에 (보통 ×6 · 신화 · 초월 ×2) · index.html SELL_X와 같아요 */
+const SELL_X = 6, SELL_MX = 2;
+const fishSell = id => fishPrice(id) * ((isMyth(id) || isUlt(id)) ? SELL_MX : SELL_X);
 function fishPrice(id) {
   let z, r;
   if (isUlt(id)) return ULT_PRICE[id - ULT_FIRST];
@@ -316,7 +319,7 @@ function checkSave(old, neu, elapsedMs, extra, gx, admin) {
     if (dn < da) return '도감 기록이 줄었어요';
     caught += dn - da;
     if (b - a > dn - da) return '잡지 않은 물고기가 가방에 늘었어요';
-    const sold = a + (dn - da) - b; if (sold > 0) soldValue += sold * fishPrice(+k);   /* 2026-12-01 한 바퀴에서 찾음: 저장 사이에 낚고 바로 판 물고기(가방엔 0 → 0)를 판 값에 안 쳐서 「판 것보다 골드가 많이 늘었어요」로 되돌렸어요 */
+    const sold = a + (dn - da) - b; if (sold > 0) soldValue += sold * fishSell(+k);   /* 2026-12-01 한 바퀴에서 찾음: 저장 사이에 낚고 바로 판 물고기(가방엔 0 → 0)를 판 값에 안 쳐서 「판 것보다 골드가 많이 늘었어요」로 되돌렸어요 */
   }
   if (caught > 32 + elapsedMs / 1000 + (extra | 0)) return '너무 빨리 많이 잡혔어요'; // 빠른 낚시 · 두 마리 · 통발(한 번에 최대 30마리) 기준
   const oz = zonesOf(old), nz = zonesOf(neu);
@@ -1324,10 +1327,11 @@ function onMsg(ws, me, m) {
       if (r === 4) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
       return send(ws, { t: 'ez', ez: s.ez, dgold: -g, rev: s.rev, open: r });
     }).catch(e => console.error('ez', e.message)); break;
-    case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 · 🐴 2026-12-02 저녁: 뽑기는 축제 광장 「탈것 마구간」에서 · 뽑으면 모두에게 ride_show (마구간 위에 결과가 떠요 · RLOG 최근 12번) */
+    case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_fav': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 · 🐴 2026-12-02 저녁: 뽑기는 축제 광장 「탈것 마구간」에서 · 뽑으면 모두에게 ride_show (마구간 위에 결과가 떠요 · RLOG 최근 12번) */
       const s = me.save; if (!s) return; const r = rideOf(s), out = [];
       if (me.admin && RIDES.some(q => (r.own[q[0]] | 0) < 5)) { for (const q of RIDES) r.own[q[0]] = 5; queueSave(me.key, s); }   /* 🛠️ 2026-12-02 조돌맹: 운영자는 미리 둘러보기용으로 탈것 12종 모두 ★5 (용 · 구름 고래는 물 위도) */
-      if (m.t === 'ride_on') { const id = String(m.id || ''); r.on = id && r.own[id] ? id : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }
+      if (m.t === 'ride_on') { const id = String(m.id || ''); if (r.on && !(id && r.own[id])) r.last = r.on; r.on = id && r.own[id] ? id : ''; if (r.on) r.last = r.on; if (m.fav != null) r.fav = m.fav && r.own[m.fav] ? String(m.fav) : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }   /* 12-07: 최근 탄 것 r.last · 기본 탈것 r.fav (빠른 타기 버튼) */
+      if (m.t === 'ride_fav') { const id = String(m.id || ''); r.fav = id && r.own[id] ? id : ''; queueSave(me.key, s); return send(ws, { t: 'ride', ride: r }); }
       if (m.t === 'ride_gift') {   /* 손맛 도감 30 · 100 · 200 · 400종 선물 (한 번씩) */
         const fl = s.farm ? s.farm.lv | 0 : 0, hl = s.hu ? s.hu.lv | 0 : 0, n = sdN(s);   /* 🌾 농장 Lv6 · ⚔️ 용사 Lv8도 첫 탈것 (낚시만 길이 아니에요 · 2026-12-01) */ for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
           if (v === 'tk') { r.tk++; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +1'); } else if (v === 'tk3') { r.tk += 3; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +3'); }
@@ -3885,6 +3889,7 @@ function honCheck(ws, me, s) { const n = sdN(s), own = (s.cos && s.cos.own) || [
   const got = giveCos(s, ids); if (!got.length) return; send(ws, { t: 'cos_got', ids: got }); const top = HON_SD.filter(h => got.includes(h[1])).pop();
   if (top && top[0] >= 300) broadcast({ t: 'big', g: 5, text: '❦ ' + me.name + ' 님이 손맛 도감 ' + top[0] + '종을 채웠어요! 명예 칭호를 받았어요' }); }
 function handBonus(ws, me, s, oldSd, e) {
+  return;   /* 2026-12-07: 손맛 보너스 없앰 (그만큼 파는 값이 올랐어요 · fishSell) */
   const nsd = s.sdex || {}; let g = 0, n = 0, tk = 0;
   for (const k in nsd) { const dn = Math.min(50, Math.max(0, (nsd[k] | 0) - (oldSd[k] | 0))); if (!dn) continue; const id = +k; if (isGet(id)) continue;
     const my = isMyth(id) || isUlt(id), r = Math.min(4, fishRar(id) | 0); g += dn * (my ? Math.min(HB_MYTH, fishPrice(id)) : Math.min(HB_CAP, Math.round(fishPrice(id) * HB_X))); n += dn; for (let i = 0; i < dn; i++) if (Math.random() < (my ? 1 : HB_TK[r])) tk++; }
@@ -4046,5 +4051,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(',') })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX] })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

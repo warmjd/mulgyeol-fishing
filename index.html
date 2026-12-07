@@ -1845,18 +1845,19 @@ function buildPlayer(look){
 
 /* ---------- 타일 ---------- */
 function grassTile(v){/* 🌿 풀밭 2.0 (12-07): 바탕 색 얼룩 · 풀 포기(어두운 줄기 + 밝은 끝) · 작은 그늘 점 · 해는 왼쪽 위 */const b=Buf(16,16),r=RNG(100+v);fillR(b,0,0,16,16,[196,230,182]);
-  for(let i=0;i<5;i++){const x=(r()*16)|0,y=(r()*16)|0,w=2+(r()*3|0);for(let k=0;k<w;k++)px(b,(x+k)%16,y,r()<.5?[188,224,176]:[204,236,188])}
-  for(let i=0;i<7;i++){const x=(r()*15)|0,y=(2+r()*13)|0,t=r()<.5;px(b,x,y,[150,198,146]);px(b,x,y-1,t?[170,212,160]:[150,198,146]);px(b,x+1,y,[162,206,154]);px(b,x+(t?1:0),y-2,[222,244,206]);px(b,x+1,y+1,[178,216,168])}
-  for(let i=0;i<6;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[176,216,164]:[222,242,204])}return b}
+  /* 12-07 조돌맹 「질감이 과해 · 있을 곳만」: 대부분은 고른 풀빛 · 넷 중 하나만 풀 포기 두셋 */
+  for(let i=0;i<3;i++){const x=(r()*16)|0,y=(r()*16)|0,w=2+(r()*3|0);for(let k=0;k<w;k++)px(b,(x+k)%16,y,r()<.5?[191,226,178]:[201,233,186])}
+  if(v%4===0)for(let i=0;i<2;i++){const x=(1+r()*13)|0,y=(4+r()*10)|0;px(b,x,y,[164,208,156]);px(b,x,y-1,[176,216,166]);px(b,x,y-2,[214,240,198])}
+  return b}
 function pathTile(v){/* 🪨 흙길 2.0 (12-07): 흙 얼룩 · 조약돌(위 밝게 · 아래 그늘) · 바퀴 자국 같은 옅은 줄 */const b=Buf(16,16),r=RNG(200+v);fillR(b,0,0,16,16,[240,226,196]);
-  for(let i=0;i<10;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[230,214,182]:[248,236,210])}
-  for(let i=0;i<3;i++){const x=(1+r()*13)|0,y=(1+r()*13)|0,w=2+(r()<.4?1:0);fillR(b,x,y,w,1,[252,244,226]);fillR(b,x,y+1,w,1,[214,198,166]);px(b,x+w,y+1,[200,182,150])}
-  if(v%2===0)for(let x=0;x<16;x++)if(r()<.6)px(b,x,11,[232,216,186]);return b}
+  for(let i=0;i<5;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[233,218,187]:[245,233,206])}
+  if(v%3===0){const x=(2+r()*11)|0,y=(2+r()*11)|0;fillR(b,x,y,2,1,[250,242,222]);fillR(b,x,y+1,2,1,[220,204,172])}   /* 조약돌은 가끔만 */
+  return b}
 function creamTile(v){const b=Buf(16,16),r=RNG(500+v);fillR(b,0,0,16,16,[255,226,236]);for(let i=0;i<14;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,[[255,200,220],[255,255,255],[200,236,255],[255,240,170]][(r()*4)|0])}return b}
 function snowTile(v){const b=Buf(16,16),r=RNG(600+v);fillR(b,0,0,16,16,[244,248,255]);for(let i=0;i<10;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[220,232,248]:[255,255,255])}return b}
 function sandTile(v){/* 🏖️ 모래 2.0 (12-07): 바람결 물결 줄(밝은 줄 + 아래 그늘) · 작은 조개 · 반짝 알갱이 */const b=Buf(16,16),r=RNG(300+v);fillR(b,0,0,16,16,[248,234,202]);
-  for(let i=0;i<10;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[234,216,180]:[255,246,222])}
-  for(const y0 of[4,11]){const o=(r()*4)|0;for(let x=0;x<16;x++){const y=y0+Math.round(Math.sin((x+o+v*3)*.5));px(b,x,y,[255,248,228]);px(b,x,y+1,[236,218,184])}}
+  for(let i=0;i<6;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[240,224,190]:[253,243,218])}
+  if(v%2===0){const o=(r()*4)|0,y0=6+((r()*4)|0);for(let x=0;x<16;x++){const y=y0+Math.round(Math.sin((x+o+v*3)*.5));px(b,x,y,[252,243,220])}}   /* 바람결은 옅게 한 줄 · 두 칸에 하나 */
   if(r()<.5){const x=(3+r()*10)|0,y=(3+r()*10)|0;px(b,x,y,[255,214,214]);px(b,x+1,y,[255,236,236]);px(b,x,y+1,[226,180,180])}return b}
 const WATER_COL={22:[176,226,214],44:[104,206,236],45:[140,190,246],46:[52,48,110],40:[150,200,255],41:[255,170,206],42:[168,140,236],43:[146,136,210],1:[170,222,226],2:[156,212,236],3:[140,198,236],4:[116,170,224],5:[200,182,240],6:[150,196,204],7:[96,146,206],8:[150,214,222],9:[176,204,206],10:[164,214,228],11:[110,214,214],13:[160,200,190],14:[150,190,220],15:[90,160,220],16:[250,196,220],17:[190,220,250],18:[206,232,248],19:[150,190,228],20:[90,190,210],21:[60,60,130]};
 function waterTile(frame,zone){const b=Buf(16,16),c=WATER_COL[zone]||WATER_COL[1];fillR(b,0,0,16,16,c);
@@ -2895,7 +2896,7 @@ const enhSpeed=lv=>1;   /* 2026-12-01 조돌맹 「이동은 탈것으로」: �
 const REC_ENH={1:0,2:1,3:2,4:3,5:4,6:6,7:5,8:2,9:7,10:7,11:8,13:9,14:10,15:10,16:12,17:12,18:14,19:14};   /* 2026-12-01: 강화가 천천히 오르게 바뀌어서 섬 · 새 땅 권장도 낮췄어요 (안개 섬 +14 → +6 · 달콤 · 소복 +20/+22 → +12/+14) */   // 달콤섬 +20 · 소복섬 +22   // 2026-11-09: 섬은 지금 친구들 강화에 맞춰
 const recGap=z=>{const g=Math.max(0,(REC_ENH[z]|0)-((S.enh&&S.enh.lv)|0));return z>=16&&z<=19?g*3:g};   // 달콤 · 소복은 모자란 단계마다 세 배로 어려워요
 /* 강화로 열리는 새 능력 */
-const ENH_MILE=[[3,'자동 챔질 · 입질을 놓쳐도 낚싯대가 알아서','✨'],[5,'찌 · 미끼 · 릴 2단계 · 두 마리 확률 ×2 · 거대 개체 등장','🐟'],[7,'그물 · 흔한 물고기는 한 번에 3마리','🕸️'],[10,'찌 · 미끼 · 릴 3단계 · 월척 · 크기 1.3배 개체 · 칭호','⚡'],[12,'줄다리기 자석 막대','🧲'],[15,'찌 · 미끼 · 릴 4단계 · 전설 재도전 · 신화 확률 ×2 · 칭호','🌈'],[18,'반짝 개체 확률 ×2','💎'],[20,'찌 · 미끼 · 릴 최고 단계 · 신화 확률 ×3 · 황금 낚싯줄 · 칭호','👑'],[21,'별빛 오라 · 강화 효과가 우주빛으로','🌌'],[22,'희귀 이상 +10% · 머리 위로 별똥별','🌠'],[24,'줄다리기 막대 +10%','🎯'],[25,'빛의 날개 · 칭호 「별의 낚시꾼」','🪽'],[28,'반짝 개체 ×1.5','✨'],[30,'물결 후광 · 발밑 마법진 · 칭호','🔱']];
+const ENH_MILE=[[3,'찌가 조금 더 또렷하게 보여요','✨'],[5,'찌 · 미끼 · 릴 2단계 · 두 마리 확률 ×2 · 거대 개체 등장','🐟'],[7,'그물 · 흔한 물고기는 한 번에 3마리','🕸️'],[10,'찌 · 미끼 · 릴 3단계 · 월척 · 크기 1.3배 개체 · 칭호','⚡'],[12,'줄다리기 자석 막대','🧲'],[15,'찌 · 미끼 · 릴 4단계 · 전설 재도전 · 신화 확률 ×2 · 칭호','🌈'],[18,'반짝 개체 확률 ×2','💎'],[20,'찌 · 미끼 · 릴 최고 단계 · 신화 확률 ×3 · 황금 낚싯줄 · 칭호','👑'],[21,'별빛 오라 · 강화 효과가 우주빛으로','🌌'],[22,'희귀 이상 +10% · 머리 위로 별똥별','🌠'],[24,'줄다리기 막대 +10%','🎯'],[25,'빛의 날개 · 칭호 「별의 낚시꾼」','🪽'],[28,'반짝 개체 ×1.5','✨'],[30,'물결 후광 · 발밑 마법진 · 칭호','🔱']];
 const giantP=lv=>lv<5?0:lv<10?.02+.006*(lv-5):lv<15?.08+.008*(lv-10):.16+.012*(lv-15);   // +20이면 22%
 const giantS=()=>{if(!S.giant||typeof S.giant!=='object')S.giant={};return S.giant};
 let recWarned={};
@@ -4493,7 +4494,9 @@ function rollFish(zone,c){
   return pool[(Math.random()*pool.length)|0];
 }
 let regC={k:''};const isRegular=id=>{const k=dayNum()+':'+rk('mer','reg');if(regC.k!==k)regC={k:k,l:regulars()};return regC.l.indexOf(id)>=0};
-const sellPrice=f=>Math.max(1,Math.round(f.price*enhSell(ENH_LV())*zoneSell(f.zone)*(f.mk&&f.id===mkSpecial()?1.5:1)));   /* 2026-12-03: 값은 물고기 · 낚싯대 강화로만 */
+/* 💰 12-07: 잡을 때 손맛 돈 없음 · 그만큼 파는 값으로 (server SELL_X · SELL_MX) */
+const SELL_X=6,SELL_MX=2,sellX=f=>f&&f.myth?SELL_MX:SELL_X;
+const sellPrice=f=>Math.max(1,Math.round(f.price*sellX(f)*enhSell(ENH_LV())*zoneSell(f.zone)*(f.mk&&f.id===mkSpecial()?1.5:1)));   /* 2026-12-03: 값은 물고기 · 낚싯대 강화로만 */
 function reservedMats(){return{};const r={};GEAR_KEYS.forEach(k=>{const u=GEAR[k].up[S.gear[k]];if(u)u.m.forEach(m=>{r[m[0]]=(r[m[0]]||0)+m[1]})});return r}
 
 /* ----- 스프라이트 캐시 ----- */
@@ -4627,13 +4630,13 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   {const sw=swNear();if(sw)return sw}
   {const fl=flagNear();if(fl)return fl}{const hf=mmNear();if(hf)return hf}{const dn=doorNear();if(dn)return dn}
   if(WK){const w=walkAct();if(w)return w;const pt=nearPet();if(pt&&pt.p.id==='ruby'&&wishReady())return{type:'wish',label:'냄새<br>맡게 하기'};if(pt)return{type:'pet',pet:pt,label:'쓰다듬기'};return null}
-  if(P.aboard!=null){if(SAIL&&SAIL.me)return null;if(PTY&&PTY.isLeader&&PTY.state==='lobby'&&PTY.members.length>=PT_MIN)return{type:'sail',label:'출항!'};if(PTY&&PTY.state==='lobby'&&P.y<100*TS){const c=findCast();if(c)return{type:'fish',label:'낚시',cast:c}}return{type:'unboard',label:'내리기'}}
+  if(P.aboard!=null){if(SAIL&&SAIL.me)return null;if(PTY&&PTY.isLeader&&PTY.state==='lobby'&&PTY.members.length>=PT_MIN)return{type:'sail',label:'출항!'};/* 12-07 조돌맹: 항구에 떠 있는 어선 위에선 낚시 안 돼요 (출항한 뒤 바다에서만) */return{type:'unboard',label:'내리기'}}
   if(P.y>=100*TS&&P.y<RY0*TS){const c=findCast();if(c)return{type:'fish',label:'낚시',cast:c}}   // 배 위에선 낚시가 먼저 (펫 산책 버튼이 낚시를 가리지 않게)
+  for(const g of W.gates){if(!hasZone(g.zone)&&Math.abs(g.x-tx)+Math.abs(g.y-ty)<=1)return{type:'gate',zone:g.zone,label:'문 열기'}}   /* 12-07: 잠긴 문이 바로 옆이면 문이 먼저 (먼바다 문 앞 부두에서 「어선 타기」가 가로챘어요) */
   if(hbNear(tx,ty))return boatAway()?{type:'boatinfo',label:'배낚시<br>나감'}:{type:'board',label:'어선<br>타기'};
   {const ea=edAct(tx,ty);if(ea)return ea}
   {const wo=wowTarget();if(wo&&wo.wowed!==wo.hold.at)return{type:'wow',o:wo,label:'우와!'}}
   if(skyCanCast())return{type:'x',fn:skyStart,label:'하늘에<br>던지기'};
-  for(const g of W.gates){if(!hasZone(g.zone)&&Math.abs(g.x-tx)+Math.abs(g.y-ty)<=1)return{type:'gate',zone:g.zone,label:'문 열기'}}
   if(P.sit)return{type:'stand',label:'일어나기'};
   if(huDisc()&&(()=>{const[hx,hy]=hPort();return Math.abs(P.x-(hx*TS+8))<14&&Math.abs(P.y-(hy*TS+12))<14})())return{type:'hunthut',label:'꿈의 문<br>들어가기'};
   {const bo=boatNear();if(bo)return bo}
@@ -6420,13 +6423,16 @@ const RIDES=[['snail','달팽이 껍질차','🐌',0,'느릿느릿 · 그래도 
 const RIDE_TIER=[['느긋','#9aa3ad'],['일반','#6fae5f'],['희귀','#4f8fe0'],['영웅','#a35ee0'],['전설','#f0a020'],['신화','#ff5fa8']];
 const RIDE_SPD=[.7,1.2,1.45,1.75,2.1,2.5],RIDE_RATE=[78,18,3.5,.45,.05,0],RIDE_PRICE=200000,RIDE_PITY=150;   /* 12-01 희소성: 신화는 뽑기로 안 나와요 (☁️ 구름 도감 48 · 🐉 등불 열두 빛) · 천장은 영웅까지 (server.js와 같아요) */
 const RIDE_WHERE={cloudw:'☁️ 천상계 구름 도감 48종을 모두 채우면',dragon:'📒 할아버지의 낚시 일지를 끝까지 채우면'};
-let RIDE={own:{},on:'',tk:0,p:0,g:{}};
+let RIDE={own:{},on:'',tk:0,p:0,g:{},last:'',fav:''};
 const rideDef=id=>RIDES.find(q=>q[0]===id);
 const rideMine=()=>RIDE.on&&RIDE.own[RIDE.on]?RIDE.on:'';
 /* 🐴 탈것 내리기 · 다시 타기 버튼 (2026-12-02 밤 · 조돌맹 「간단하게 내리는 버튼」) */
-let RIDE_LAST='';setInterval(()=>{let b=$('rideBtn');const on=rideMine(),last=on||(RIDE_LAST&&RIDE.own[RIDE_LAST]?RIDE_LAST:'');if(on)RIDE_LAST=on;
+/* 12-07 조돌맹 「가장 높은 것 · 내가 정한 것 · 최근 탄 것으로 편하게」: 빠른 타기 = 기본 탈것(⭐) → 최근 탄 것 → 가진 것 중 가장 좋은 것 */
+const rideBest=()=>{let b='',bs=-1;for(const q of RIDES){const n=RIDE.own[q[0]]|0;if(!n)continue;const sc=q[3]*10+n;if(sc>bs){bs=sc;b=q[0]}}return b};
+const rideQuick=()=>(RIDE.fav&&RIDE.own[RIDE.fav]?RIDE.fav:'')||(RIDE_LAST&&RIDE.own[RIDE_LAST]?RIDE_LAST:'')||(RIDE.last&&RIDE.own[RIDE.last]?RIDE.last:'')||rideBest();
+let RIDE_LAST='';setInterval(()=>{let b=$('rideBtn');const on=rideMine(),last=on||rideQuick();if(on)RIDE_LAST=on;
   const show=!!last&&ONLINE&&typeof uiOpen!=='undefined'&&!uiOpen&&$('title').hidden&&typeof F!=='undefined'&&F.mode==='idle'&&!document.body.classList.contains('photo')&&!document.body.classList.contains('swingview')&&!(P&&(P.swing||P.onBoat||P.aboard!=null))&&!(typeof inRealm==='function'&&inRealm());
-  if(!b){if(!show)return;b=document.createElement('button');b.id='rideBtn';b.onclick=e=>{e.stopPropagation();const o=rideMine();if(o&&typeof blockedAt==='function'&&P&&blockedAt(P.x,P.y)){toast('🐴 건물 · 나무 위에선 못 내려요 · 땅으로 가요');return}Net.send({t:'ride_on',id:o?'':RIDE_LAST});Snd.sfx('ui')};document.body.appendChild(b)}
+  if(!b){if(!show)return;b=document.createElement('button');b.id='rideBtn';b.onclick=e=>{e.stopPropagation();const o=rideMine();if(o&&typeof blockedAt==='function'&&P&&blockedAt(P.x,P.y)){toast('🐴 건물 · 나무 위에선 못 내려요 · 땅으로 가요');return}Net.send({t:'ride_on',id:o?'':rideQuick()});Snd.sfx('ui')};document.body.appendChild(b)}
   b.hidden=!show;if(!show)return;const d=rideDef(last),t=(on?'내리기 ':'타기 ')+(d?d[2]:'');if(b.textContent!==t)b.textContent=t},300);
 const rideParse=v=>{const m=/^([a-z]+)(\d)$/.exec(v||'');return m&&rideDef(m[1])?{id:m[1],st:+m[2]}:null};
 /* 🌾 새벽 들녘 농장 (2026-12-01 조돌맹 「낚시도 사냥도 안 하고 싶은 사람도 · 심고 · 팔고 · 돈 벌기」): 새벽 들판 남쪽 밭 16칸은 사람마다 자기 밭으로 보여요
@@ -6609,10 +6615,10 @@ function rideSit(spr,x,y,h,moving,dir){const X=Math.round(x-8),b=moving?Math.rou
   if(dir==='up'||dir==='down'){for(const a of[-4,2]){R(a,0,2,4,cl[0]);R(a,4,2,1,cl[1])}}   /* 앞 · 뒤에서 보면 다리가 양옆으로 */
   else{R(sd>0?-1:-3,0,4,2,cl[0]);R(sd>0?2:-3,1,2,4,cl[0]);R(sd>0?2:-4,5,3,1,cl[1])}}   /* 옆에서 보면 허벅지 앞으로 · 종아리는 옆구리로 */
 /* 🐾 마구간 창 (메뉴 → 🐾 탈것) */
-const rideCard=q=>{const n=RIDE.own[q[0]]|0,tr=RIDE_TIER[q[3]],mine=rideMine();return'<div class="row" style="'+(n?'':'opacity:.45')+'"><div class="nm"><div><b>'+q[2]+' '+q[1]+'</b> <span style="color:'+tr[1]+';font-weight:700;font-size:12px">'+tr[0]+'</span>'+(n?' '+'★'.repeat(n):'')+'</div><div class="muted" style="font-size:12px">'+q[4]+' · 빠르기 ×'+(Math.round(RIDE_SPD[q[3]]*(1+.04*Math.max(0,n-1))*100)/100)+'</div>'+(RIDE_WHERE[q[0]]&&!n?'<div style="font-size:11.5px;color:#c0508a">🔒 '+RIDE_WHERE[q[0]]+'</div>':'')+'</div>'+(n?'<button class="btn sm'+(mine===q[0]?' ghost':'')+'" data-ride="'+(mine===q[0]?'':q[0])+'">'+(mine===q[0]?'내리기':'타기')+'</button>':'')+'</div>'};
+const rideCard=q=>{const n=RIDE.own[q[0]]|0,tr=RIDE_TIER[q[3]],mine=rideMine();return'<div class="row" style="'+(n?'':'opacity:.45')+'"><div class="nm"><div><b>'+q[2]+' '+q[1]+'</b> <span style="color:'+tr[1]+';font-weight:700;font-size:12px">'+tr[0]+'</span>'+(n?' '+'★'.repeat(n):'')+'</div><div class="muted" style="font-size:12px">'+q[4]+' · 빠르기 ×'+(Math.round(RIDE_SPD[q[3]]*(1+.04*Math.max(0,n-1))*100)/100)+'</div>'+(RIDE_WHERE[q[0]]&&!n?'<div style="font-size:11.5px;color:#c0508a">🔒 '+RIDE_WHERE[q[0]]+'</div>':'')+'</div>'+(n?'<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm'+(mine===q[0]?' ghost':'')+'" data-ride="'+(mine===q[0]?'':q[0])+'">'+(mine===q[0]?'내리기':'타기')+'</button><button class="btn sm ghost" style="font-size:11px;padding:3px 8px" data-ridefav="'+(RIDE.fav===q[0]?'':q[0])+'">'+(RIDE.fav===q[0]?'⭐ 기본':'☆ 기본으로')+'</button></div>':'')+'</div>'};
 /* 🎒 가방 「탈것」 칸: 가진 탈것 · 타기/내리기 (2026-12-02 저녁 · 메뉴 간소화) */
 function rideOwnHtml(){const own=RIDES.filter(q=>RIDE.own[q[0]]),no=RIDES.filter(q=>!RIDE.own[q[0]]);
-  return'<div class="muted" style="font-size:12px;margin:-2px 0 8px">탈것을 타면 건물 · 나무 · 바위를 넘어 다녀요 · 새 탈것은 축제 광장 「탈것 마구간」에서 만나요</div>'+(own.length?own.map(rideCard).join(''):'<div class="muted" style="text-align:center;padding:14px">아직 탈것이 없어요 · 손맛 도감 30종이면 첫 탈것이 찾아와요</div>')+(no.length?'<div class="sec">아직 못 만난 탈것 <span class="cnt">'+(RIDES.length-own.length)+'</span></div>'+no.map(rideCard).join(''):'')}
+  return'<div class="muted" style="font-size:12px;margin:-2px 0 8px">탈것을 타면 건물 · 나무 · 바위를 넘어 다녀요 · 화면 아래 「타기」 버튼은 ⭐ 기본 탈것 → 최근 탄 것 → 가장 좋은 것 순서로 태워 줘요 · 새 탈것은 「탈것 마구간」에서 만나요</div>'+(own.length?own.map(rideCard).join(''):'<div class="muted" style="text-align:center;padding:14px">아직 탈것이 없어요 · 손맛 도감 30종이면 첫 탈것이 찾아와요</div>')+(no.length?'<div class="sec">아직 못 만난 탈것 <span class="cnt">'+(RIDES.length-own.length)+'</span></div>'+no.map(rideCard).join(''):'')}
 let RLOG_C=[];
 /* 🐴 탈것 마구간 (축제 광장 · 예전 수족관 자리): 뽑기 + 마을 사람들의 최근 뽑기 */
 function rideShop(re){if(!re&&ONLINE&&Net.me)Net.send({t:'ride_get'});
@@ -6644,12 +6650,14 @@ function rideGot(m){if(m.ride)RIDE=Object.assign({own:{},on:'',tk:0,p:0,g:{}},m.
   if(m.got&&m.got.length){const best=m.got.reduce((a,b)=>b.t>a.t?b:a,m.got[0]),d=rideDef(best.id);Snd.sfx(best.t>=4?'legend':'catch');showBanner((best.t>=4?'🎉 ':'')+RIDE_TIER[best.t][0]+' 탈것 '+d[2]+' '+d[1]+(best.dup?' ★':'')+(m.got.length>1?' 외 '+(m.got.length-1):''),3200);
     if(m.got.length>1)toast(m.got.map(g=>rideDef(g.id)[2]).join(' '))}
   saveState&&S&&(S.rideOn=RIDE.on);rideSheet(1)}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ride],[data-ridepull]');if(!t)return;e.preventDefault();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ride],[data-ridepull],[data-ridefav]');if(!t)return;e.preventDefault();
   if(!ONLINE||!Net.me){toast('탈것은 온라인에서만 만날 수 있어요');return}
   if(t.dataset.ridepull!=null){const v=t.dataset.ridepull,tk=v[0]==='t',n=+(tk?v.slice(1):v);if(!tk&&S.gold<(n===10?RIDE_PRICE*9:RIDE_PRICE)){toast('골드가 모자라요');Snd.sfx('no');return}t.disabled=true;Net.send({t:'ride_pull',n,tk});return}
+  if(t.dataset.ridefav!=null){Net.send({t:'ride_fav',id:t.dataset.ridefav});return}
   Net.send({t:'ride_on',id:t.dataset.ride});Snd.sfx('ui')});
 setInterval(()=>{if(ONLINE&&Net.me&&typeof sdTotal==='function'){const n=sdTotal(),g=RIDE.g||{};const cn=Object.keys((typeof CEL!=='undefined'&&CEL.celd)||{}).filter(k=>CEL.celd[k]>0).length;if([30,100,200,400].some(k=>n>=k&&!g[k])||[16,32].some(k=>cn>=k&&!g['c'+k])||(cn>=48&&!g.cw)||(S.wend&&!g.dr))Net.send({t:'ride_gift'})}},20000);
 function startCast(c){
+  if(P.aboard!=null&&P.y<100*TS){toast('⚓ 항구의 어선 위에선 낚시 안 돼요 · 출항하면 바다에서 낚아요');Snd.sfx('no');return}
   if(rideOnNow()&&blockedAt(P.x,P.y)){toast('🐴 건물 · 나무 위에선 못 던져요 · 땅으로 내려와요');Snd.sfx('no');return}   /* 2026-12-02 탈것으로 건물에 겹친 채 던지면 꼬였어요 */
   if(W.Z[c.y][c.x]===22&&!S.wend&&!isAdmin()){toast('🌳 정원 연못은 아직 잠잠해요 · 물고기들이 누군가를 기다리고 있는 것 같아요');Snd.sfx('no');return}   /* 2026-11-30 조돌맹: 정원에선 엔딩(온 세상의 반지 · S.wend) 전까지 낚시 안 돼요 */
   {const z=W.Z[c.y][c.x];if(z&&z<=6&&!hasZone(z)&&!isAdmin()&&c.x<OLDW){toast('🔒 「'+ZONES[z-1].name+'」 낚시터 문을 열어야 여기 물고기를 낚을 수 있어요');Snd.sfx('no');return}   /* 🐾 탈것이 울타리 밖 물가까지 가도 문 연 낚시터만 */
@@ -6870,21 +6878,19 @@ const NIB=[[0,0],[0,1],[1,2],[2,3],[2,2]];   // 희귀도별 가짜 입질 횟�
 const VIB=[[60],[35,70,60],[25,60,25,60,90],[20,40,20,40,20,40,160],[120,90,320,120,420]];
 let SHK={t:0,a:0},DARK={t:0};
 function biteFx(f){const r=f.myth?4:f.rar,b=bobberPos();
-  for(let i=0;i<=r;i++)setTimeout(()=>ripple(b[0],b[1]),i*90);if(r>=2)splashFx(b[0],b[1]);if(r>=3)for(let i=0;i<r;i++)splashFx(b[0]+(Math.random()-.5)*8,b[1]);
-  if(r>=3){SHK={t:r>=4?.6:.35,a:r>=4?3:1.6}}if(r>=4){DARK={t:1.6};Snd.sfx('page')}
-  if(f.myth){DARK={t:2.4};SHK={t:1,a:4};sparkFx(b[0],b[1],30,['#fff6b0','#c8b8ff','#ffffff'])}
-  if(navigator.vibrate)try{navigator.vibrate(VIB[Math.min(4,r)])}catch(e){}}
+  /* 12-07 조돌맹 「힌트는 찌 관찰 · 실제 낚시처럼 물결 파동」: 소리 · 진동 · 화면 흔들림 · 느낌표 없이 찌 둘레 물결만 (큰 물고기일수록 물결이 커요) */
+  for(let i=0;i<2+r;i++)setTimeout(()=>ripple(b[0],b[1]),i*110);splashFx(b[0],b[1]);if(r>=3)setTimeout(()=>splashFx(b[0]+(Math.random()-.5)*6,b[1]),180)}
 function slowAlert(){try{if(ECO.on)ecoOff()}catch(e){}try{navigator.vibrate&&navigator.vibrate([220,120,220,120,320])}catch(e){}Snd.sfx('bite')}
 function slowAgain(msg){F.mode='wait';F.t=0;F.wait=20+Math.random()*25;toast('🍃 '+msg)}
-function startNibble(){if(F.zone>=40){F.fish=celPick(F.zone);F.shq=false;F.shOk=false;const n=NIB[F.fish.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;if(!F.nib){Snd.sfx('bite');biteFx(F.fish)}return}   // ☁️ 구름 호수
+function startNibble(){if(F.zone>=40){F.fish=celPick(F.zone);F.shq=false;F.shOk=false;const n=NIB[F.fish.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;if(!F.nib){biteFx(F.fish)}return}   // ☁️ 구름 호수
   RT.x=ONLINE&&Net.me&&!isAdmin()&&F.zone!==8?(RT.t||{r:-1,m:0}):null;RT.t=null;
   if(F.slowFish)slowAlert();let U=F.slowFish?null:RT.x?(RT.x.m&&!(F.zone>=1&&F.zone<=6)?ultRoll(1):null):ultRoll();F.fish=F.slowFish||U||surpFish(rollFish(F.zone,condNow(F.target)),F.zone);F.shq=false;F.shOk=false;if(!U&&!F.slowFish&&!RT.x&&(F.hsK==='myth'||F.hsK==='legend')&&!F.fish.boss){for(let i=0;i<2;i++){const g=rollFish(F.zone,condNow(F.target));if(g&&!g.boss&&(g.myth?5:g.rar)>(F.fish.myth?5:F.fish.rar))F.fish=g}}
   if(RT.x&&!rtOk(F.fish))F.fish=rtDown(F.zone,condNow(F.target));RT.x=null;const f=F.fish,n=NIB[f.myth?4:f.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));
-  F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;if(!F.nib){Snd.sfx('bite');biteFx(f)}
+  F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;if(!F.nib){biteFx(f)}
   if(!F.afk&&ONLINE&&Net.me&&!F.fish.boss&&!F.fish.get){F.shq=null;Net.send({t:'shq',f:F.fish.id,bx:F.bait==='b_shx'?1:0})}}
 function stepNibble(dt){F.nibT-=dt;F.dip=Math.max(0,F.dip-dt*4);
-  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;Snd.sfx('tap');const b=bobberPos();ripple(b[0],b[1]);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
-    else{F.mode='bite';F.t=0;Snd.sfx('bite');biteFx(F.fish)}}}
+  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
+    else{F.mode='bite';F.t=0;biteFx(F.fish)}}}
 /* 섬 숙련 (2026-11-09): 섬에서는 낚싯대 +17부터 단계마다 4%씩 쉬워져요 (최대 30%) */
 const isleEase=()=>onIsle()&&ENH_LV()>=17?Math.max(.7,1-.04*(ENH_LV()-16)):1;
 const fogBite=()=>onIsle()&&weatherNow()==='fog'?.65:1;   // 안개에 가려 물고기가 덜 경계해요
@@ -7052,11 +7058,11 @@ function updateFishing(dt){
   F.t+=dt;
   switch(F.mode){
     case'cast':if(F.t>=.5){F.mode='wait';F.t=0;F.wait=F.slowFish?F.slowWait:(easyMode()?1.5+Math.random()*3:2+Math.random()*4)*ST.wait*(autoOn()?1.6:1)*(F.zone===8?.6:F.zone===7?seaWait():1)*fogBite()*coldWait()*((F.hsK==='school'||F.hsK==='legend')?.35:1);F.ripT=0;const b=bobberPos();ripple(b[0],b[1]);splashFx(b[0],b[1]);bobLand(S.cos.look.bob,b[0],b[1]);rodSig(S.cos.look.rod,b[0],b[1],true)}break;
-    case'wait':F.wait-=dt;F.ripT-=dt;if(F.ripT<=0){F.ripT=1.5;const b=bobberPos();ripple(b[0],b[1])}
+    case'wait':F.wait-=dt;F.ripT-=dt;if(F.ripT<=0){F.ripT=3.5+Math.random()*2;const b=bobberPos();ripple(b[0],b[1])}
       if(F.afk){if(F.wait<=0)afkBite();break}
       if(F.wait<=0)startNibble();break;
     case'nibble':stepNibble(dt);break;
-    case'bite':if(F.t>(easyMode()?2.8:2.2)-F.fish.diff*.3+(ST.biteX||0)+(F.slowFish?4:0)){if(ENH_LV()>=3){toast('✨ 낚싯대가 알아서 챔질했어요!');hook();break}if(F.slowFish){slowAgain('물고기가 찌를 건드리고 갔어요… 아직 근처에 있어요');break}F.mode='idle';Snd.sfx('miss');toast('물고기가 눈치채고 떠났어요');Snd.setIntense(false)}break;
+    case'bite':if(F.t>(easyMode()?2.8:2.2)-F.fish.diff*.3+(ST.biteX||0)+(F.slowFish?4:0)){if(F.slowFish){slowAgain('물고기가 찌를 건드리고 갔어요… 아직 근처에 있어요');break}F.mode='idle';Snd.sfx('miss');toast('물고기가 눈치채고 떠났어요');Snd.setIntense(false)}break;
     case'reel':stepReel(dt);break;
     case'pull':if(F.t>=.38)finishCatch();break;
   }
@@ -9118,13 +9124,13 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
     else{
       let dy=Math.sin(wt*3)*.8,dx=0;
       if(F.mode==='nibble'){dy=F.dip*2.2}
-      if(F.mode==='bite'){const k=1+(F.fish.myth?4:F.fish.rar)*.45;dy=(Math.sin(F.t*40)*1.6+2)*k;dx=Math.sin(F.t*33)*k}
+      if(F.mode==='bite'){const k=1+(F.fish.myth?4:F.fish.rar)*.45;dy=(Math.sin(F.t*40)*1.6+3.5)*k;dx=Math.sin(F.t*33)*k}   /* 찌가 쑥 잠겨요 */
       if(F.mode==='reel'){const rb=reelBob();if(rb){dx=rb[0]-bp[0];dy=rb[1]-bp[1]}else{dx=Math.sin(wt*9)*1.5;dy=Math.sin(wt*13)}}
       if(F.mode==='reel'&&F.reel){const r=F.reel,X=bp[0]+dx,Y=bp[1]+dy+5,dir=(r.ft||50)>(r.fp||50)?1:-1,sz=3+Math.min(4,(F.fish&&F.fish.rar)|0),wg=Math.sin(wt*(r.dash>0?30:14))*1.5;   /* 🐟 물속 물고기 그림자 · 꼬리 흔들기 */
         cx.save();cx.globalAlpha=r.jmp>0?.15:.32;cx.fillStyle='#12305a';cx.beginPath();cx.ellipse(X+dir*3,Y,sz+2,sz*.55,0,0,6.283);cx.fill();cx.beginPath();cx.moveTo(X-dir*(sz-1),Y);cx.lineTo(X-dir*(sz+4),Y-2.5+wg);cx.lineTo(X-dir*(sz+4),Y+2.5+wg);cx.closePath();cx.fill();cx.restore()}
       lineBetween(tip,[bp[0]+dx,bp[1]+dy],F.mode==='reel'?0:5);
       bobFx(cx,L.bob,bp[0]+dx,bp[1]+dy,parts,FXDT);drawBob(bc,bp[0]+dx,bp[1]+dy);
-      if(F.mode==='bite')cx.drawImage(SP.bang,Math.round(P.x-4),Math.round(P.y-36+Math.sin(F.t*18)*1.5));
+
     }
   }
 }
@@ -9227,7 +9233,7 @@ function hdWater(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;
   {/* 깊이: 칸마다 한 점씩 작은 그림에 찍고 부드럽게 키워요 (칸 네모가 안 보이게) */const w=x1-x0+3,h=y1-y0+3;if(!HD.dc||HD.dc.width<w||HD.dc.height<h){HD.dc=document.createElement('canvas');HD.dc.width=w+8;HD.dc.height=h+8;HD.dcg=HD.dc.getContext('2d')}
    const g=HD.dcg,im=g.createImageData(w,h),D=im.data;let any=0;for(let y=y0-1;y<=y1+1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0-1;x<=x1+1;x++){if(R[x]!=='w')continue;const d=hdWD(x,y);if(d<2)continue;const k=((y-y0+1)*w+(x-x0+1))*4;D[k]=22;D[k+1]=40;D[k+2]=100;D[k+3]=d>=5?66:d>=4?54:d>=3?36:18;any=1}}
    if(any){g.clearRect(0,0,HD.dc.width,HD.dc.height);g.putImageData(im,0,0);cx.save();cx.imageSmoothingEnabled=true;cx.drawImage(HD.dc,0,0,w,h,(x0-1)*TS,(y0-1)*TS,w*TS,h*TS);cx.restore();cx.imageSmoothingEnabled=false}}for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const px_=x*TS,py_=y*TS,d=hdWD(x,y);
-  const m=W.MASK[y][x];if(!m)continue;
+  const m=W.MASK[y][x];if(!m||1)continue;   /* 12-07: 물가 거품 줄 · 둑 그늘 줄도 뺐어요 (hdShore가 부드럽게 이어요) */
   if(m&1){cx.fillStyle='rgba(30,40,90,.22)';cx.fillRect(px_,py_+1,TS,3);cx.fillStyle='rgba(30,40,90,.12)';cx.fillRect(px_,py_+4,TS,2)}   /* 북쪽 둑 그늘 */
   cx.fillStyle='rgba(255,255,255,.6)';const t=0;   /* 거품은 가만히 (움직이면 물가가 어른거렸어요) */
   for(let i=0;i<TS;i+=2){const w=Math.sin(t+(px_+i)*.45+py_*.3),o=w>.2?1:0,q=Math.sin(t*1.3+(py_+i)*.5+px_*.2)>.2?1:0;
@@ -9240,6 +9246,19 @@ function hdSky(cX,cY,dtn,night){return;   /* 구름 그림자 · 빛줄기는 �
   const gold=ph<.14||ph>.56&&ph<.74;if(gold){cx.globalCompositeOperation='screen';const L=HD.dx<0?1:-1;for(let i=0;i<5;i++){const x=VW*(.1+i*.22)+Math.sin(wt*.2+i)*12,a=.05+.03*Math.sin(wt*.5+i*2);
     cx.save();cx.translate(x,0);cx.transform(1,0,.55*L,1,0,0);const g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'rgba(255,214,150,'+a+')');g.addColorStop(1,'rgba(255,214,150,0)');cx.fillStyle=g;cx.fillRect(-8-i*2,0,16+i*5,VH);cx.restore()}}
   cx.restore()}
+/* 🌊 물가 부드럽게 (2026-12-07 조돌맹 「경계선이 너무 명확 · 그라데이션으로」): 땅 ↔ 물 경계를 가로질러 땅 6px · 물 8px 띠를 땅 색 → 물 색 그라데이션으로 덮어요 · 띠 그림은 색 짝마다 캐시 */
+const SHORE_LAND={g:[196,230,182],s:[248,234,202],p:[240,226,196],c:[255,226,236],n:[244,248,255]},SHORE_L=6,SHORE_W=8;
+function shoreCan(lc,wc,dir){HD.sh=HD.sh||{};const k=lc+'|'+wc+'|'+dir;if(HD.sh[k])return HD.sh[k];const L=SHORE_L,Wd=SHORE_W,N=L+Wd,c=document.createElement('canvas'),v=dir==='n'||dir==='s';c.width=v?TS:N;c.height=v?N:TS;const g=c.getContext('2d');
+  const a=SHORE_LAND[lc],b=WATER_COL[wc]||WATER_COL[1],gr=v?g.createLinearGradient(0,dir==='n'?0:N,0,dir==='n'?N:0):g.createLinearGradient(dir==='w'?0:N,0,dir==='w'?N:0,0);
+  const col=(t,al)=>'rgba('+[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t)).join(',')+','+al+')';
+  gr.addColorStop(0,col(0,0));gr.addColorStop(.3,col(.25,.75));gr.addColorStop(L/N,col(.55,.9));gr.addColorStop(.75,col(.85,.55));gr.addColorStop(1,col(1,0));g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
+  /* 얕은 물빛 한 줄 (아주 옅게) */
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.10)';if(v)g.fillRect(0,dir==='n'?L+1:Wd-3,TS,2);else g.fillRect(dir==='w'?L+1:Wd-3,0,2,TS);
+  return HD.sh[k]=c}
+function hdShore(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const z=W.Z[y][x],px_=x*TS,py_=y*TS,L=SHORE_L;
+  const up=T[y-1]&&T[y-1][x],dn=T[y+1]&&T[y+1][x],lf=R[x-1],rt=R[x+1];
+  if(SHORE_LAND[up])cx.drawImage(shoreCan(up,z,'n'),px_,py_-L);if(SHORE_LAND[dn])cx.drawImage(shoreCan(dn,z,'s'),px_,py_+TS-SHORE_W);
+  if(SHORE_LAND[lf])cx.drawImage(shoreCan(lf,z,'w'),px_-L,py_);if(SHORE_LAND[rt])cx.drawImage(shoreCan(rt,z,'e'),px_+TS-SHORE_W,py_)}}}
 /* 🪨 바위 둑 (2026-12-07): 풀밭과 물이 만나는 곳에 돌 둑 · 북쪽은 물로 떨어지는 바위 벽 · 옆 · 남쪽은 작은 돌 테두리 (모래 해변엔 안 둬요) */
 function hdRock(k,v){HD.rk=HD.rk||{};const key=k+v;if(HD.rk[key])return HD.rk[key];const N=k==='n',S_=k==='s',W2=N||S_?16:4,H2=N?6:S_?3:16,c=document.createElement('canvas');c.width=W2;c.height=H2;const g=c.getContext('2d');
   let sd=(v+3)*7919+k.charCodeAt(0)*104729;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;const P2=[['#8e86a8','#b6aec8','#6a6484','#d6cfe2'],['#9a8fa6','#c2b8cc','#726a88','#e0d8ea'],['#a89a8c','#cbbfae','#7c7062','#e8dece']][v%3];
@@ -9248,7 +9267,7 @@ function hdRock(k,v){HD.rk=HD.rk||{};const key=k+v;if(HD.rk[key])return HD.rk[ke
   else if(S_){let x=-1;while(x<16){const w=2+((r()*3)|0);stone(x,(r()*1.5)|0,w,2);x+=w}}
   else{let y=-1;while(y<16){const h=2+((r()*3)|0);stone(k==='w'?0:1,y,3,h);y+=h}}
   return HD.rk[key]=c}
-function hdBanks(x0,x1,y0,y1){const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const m=W.MASK[y][x];if(!m)continue;const v=(x*13+y*7)%3,px_=x*TS,py_=y*TS;
+function hdBanks(x0,x1,y0,y1){return;   /* 12-07 조돌맹 「물 경계선이 너무 또렷해」 → 돌 둑 대신 hdShore 그라데이션 */const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const m=W.MASK[y][x];if(!m)continue;const v=(x*13+y*7)%3,px_=x*TS,py_=y*TS;
   if(m&1&&T[y-1]&&T[y-1][x]==='g')cx.drawImage(hdRock('n',v),px_,py_);if(m&4&&T[y+1]&&T[y+1][x]==='g')cx.drawImage(hdRock('s',v),px_,py_+TS-2);
   if(m&8&&R[x-1]==='g')cx.drawImage(hdRock('w',v),px_,py_);if(m&2&&R[x+1]==='g')cx.drawImage(hdRock('e',v),px_+TS-4,py_)}}}
 /* 🌳 바람: 나무 윗부분이 살짝 흔들려요 (아래는 그대로 · 칸 씨앗으로 따로따로) */
@@ -9273,7 +9292,7 @@ function hdLit(img){if(!HD.on)return img;const side=HD.dx<=0?1:0;let e=HD.lit&&H
 /* 🌿 풀 포기 (2026-12-07): 풀밭 칸 몇 곳에 작은 풀 포기 · 끝이 바람에 살랑 / ✨ 물 위 햇빛 반짝 / 🌅 노을 녘 떠다니는 빛 먼지 */
 function hdTuft(v){HD.tf=HD.tf||[];if(HD.tf[v])return HD.tf[v];const c=document.createElement('canvas');c.width=7;c.height=6;const g=c.getContext('2d');const C=[['#8cc47e','#a8d898','#6aa864'],['#9ccc84','#b8e0a0','#78b06a'],['#86c08c','#a4d8a8','#5e9e6a']][v%3];
   const bl=[[1,2,4],[3,0,6],[5,1,5]];bl.forEach(([x,top,h],i)=>{g.fillStyle=C[2];g.fillRect(x,5,1,1);g.fillStyle=C[0];g.fillRect(x,top+1,1,5-top-1);g.fillStyle=C[1];g.fillRect(x,top,1,1)});return HD.tf[v]=c}
-function hdGrass(x0,x1,y0,y1){const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='g')continue;const hsh=(x*73856093^y*19349663)>>>0;if(hsh%5)continue;
+function hdGrass(x0,x1,y0,y1){const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='g')continue;const hsh=(x*73856093^y*19349663)>>>0;if(hsh%9)continue;
   const im=hdTuft(hsh%3),px_=x*TS+(hsh>>>3)%9,py_=y*TS+(hsh>>>7)%9,o=0;
   cx.drawImage(im,0,3,7,3,px_,py_+3,7,3);cx.drawImage(im,0,0,7,3,px_+o,py_,7,3)}}}
 function hdGlint(x0,x1,y0,y1,night){return;const T=W.T,t=wt;cx.fillStyle='rgba(255,255,255,.9)';for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w'||hdWD(x,y)<2)continue;
@@ -9310,7 +9329,7 @@ function render(dt){
   cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdShore(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -9925,8 +9944,7 @@ function updateActBtn(a){
   switch(F.mode){
     case'idle':if(a){txt=a.label;cls=''}break;
     case'cast':txt='...';break;
-    case'wait':txt='기다리는 중';cls='off';break;
-    case'bite':txt='지금!';cls='hot';break;
+    case'wait':case'nibble':case'bite':txt='챔질';cls='';break;   /* 12-07 조돌맹 「찌만 보고 낚게」: 입질 때 버튼이 달라지지 않아요 */
     case'reel':txt='누르고<br>있기';cls='hot';break;
     case'pull':txt='...';break;
     case'sky':txt=SKYF.m==='bite'?'지금!':SKYF.m==='reel'?'누르고<br>떼고':SKYF.met&&!SKYF.met.ok?'🌠 소원':'기다리는 중';cls=SKYF.m==='bite'||SKYF.m==='reel'||(SKYF.met&&!SKYF.met.ok)?'hot':'off';break;
@@ -11080,9 +11098,10 @@ function admClick(t){
   if(a==='pkset'){Net.send({t:'adm',op:'pk_set',v});return true}
   if(a==='e30'){Net.send({t:'adm',op:'e30',v});return true}
   if(a==='bk'){Net.send({t:'adm',op:'bk_tok'});toast('💾 백업 파일을 만들고 있어요…');return true}
+  /* 12-07 고침: 아래 두 버튼이 「ln」 묶음 안에 들어가 있어서 눌리지 않았어요 */
+  if(a==='tntog'){Net.send({t:'adm',op:'tn'});setTimeout(()=>{try{openAdmin()}catch(e){}},700);return true}
+  if(a==='rsall'){askConfirm('🧹 모두 다시 처음부터?','모든 이웃의 도감 · 골드 · 가방 · 강화 · 탈것 · 쉼터 · 마을 기록이 지워져요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저','다음',()=>askConfirm('🧹 마지막 확인','지금 바로 모두 다시 접속돼요','처음부터',()=>Net.send({t:'adm',op:'reset_all'})));return true}
   if(/^ln/.test(a)){const D=864e5,send=at=>Net.send({t:'adm',op:'launch',at});if(a==='ln-'||a==='ln+'){send(Math.max(Date.now()+6e4,(LAUNCH||Date.now())+(a==='ln+'?D:-D)));return true}if(a==='lndef'){send('def');return true}if(a==='lnoff'){send(0);return true}
-    if(a==='tntog'){Net.send({t:'adm',op:'tn'});setTimeout(()=>{try{openAdmin()}catch(e){}},700);return true}
-    if(a==='rsall'){askConfirm('🧹 모두 다시 처음부터?','모든 이웃의 도감 · 골드 · 가방 · 강화 · 탈것 · 쉼터 · 마을 기록이 지워져요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저','다음',()=>askConfirm('🧹 마지막 확인','지금 바로 모두 다시 접속돼요','처음부터',()=>Net.send({t:'adm',op:'reset_all'})));return}
     if(a==='lnnow'){askConfirm('🌅 지금 새 출발할까요?','모든 이웃의 기록이 처음부터 시작돼요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저 받아 두세요 · 테스트 개척 주민 지명도 먼저','다음',()=>askConfirm('🌅 마지막 확인','지금 바로 모두 다시 접속돼요','새 출발',()=>send(Date.now())));return true}}
   if(a==='kn+'||a==='kn-'||a==='kn0'){const k=knS();k.n=a==='kn0'?0:Math.max(0,Math.min(KN.length-1,(k.n|0)+(a==='kn+'?1:-1)));k.t=0;nagnePlace.k='';saveState(true);toast('🏮 빛 '+k.n+' / '+KN.length);return true}
   if(a==='knend'){knS().n=KN.length-1;storyEnd();return true}
