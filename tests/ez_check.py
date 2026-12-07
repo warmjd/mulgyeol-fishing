@@ -56,12 +56,12 @@ async def main():
               ezSheet(0);o.fLock=!!document.querySelector('[data-ezo="0"][disabled]');closeSheet();
               S.gold=3.5e7;ezSheet(0);document.querySelector('[data-ezo="0"]').click();o.ez=ezS().slice();o.g2=S.gold;
               o.reg=[ezReg(214),ezReg(250),ezReg(380),ezReg(100)];
-              o.kn6=KN[5][2]();o.sky=(skyGateSheet(),!!document.querySelector('[data-skyg="go"]'));closeSheet();o.n=EZ_G.length;o.trap13=trapZones().includes(13);o.trap10=trapZones().includes(16);return o})()""")
+              o.kn6=KN[5][2]();o.sky=(skyGateSheet(),!!document.querySelector('[data-skyg="go"]'));closeSheet();o.n=EZ_G.length;o.skyLk=!ezHas(7);o.trap13=trapZones().includes(13);o.trap10=trapZones().includes(16);return o})()""")
             print('혼자 모드', r)
             if not r['isle'] or r['g1'] != 4e6:
                 bad('안개 섬 뱃삯 1,500만이 이상해요')
-            if r['sky'] or r['n'] != 7:
-                bad('구름 문 통행 값 전인데 천상계 문이 열려요 (또는 물가 수가 7이 아니에요)')
+            if r['sky'] or r['n'] != 8 or not r['skyLk']:
+                bad('구름 문 통행 값 전인데 천상계 문이 열려요 (또는 물가 수가 8이 아니에요 · 하늘 낚시터가 처음부터 열려 있어요)')
             if not r['mtLock']:
                 bad('숲보다 산 물가가 먼저 열려요')
             if not r['fLock']:

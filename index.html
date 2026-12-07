@@ -4703,9 +4703,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
    소복마을: 털실 가게 · 산타 우체국 · 이글루 · 거대 트리 + 선물 더미 · 산타 양말 · 루돌프 · 썰매 · 눈 등불 · 지팡이사탕 · 얼음 조각 · 환영 아치 */
 const DECO=[
  ['arch',96,83,'어서 와요 달콤섬!'],['cakecastle',117,71],['iceshop',103,77],['donutshop',103,91],['brownie',131,91],['candyshop',131,77],
- ['icecream',109,72],['icecream',126,72],['icecream',99,86],['donut',110,93],['donut',124,94],['donut',136,84],['brownie_b',121,88],['brownie_b',113,88],['cupcake',108,86],['cupcake',127,86],['cupcake',117,95],
+ ['icecream',109,72],['chocfall',126,73],['icecream',99,86],['donut',110,93],['donut',124,94],['donut',136,84],['brownie_b',121,88],['brownie_b',113,88],['cupcake',108,86],['cupcake',127,86],['cupcake',117,95],
  ['lolli',100,74],['lolli',134,73],['lolli',114,68],['lolli',121,68],['cane',106,82],['cane',129,82],['cane',117,86],['macaron',137,90],['macaron',98,92],['gummy',112,84],['gummy',123,84],['gummy',119,92],['fountain',117,90],
- ['arch',146,83,'소복마을에 온 걸 환영해!'],['cabin',159,84],['postoffice',184,86],['igloo',152,74],['igloo',186,76],['igloo',178,93],['xtree',168,71],
+ ['arch',146,83,'소복마을에 온 걸 환영해!'],['aurorawall',158,74],['cabin',159,84],['postoffice',184,86],['igloo',152,74],['igloo',186,76],['igloo',178,93],['xtree',168,71],
  ['present',165,72],['present',171,72],['present',163,73],['stocking',150,79],['stocking',152,79],['stocking',154,79],['reindeer',180,70],['reindeer',183,70],['sled',187,82],['slamp',156,82],['slamp',174,85],['slamp',162,92],['slamp',181,91],
  ['cane',149,87],['cane',190,84],['icesculpt',157,95],['icesculpt',174,96],['snowmanst',190,90],['snowmanst',150,92],['present',186,94],['present',176,72],
  ['cattower',22,13]];
@@ -4715,10 +4715,18 @@ const DECO=[
     let near=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(W.inb(x+dx,y+dy)&&W.T[y+dy][x+dx]==='w')near=true;if(near)continue;DECO.push([kinds[(r()*kinds.length)|0],x,y,'',1]);busy.add(x+','+y);busy.add((x+1)+','+y);busy.add((x-1)+','+y);k++}};
   add(95,140,'c',['cupcake','lolli','cane','macaron','gummy','gummy','donut','icecream','brownie_b'],46);
   add(145,193,'n',['present','present','cane','slamp','snowmanst','stocking','icesculpt','reindeer'],46)}
-const DECO_SOL={cakecastle:[5,3],iceshop:[3,2],donutshop:[3,2],brownie:[3,2],candyshop:[3,2],cabin:[3,2],postoffice:[3,2],igloo:[2,1],xtree:[1,1],fountain:[1,1],cattower:[1,1],icecream:[1,1],donut:[1,1],brownie_b:[1,1],cupcake:[1,1],lolli:[1,1],macaron:[1,1],reindeer:[1,1],sled:[2,1],icesculpt:[1,1],snowmanst:[1,1]};
+const DECO_SOL={chocfall:[3,2],aurorawall:[3,2],cakecastle:[5,3],iceshop:[3,2],donutshop:[3,2],brownie:[3,2],candyshop:[3,2],cabin:[3,2],postoffice:[3,2],igloo:[2,1],xtree:[1,1],fountain:[1,1],cattower:[1,1],icecream:[1,1],donut:[1,1],brownie_b:[1,1],cupcake:[1,1],lolli:[1,1],macaron:[1,1],reindeer:[1,1],sled:[2,1],icesculpt:[1,1],snowmanst:[1,1]};
 DECO.forEach(d=>{const z=DECO_SOL[d[0]];if(!z||d[4])return;for(let dy=0;dy<z[1];dy++)for(let dx=0;dx<z[0];dx++){const x=d[1]-((z[0]-1)>>1)+dx,y=d[2]-dy;if(W.inb(x,y))W.SOL[y][x]=true}});
 function R_(x,a,b,c,d,col){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),c,d)}
 function drawDeco(d){const k=d[0],X=d[1]*TS+8,Y=d[2]*TS+15,x=cx,t=wt;
+  /* 🍫 12-08 달콤섬 초콜릿 폭포 · ❄️ 소복섬 오로라 빙벽 (조돌맹 「상위 콘텐츠인데 약해」 · 움직이지 않는 그림) */
+  if(k==='chocfall'){R_(x,X-26,Y-58,52,46,'#5a3324');R_(x,X-26,Y-58,52,4,'#7a4a34');R_(x,X+18,Y-54,8,42,'#46261a');for(let i=0;i<5;i++)R_(x,X-22+i*10,Y-50+(i%2)*6,6,4,'#6a3e2c');
+    R_(x,X-30,Y-62,60,6,'#fff4f0');for(let i=0;i<8;i++)R_(x,X-28+i*7,Y-57,4,3+(i%3)*2,'#fff4f0');[[-22,-64,'#ff4a6a'],[-6,-65,'#ffd34d'],[12,-64,'#8ac8ff']].forEach(o=>{R_(x,X+o[0],Y+o[1],4,3,o[2])});
+    R_(x,X-8,Y-54,16,50,'#7a4430');R_(x,X-6,Y-54,4,50,'#9a5c40');R_(x,X+3,Y-54,2,50,'#5a3020');R_(x,X-12,Y-6,24,6,'#8a5038');R_(x,X-14,Y-3,28,3,'#a8684a');R_(x,X-9,Y-7,3,2,'#c08060');R_(x,X+5,Y-8,3,2,'#c08060');return}
+  if(k==='aurorawall'){x.fillStyle='#dceeff';x.beginPath();x.moveTo(X-30,Y);x.lineTo(X-26,Y-40);x.lineTo(X-16,Y-52);x.lineTo(X-4,Y-46);x.lineTo(X+8,Y-58);x.lineTo(X+22,Y-44);x.lineTo(X+30,Y);x.fill();
+    x.fillStyle='#b8d8f4';x.beginPath();x.moveTo(X+8,Y-58);x.lineTo(X+22,Y-44);x.lineTo(X+30,Y);x.lineTo(X+10,Y);x.fill();x.fillStyle='#f6fbff';x.beginPath();x.moveTo(X-26,Y-40);x.lineTo(X-16,Y-52);x.lineTo(X-12,Y-30);x.lineTo(X-22,Y-10);x.fill();
+    [['rgba(120,240,190,.55)',-56],['rgba(150,170,255,.5)',-66],['rgba(220,150,255,.4)',-74]].forEach((a,i)=>{x.fillStyle=a[0];x.beginPath();x.moveTo(X-34,Y+a[1]+8);x.quadraticCurveTo(X-10,Y+a[1]-6,X+6,Y+a[1]+4);x.quadraticCurveTo(X+20,Y+a[1]+12,X+34,Y+a[1]);x.lineTo(X+34,Y+a[1]+5);x.quadraticCurveTo(X+20,Y+a[1]+17,X+6,Y+a[1]+9);x.quadraticCurveTo(X-10,Y+a[1]-1,X-34,Y+a[1]+13);x.fill()});
+    R_(x,X-18,Y-22,2,10,'#ffffff');R_(x,X+4,Y-34,2,12,'#ffffff');R_(x,X+14,Y-20,2,8,'#e8f4ff');return}
   if(k==='arch'){R_(x,X-12,Y-30,3,30,'#fff');R_(x,X+9,Y-30,3,30,'#fff');x.fillStyle=d[1]<140?'#ff9ac0':'#e04a4a';x.beginPath();x.arc(X,Y-28,13,Math.PI,0);x.lineWidth=4;x.strokeStyle=x.fillStyle;x.stroke();for(let i=0;i<6;i++)R_(x,X-11+i*4,Y-38+Math.abs(i-2.5)*1.5,2,2,['#ffd34d','#8ac8ff','#9fe0a0','#ffffff'][(i+((t*3)|0))%4]);return}
   if(k==='cakecastle'){R_(x,X-36,Y-20,72,20,'#fff4f0');R_(x,X-36,Y-22,72,3,'#ffb0c8');R_(x,X-26,Y-36,52,15,'#ffe0ea');R_(x,X-26,Y-38,52,3,'#ff8ab0');R_(x,X-14,Y-50,28,13,'#fff4f0');R_(x,X-14,Y-52,28,3,'#ffb0c8');
     [[-30,-22],[-20,-22],[-8,-38],[4,-38],[16,-38],[-6,-52],[6,-52]].forEach((o,i)=>{R_(x,X+o[0],Y+o[1]-4,4,4,'#ff4a6a');R_(x,X+o[0]+1,Y+o[1]-6,2,2,'#5aa040')});R_(x,X-5,Y-12,10,12,'#c07aa0');for(let i=0;i<5;i++)R_(x,X-30+i*15,Y-16,2,4,'#ffd34d');R_(x,X-1,Y-62,2,10,'#ffd34d');R_(x,X-2,Y-63+Math.sin(t*3),4,2,'#ff9a30');return}
@@ -8246,19 +8254,19 @@ function craftClick(t){const D=t.dataset;
 const BOAT_REC={knack:13,map:1,sail:1},BOAT_G=10000000; // server.js BOAT_NEED와 같아야 해요
 const ISLE_FARE=15000000;   /* ⛵ 2026-12-02: 안개 섬 첫 뱃삯 (처음 한 번 · server GATE_PRICE[6]) · 달빛 호수 손맛 GATE_SD[6]종도 */
 /* 🗺️ 동쪽 물가 열기 (2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」): 안개 섬 다음부터 EAST.R 지역마다 차례로 · server EZ_G · 'ez_open' (골드는 서버가 빼요) */
-const EZ_G=[3e7,6e7,8e7,2e8,4e8,5e8,3e8];   /* 0~4 EAST.R 지역 · 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 (2026-12-02 오후: 앞 물가 15~50시간쯤 벌이로 늘림) */
-const EZ_NM=i=>i<5?EAST.R[i].n:['🐚 산호 군도','☁️ 천상계 구름 문'][i-5];
+const EZ_G=[3e7,6e7,8e7,2e8,4e8,5e8,3e8,2e7];   /* 12-08: 7 🌌 하늘 낚시터 */   /* 0~4 EAST.R 지역 · 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 (2026-12-02 오후: 앞 물가 15~50시간쯤 벌이로 늘림) */
+const EZ_NM=i=>i<5?EAST.R[i].n:['🐚 산호 군도','☁️ 천상계 구름 문','🌌 하늘 낚시터'][i-5];
 const ezS=()=>Array.isArray(S.ez)?S.ez:[];
 const ezHas=r=>ezS().indexOf(r)>=0;
 const ezReg=x=>EAST.R.findIndex(R=>x>=R.x0&&x<R.x1);
 const EZ_ZR={13:0,10:1,15:2,18:3,19:3,16:4,17:4};   /* 통발 · 그물용: 동쪽에만 있는 물 번호 → 지역 */
-function ezSheet(r){if(r<0||r>=EZ_G.length)return;const g=EZ_G[r],isl=r===6||hasZone(6),pv=r===0||r===6||ezHas(r-1),ok=isl&&pv&&S.gold>=g;Snd.sfx('ui');
-  openSheet(EZ_NM(r)+(r<6?' 물가':''),'<div class="gate"><div class="muted">'+(r===6?'구름 문을 지나려면 통행 값을 내요':'이 땅의 물가는 아직 잠겨 있어요')+'</div>'+
+function ezSheet(r){if(r<0||r>=EZ_G.length)return;const g=EZ_G[r],isl=r===6||hasZone(6),pv=r===0||r===6||r===7||ezHas(r-1),ok=isl&&pv&&S.gold>=g;Snd.sfx('ui');
+  openSheet(EZ_NM(r)+(r<6?' 물가':''),'<div class="gate"><div class="muted">'+(r===6?'구름 문을 지나려면 통행 값을 내요':r===7?'마을 북쪽 끝에서 하늘로 낚싯대를 던지려면 하늘 낚시터를 열어요':'이 땅의 물가는 아직 잠겨 있어요')+'</div>'+
     (isl?'':'<div class="req"><span>🌫️ 안개 섬 다녀오기</span><b>🔒</b></div>')+
     (pv?'':'<div class="req"><span>🗺️ 「'+esc(EZ_NM(r-1))+'」 먼저</span><b>🔒</b></div>')+
     '<div class="req'+(S.gold>=g?' ok':'')+'"><span><span class="coin"></span> 골드</span><b>'+fmt(g)+'</b></div>'+
-    '<button class="btn pink big" data-ezo="'+r+'"'+(ok?'':' disabled')+'>'+(!isl?'안개 섬부터 다녀와요':!pv?'앞에서부터 차례로 열어요':S.gold<g?'골드를 더 모아 주세요':r===6?'구름 문 통행 값 내기':'물가 열기')+'</button>'+
-    '<p class="note">'+(r===6?'한 번 내면 구름 문을 언제든 지나요.':'한 번 열면 이곳 물에서 언제든 낚을 수 있어요. 차례: 숲 → 산 → 새벽 들판 → 눈꽃 고원 → 사탕 마을 → 산호 군도')+'</p></div>')}
+    '<button class="btn pink big" data-ezo="'+r+'"'+(ok?'':' disabled')+'>'+(!isl?'안개 섬부터 다녀와요':!pv?'앞에서부터 차례로 열어요':S.gold<g?'골드를 더 모아 주세요':r===6?'구름 문 통행 값 내기':r===7?'하늘 낚시터 열기':'물가 열기')+'</button>'+
+    '<p class="note">'+(r===6?'한 번 내면 구름 문을 언제든 지나요.':r===7?'한 번 열면 밤낮 언제든 하늘 손님을 낚아요. 별자리 · 별똥별 소원도 여기서.':'한 번 열면 이곳 물에서 언제든 낚을 수 있어요. 차례: 숲 → 산 → 새벽 들판 → 눈꽃 고원 → 사탕 마을 → 산호 군도')+'</p></div>')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ezo]');if(!t)return;const r=+t.dataset.ezo;Snd.sfx('tap');
   if(!ONLINE||!Net.me){if(S.gold<EZ_G[r])return;S.gold-=EZ_G[r];S.ez=ezS().concat([r]);saveState(true);ezDone(r);return}
   Net.flushSave(true);setTimeout(()=>Net.send({t:'ez_open',r}),300)});
@@ -9628,8 +9636,8 @@ const skyURL=e=>skyIcon(e).toDataURL();
 /* 상태 */
 const SKYF={m:'off'};
 /* ☁️ 2026-12-02 밤: 탈것이 울타리를 넘게 되면서 처음부터 하늘낚시가 됐어요 → 달빛 호수(5)를 연 뒤부터 */
-const skyOpen=()=>(typeof isAdmin==='function'&&isAdmin())||hasZone(5);let SKY_LK_T=0;
-function skyCanCast(){if(P&&P.y<3.4*TS&&!skyOpen()){const n=Date.now();if(n-SKY_LK_T>60000&&F.mode==='idle'){SKY_LK_T=n;toast('☁️ 하늘은 아직 멀어요 · 달빛 호수를 열면 하늘에도 낚싯대를 던질 수 있어요')}return false}return!!(P&&!HUNT.on&&F.mode==='idle'&&!F.afk&&P.y<3.4*TS&&P.y<99*TS&&!(typeof inSea==='function'&&inSea())&&SKF.on&&SKF.hy>VH*.22)}
+const skyOpen=()=>(typeof isAdmin==='function'&&isAdmin())||ezHas(7);   /* 🌌 12-08: 하늘 낚시터는 따로 열어요 (안개 섬 다녀온 뒤 · 2천만) */let SKY_LK_T=0;
+function skyCanCast(){if(P&&P.y<3.4*TS&&!skyOpen()){const n=Date.now();if(n-SKY_LK_T>60000&&F.mode==='idle'&&!uiOpen){SKY_LK_T=n;ezSheet(7)}return false}return!!(P&&!HUNT.on&&F.mode==='idle'&&!F.afk&&P.y<3.4*TS&&P.y<99*TS&&!(typeof inSea==='function'&&inSea())&&SKF.on&&SKF.hy>VH*.22)}
 function skyStart(){if(!skyCanCast())return;F.mode='sky';SKYF.m='wait';SKYF.t=1.2+3.5+Math.random()*6*(ST.wait||1);SKYF.cast=0;SKYF.trail=[];SKYF.burst=0;SKYF.lx=Math.max(24,Math.min(VW-24,(VW/2)+(Math.random()-.5)*90));SKYF.lk=.38+Math.random()*.28;SKYF.met=null;SKYF.e=null;SKYF.hold=false;
   SKYF.wh=0;if(!S.skyHint){S.skyHint=1;showBanner('☁️ 하늘낚시! 별 등불이 반짝이면 눌러요 · 걸리면 누르고 떼서 빛의 원 안에 손님을 담아요',4200)}}
 function skyEnd(msg){if(F.mode!=='sky')return;F.mode='idle';SKYF.m='off';SKYF.met=null;if(msg)toast(msg)}
