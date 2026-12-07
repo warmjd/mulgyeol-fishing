@@ -1,6 +1,6 @@
 """🛡️ 안 연 낚시터 물고기 점검 (2026-12-07)
 새 이웃이 화면에서 시냇가 너머(낚시터 3) 물고기를 도감에 몰래 넣고 저장하면 서버가 거절해서 되돌리는지 봐요.
-연못(낚시터 1) 물고기는 그대로 받아 줘야 해요.
+연못(낚시터 1) 물고기는 그대로 받아 줘야 해요. 입질 표(서버가 정한 등급) 없이 전설을 넣어도 되돌려요.
 python3 tests/guard_check.py   (메모리 서버)
 """
 import asyncio, os, time
@@ -39,6 +39,15 @@ async def main():
         print('안 연 낚시터 물고기 남음?', left)
         if left:
             bad('안 연 낚시터 물고기가 그대로 남았어요')
+        # 3) 🎫 입질 표 없이 전설 두 마리 (표 하나로는 많아야 한 마리): 거절하고 되돌려야 해요
+        lg = await pg.evaluate("(()=>{const l=FISH.find(f=>f.zone===1&&f.rar===4&&!f.myth&&!f.boss);Net.send({t:'rt',q:1,z:1});return l.id})()")
+        await pg.wait_for_timeout(800)
+        await pg.evaluate("(id=>{S.dex[id]={n:2};S.inv[id]=2;Net.flushSave(true)})(%d)" % lg)
+        await pg.wait_for_timeout(3500)
+        left = await pg.evaluate("!!(S.dex[%d]&&S.dex[%d].n>0)" % (lg, lg))
+        print('표 없는 전설 남음?', left)
+        if left:
+            bad('입질 표 없는 전설이 그대로 남았어요')
         await b.close()
     print('✅ 지킴 점검 통과' if not fails else '❌ %d개 실패' % len(fails))
     raise SystemExit(1 if fails else 0)

@@ -336,6 +336,32 @@ function checkSave(old, neu, elapsedMs, extra, gx, admin) {
   if (sh1 > sh0 - nav) return nav ? '안개 조각이 모자란데 섬 장비가 올랐어요' : '안개 조각이 저절로 늘었어요';
   return null;
 }
+/* ---------- 🎫 2026-12-07 입질 표 (어떤 등급이 물지는 서버가 정해요) ----------
+   던질 때 화면이 'rt'를 보내면 서버가 등급(흔함~전설) · 신화를 굴려 알려 줘요 · 화면은 그 등급 안에서 물고기를 골라요.
+   영웅 이상 · 신화를 새로 낚으면 저장 때 받은 표만큼인지 봐요 (index.html 「입질 표」와 같은 식) */
+const RT_BASE = [58, 26, 11, 4, 1], RT_MYTH_P = .015, RT_ULT = 1 / 15000 * 3 + 1 / 60000 * 2 + 1 / 250000;
+const RT_CAP = { h: 6, l: 3, m: 2 };
+const RT_ENF = Date.parse('2026-12-09T15:00:00Z');   // 이때부터는 표를 안 받는 옛 화면도 검사해요 (그 전엔 표를 받은 화면만)
+const H2s = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function rtFc() { const d = Math.floor((Date.now() + 9 * 3600e3) / 864e5), r = k => H2s(d, k, 977); return { rz: 1 + ((r(1) * 5) | 0), rh: 10 + ((r(2) * 12) | 0), lz: 1 + ((r(3) * 5) | 0), lh: 19 + ((r(4) * 4) | 0) }; }
+function rtRoll(me, s, m) {
+  const z = m.z | 0, lv = (s && s.enh && s.enh.lv) | 0, g = Math.min(5, 1 + Math.floor(lv / 5)), luck = (1 + .35 * (g - 1)) * (1 + .05 * lv);
+  const fc = rtFc(), h = new Date(Date.now() + 9 * 3600e3).getUTCHours();
+  let rare = 1, leg = .12; if (fc.rz === z && fc.rh === h) rare *= 2; if (fc.lz === z && fc.lh === h) leg *= 4; if (lv >= 22) rare *= 1.1;
+  if (z === 7) rare *= Math.max(1, Math.min(2.76, +m.sr || 1.15));   // 배낚시 바다 이벤트 (갈매기 · 청새치)
+  const ws = RT_BASE.map((b, i) => b * (1 + (luck - 1) * i * .5) * (i >= 2 && m.e ? .8 : 1) * (i >= 2 ? rare : 1)); ws[4] *= leg;
+  if (me.pity && me.pity.n > 0) { ws[me.pity.r] *= 1.6; if (--me.pity.n <= 0) me.pity = null; }
+  const one = () => { let r = Math.random() * ws.reduce((a, b) => a + b, 0), ri = 0; for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) { ri = i; break; } } return ri; };
+  const hs = me.hsOn && me.hsOn.until > Date.now() ? me.hsOn.k : '';
+  let ri = one(); if (hs === 'legend' || hs === 'myth') for (let i = 0; i < 2; i++) ri = Math.max(ri, one());
+  const mp = (z >= 1 && z <= 6 ? RT_MYTH_P * (1 + (luck - 1) * .5) * (lv >= 20 ? 3 : lv >= 15 ? 2 : 1) : 0) + RT_ULT * (lv >= 20 ? 1.5 : 1) * (hs === 'legend' ? 3 : 1);
+  let my = Math.random() < mp ? 1 : 0; if (!my && (hs === 'legend' || hs === 'myth')) for (let i = 0; i < 2 && !my; i++) my = Math.random() < mp ? 1 : 0;
+  return { r: ri, m: my };
+}
+const rtCls = id => (isMyth(id) || isUlt(id)) ? 'm' : isBoss(id) ? '' : (fishRar(id) | 0) >= 4 ? 'l' : (fishRar(id) | 0) === 3 ? 'h' : '';
+function rtNeed(old, neu) { const od = (old && old.dex) || {}, nd = (neu && neu.dex) || {}, o = { h: 0, l: 0, m: 0 }; for (const k in nd) { const dn = (nd[k] && nd[k].n | 0) - (od[k] ? od[k].n | 0 : 0); if (dn <= 0) continue; const c = rtCls(+k); if (c) o[c] += dn; } return o; }
+/* 표 하나는 그 등급과 그 아래를 덮어요 (전설 표로 영웅을 낚아도 돼요) */
+function rtUse(tk, need) { const t = { h: tk.h | 0, l: tk.l | 0, m: tk.m | 0 }; if (need.m > t.m) return null; t.m -= need.m; let l = need.l; if (l > t.l) return null; t.l -= l; let h = need.h; const fromH = Math.min(h, t.h); t.h -= fromH; h -= fromH; if (h > t.l) return null; t.l -= h; return t; }
 /* ---------- 낚싯대 강화 룰렛 (게임의 ENH와 똑같은 규칙 — 결과는 서버가 정해요) ---------- */
 const ENH_GCAP = 1e8;
 const ENH = {
@@ -770,6 +796,14 @@ wss.on('connection', (ws) => {
           if (me.save) return send(ws, { t: 'sync', save: me.save, msg: '가방을 서버 기록에 맞췄어요 (' + err + ')' });
           return;
         }
+        if (me.save && !me.admin && (me.rtc || Date.now() > RT_ENF)) {   /* 🎫 영웅 이상 · 신화는 받은 입질 표만큼만 */
+          const need = rtNeed(me.save, m.data);
+          if (need.h || need.l || need.m) {
+            const left = rtUse(me.save.rtk || {}, need);
+            if (!left) { console.warn('입질 표 없음', me.name, need, me.save.rtk); return send(ws, { t: 'sync', save: me.save, msg: '가방을 서버 기록에 맞췄어요 (서버가 정하지 않은 귀한 물고기가 있어요)' }); }
+            me.save.rtk = left;
+          }
+        }
         // 강화 기록은 서버 것만 믿어요. 새로 잡은 물고기만큼 낚시 점수
         const oldDex = (me.save && me.save.dex) || {}, newDex = m.data.dex || {}, first = !me.save;
         const ce = m.data.enh;   // 화면이 들고 있던 값 (믿지 않음)
@@ -796,7 +830,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1148,9 +1182,15 @@ function onMsg(ws, me, m) {
       else { for (const q of ['s', 'b']) { const e = V && V.trc && V.trc[me.key + ':' + q]; if (e) { e.sk = id.slice(4); vMark(); } } try { broadcast({ t: 'trc', list: trcPub() }); } catch (e) { } }
       break; }
     case 'sflag': { const s = me.save; if (!s) return; const id = String(m.id || ''); if (id && !(SFLAGS.includes(id) && ownsCos(s, id))) return; s.sflag = id; queueSave(me.key, s); const F = flagOf(); let ch = 0; if (F) for (const z in F.o) if (F.o[z].k === me.key && F.o[z].sf !== id) { F.o[z].sf = id; ch = 1; } if (ch) { vMark(); broadcast(flagsMsg()); } break; }
+    case 'rt': {   // 🎫 입질 표 (2026-12-07)
+      if (!me.save) break; const now = Date.now(); if (now - (me.rtT || 0) < 700) break; me.rtT = now; me.rtc = 1;
+      const r = rtRoll(me, me.save, m), tk = me.save.rtk && typeof me.save.rtk === 'object' ? me.save.rtk : (me.save.rtk = {});
+      if (r.r === 3) tk.h = Math.min(RT_CAP.h, (tk.h | 0) + 1); if (r.r === 4) tk.l = Math.min(RT_CAP.l, (tk.l | 0) + 1); if (r.m) tk.m = Math.min(RT_CAP.m, (tk.m | 0) + 1);
+      me.rtLast = r.r; send(ws, { t: 'rt', q: m.q | 0, r: r.r, m: r.m }); break;
+    }
     case 'hold': {   // 잡은 물고기를 머리 위로 번쩍 (친구들 화면에도) · 놓치면 털썩
       const now = Date.now(); if (now - (me.holdT || 0) < 700) return; me.holdT = now;
-      if (m.miss) { broadcast({ t: 'hold', id: me.id, miss: 1 }, ws); break; }
+      if (m.miss) { if ((me.rtLast | 0) >= 2) me.pity = { r: me.rtLast, n: 2 }; broadcast({ t: 'hold', id: me.id, miss: 1 }, ws); break; }   /* 놓친 등급은 다음 두 번 1.6배 (화면 F.mpity와 같아요) */
       const f = m.f | 0; if (!validFish(f)) return; const c = ['small', 'mid', 'big', 'giant'].includes(m.c) ? m.c : 'mid';
       try { trcCatch(me, f, c, !!m.sh); } catch (e) { }   // 🎣 낚시 자리의 흔적
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
@@ -4006,5 +4046,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER] })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(',') })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

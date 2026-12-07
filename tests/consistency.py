@@ -25,7 +25,7 @@ def server_consts():
     return json.loads(line[2:])
 
 
-CLIENT = """(()=>{const o={};
+CLIENT = """(()=>{const o={};o.RTC=FISH.map(f=>!f?'':f.myth?'m':f.boss?'':f.rar>=4?'l':f.rar===3?'h':'').join(',');
  o.gates={};ZONES.forEach(z=>{if(z.gate>0)o.gates[z.id]=z.gate});o.gates[6]=ISLE_FARE;o.EZ_G=EZ_G;
  o.GATE_SD=GATE_SD;o.ZONE_PRICE=ZONE_PRICE;o.MYTH_PRICE=MYTH_PRICE;o.ULT_PRICE=ULT_PRICE;o.ULT_G=ULT_G;o.GDN_R=GDN_R;o.SEA2_R=SEA2_R;o.FARM_C=FARM_C;o.VFK={w:CF_K.w,m:CF_K.m,v:CF_K.v};o.FISH_N=FISH.length;o.HF_T=HFIELDS.map(f=>f.t);
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
@@ -69,6 +69,7 @@ async def main():
     same('문 도감 조건 GATE_SD', C['GATE_SD'], S['GATE_SD'])
     for k in ['ZONE_PRICE', 'MYTH_PRICE', 'ULT_PRICE', 'ULT_G', 'GDN_R', 'SEA2_R', 'FARM_C', 'VFK']:
         same(k, C[k], S[k])
+    same('입질 표 등급 (fish rar ↔ server rtCls)', C['RTC'], S['RTC'])
     same('물고기 수 FISH.length ↔ FISH_MAX', C['FISH_N'], S['FISH_MAX'])
     same('사냥터 깊이 HFIELDS.t ↔ HF_T', C['HF_T'], S['HF_T'])
     same('미끼 값 BAIT_SHOP', C['BAIT_SHOP'], S['BAIT_SHOP'])
