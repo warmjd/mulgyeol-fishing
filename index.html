@@ -1942,13 +1942,21 @@ EDA.ginkgo=seed=>{const b=Buf(38,56),r=RNG(seed),P=[[214,150,30],[246,192,56],[2
   outlineBuf(b,[150,104,40]);return b};
 EDA.tree=t=>{const k=t.kind.slice(3);return k==='big'?EDA.big(t.seed):k==='cedar'?EDA.cedar(t.seed):EDA.fruit(k,t.seed)};
 
-function treeSprite(kind,seed){const b=Buf(26,34),r=RNG(seed);
-  const pal={green:[[132,200,150],[160,220,166],[108,176,134]],sakura:[[250,196,214],[255,222,232],[232,168,194]],teal:[[126,200,196],[164,224,218],[100,174,176]],autumn:[[246,206,150],[255,228,176],[226,176,126]]}[kind];
-  fillR(b,11,22,4,11,[176,132,108]);fillR(b,11,22,1,11,[198,156,128]);fillR(b,10,31,6,2,[176,132,108]);
-  ell(b,13,12,11,10,pal[2]);ell(b,8,15,7,6,pal[2]);ell(b,18,15,7,6,pal[2]);
-  ell(b,13,11,10,9,pal[0]);ell(b,8,14,6,5,pal[0]);ell(b,18,14,6,5,pal[0]);
-  ell(b,10,8,5,4,pal[1]);ell(b,17,11,3,2,pal[1]);
-  for(let i=0;i<8;i++)px(b,(5+r()*16)|0,(5+r()*14)|0,pal[1]);
+/* 🌳 나무 2.0 (2026-12-07 · 조돌맹 「하나씩 처음부터 손으로」): 같은 26×34 자리 · 잎 덩어리 여러 개를 해(왼쪽 위) 기준으로 4단 음영 · 잎결 점 · 아래쪽 그늘 · 줄기 뿌리 · 나무껍질 */
+function treeSprite(kind,seed){const b=Buf(26,34),r=RNG(seed),W_=26,H_=34;
+  const P={green:[[78,150,104],[108,180,124],[146,206,150],[196,236,178]],sakura:[[214,130,166],[238,166,194],[252,200,218],[255,232,240]],teal:[[64,146,150],[94,178,176],[136,208,198],[190,236,222]],autumn:[[214,132,78],[236,168,96],[250,202,128],[255,232,176]]}[kind]||[[78,150,104],[108,180,124],[146,206,150],[196,236,178]];
+  const BK=[[120,84,70],[150,108,86],[184,140,108]];
+  /* 줄기 · 뿌리 */for(let y=19;y<33;y++){const w=y>29?6+(y-29):4;const x0=13-Math.floor(w/2);for(let x=x0;x<x0+w;x++){const e=x===x0?2:x===x0+w-1?0:1;px(b,x,y,BK[e])}}
+  px(b,12,25,BK[0]);px(b,14,22,BK[2]);for(let x=11;x<15;x++){px(b,x,19,[96,66,60]);px(b,x,20,[96,66,60])}px(b,13,28,BK[0]);px(b,9,32,BK[1]);px(b,17,32,BK[0]);
+  /* 잎 덩어리: 뒤(위)에서 앞(아래)으로 덮어 그려요 · 덩어리마다 왼쪽 위는 밝고 오른쪽 아래 테두리는 짙게 (덩어리가 따로따로 보이게) */
+  const C=[[13,7,6],[8,9,5],[18,9,5],[13,12,7],[7,15,5],[19,15,5],[13,17,5.5]];for(let i=0;i<2;i++)C.push([7+r()*12,6+r()*9,3+r()*1.5]);C.sort((a,b_)=>a[1]-b_[1]);
+  const M=new Int8Array(W_*H_).fill(-1),G=new Float32Array(W_*H_);
+  for(const[cx_,cy_,rr]of C)for(let y=Math.floor(cy_-rr);y<=Math.ceil(cy_+rr);y++)for(let x=Math.floor(cx_-rr);x<=Math.ceil(cx_+rr);x++){if(x<0||y<0||x>=W_||y>=H_)continue;const dx=(x+.5-cx_)/rr,dy=(y+.5-cy_)/rr,d2=dx*dx+dy*dy;if(d2>1)continue;
+    const nz=Math.sqrt(1-d2);let l=-dx*.5-dy*.65+nz*.35-(y>13?(y-13)*.07:0)+(r()-.5)*.1;if(d2>.72&&dx+dy>.2)l=-1;const k=y*W_+x;M[k]=1;G[k]=l}
+  for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const k=y*W_+x;if(M[k]<0)continue;const l=G[k];px(b,x,y,P[l>.62?3:l>.25?2:l>-.15?1:0])}
+  /* 잎결: 작은 밝은 점 · 어두운 틈 */for(let i=0;i<14;i++){const x=(3+r()*20)|0,y=(2+r()*15)|0;const k=y*W_+x;if(M[k]<0)continue;if(G[k]>.25)px(b,x,y,P[3]);else if(G[k]>-.15)px(b,x,y,P[0])}
+  if(kind==='sakura')for(let i=0;i<6;i++){const x=(4+r()*18)|0,y=(3+r()*13)|0;if(M[y*W_+x]>=0)px(b,x,y,[255,255,255])}
+  if(kind==='green'&&r()<.35)for(let i=0;i<4;i++){const x=(5+r()*16)|0,y=(6+r()*10)|0;if(M[y*W_+x]>=0){px(b,x,y,[236,96,96]);px(b,x,y-1,[255,170,160])}}
   outlineBuf(b,OUT);return b}
 function flowerSprite(seed,cols){const b=Buf(16,16),r=RNG(seed);
   for(let i=0;i<4;i++){const x=(2+r()*11)|0,y=(4+r()*10)|0,c=cols[(r()*cols.length)|0];
@@ -9160,7 +9168,7 @@ function hdReflect(x0,x1,y0,y1,cX,cY){if(!HD.on||!HD.rg)return;const g=HD.rg,m=H
   if(!any)return;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(HD.ml,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,110,190,.28)';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';
   cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.3;cx.drawImage(HD.rl,0,0);cx.restore()}
 /* ⑥ 빛 번짐: 밝은 곳(등불 · 창문 · 반짝이)이 부드럽게 번져요 · 3장면에 한 번만 계산 */
-function hdBloom(night,eve,cX,cY){if(!HD.on||HD.noBloom||!night&&!eve)return;   /* 낮엔 파스텔 그림이 뿌옇게 번져서 안 해요 · 2026-12-07 움직일 때 흔들려서 땅에 붙인 5px 격자로 모아요 */const K=5,bw=Math.ceil(VW/K)+2,bh=Math.ceil(VH/K)+2;if(!HD.bc||HD.bc.width!==bw||HD.bc.height!==bh){HD.bc=document.createElement('canvas');HD.bc.width=bw;HD.bc.height=bh;HD.bcg=HD.bc.getContext('2d',{willReadFrequently:true})}
+function hdBloom(night,eve,cX,cY){return;   /* 2026-12-07 조돌맹 「빛이 흔들리고 너무 밝아」 → 빛 번짐 뺐어요 */if(!HD.on||HD.noBloom||!night&&!eve)return;   /* 낮엔 파스텔 그림이 뿌옇게 번져서 안 해요 · 2026-12-07 움직일 때 흔들려서 땅에 붙인 5px 격자로 모아요 */const K=5,bw=Math.ceil(VW/K)+2,bh=Math.ceil(VH/K)+2;if(!HD.bc||HD.bc.width!==bw||HD.bc.height!==bh){HD.bc=document.createElement('canvas');HD.bc.width=bw;HD.bc.height=bh;HD.bcg=HD.bc.getContext('2d',{willReadFrequently:true})}
   HD.bf=(HD.bf|0)+1;if(HD.bf%6===1){try{const g=HD.bcg;g.imageSmoothingEnabled=true;g.clearRect(0,0,bw,bh);const mx=((cX%K)+K)%K,my=((cY%K)+K)%K;HD.bx=cX-mx;HD.by=cY-my;g.drawImage(cv,0,0,VW,VH,mx/K,my/K,VW/K,VH/K);const im=g.getImageData(0,0,bw,bh),d=im.data,th=night?185:eve?215:236;
     for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(l<th)d[i+3]=0;else d[i+3]=Math.min(255,(l-th)*255/(256-th)*1.6)}g.putImageData(im,0,0)}catch(e){HD.noBloom=1;return}}
   cx.save();cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='lighter';cx.globalAlpha=night?.55:eve?.26:.2;const X=HD.bx-cX,Y=HD.by-cY;cx.drawImage(HD.bc,0,0,bw,bh,X-1,Y-1,bw*K+2,bh*K+2);cx.globalAlpha*=.6;cx.drawImage(HD.bc,0,0,bw,bh,X-5,Y-5,bw*K+10,bh*K+10);cx.restore();cx.imageSmoothingEnabled=false}
@@ -9319,8 +9327,8 @@ function render(dt){
   // 밤 가로등 불빛
   if(night||dtn.ph>.62&&dtn.ph<.76){cx.globalCompositeOperation='lighter';
     W.props.forEach(p=>{if(p.kind!=='lamp')return;const sx=p.x*TS+8-cX,sy=p.y*TS-6-cY;if(sx<-40||sx>VW+40||sy<-40||sy>VH+40)return;
-      const g=cx.createRadialGradient(sx,sy,0,sx,sy,34);g.addColorStop(0,'rgba(255,226,150,.55)');g.addColorStop(1,'rgba(255,226,150,0)');cx.fillStyle=g;cx.fillRect(sx-34,sy-34,68,68)});
-    W.buildings.forEach(b=>{const hx=b.x*TS+(b.w*TS-48)/2-cX,hy=(b.y+1)*TS-50-cY;if(hx<-60||hx>VW+20||hy<-60||hy>VH+20)return;[10,32].forEach((wx,i)=>{const fl=.8+.2*Math.sin(wt*2+b.x+i*2);cx.fillStyle='rgba(255,170,60,'+(.95*fl)+')';cx.fillRect(hx+wx+1,hy+28,6,7);const g=cx.createRadialGradient(hx+wx+4,hy+32,1,hx+wx+4,hy+32,20);g.addColorStop(0,'rgba(255,190,90,'+(.6*fl)+')');g.addColorStop(1,'rgba(255,200,110,0)');cx.fillStyle=g;cx.fillRect(hx+wx-14,hy+14,36,36)})});
+      const g=cx.createRadialGradient(sx,sy,0,sx,sy,34);g.addColorStop(0,'rgba(255,226,150,.28)');g.addColorStop(1,'rgba(255,226,150,0)');cx.fillStyle=g;cx.fillRect(sx-34,sy-34,68,68)});
+    W.buildings.forEach(b=>{const hx=b.x*TS+(b.w*TS-48)/2-cX,hy=(b.y+1)*TS-50-cY;if(hx<-60||hx>VW+20||hy<-60||hy>VH+20)return;[10,32].forEach((wx,i)=>{const fl=.8;cx.fillStyle='rgba(255,170,60,'+(.8*fl)+')';cx.fillRect(hx+wx+1,hy+28,6,7);const g=cx.createRadialGradient(hx+wx+4,hy+32,1,hx+wx+4,hy+32,20);g.addColorStop(0,'rgba(255,190,90,'+(.28*fl)+')');g.addColorStop(1,'rgba(255,200,110,0)');cx.fillStyle=g;cx.fillRect(hx+wx-14,hy+14,36,36)})});
     cx.globalCompositeOperation='source-over'}
   if(SEAV&&(night||dtn.ph>.62&&dtn.ph<.76)){cx.globalCompositeOperation='lighter';const sx=279+2-cX+SEA.sx,sy=1726+54-cY+SEA.bob,g=cx.createRadialGradient(sx,sy,0,sx,sy,46);g.addColorStop(0,'rgba(255,226,150,.6)');g.addColorStop(1,'rgba(255,226,150,0)');cx.fillStyle=g;cx.fillRect(sx-46,sy-46,92,92);cx.globalCompositeOperation='source-over'}   // 돛대 등불
   try{skyGlint(cX,cY,x0,x1,y0,y1);drawSkyFront();skyDraw(cX,cY);riftDraw()}catch(e){}
