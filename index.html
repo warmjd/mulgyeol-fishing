@@ -4466,7 +4466,7 @@ function condOk(f,c){const w=f.when;if(f.isl&&w&&w.w==='fog'&&!lampLv())return f
 function condText(f){if(condHidden(f))return'??? (숨은 조건)';const w=f.when;const a=[];if(f.need)a.push(needText(f.need));if(!w)return a.join(' · ');if(w.t){const ts=w.t.split('|');a.push(ts.map(k=>TIME_NAME[k]).join('·')+(!f.myth&&!w.w&&ts.length===1&&TIME_ALT_TXT[ts[0]]?' ('+TIME_ALT_TXT[ts[0]]+')':''))}if(w.w)a.push(WX_COND[w.w]);if(w.s)a.push(SPOT_NAME[w.s]);if(w.td)a.push(TIDE_NAME[w.td]+' 때');if(w.gs)a.push(GS_NAME[w.gs]);return a.join(' · ')}
 /* 🎫 2026-12-07 입질 표: 온라인이면 어떤 등급이 물지는 서버가 정해요 (server rtRoll) · 화면은 그 등급 안에서 종을 골라요 · 표가 늦으면 희귀까지만 */
 const RT={q:0,t:null,x:null};
-function rtAsk(){RT.t=null;if(!ONLINE||!Net.me||isAdmin()||F.zone>=40||F.zone===8)return;RT.q=(RT.q+1)%1e6;Net.send({t:'rt',q:RT.q,z:F.zone,e:easyMode()?1:0,sr:F.zone===7?seaRare():1})}
+function rtAsk(){RT.t=null;if(!ONLINE||!Net.me||isAdmin()||F.zone===8)return;RT.q=(RT.q+1)%1e6;Net.send({t:'rt',q:RT.q,z:F.zone,e:easyMode()?1:0,sr:F.zone===7?seaRare():1,sp:F.zone>=40?(RZ[F.zone]||[0,'r'])[1]:''})}   /* ☁️ 구름 호수도 (12-07) */
 const rtOk=f=>!RT.x||!f||f.boss||(f.myth?RT.x.m:f.rar<=Math.max(2,RT.x.r));
 function rtDown(zone,c){const top=Math.max(2,RT.x.r);let pl=[];for(let k=top;k>=0&&!pl.length;k--)pl=(POOL[zone+'-'+k]||[]).filter(f=>!f.myth&&condOk(f,c));for(let k=top;k>=0&&!pl.length;k--)pl=(POOL[zone+'-'+k]||[]).filter(f=>!f.myth);return pl.length?pl[(Math.random()*pl.length)|0]:FISH[0]}
 function rollFish(zone,c){
@@ -6270,7 +6270,7 @@ setInterval(()=>{if(!P||HUNT.on||!fireNow())return;const day=kstDay();if(FIRE_SA
 const HS_K={shiny:['✨','반짝 물결','반짝 개체 2배'],giant:['🌊','거대한 그림자','거대 개체 2배'],loot:['🎁','보물 거품','장비 · 주문서 2배'],myth:['🔮','신비한 소용돌이','귀한 물고기가 더 잘 물어요'],school:['🐟','물고기 떼','입질이 아주 빨라요'],legend:['🌈','전설의 포인트','모든 효과!']};
 let HSL=[];const HS_SEEN={};
 const hsAt=(x,y)=>HSL.find(h=>h.until>Date.now()&&Math.max(Math.abs(h.x-x),Math.abs(h.y-y))<=1);
-function onHsMsg(m){if(m.t==='rt'){if(m.q===RT.q)RT.t={r:m.r|0,m:m.m?1:0};return true}if(m.t==='hs'){HSL=m.list||[];return true}
+function onHsMsg(m){if(m.t==='skt'){if(m.q===SKT.q)SKT.r=m.r|0;return true}if(m.t==='sky_w'){const e=SKY_BY[m.id];if(e){skyGot(e,true);if(m.id==='comet')itAdd('sp_comet',1)}return true}if(m.t==='rt'){if(m.q===RT.q)RT.t={r:m.r|0,m:m.m?1:0};return true}if(m.t==='hs'){HSL=m.list||[];return true}
   if(m.t==='hs_ok'){const K=HS_K[m.k];F.hsK=m.k;floatAt(K[0]+' '+K[1]+'! '+K[2]);toast(K[0]+' '+K[1]+' 효과! '+K[2]+' · 이 포인트 '+m.left+'번 남음');Snd.sfx('sparkle');const b=bobberPos();for(let i=0;i<24;i++){const a=Math.random()*6.28,s2=20+Math.random()*30;parts.push({x:b[0],y:b[1],vx:Math.cos(a)*s2,vy:Math.sin(a)*s2-20,life:.9,t:0,c:['#fff6b0','#ffb0d8','#bfe6ff'][i%3],g:30,s:2})}return true}
   if(m.t==='hs_no'){F.hsK=null;toast('💧 '+m.text);return true}return false}
 function hsCastHook(c){F.hsK=null;if(!ONLINE||!Net.me)return;const h=hsAt(c.x,c.y);if(h)Net.send({t:'hs_cast',id:h.id,x:c.x,y:c.y});else Net.send({t:'hs_cast',off:1})}
@@ -6892,7 +6892,7 @@ function biteFx(f){const r=f.myth?4:f.rar,b=bobberPos();
   for(let i=0;i<2+r;i++)setTimeout(()=>ripple(b[0],b[1]),i*110);splashFx(b[0],b[1]);if(r>=3)setTimeout(()=>splashFx(b[0]+(Math.random()-.5)*6,b[1]),180)}
 function slowAlert(){try{if(ECO.on)ecoOff()}catch(e){}try{navigator.vibrate&&navigator.vibrate([220,120,220,120,320])}catch(e){}Snd.sfx('bite')}
 function slowAgain(msg){F.mode='wait';F.t=0;F.wait=20+Math.random()*25;toast('🍃 '+msg)}
-function startNibble(){if(F.zone>=40){F.fish=celPick(F.zone);F.shq=false;F.shOk=false;const n=NIB[F.fish.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));F.bp=bobPat(F.fish);F.bdir=Math.random()<.5?-1:1;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(F.fish)}return}   // ☁️ 구름 호수
+function startNibble(){if(F.zone>=40){const ct=ONLINE&&Net.me&&!isAdmin()?(RT.t?RT.t.r:Math.min(1,celPick(F.zone).rar)):null;RT.t=null;F.fish=celPick(F.zone,ct);F.shq=false;F.shOk=false;const n=NIB[F.fish.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));F.bp=bobPat(F.fish);F.bdir=Math.random()<.5?-1:1;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(F.fish)}return}   // ☁️ 구름 호수
   RT.x=ONLINE&&Net.me&&!isAdmin()&&F.zone!==8?(RT.t||{r:-1,m:0}):null;RT.t=null;
   if(F.slowFish)slowAlert();let U=F.slowFish?null:RT.x?(RT.x.m&&!(F.zone>=1&&F.zone<=6)?ultRoll(1):null):ultRoll();F.fish=F.slowFish||U||surpFish(rollFish(F.zone,condNow(F.target)),F.zone);F.shq=false;F.shOk=false;if(!U&&!F.slowFish&&!RT.x&&(F.hsK==='myth'||F.hsK==='legend')&&!F.fish.boss){for(let i=0;i<2;i++){const g=rollFish(F.zone,condNow(F.target));if(g&&!g.boss&&(g.myth?5:g.rar)>(F.fish.myth?5:F.fish.rar))F.fish=g}}
   if(RT.x&&!rtOk(F.fish))F.fish=rtDown(F.zone,condNow(F.target));RT.x=null;const f=F.fish,n=NIB[f.myth?4:f.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));
@@ -9533,7 +9533,7 @@ function skyGlint(cX,cY,x0,x1,y0,y1){if(atSeaView&&atSeaView())return;const K=sk
    하늘 도감 59종 (물고기 42 · 별자리 12 · 특별 5) · 시간대 · 진짜 달 · 날씨 · 계절 별자리 · 직접 낚기만 (자동 없음)
    손맛 「별 잡기」: 누르면 빛의 원이 오른쪽으로, 떼면 왼쪽으로 · 손님을 원 안에 두면 끌려 내려와요 */
 const SKY_RW=[100,45,16,4,.8,.12],SKY_RN=['흔함','보통','희귀','영웅','전설','신화'],SKY_RC=['#9aa8c0','#5aa8e0','#a070e0','#e0a020','#ff5a8a','#c0a0ff'];
-const SKY_PRICE=[3e4,8e4,3e5,1.5e6,8e6,4e7],SKY_RING=[58,50,42,36,30,26],SKY_SPD=[26,36,50,64,80,96],SKY_BITE=[1.3,1.2,1.05,.95,.85,.75];
+const SKY_PRICE=[5e3,1.2e4,5e4,2.5e5,1.2e6,6e6],SKY_RING=[58,50,42,36,30,26],SKY_SPD=[26,36,50,64,80,96],SKY_BITE=[1.3,1.2,1.05,.95,.85,.75];
 const SKY_SLOT={dawn:'🌅 새벽',day:'☀️ 낮',dusk:'🌇 노을',night:'🌙 밤',any:'언제든'},SKY_COND={full:'🌕 보름달',new:'🌑 그믐',rain:'🌧️ 비',fog:'🌫️ 안개',rainbow:'🌈 무지개',winter:'❄️ 겨울'};
 /* [id, 이름, 시간, 조건, 희귀도, 모양, 색, 무늬, 무늬색, 이야기] */
 const SKY_FR=[
@@ -9603,12 +9603,16 @@ const skyAllCon=()=>SKY_CON.every(c=>skyConDone(c[0]));
 function skyCondOk(e){const K=skyNow(),night=K.sa<-4,w=weatherNow(),sl=timeSlot();
   if(e.slot!=='any'&&e.slot!==sl)return false;
   switch(e.cond){case'full':return night&&K.p>.43&&K.p<.57;case'new':return night&&(K.p<.07||K.p>.93);case'rain':case'fog':case'rainbow':return w===e.cond;case'winter':return kstSeason(Date.now())==='winter';case'wish':return false;case'promise':return skyAllCon();default:return true}}
-function skyRoll(){const L=[],lk=1+Math.max(0,(ST.luck||1)-1)*.5,season=kstSeason(Date.now()),w=weatherNow();
+function skyRoll(tier){const L=[],lk=1+Math.max(0,(ST.luck||1)-1)*.5,season=kstSeason(Date.now()),w=weatherNow();
   SKY.forEach(e=>{if(!skyCondOk(e))return;let wt=SKY_RW[e.rar]*(e.rar>=2?lk:1)*(e.rar>=3&&ENH_LV()>=37?1.5:1);
     if(e.k==='c'){if(w==='rain'||w==='fog')return;wt=e.ss===season?9:.9}
     else if(e.id==='rabbit')wt=.06;else if(e.id==='moonp')wt=.5;else if(e.id==='promise')wt=.25;
     L.push([e,wt])});
+  if(tier==='w'){const w=[0,0,0,0,0,0];L.forEach(([e,wt])=>w[e.rar]+=wt);return w}   /* ☁️ 12-07 하늘 입질 표: 등급별 무게만 */
+  if(tier!=null){for(let t=tier;t>=0;t--){const M=L.filter(q=>q[0].rar===t);if(M.length){let r=Math.random()*M.reduce((a,b)=>a+b[1],0);for(const[e,wt]of M){r-=wt;if(r<=0)return e}return M[0][0]}}}
   let r=Math.random()*L.reduce((a,b)=>a+b[1],0);for(const[e,wt]of L){r-=wt;if(r<=0)return e}return L.length?L[0][0]:SKY[0]}
+/* 온라인이면 어떤 등급의 하늘 손님이 올지는 서버가 정해요 (server 'skt') · 표가 늦으면 희귀까지만 */
+const SKT={q:0,r:null};function sktAsk(){SKT.r=null;if(!ONLINE||!Net.me)return;SKT.q=(SKT.q+1)%1e6;Net.send({t:'skt',q:SKT.q,w:skyRoll('w')})}
 /* 그림 */
 const SKYI={};
 function skyIcon(e){if(SKYI[e.id])return SKYI[e.id];let c;
@@ -9635,14 +9639,14 @@ function skyPress(){if(SKYF.met&&SKYF.met.t>0&&!SKYF.met.ok){skyWish();return}
   if(SKYF.m==='bite'){const e=SKYF.e;SKYF.m='reel';{const tw=Math.min(Math.round(VW*.6),128),c=Math.max(tw/2+10,Math.min(VW-tw/2-10,SKYF.lx));SKYF.tx0=c-tw/2;SKYF.tx1=c+tw/2;SKYF.ts=tw/165}SKYF.rx=(SKYF.tx0+SKYF.tx1)/2;SKYF.rv=0;SKYF.fx=SKYF.rx+(Math.random()-.5)*30;SKYF.fv=0;SKYF.ft=0;SKYF.prog=28;SKYF.wind=0;SKYF.wt=2+Math.random()*2;SKYF.hold=true;SKYF.rt=0;Snd.sfx('skyhook');return}
   if(SKYF.m==='reel')SKYF.hold=true}
 function skyRelease(){SKYF.hold=false}
-function skyWish(){const M=SKYF.met;M.ok=1;const comet=Math.random()<.05,e=SKY_BY[comet?'comet':'meteor'];Snd.sfx('skywish');skyGot(e,true);if(comet)itAdd('sp_comet',1)}
+function skyWish(){const M=SKYF.met;M.ok=1;Snd.sfx('skywish');if(ONLINE&&Net.me){Net.send({t:'sky_got',w:1});return}const comet=Math.random()<.05,e=SKY_BY[comet?'comet':'meteor'];skyGot(e,true);if(comet)itAdd('sp_comet',1)}   /* 12-07: 별똥별 소원은 서버가 정해요 ('sky_w') */
 function skyTick(dt){if(F.mode!=='sky')return;const k=kbVec(),mm=Math.hypot(k[0]||inp.x,k[1]||inp.y);
   if(mm>.5&&SKYF.m!=='reel'){skyEnd('하늘낚시를 멈췄어요');return}
   if(!SKF.on){skyEnd();return}
   const night=skyNow().sa<-4;
   if(SKYF.met){SKYF.met.t-=dt;if(SKYF.met.t<=0)SKYF.met=null}
   else if(night&&SKYF.m==='wait'&&Math.random()<dt/80){SKYF.met={t:1.8,x:VW*(.3+Math.random()*.6),y:(SKF.hy||100)*(.15+Math.random()*.3)};Snd.sfx('meteor');toast('🌠 별똥별! 지금 눌러서 소원을 빌어요')}
-  if(SKYF.m==='wait'){SKYF.t-=dt;if(SKYF.t<=0){SKYF.e=skyRoll();SKYF.m='bite';SKYF.t=SKY_BITE[SKYF.e.rar];Snd.sfx('skybite');try{navigator.vibrate&&navigator.vibrate(25)}catch(er){}}return}
+  if(SKYF.m==='wait'){if(!SKYF.asked){SKYF.asked=1;sktAsk()}SKYF.t-=dt;if(SKYF.t<=0){SKYF.asked=0;SKYF.e=ONLINE&&Net.me&&!isAdmin()?skyRoll(SKT.r!=null?SKT.r:Math.min(2,skyRoll().rar)):skyRoll();SKT.r=null;SKYF.m='bite';SKYF.t=SKY_BITE[SKYF.e.rar];Snd.sfx('skybite');try{navigator.vibrate&&navigator.vibrate(25)}catch(er){}}return}
   if(SKYF.m==='bite'){SKYF.t-=dt;if(SKYF.t<=0){SKYF.m='wait';SKYF.t=3+Math.random()*5;Snd.sfx('skymiss');toast('반짝임을 놓쳤어요… 다시 기다려요')}return}
   if(SKYF.m==='reel'){const e=SKYF.e,r=e.rar,ts=SKYF.ts||1,W_=SKY_RING[r]*ts,x0=SKYF.tx0,x1=SKYF.tx1;
     SKYF.rv+=(SKYF.hold?360:-300)*ts*dt;SKYF.rv*=Math.exp(-dt*2.2);SKYF.wt-=dt;if(SKYF.wt<=0){SKYF.wt=1.6+Math.random()*2.6;SKYF.wind=(Math.random()-.5)*(40+r*14)*ts}SKYF.rv+=SKYF.wind*dt;
@@ -9657,7 +9661,7 @@ function skyTick(dt){if(F.mode!=='sky')return;const k=kbVec(),mm=Math.hypot(k[0]
    이제 골드 · 하늘 도감 기록은 서버가 함께 적어요 (sky_got) */
 function skyGot(e,wish){const d=skyD(),was=d[e.id]|0;d[e.id]=was+1;S.skyn=(S.skyn|0)+1;let note='';const on=ONLINE&&Net.me;
   if(e.k!=='c'){const g=SKY_PRICE[e.rar];if(!on)S.gold+=g;note=' · +'+fmtShort(g)+'골드'}
-  if(on)Net.send({t:'sky_got',id:e.id,r:e.rar,c:e.k==='c'?1:0});
+  if(on&&!wish)Net.send({t:'sky_got',id:e.id});
   if(e.id==='moonp')itAdd('sp_moon',1);
   if(skyNow().sa<-4&&e.k==='f'&&Math.random()<.25){itAdd('sp_dust',1);note+=' · ✨ 별먼지'}
   if(!wish)Snd.sfx('skycatch',e.rar);
@@ -13358,7 +13362,7 @@ function realmNear(){const tx=(P.x/TS)|0,ty=(P.y/TS)|0;if(CEL.fieldF&&!(CEL.fiel
     if(d.k==='pgate'&&Math.abs(tx-d.x-1)<=2&&ty-d.y>=0&&ty-d.y<=3&&!realmPkOpen())return{type:'x',fn:()=>pkBook(),label:'닫힌 문<br>저울'}}
   return null}
 /* 낚시: 마을 낚시 그대로 (찌 · 입질 · 줄다리기) · 잡히는 건 구름 물고기 30종 · 보상은 서버 cel_fish */
-function celPick(z){const sp=(RZ[z]||[0,'r'])[1],pool=CEL_FISH.map((F,i)=>[F,i]).filter(([F])=>F[2].indexOf(sp)>=0),w=[50,28,14,6,2];let r=Math.random()*pool.reduce((a,[F])=>a+w[F[1]],0),pick=pool[0];for(const p of pool){r-=w[p[0][1]];if(r<=0){pick=p;break}}
+function celPick(z,tier){const sp=(RZ[z]||[0,'r'])[1];let pool=CEL_FISH.map((F,i)=>[F,i]).filter(([F])=>F[2].indexOf(sp)>=0);const w=[50,28,14,6,2];if(tier!=null){for(let t=Math.max(0,tier);t>=0;t--){const q=pool.filter(([F])=>F[1]===t);if(q.length){pool=q;break}}}let r=Math.random()*pool.reduce((a,[F])=>a+w[F[1]],0),pick=pool[0];for(const p of pool){r-=w[p[0][1]];if(r<=0){pick=p;break}}
   const[F0,i]=pick;return{id:-1-i,cel:i,sp,name:F0[0],rar:F0[1],diff:.32+F0[1]*.13,len:[14,22,34,52,90][F0[1]],spec:{tpl:F0[1]>=3?'long':'round',c:F0[3][0]},zone:z}}
 function celCatchDone(f){F.mode='idle';F.t=0;try{showReel(false)}catch(e){}Snd.setIntense(false);Snd.sfx('sparkle');const first=!(CEL.celd&&CEL.celd[f.cel]);
   REALM.hold={i:f.cel,at:performance.now()};sparkFx(P.x,P.y-30,f.rar>=3?30:14,['#ffffff','#fff6b0','#cfe8ff','#ffd6e6']);showBanner('☁️ '+f.name+'!'+(first?' 🆕 구름 도감':''),2200);

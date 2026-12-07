@@ -1030,7 +1030,14 @@ setInterval(() => { const now = Date.now(); SW.forEach((w, i) => { const both = 
   if (!both) { w.pk = ''; return; } if (w.pk !== pk) { w.pk = pk; w.bt = now; w.wf = 0; return; }
   if (!w.wf && now - w.bt >= 30 * 60e3) { w.wf = 1; broadcast({ t: 'sw_wish', i, ids: [w.s[0], w.s[1]], text: SW_WISH[Math.floor(Math.random() * SW_WISH.length)] }); } }); }, 20000);
 function swLeave(p) { SW.forEach((w, i) => { const k = w.s.indexOf(p.id); if (k >= 0) { w.s[k] = 0; broadcast(swPub(i)); } }); }
-const SKY_GOLD = [3e4, 8e4, 3e5, 1.5e6, 8e6, 4e7];   /* index.html SKY_PRICE와 같아요 */
+const SKY_GOLD = [5e3, 1.2e4, 5e4, 2.5e5, 1.2e6, 6e6];   /* 12-07 다시 맞춤: 예전엔 하늘 손님 하나 평균 9만 (달빛 호수를 열자마자 시간당 2천만 · 동쪽 물가를 건너뛰었어요) → 평균 1.4만 (달빛 호수 낚시와 비슷) */
+/* ☁️ 하늘 손님 표 (index.html SKY_FR · SKY_CON · SKY_SP와 같아요 · consistency SKY_R): id → [등급, 종류 f 물고기 · c 별자리 · s 특별, 조건] */
+const SKY_R = {"d1": [0, "f"], "d2": [0, "f"], "d3": [0, "f"], "d4": [0, "f"], "d5": [1, "f"], "d6": [1, "f"], "d7": [1, "f"], "d8": [2, "f"], "d9": [3, "f"], "d10": [4, "f"], "a1": [0, "f"], "a2": [1, "f"], "a3": [2, "f"], "a4": [3, "f"], "u1": [0, "f"], "u2": [0, "f"], "u3": [1, "f"], "u4": [2, "f"], "u5": [3, "f"], "n1": [0, "f"], "n2": [0, "f"], "n3": [1, "f"], "n4": [1, "f"], "n5": [1, "f"], "n6": [1, "f"], "n7": [2, "f"], "n8": [2, "f"], "n9": [2, "f"], "n10": [3, "f"], "n11": [3, "f"], "n12": [4, "f"], "n13": [4, "f"], "c1": [3, "f"], "c2": [2, "f"], "c3": [3, "f"], "c4": [0, "f"], "c5": [3, "f"], "c6": [3, "f"], "c7": [2, "f"], "c8": [2, "f"], "m1": [5, "f"], "m2": [5, "f"], "leo": [2, "c"], "vir": [2, "c"], "boo": [2, "c"], "lyr": [2, "c"], "aql": [2, "c"], "cyg": [2, "c"], "peg": [2, "c"], "and": [2, "c"], "psc": [2, "c"], "ori": [2, "c"], "gem": [2, "c"], "cma": [2, "c"], "rabbit": [5, "s", "full"], "moonp": [4, "s", "full"], "meteor": [3, "s", "wish"], "comet": [5, "s", "wish"], "promise": [5, "s", "promise"]};
+const SKY_RW = [100, 45, 16, 4, .8, .12], SKY_RATIO = [1, 1, .45, .12, .01, .004];
+/* 하늘 입질 표: 기다리기 시작할 때 화면이 등급별 무게(그 시간 · 날씨에 나올 수 있는 손님)를 보내면 서버가 등급을 정해요 · 무게는 가장 큰 값까지만 믿어요 */
+function skyWmax(s) { const lv = (s && s.enh && s.enh.lv) | 0, g = Math.min(5, 1 + Math.floor(lv / 5)), luck = (1 + .35 * (g - 1)) * (1 + .05 * lv), lk = 1 + Math.max(0, luck - 1) * .5, w = [0, 0, 0, 0, 0, 0];
+  for (const id in SKY_R) { const [r, k, c] = SKY_R[id]; if (c === 'wish') continue; let wt = SKY_RW[r] * (r >= 2 ? lk : 1) * (r >= 3 && lv >= 37 ? 1.5 : 1); if (k === 'c') wt = 3; if (id === 'rabbit') wt = .06; else if (id === 'moonp') wt = .5; else if (id === 'promise') wt = .25; w[r] += wt; }
+  w.lk = lk; w.lv = lv; return w; }   /* index.html SKY_PRICE와 같아요 */
 const FLAG_CAP = 3, FLAG_TK = 3, FLAG_G = 5e5,   /* 2026-11-30: 500만 → 50만 */ SFLAGS = ["sft_dr", "sft_pi", "sft_kn", "sft_st", "sft_sa", "sft_cr", "sft_ga", "sf_star", "sf_heart", "sf_fish", "sf_wave", "sf_rainbow", "sf_moon", "sf_sun", "sf_flower", "sf_clover", "sf_check", "sf_straw", "sf_anchor", "sf_cat", "sf_paw", "sf_snow", "sf_leaf", "sf_cloud", "sf_carp", "sf_fire", "sf_lantern", "sf_galaxy", "sf_crown", "sf_dragon", "sf_aurora"];   /* 🎨 깃발 치장 (index.html SFLAG와 같아요) */
 const sfOf = s => s && SFLAGS.includes(s.sflag) && ownsCos(s, s.sflag) ? s.sflag : '';
 /* 🌟 황금 깃발 (2026-11-18): 매주 낚시터 한 곳 · 그 주 깃발 주인은 강화 상자(특) + 2억 더 (지난주 사람들이 낚은 곳 중에서 뽑아요) */
@@ -1198,6 +1205,10 @@ function onMsg(ws, me, m) {
     case 'sflag': { const s = me.save; if (!s) return; const id = String(m.id || ''); if (id && !(SFLAGS.includes(id) && ownsCos(s, id))) return; s.sflag = id; queueSave(me.key, s); const F = flagOf(); let ch = 0; if (F) for (const z in F.o) if (F.o[z].k === me.key && F.o[z].sf !== id) { F.o[z].sf = id; ch = 1; } if (ch) { vMark(); broadcast(flagsMsg()); } break; }
     case 'rt': {   // 🎫 입질 표 (2026-12-07)
       if (!me.save) break; const now = Date.now(); if (now - (me.rtT || 0) < 700) break; me.rtT = now; me.rtc = 1;
+      if ((m.z | 0) >= 40) {   /* ☁️ 구름 호수: 그 호수에 사는 구름 물고기 무게로 등급을 정해요 · 희귀부터는 표 (me.ctk) */
+        const sp = String(m.sp || '').slice(0, 1), w = [0, 0, 0, 0, 0]; for (const F of CEL_FISH) if (F[2].indexOf(sp) >= 0) w[F[1]] += [50, 28, 14, 6, 2][F[1]];
+        let x = Math.random() * w.reduce((a, b) => a + b, 0), t = 0; for (let i = 0; i < 5; i++) { x -= w[i]; if (x <= 0) { t = i; break; } }
+        me.ctk = me.ctk || [0, 0, 0, 0, 0]; if (t >= 2) me.ctk[t] = Math.min(2, (me.ctk[t] | 0) + 1); send(ws, { t: 'rt', q: m.q | 0, r: t, m: 0 }); break; }
       const r = rtRoll(me, me.save, m), tk = me.save.rtk && typeof me.save.rtk === 'object' ? me.save.rtk : (me.save.rtk = {});
       if (r.r === 3) tk.h = Math.min(RT_CAP.h, (tk.h | 0) + 1); if (r.r === 4) tk.l = Math.min(RT_CAP.l, (tk.l | 0) + 1); if (r.m) tk.m = Math.min(RT_CAP.m, (tk.m | 0) + 1);
       me.rtLast = r.r; send(ws, { t: 'rt', q: m.q | 0, r: r.r, m: r.m }); break;
@@ -1533,9 +1544,21 @@ function onMsg(ws, me, m) {
     case 'sw_push': { const now = Date.now(), w = SW[m.i | 0]; if (!w || w.s.indexOf(me.id) < 0) break; if (now - (me.swT || 0) < 300) break; me.swT = now;
       const a = swA(w, now), good = Math.abs(Math.cos(SW_W * (now - w.t0) / 1000)) < .4, n = Math.min(SW_MAX, a + (good ? .16 : .03) * (1 - a / SW_MAX * .6));
       w.A0 = n; w.tA = now; if (a < .05) w.t0 = now - 800; broadcast(swPub(m.i | 0)); break; }
-    case 'sky_got': {   /* ☁️ 하늘낚시 (2026-11-17): 골드 · 하늘 도감 기록은 서버가 적어요 (화면이 골드를 더하면 저장이 거절됐어요) */
-      const now = Date.now(); if (now - (me.skgT || 0) < 1200) break; me.skgT = now; const id = String(m.id || '').slice(0, 24); if (!/^[a-z0-9_]+$/i.test(id)) break; const r = Math.max(0, Math.min(5, m.r | 0)), c = m.c ? 1 : 0;
-      withLock(me.key, () => { const s = me.save; if (!s) return; if (!me.admin && zonesOf(s).indexOf(5) < 0) return;   /* ☁️ 달빛 호수를 연 뒤부터 (12-02 밤) */ s.skyd = s.skyd && typeof s.skyd === 'object' ? s.skyd : {}; s.skyd[id] = (s.skyd[id] | 0) + 1; s.skyn = (s.skyn | 0) + 1; if (r >= 3) { const d = kstDay(); if (!s.sfsk || s.sfsk.d !== d) s.sfsk = { d, n: 0 }; if (s.sfsk.n < 6 && (r >= 4 || Math.random() < .5)) { s.sfsk.n++; try { sfAdd(ws, me, 1, '🌠 별의 조각 +1 (하늘낚시)'); } catch (e) { } } } if (Object.keys(s.skyd).length >= 59 && V) { V.skyc = Array.isArray(V.skyc) ? V.skyc : []; if (!V.skyc.includes(me.name) && V.skyc.length < 60) { V.skyc.push(me.name); vMark(); broadcast({ t: 'skyc', l: V.skyc }); } } const g = c ? 0 : SKY_GOLD[r]; if (g) s.gold = (Number(s.gold) || 0) + g; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); sendEnh(ws, me, { dgold: g, rev: s.rev }); }).catch(() => { });
+    case 'skt': {   /* ☁️ 하늘 입질 표 (12-07) */
+      const now = Date.now(); if (!me.save || now - (me.sktT || 0) < 1500) break; me.sktT = now; if (!me.admin && zonesOf(me.save).indexOf(5) < 0) break;
+      const mx = skyWmax(me.save), w = Array.isArray(m.w) ? m.w.slice(0, 6).map((v, i) => Math.max(0, Math.min(mx[i], Number(v) || 0))) : mx.map((v, i) => i ? 0 : v); w[0] = Math.max(100, w[0]); for (let i = 1; i < 6; i++) w[i] = Math.min(w[i], w[0] * SKY_RATIO[i] * (i >= 2 ? mx.lk : 1) * (i >= 3 && mx.lv >= 37 ? 1.5 : 1));   /* 흔한 손님 무게에 견줘 너무 큰 값은 못 믿어요 (밤 · 그믐 · 보름에도 넉넉하게) */
+      let r = Math.random() * w.reduce((a, b) => a + b, 0), t = 0; for (let i = 0; i < 6; i++) { r -= w[i]; if (r <= 0) { t = i; break; } }
+      me.skt = me.skt || [0, 0, 0, 0, 0, 0]; if (t >= 3) me.skt[t] = Math.min(2, (me.skt[t] | 0) + 1); send(ws, { t: 'skt', q: m.q | 0, r: t }); break;
+    }
+    case 'sky_got': {   /* ☁️ 하늘낚시: 골드 · 하늘 도감 기록은 서버가 적어요 · 12-07: 손님 id는 표에서 확인 · 등급은 서버 것 · 영웅 이상은 하늘 입질 표가 있어야 · 별똥별 소원은 서버가 정해요 */
+      const now = Date.now(); let id = String(m.id || '').slice(0, 24), wish = !!m.w;
+      if (wish) { if (now - (me.skwT || 0) < 45000) break; const h = new Date(now + 9 * 3600e3).getUTCHours(); if (h >= 6 && h < 17 && !me.admin) break; me.skwT = now; id = Math.random() < .05 ? 'comet' : 'meteor'; }
+      else { if (now - (me.skgT || 0) < 3000) break; me.skgT = now; }
+      const R = SKY_R[id]; if (!R || (!wish && R[2] === 'wish')) break; const r = R[0], c = R[1] === 'c' ? 1 : 0;
+      if (!wish && r >= 3 && !me.admin) { const k = me.skt || []; let u = -1; for (let i = r; i < 6; i++) if ((k[i] | 0) > 0) { u = i; break; } if (u < 0) { console.warn('하늘 표 없음', me.name, id); break; } k[u]--; }
+      withLock(me.key, () => { const s = me.save; if (!s) return; if (!me.admin && zonesOf(s).indexOf(5) < 0) return;   /* ☁️ 달빛 호수를 연 뒤부터 (12-02 밤) */ s.skyd = s.skyd && typeof s.skyd === 'object' ? s.skyd : {}; s.skyd[id] = (s.skyd[id] | 0) + 1; s.skyn = (s.skyn | 0) + 1;
+        if (Object.keys(s.skyd).length >= 59 && V) { V.skyc = Array.isArray(V.skyc) ? V.skyc : []; if (!V.skyc.includes(me.name) && V.skyc.length < 60) { V.skyc.push(me.name); vMark(); broadcast({ t: 'skyc', l: V.skyc }); } }
+        const g = c ? 0 : SKY_GOLD[r]; if (g) s.gold = (Number(s.gold) || 0) + g; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); sendEnh(ws, me, { dgold: g, rev: s.rev }); if (wish) send(ws, { t: 'sky_w', id }); }).catch(() => { });
       break; }
     case 'sky_news': { const now = Date.now(); if (now - (me.skyT || 0) < 30000) break; me.skyT = now; const r = Math.max(0, Math.min(5, m.r | 0)); if (r < 4) break; broadcast({ t: 'news', text: '☁️ ' + me.name + ' 님이 하늘낚시로 【' + (r >= 5 ? '신화' : '전설') + '】 「' + cleanText(m.n, 16) + '」을(를) 낚았어요!' + (m.nw ? ' (처음 만났어요)' : '') }); break; }
     case 'wh_get': if (me.save) send(ws, { t: 'wh', wh: whOf(me.save), steps: WH_STEPS }); break;
@@ -3710,6 +3733,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
   if (m.t === 'cel_eat') { if (!me.celAt) return; const c = celDay(s); if ((c.eat | 0) >= 1) return send(ws, { t: 'news', text: '🍭 솜사탕은 하루에 한 번만 뜯을 수 있어요' }); c.eat = 1; queueSave(me.key, s); send(ws, { t: 'news', text: '🍭 달콤해요! 구름 숨결 +' + CEL_EAT + '분' }); return send(ws, { t: 'cel_left', left: celPub(s, me).left }); }
   if (m.t === 'cel_fish') return withLock(me.key, () => { if (!me.celAt) return; if (now - (me.cfT || 0) < 7000) return; me.cfT = now;
     const id = m.id | 0, F = CEL_FISH[id], sp = String(m.sp || '').slice(0, 1); if (!F || F[2].indexOf(sp) < 0) return;
+    if (F[1] >= 2 && !me.admin) { const k = me.ctk || []; let u = -1; for (let i = F[1]; i < 5; i++) if ((k[i] | 0) > 0) { u = i; break; } if (u < 0) { console.warn('구름 표 없음', me.name, id); return; } k[u]--; }   /* ☁️ 12-07: 희귀 이상 구름 물고기는 서버가 정한 표만큼 */
     const rar = F[1], a = alOf(s), home = a.pick && ((a.pick === 'l') === (id < 12 || (id >= 24 && 'rc'.indexOf(sp) >= 0))) ? 1.2 : 1;
     const g = Math.round([3e5, 8e5, 2e6, 6e6, 2e7][rar] * home), tk = [1, 2, 3, 6, 12][rar], es = rar >= 3 ? rar - 2 : 0;
     s.celd = s.celd && typeof s.celd === 'object' ? s.celd : {}; const first = !s.celd[id]; s.celd[id] = (s.celd[id] | 0) + 1; if (Math.random() < (first ? 1 : .08)) try { sfAdd(ws, me, 1, '🌠 별의 조각 +1 (구름 물고기)'); } catch (e) { }
@@ -4062,5 +4086,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));
