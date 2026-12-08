@@ -5001,7 +5001,7 @@ function regionName(px,py){
   if(ty>=60&&tx>=139)return'소복섬 · 소복마을';
   if(tx>=113&&tx<=120&&ty>=36&&ty<=45)return'🏝️ 섬 나루터';
   if(deckAt(tx|0,ty|0)>=0)return'🌷 내 정원 · 부서진 꽃배';
-  if(tx>=72&&tx<=114&&ty>=32&&ty<=38)return'🏙️ 물결 생활 거리';
+  if(tx>=72&&tx<=114&&ty>=32&&ty<=38)return'🌅 노을 바닷가';   /* 12-08: 생활 거리 건물이 없어져서 */
   if(tx>=72&&ty<32){const i=deckAt(tx|0,ty|0);return i>=0?'🌷 내 정원':inEden(tx|0,ty|0)?'🌳 물결 정원':Math.hypot(tx-PLAZA.cx,ty-PLAZA.cy)<12?'🌟 별빛 광장':'🌻 꽃밭 언덕'}
   if(tx>=62&&tx<66&&ty>=31&&ty<52)return'섬 나루터';
   if(tx>=GARDEN.x0&&ty>=15&&ty<31)return'꽃밭 언덕';
@@ -12313,7 +12313,8 @@ function edDraw(list,x0,x1,y0,y1){return;const tx=KP.x/TS,ty=KP.y/TS;
   if(KP.mode==='walk'){const e=S.ed||{};if((e.n|0)>=13)list.push({y:P.y-1,fn:()=>{const g=cx.createRadialGradient(P.x,P.y+2,2,P.x,P.y+2,22);g.addColorStop(0,'rgba(255,224,140,.35)');g.addColorStop(1,'rgba(255,224,140,0)');cx.fillStyle=g;cx.fillRect(P.x-24,P.y-20,48,44)}});
     for(let i=0;i<5;i++){const a=wt*.8+i*1.3,fx=P.x+Math.cos(a)*30,fy=P.y-12+Math.sin(a*1.4)*14;list.push({y:fy+40,fn:()=>{cx.fillStyle='rgba(255,240,150,'+(.45+.4*Math.sin(wt*3+i))+')';cx.fillRect(fx,fy,2,2)}})}}
   {const e=S.ed||{};if((e.n|0)>=30&&W.doors&&W.doors.home){const dx=W.doors.home.x0-1,dy=W.doors.home.y;if(dx>=x0-1&&dx<=x1+1&&dy>=y0-1&&dy<=y1+1)list.push({y:dy*TS+12,fn:()=>{const X=dx*TS+8,Y=dy*TS+6;cx.fillStyle='#4a8a3a';cx.fillRect(X,Y,1,6);cx.fillStyle='#ff9ac8';cx.fillRect(X-2,Y-2,5,3);cx.fillStyle='#fff3a0';cx.fillRect(X,Y-1,1,1)}})}}}
-const EDKL={el:null,k:''};function edkPlace(ox,oy,cX,cY){let el=EDKL.el;if(!el){el=EDKL.el=document.createElement('div');el.className='edk';$('tags').appendChild(el)}
+const EDKL={el:null,k:''};function edkPlace(ox,oy,cX,cY){if(EDKL.el&&!EDKL.el.hidden)EDKL.el.hidden=true;return;   /* 12-08: 정원지기는 없어요 · 이름표만 떠 있었어요 */
+  let el=EDKL.el;if(!el){el=EDKL.el=document.createElement('div');el.className='edk';$('tags').appendChild(el)}
   const sx=ox+(KP.x-cX)*SC,sy=oy+(KP.y-28-cY)*SC,vis=!HUNT.on&&sx>-160&&sx<innerWidth+160&&sy>-80&&sy<innerHeight+80;if(el.hidden===vis)el.hidden=!vis;if(!vis)return;
   const k=(KP.sayT>0?KP.say:'')+'|'+KP.mode;if(el.k!==k){el.k=k;el.innerHTML=(KP.sayT>0?'<div class="edb">'+esc(KP.say)+'</div>':'')+'<span class="edn">🌿 정원지기</span>'}
   el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'}
