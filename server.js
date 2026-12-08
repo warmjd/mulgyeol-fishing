@@ -214,6 +214,9 @@ const vlOf = v => { const xp = v && Number.isFinite(v.xp) ? v.xp : 0; let L = 1;
 const cleanText = (t, max) => String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // 친구에게 보여 줄 외형: 목록에 있고, 무료이거나 가진 것만
+/* 🎀 치장 값 표 (12-08 밤 · 화면 COS에서 꺼내 tests/cos_price.py --write로 만들어요) · 되팔면 반값 */
+const COS_PRICE = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(__dirname, 'cos_price.json'), 'utf8')); } catch (e) { console.error('cos_price.json 없음', e.message); return {}; } })();
+const COS_RESELL = 0.5;
 const LOOK_IDS = {
   hat: ['straw', 'nohat', 'cap', 'bucket', 'beanie', 'ribbon', 'flower', 'catear', 'frog', 'crown', 'lily', 'fishhat', 'shell', 'captain', 'moonband', 'maple', 'snowcap', 'lotus', 'leaf', 'whalehat', 'jelly', 'mooncrown', 'pirate', 'tiara', 'bearhood', 'bunnyhood', 'cathood', 'pandahood', 'penguinhood', 'foxhood', 'dinohood', 'pumpkin', 'witchhat', 'ghosthead', 'mummyhead', 'wolfhood', 'clownwig', 'devilhorns', 'nightcap', 'chefhat', 'knighthelm', 'halo', 'bunnyears', 'ebcrown', 'laurel', 'aurora'],
   o: ['tee', 'stripe', 'apron', 'overall', 'raincoat', 'hoodie', 'star', 'suit', 'vest', 'sailor', 'wave', 'pondrobe', 'streamsuit', 'sunset', 'deepsea', 'starcloak', 'lifejacket', 'fogcoat', 'masterjacket', 'pd_pink', 'pd_sky', 'pd_lav', 'pd_rose', 'pd_snow', 'pd_sea', 'pd_gold', 'bearsuit', 'bunnysuit', 'catsuit', 'pandasuit', 'penguinsuit', 'foxsuit', 'dinosuit', 'witchrobe', 'dracula', 'ghostsheet', 'mummysuit', 'skeleton', 'wolfsuit', 'clownsuit', 'xtee_r', 'xtee_n', 'xtee_m', 'xtee_y', 'xtee_k', 'xtee_w', 'mtee', 'school', 'pajama', 'chef', 'hanbok_p', 'hanbok_b', 'knight', 'idol', 'ebsuit', 'stardress', 'legendcoat', 'mastercape'],
@@ -229,6 +232,7 @@ const LOOK_IDS = {
 };
 /* 치장 3.0 (2026-11-05): 명품 찌 · 낚싯대 · 세트 · 섬 전용 — index.html COS와 같은 id */
 LOOK_IDS.bob.push("b_pebble", "b_tulip", "b_mint", "b_shell", "b_feather", "b_bubble", "b_lamp", "b_koi", "b_coral", "b_needle", "b_comet", "b_aurora2", "b_moonpearl", "b_tidecrown", "b_seaheart", "b_eternal");   /* 🎣 12-08 새 찌 16 */
+LOOK_IDS.bob.push("b2_cork", "b2_egg", "b2_berry", "b2_clover", "b2_daisy", "b2_cherry", "b2_frog", "b2_pengu", "b2_lemon", "b2_donut", "b2_chick", "b2_icecream", "b2_bee", "b2_lily", "b2_sprout", "b2_bear", "b2_rabbit", "b2_paperboat", "b2_cactus", "b2_jelly", "b2_teacup", "b2_owl", "b2_chorong", "b2_icicle", "b2_unihorn", "b2_rbfish", "b2_abyss");   /* 🎣 12-08 밤 찌 27 (소박한 찌 14) */
 LOOK_IDS.bob.push(["b_cherry", "b_icecream", "b_strawberry", "b_donut", "b_clover", "b_frog", "b_penguin", "b_bunny", "b_sushi", "b_moon", "b_bell", "b_lantern", "b_rubber", "b_crystal", "b_jelly", "b_cloud", "b_ghost", "b_heart2", "b_music", "b_planet", "b_lotus", "b_snowglobe", "b_whale", "b_phoenix", "b_gem", "b_clock", "b_dragon", "b_angel", "b_sun", "b_galaxy", "b_crown", "b_rainbowp", "b_hourglass", "b_starheart", "b_acorn", "b_maple2", "b_pepero", "b_snowman", "b_gift", "b_lucky", "i_fogbob", "i_clambob", "i_lanternfish", "i_dragonbob"]);
 LOOK_IDS.rod.push(["r_bone", "r_neon", "r_heart", "r_wand", "r_sakura2", "r_ice", "r_trident", "r_thunder", "r_saber", "r_aurora", "r_dragon", "r_gold2", "r_cosmos", "r_maple", "r_candy", "i_rodcoral", "i_rodfog"]);
 LOOK_IDS.hat.push(["h_wizard", "h_coral", "h_dragon", "h_angel", "h_dark", "h_tricorn", "h_royal", "h_snap", "h_headset", "h_maid", "h_tophat", "h_sheep", "h_starpin", "h_beret", "h_santa", "h_rudolph", "i_keepcap", "i_seahelm"]);
@@ -757,7 +761,7 @@ wss.on('connection', (ws) => {
         if (V && (V.season | 0) >= 2) { if (row.save && (row.save.season | 0) !== V.season) { row.save = seasonReset(row.save, key); queueSave(key, row.save); sreset = true; } V.s2 = Array.isArray(V.s2) ? V.s2 : []; if (!V.s2.includes(key)) { V.s2.push(key); vMark(); }
           /* 🏷️ 테스트 개척 주민: 지명 명단(V.tsl)에 없는데 칭호가 있으면 빼요 (자동으로 받았던 것 정리) */ const tsl = Array.isArray(V.tsl) ? V.tsl : [], rs = row.save; if (rs && rs.cos && Array.isArray(rs.cos.own) && rs.cos.own.includes('t_tester') && !tsl.includes(key)) { rs.cos.own = rs.cos.own.filter(x => x !== 't_tester'); if (rs.cos.look && rs.cos.look.ti === 't_tester') rs.cos.look.ti = ''; rs.tst = 0; rs.rev = (rs.rev | 0) + 1; queueSave(key, rs); } }
         try { if (vgRet(key, row.save)) queueSave(key, row.save); } catch (e) { }
-        let admBob = [];   /* 🎣 운영자는 찌를 모두 가져요 (시험용 · 2026-12-08) */ if (ADMINS.has(key) && row.save) { admBob = giveCos(row.save, [...new Set(LOOK_IDS.bob.flat())]); if (admBob.length) queueSave(key, row.save); }
+        let admBob = [];   /* 🎣 운영자는 찌를 모두 가져요 (시험용 · 2026-12-08) */ if (ADMINS.has(key) && row.save) { const ab = Array.isArray(row.save.admb) ? row.save.admb : (row.save.admb = []), nw = [...new Set(LOOK_IDS.bob.flat())].filter(id => !ab.includes(id)); admBob = giveCos(row.save, nw); ab.push(...nw); if (nw.length) queueSave(key, row.save); }   /* 12-08 밤: 한 번씩만 (되판 찌가 다시 안 생겨요 · 새 찌만 와요 · admb 보존 목록) */
         const color = colorOf(key);
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
@@ -848,7 +852,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1186,6 +1190,24 @@ function onMsg(ws, me, m) {
       await changeBag(me.key, { 'i:shard': 2 * n }, null); queueSave(me.key, s); sendEnh(ws, me, { note: out }); send(ws, { t: 'mst', mst });
       broadcast({ t: 'news', text: '⭐ ' + me.name + ' 님이 「명장 ★' + st + ' ' + JOB_NAME[job] + '」에 올랐어요!' }, ws);
     }).catch(e => console.error('mstar', e.message)); break;
+    case 'cos_buy': case 'cos_sell': withLock(me.key, async () => {   /* 🎀 12-08 밤 치장 사기 · 되팔기 (조돌맹): 값은 서버 표 COS_PRICE (cos_price.json · 화면 COS와 consistency가 맞춰 봐요) · 되팔기는 서버가 알고 있는 것(산 것 · 받은 것 = cosg)만 · 반값 */
+      const s = me.save; if (!s) return; const id = String(m.id || ''), p = Math.floor(Number(COS_PRICE[id]) || 0);   /* 값이 21억을 넘어요 · |0 쓰면 안 돼요 */ const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = Array.isArray(c.own) ? c.own : [];
+      const no = text => send(ws, { t: 'cosr', id, note: text });
+      if (!p) return no('상점에서 파는 치장이 아니에요');
+      if (m.t === 'cos_buy') {
+        if (c.own.includes(id)) return no('이미 가지고 있어요');
+        const have = Number(s.gold) || 0; if (have < p) return no('골드가 부족해요');
+        s.gold = have - p; giveCos(s, [id]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+        return send(ws, { t: 'cosr', id, buy: 1, dgold: -p, rev: s.rev });
+      }
+      const g = Array.isArray(s.cosg) ? s.cosg : [];
+      if (!c.own.includes(id)) return no('가지고 있지 않아요');
+      if (!g.includes(id)) return no('예전에 산 치장은 되팔 수 없어요');
+      const back = Math.floor(p * COS_RESELL); c.own = c.own.filter(x => x !== id); s.cosg = g.filter(x => x !== id);
+      const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
+      s.gold = (Number(s.gold) || 0) + back; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+      return send(ws, { t: 'cosr', id, sell: 1, dgold: back, rev: s.rev });
+    }).catch(e => console.error('cos', e.message)); break;
     case 'brag': {   // 유니크 이상 치장을 사면 마을에 자랑 (가진 것만 · 같은 건 한 번만)
       const id = String(m.id || ''), own = (me.save && me.save.cos && me.save.cos.own) || [], c = BRAG[id]; if (!c || !own.includes(id)) return;
       const b = me.bragged || (me.bragged = new Set()); if (b.has(id)) return; b.add(id);
@@ -4098,5 +4120,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

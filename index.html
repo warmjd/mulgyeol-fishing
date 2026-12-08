@@ -274,7 +274,7 @@ input[type=range]{width:100%;accent-color:var(--lav);height:32px}
 .ntag{position:absolute;left:0;top:0;background:rgba(255,250,242,.88);border:1.5px solid var(--line);border-radius:999px;padding:0 6px;font-size:10px;line-height:15px;white-space:nowrap;color:var(--ink);will-change:transform}
 body.celv #tags,body.celv #mmap,body.celv #mmTog,body.celv #qpanel,body.celv #dkpill,body.celv #wfpill,body.celv #bAfk,body.celv #bSlow,body.celv #slowHud,body.celv #actSw,body.celv #autoBtn,body.celv #ticker,body.celv #guide,body.celv #guideX,body.celv #itpill,body.celv #wallet{display:none!important}
 .mwhere{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.mwh{border:2px solid #ece4f6;background:#fffaf4;border-radius:14px;padding:7px 9px;text-align:left;font-family:inherit;color:#4a3d6b}.mwh b{display:block;font-size:13px}.mwh small{display:block;font-size:10.5px;color:#8a7aa0;line-height:1.35;margin-top:2px}
-#sheetplace{display:flex;gap:6px;overflow-x:auto;padding:0 18px 8px;margin-top:-2px;scrollbar-width:none}#sheetplace::-webkit-scrollbar{display:none}.plc{flex:none;border:2px solid #e6dcf4;background:#fbf8ff;color:#5a4a7a;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit}.plc.lock{opacity:.5}
+#sheetplace{flex:none;display:flex;gap:6px;overflow-x:auto;padding:0 18px 8px;margin-top:-2px;scrollbar-width:none}#sheetplace::-webkit-scrollbar{display:none}.plc{flex:none;border:2px solid #e6dcf4;background:#fbf8ff;color:#5a4a7a;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit}.plc.lock{opacity:.5}
 .admg{background:#faf7ff;border:2px solid #ece4f8;border-radius:14px;margin:0 0 8px;padding:0 10px}.admg>summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:9px 2px;list-style:none}.admg>summary::-webkit-details-marker{display:none}.admg>summary:before{content:'▸ ';color:#a08ac8}.admg[open]>summary:before{content:'▾ '}.admgb{padding:0 0 8px}
 #vfHud{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;background:rgba(255,250,242,.92);border:2px solid #f0d6dc;border-radius:999px;padding:4px 14px;font-size:12.5px;color:#4a3d6b;white-space:nowrap;pointer-events:none;font-weight:700}
 #celHud{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;background:rgba(255,250,242,.92);border:2px solid #e2d6f0;border-radius:999px;padding:4px 14px;font-size:12.5px;color:#4a3d6b;white-space:nowrap;pointer-events:auto;cursor:pointer;text-align:center}#celHud i{display:block;height:5px;border-radius:3px;margin:3px 0 1px;background:linear-gradient(90deg,#ff8ab0 var(--hp),#e8dff3 var(--hp))}
@@ -518,6 +518,7 @@ input.tin:focus{outline:3px solid var(--lav);outline-offset:1px}
 .bobprev{display:block;width:200px;height:74px;margin:6px auto 4px;border-radius:12px;image-rendering:pixelated;border:2px solid var(--line)}
 .ccard .ci{height:40px;width:auto;max-width:100%;image-rendering:pixelated;object-fit:contain}
 .ccard .cn{font-size:12px;line-height:1.3;min-height:31px;display:flex;align-items:center;overflow-wrap:anywhere}
+.ccard .cpr{font-size:11px;color:#8a7a5a;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}.ccard .csl{border:1px solid var(--line);background:#fff;border-radius:9px;font-size:10.5px;padding:1px 6px;color:#6a5a4a;cursor:pointer}
 .ccard b{font-size:15px}.ccard small{font-size:11px;color:var(--ink-soft)}button.ccard[disabled]{opacity:.45}
 .btn.xs{padding:4px 8px;min-height:30px;font-size:12px;border-radius:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:4px}
 .lock{font-size:11px;color:var(--ink-soft);min-height:30px;display:flex;align-items:center}
@@ -3100,6 +3101,36 @@ const BOB3={},ROD3={};
  ['b_gift','선물상자 찌',3000000,2,["r.r.r",".rrr.","ggrgg","ggrgg","rrrrr","ggrgg"],{r:'#e83040',g:'#2aa060'},{glow:'#ffd860',spark:['#ffd860','#ffffff','#ff6080']},'xmas'],
  ['b_lucky','복주머니 찌',3000000,2,["..y..",".rrr.","rryrr","rrrrr","rryrr",".rrr."],{r:'#e02848',y:'#ffd040'},{glow:'#ffcc40',fall:['#ffd040','#fff4b0']},'lunar']
 ].forEach(r=>{const id=r[0];BOB3[id]={rows:r[4],pal:r[5],fx:r[6],tier:r[3]};COS.push({id,k:'bob',name:r[1],price:r[2]*[1,2,4,6,8][r[3]],   /* 🎣 12-08 조돌맹 「찌가 제일 중요 · 엄청 비싸도」: 찌 성능이 생겨서 등급마다 값 ×1 · 2 · 4 · 6 · 8 */tier:r[3],nw:NEW_DAY,lim:r[7]||'',set:r[7]?'시즌 한정':['레어 찌','에픽 찌','유니크 찌','레전더리 찌','미스틱 찌'][r[3]]})});
+/* 🎣 12-08 밤 찌 27종 더 (조돌맹 「비싼 것만 말고 싼 것도 종류 많이」): 등급 -1 = 소박한 찌 (값 그대로 · 등급 표시 없음 · 성능은 작은 찌와 같아요) · 나머지는 위처럼 등급 배율 */
+[
+ ['b2_cork','코르크 찌',3000,-1,["..r..",".rrr.","wwwww","ccccc",".ccc.","..c.."],{r:'#e84a4a',w:'#ffffff',c:'#c89a60'},{}],
+ ['b2_egg','달걀 프라이 찌',5000,-1,[".www.","wwyyw","wyhyw","wwyyw",".www."],{w:'#fffaf0',y:'#ffc830',h:'#fff0a0'},{}],
+ ['b2_berry','산딸기 찌',6000,-1,["..g..",".rgr.","rrhrr","rrrrr",".rrr."],{g:'#4aa060',r:'#e83a5a',h:'#ffb0c0'},{}],
+ ['b2_clover','네잎클로버 찌',8000,-1,[".g.g.","ggggg",".ggg.","ggggg",".gdg.","..d.."],{g:'#4ac060',d:'#2a7a3a'},{spark:['#c0ffc0']}],
+ ['b2_daisy','데이지 찌',12000,-1,["w.w.w",".wyw.","wyyyw",".wyw.","w.w.w","..g.."],{w:'#ffffff',y:'#ffc830',g:'#4aa060'},{}],
+ ['b2_cherry','체리 찌',15000,-1,["..gg.",".g..g","rr.rr","hrrhr","rr.rr"],{g:'#3a8a40',r:'#e02040',h:'#ff9aa8'},{}],
+ ['b2_frog','개구리 찌',20000,-1,[".w.w.","gkgkg","ggggg","gpppg",".ggg."],{w:'#ffffff',k:'#202020',g:'#5ac050',p:'#ff90a0'},{}],
+ ['b2_pengu','펭귄 찌',25000,-1,[".kkk.","kwwwk","wkwkw","wwoww","kwwwk",".kkk.",".o.o."],{k:'#283040',w:'#ffffff',o:'#ff9a30'},{}],
+ ['b2_lemon','레몬 찌',30000,-1,[".gyy.","yyyyy","yhyyy","yyyyy",".yyy."],{g:'#5aa040',y:'#ffe040',h:'#fff8c0'},{}],
+ ['b2_donut','딸기 도넛 찌',40000,-1,[".ppp.","pbpsp","pp.pp","pspbp",".ddd."],{p:'#ff9ec4',s:'#ffffff',b:'#6ac0ff',d:'#d8a060'},{spark:['#ff9ec4']}],
+ ['b2_chick','병아리 찌',50000,-1,[".yyy.","ykyky","yyoyy","yyyyy",".yyy.",".o.o."],{y:'#ffe050',k:'#302010',o:'#ff9a30'},{}],
+ ['b2_icecream','아이스크림 찌',60000,-1,[".ppp.","ppppp","mmmmm",".ccc.",".ccc.","..c.."],{p:'#ffb0c8',m:'#a0f0d0',c:'#e0b070'},{}],
+ ['b2_bee','꿀벌 찌',80000,-1,["ww.ww","wwyww",".kyk.","yykyy",".kyk.","..k.."],{w:'#e8f6ff',y:'#ffd030',k:'#302010'},{}],
+ ['b2_lily','수련 찌',100000,-1,["..p..",".ppp.","ppwpp",".ggg.","ggggg"],{p:'#ffb0d8',w:'#fff4f8',g:'#4ab070'},{ring:'#d0f0d8'}],
+ ['b2_sprout','새싹 찌',300000,0,["g...g","gg.gg",".ggg.","..g..",".bbb.","bbbbb"],{g:'#6ad060',b:'#c08050'},{rise:['#c0ffc0']}],
+ ['b2_bear','곰돌이 찌',400000,0,["b...b","bbbbb","bkbkb","bbnbb",".bbb."],{b:'#b07840',k:'#201810',n:'#e8c8a0'},{spark:['#ffe0b0']}],
+ ['b2_rabbit','토끼 찌',450000,0,[".w.w.",".w.w.","wwwww","wkwkw","wwpww",".www."],{w:'#ffffff',k:'#302030',p:'#ffa0c0'},{spark:['#ffd0e0']}],
+ ['b2_paperboat','종이배 찌',500000,0,["...w...","...ww..","...www.","sssssss",".wwwww.","..www.."],{w:'#f4f8ff',s:'#c8d8e8'},{ring:'#e0f0ff'}],
+ ['b2_cactus','선인장 찌',1000000,1,["..p..",".ggg.","g.g.g","ggggg","..g..",".ooo."],{g:'#4aa050',p:'#ff70a0',o:'#d07040'},{spark:['#ff90b8']}],
+ ['b2_jelly','해파리 찌',1200000,1,[".ppp.","ppppp","phppp","p.p.p","p.p.p",".p.p."],{p:'#d8a0ff',h:'#ffffff'},{glow:'#e0c0ff',rise:['#f0e0ff']}],
+ ['b2_teacup','찻잔 찌',1300000,1,[".s.s..","..s...","wwwwww","wbbbww","wwwww.",".www.."],{s:'#e0e0e0',w:'#ffffff',b:'#c08040'},{rise:['#ffffff']}],
+ ['b2_owl','부엉이 찌',1500000,1,["o.....o","ooooooo","owwowwo","owkokwo","oooyooo",".ooooo.","..y.y.."],{o:'#8a6040',w:'#ffffff',k:'#201810',y:'#ffb030'},{glow:'#ffe0a0'}],
+ ['b2_chorong','청사초롱 찌',7000000,2,[".k.k.","rrrrr","bbbbb","rrrrr","bbbbb","..y.."],{k:'#302020',r:'#e04050',b:'#4060c0',y:'#ffd040'},{glow:'#ffb060',fall:['#ffd040']}],
+ ['b2_icicle','수정 고드름 찌',8000000,2,["wwwwwww",".bbbbb.",".bhbb..","..bb...","..b....","..b...."],{w:'#ffffff',b:'#a0e0ff',h:'#e8faff'},{glow:'#c0f0ff',fall:['#ffffff']}],
+ ['b2_unihorn','유니콘 뿔 찌',30000000,3,["...y...","...yp..","..pyb..","..ybp..",".bpyy..",".pyyb..","wwwwwww"],{y:'#fff0a0',p:'#ffb0e0',b:'#a0d0ff',w:'#ffffff'},{glow:'#ffe0ff',spark:['#ffb0e0','#a0d0ff','#fff0a0']}],
+ ['b2_rbfish','무지개 물고기 찌',32000000,3,["..r....",".rrog..","roogbb.","oogbbpp","rogbbp.",".gbp...","..p...."],{r:'#ff5a5a',o:'#ffa040',g:'#60d080',b:'#60a0ff',p:'#b070ff'},{glow:'#ffffff',ring:'rb'}],
+ ['b2_abyss','심해의 등불 찌',130000000,4,["...y...","..y.y..","...k...","..kkk..",".kbhbk.","kbbbbbk",".kbbbk.","..kkk.."],{y:'#c8ffff',k:'#102040',b:'#2a6ab0',h:'#80f0ff'},{glow:'#60f0ff',rise:['#a0ffff','#ffffff'],orbit:['#60f0ff','#ffffff']}]
+].forEach(r=>{const id=r[0],t=r[3];BOB3[id]={rows:r[4],pal:r[5],fx:r[6],tier:t};const c={id,k:'bob',name:r[1],price:t<0?r[2]:r[2]*[1,2,4,6,8][t],nw:'2026-12-08',set:t<0?'소박한 찌':['레어 찌','에픽 찌','유니크 찌','레전더리 찌','미스틱 찌'][t]};if(t>=0)c.tier=t;COS.push(c);COS_BY[id]=c});
 /* --- 명품 낚싯대: [id,이름,가격,등급,색,효과{tip,tc,glow,along,trail},한정] --- */
 [
  ['r_bone','해골 낚싯대',1000000,0,['#e8e4d8','#c8c0b0','#ffffff'],{tip:'skull',tc:'#ffffff',along:['#c8ffc0']}],
@@ -6398,7 +6429,7 @@ function pressAct(){
     else if(a.type==='trap')openTrapSheet(a.tr);
     else if(a.type==='trapset')placeTrap(a.cast);
     else if(a.type==='gate'){Snd.sfx('ui');openGate(a.zone)}
-    else if(a.type==='shop'){Snd.sfx('ui');openShop()}
+    else if(a.type==='shop'){Snd.sfx('ui');openPlace('shop',openShop)}
     else if(a.type==='isleshop'){Snd.sfx('ui');openIsleShop()}
     else if(a.type==='isleforge'){Snd.sfx('ui');openBoat()}
     else if(a.type==='hunthut')openPlace('hunthut',openHunt);
@@ -10085,6 +10116,7 @@ $('result').addEventListener('pointerdown',()=>{closeResult()});
 /* 🏘️ 장소마다 할 일 (2026-12-01 조돌맹 「메뉴에 너무 많아 · 건물이나 NPC로 · 직접 가서」): 건물 · 게시판 · 동상에 가면 그곳의 일들이 위에 칩으로 · 메뉴에서는 뺐어요 */
 let PLACE_K=null;
 const PLACES={evboard:['🎪 행사 게시판',[['ev','🎪','행사'],['dayk','🏆','낚시왕'],['fest','🗓️','축제 달력'],['wh','💪','성실 보상']]],
+ shop:['🛒 물결 상점',[['shop','🐟','물고기 팔기'],['tackle','🎣','낚시 도구']]],   /* 🎣 12-08 밤: 찌 · 낚싯대는 여기 */
  forge:['⚒️ 강화소',[['forge','⚒️','강화']]],   /* 2026-12-03: 공방 없앰 (낚싯대 하나) */
  boutique:['🎀 치장 상점',[['boutique','🎀','치장']]],   /* 2026-12-02: 명품관 없앰 */
  trade:['🔁 교환소',[['trade','🔁','교환']]],   /* 2026-12-02: 경매 없앰 */
@@ -10865,10 +10897,19 @@ function lgDraw(x,now){const W=320,H=220,rr=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRe
   if(!ppl.length){x.font='bold 12px sans-serif';x.textAlign='center';x.fillStyle='#ffe8c0';x.fillText('조용한 밤이에요…',160,120)}}
 
 /* ----- 치장 상점: 입어 보기 → 사기. 능력치는 그대로, 겉모습만 ----- */
-let btqTab='hat',btqSet='',btqTry=null,btqDay='',btqSort='',btqQ='';
-function openBoutique(){btqTry=null;if(S.btqSeen!==NEW_DAY)btqTab='new';openSheet('치장 상점','',()=>{btqTry=null});renderBoutique()}
+let btqTab='wear',btqSet='',btqTry=null,btqDay='',btqSort='',btqQ='';
+function openBoutique(){btqTry=null;btqTack=false;if(S.btqSeen!==NEW_DAY||!BTQ_TABS.some(t=>t[0]===btqTab))btqTab='new';openSheet('치장 상점','',()=>{btqTry=null});renderBoutique()}
 function tryLook(){const L=Object.assign({},S.cos.look),c=btqTry&&COS_BY[btqTry];if(c){if(c.k==='dye')L.h=c.hc;else if(c.k==='hstyle')L.hs=c.hs;else if(['hat','outfit','face','back'].indexOf(c.k)>=0)L[LOOK_KEY[c.k]]=c.id}return lookSprites(L)}
-const BTQ_TABS=[['new','🆕 신제품',[]],['hat','모자',['hat']],['outfit','옷',['outfit']],['face','얼굴',['face']],['back','망토·날개',['back']],['hair','헤어',['dye','hstyle']],['bob','🎣 찌',['bob']],['rodbob','💎 낚싯대',['rod']],['season','🗓️ 시즌 한정',[]],['sflag','🚩 깃발',['sflag']],['title','🏷️ 칭호',['title']],['deco','👣 발자국·이름표',['foot','frame']],['pv','✨ 이번 주',[]],['isle','🏝️ 섬 한정',[]]];
+/* 🎀 12-08 밤 (조돌맹 「상점 종류가 너무 많아 보기 불편」): 찌 · 낚싯대는 물결 상점 옆 「🎣 낚시 도구」로 · 치장 상점은 다섯 칸 (옷차림 · 이름 꾸밈은 안에서 작은 칩으로 골라요) */
+const BTQ_TABS=[['new','🆕 신제품',[]],['wear','👒 옷차림',['hat','outfit','face','back','dye','hstyle']],['name','🏷️ 이름 꾸밈',['title','foot','frame']],['sflag','🚩 깃발',['sflag']],['season','🗓️ 한정',[]],['pv','✨ 이번 주',[]],['isle','🏝️ 섬 한정',[]]];
+const TACK_TABS=[['bob','🎣 찌',['bob']],['rodbob','💎 낚싯대',['rod']]];
+const BTQ_SUB={wear:[['','전체'],['hat','모자'],['outfit','옷'],['face','얼굴'],['back','망토·날개'],['hair','헤어']],name:[['','전체'],['title','칭호'],['foot','발자국'],['frame','이름표']]};
+let btqTack=false,btqSub='';
+const TACK_K=c=>c.k==='bob'||c.k==='rod';
+function openTackle(){btqTry=null;btqTack=true;btqIsle=false;if(btqTab!=='bob'&&btqTab!=='rodbob')btqTab='bob';openSheet('🎣 낚시 도구','',()=>{btqTry=null;btqTack=false});renderBoutique()}
+/* 🎀 서버 값 표와 같은 기준 (tests/cos_price.py가 이걸로 cos_price.json을 만들어요) */
+function cosPriceMap(){const o={};COS.forEach(c=>{const p=c.price;if(typeof p==='number'&&p>0&&isFinite(p)&&!c.pv&&!c.lux&&!c.egg&&!c.craft&&c.k!=='trap'&&c.k!=='ring')o[c.id]=Math.round(p)});return o}
+const COS_RESELL=.5;
 let btqIsle=false,btqAsk='',btqAskT=0;
 function openIsleShop(){btqTry=null;btqIsle=true;btqTab='isle';openSheet('🏝️ 안개 섬 상점','',()=>{btqTry=null;btqIsle=false});renderBoutique()}
 function tierTag(c){const t=tierOfCos(c);return t>=0?'<span class="tierb" style="background:'+TIERS[t].c+'">'+TIERS[t].n+'</span>':''}
@@ -10877,7 +10918,8 @@ function cardHtml(c,btn){const have=owns(c.id),ic=cosIcon(c.id),t=tierOfCos(c);
     (ic?'<img class="ci" src="'+ic+'" alt="">':c.k==='title'?'<span class="tcard">'+titleHtml(Object.assign({},c,{name:TG_NAME[c.tg|0]}),'tcn')+'</span>':'<span class="ttl sm">「」</span>')+tierTag(c)+'<div class="cn">'+(c.k==='title'?'「'+esc(c.name)+'」':esc(c.name))+'</div>'+(c.k==='rod'&&ROD_PERK[c.id]?'<div class="rpk">'+rodPerkTxt(c.id)+'</div>':'')+((c.k==='rod'||c.k==='bob')?sigDescHtml(c):'')+(c.lim?'<div class="limb">'+LIMS[c.lim].n+(limOn(c)?'':' · 쉬는 중')+'</div>':'')+btn+'</div>'}
 function renderBoutique(){
   if(btqIsle&&btqTab!=='isle')btqTab='isle';
-  const T=BTQ_TABS.find(t=>t[0]===btqTab)||BTQ_TABS[0],kinds=T[2],shopable=c=>c.price!==0&&!c.pv&&!c.lux&&c.k!=='trap'&&!(c.egg&&!owns(c.id));
+  const TABS=btqTack?TACK_TABS:BTQ_TABS;if(!btqIsle&&!TABS.some(t=>t[0]===btqTab))btqTab=TABS[0][0];
+  const T=TABS.find(t=>t[0]===btqTab)||TABS[0],SUB=BTQ_SUB[btqTab],kinds=SUB&&btqSub?(btqSub==='hair'?['dye','hstyle']:[btqSub]):T[2],shopable=c=>c.price!==0&&!c.pv&&!c.lux&&c.k!=='trap'&&!(c.egg&&!owns(c.id))&&(btqTack||btqIsle||!TACK_K(c));
   let pool=btqTab==='new'?COS.filter(c=>shopable(c)&&isNew(c)&&(c.price!==undefined||c.craft)):btqTab==='season'?COS.filter(c=>shopable(c)&&c.lim):COS.filter(c=>kinds.indexOf(c.k)>=0&&shopable(c));
   let days=[];if(btqTab==='new'){days=[...new Set(pool.map(c=>c.nw))].sort().reverse();if(!days.includes(btqDay))btqDay=days[0]||'';pool=pool.filter(c=>c.nw===btqDay)}
   const hideOwn=!!S.btqHide;if(hideOwn)pool=pool.filter(c=>!owns(c.id));
@@ -10892,18 +10934,21 @@ function renderBoutique(){
   if(showSf)h=h.slice(0,-6)+'<canvas id="sfprev" width="264" height="96" class="bobprev" style="width:264px;height:96px"></canvas><div class="muted" style="font-size:11.5px;text-align:center">☀️ 낮 · 🌙 밤 · 내가 차지한 낚시터 물가에서 이렇게 펄럭여요</div></div>';
   /* 2026-11-17 빠르게: 카드를 눌러 입어 볼 땐 위 미리보기만 바꿔요 (예전엔 카드 수백 장을 매번 다시 그려서 느렸어요) */
   if(renderBoutique.po){renderBoutique.po=0;const el=document.querySelector('.btq-prev');if(el){el.outerHTML=h;document.querySelectorAll('.cgrid .ccard').forEach(c=>c.classList.toggle('sel',c.dataset.btry===btqTry));if(showPrev)bobPrevStart();if(showSf)sfPrevStart();return}}
-  if(!btqIsle)h+='<div class="tabs scroll">'+BTQ_TABS.map(t=>'<button class="tab'+(btqTab===t[0]?' on':'')+'" data-btq="'+t[0]+'">'+t[1]+(t[0]==='new'?' <span class="nwdot">'+COS.filter(c=>shopable(c)&&isNew(c)&&c.price!==undefined&&!owns(c.id)).length+'</span>':'')+'</button>').join('')+'</div>';
+  if(!btqIsle)h+='<div class="tabs scroll">'+TABS.map(t=>'<button class="tab'+(btqTab===t[0]?' on':'')+'" data-btq="'+t[0]+'">'+t[1]+(t[0]==='new'?' <span class="nwdot">'+COS.filter(c=>shopable(c)&&isNew(c)&&c.price!==undefined&&!owns(c.id)).length+'</span>':'')+'</button>').join('')+'</div>';
   if(btqTab==='pv'||btqTab==='isle'){h+=pvTabHtml(btqTab==='isle'?'isle':'week');body().innerHTML=h;if(showPrev)bobPrevStart();return}
   if(btqTab==='new')h+='<div class="fchips">'+days.map(d=>{const n=COS.filter(c=>shopable(c)&&c.nw===d&&!owns(c.id)&&(c.price!==undefined||c.craft)).length;return'<button class="fchip'+(btqDay===d?' on':'')+'" data-bday="'+d+'">📅 '+mdText(d.slice(5))+(n?' <b style="color:#ff4f7a">'+n+'</b>':' ✓')+'</button>'}).join('')+'</div>';
   /* ✨ 명품관 버튼은 2026-12-02에 없앴어요 */
   h+='<div class="btq-tools"><input id="btqQ" type="search" placeholder="🔍 이름으로 찾기" value="'+esc(btqQ)+'" autocomplete="off"><button class="fchip'+(hideOwn?' on':'')+'" data-bhide="1">'+(hideOwn?'✓ ':'')+'산 것 숨기기</button><button class="fchip" data-bsort="1">'+({'':'추천순','lo':'싼 순','hi':'비싼 순'}[btqSort])+' ⇅</button></div>';
   if(btqTab==='season')h+='<div class="pv-top">🗓️ <b>시즌 한정</b> · 그 기간에만 살 수 있어요. 지나가면 내년까지 기다려야 해요!<br><small>'+Object.keys(LIMS).map(k=>LIMS[k].n+' '+mdText(LIMS[k].from)+'~'+mdText(LIMS[k].to)).join(' · ')+'</small></div>';
+  if(SUB&&!btqIsle)h+='<div class="fchips">'+SUB.map(([k,n])=>'<button class="fchip'+(btqSub===k?' on':'')+'" data-bsub="'+k+'">'+n+'</button>').join('')+'</div>';
+  if(btqTack)h+='<div class="muted" style="font-size:11.5px;text-align:center;margin:2px 0 6px">가진 찌 · 낚싯대도 값이 보여요 · 산 것은 반값에 되팔 수 있어요</div>';
   if(btqTab==='bob')h+='<div class="pv-top">🎣 좋은 찌일수록 물 위의 작은 움직임까지 또렷하게 보여요.</div>';
   if(btqTab==='rodbob')h+='<div class="pv-top">💎 찌와 낚싯대는 낚시할 때 모두에게 보여요. <span style="color:'+TIERS[0].c+'">레어</span> · <span style="color:'+TIERS[1].c+'">에픽</span> · <span style="color:'+TIERS[2].c+'">유니크</span> · <span style="color:'+TIERS[3].c+'">레전더리</span> · <span style="color:'+TIERS[4].c+'">미스틱</span></div>';
   if(sets.length)h+='<div class="fchips"><button class="fchip'+(!btqSet?' on':'')+'" data-bset="">전체</button>'+sets.map(x=>'<button class="fchip'+(btqSet===x?' on':'')+'" data-bset="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
   const list=pool.filter(c=>!btqSet||c.set===btqSet).sort((a,b)=>btqSort==='lo'?(a.price||0)-(b.price||0):btqSort==='hi'?(b.price||0)-(a.price||0):(owns(b.id)?0:1)-(owns(a.id)?0:1)||((a.price===undefined)-(b.price===undefined))||(btqTab==='new'?(b.price||0)-(a.price||0):(a.price||0)-(b.price||0)));
   h+=(list.length?'':'<p class="note" style="text-align:center">'+(hideOwn?'여기 있는 건 다 가지고 있어요 ✨':'아직 없어요')+'</p>')+'<div class="cgrid">'+list.map(c=>{const have=owns(c.id),on=cosOn(c),buyable=c.price!==undefined,sale=limOn(c),ask=btqAsk===c.id&&Date.now()-btqAskT<5000;
-    const btn=have?'<button class="btn xs '+(on?'ghost':'mint')+'" data-eq="'+c.k+':'+(on&&(c.k==='title'||c.k==='face'||c.k==='back')?'':c.id)+'">'+(on?(c.k==='title'||c.k==='face'||c.k==='back'?'벗기':'착용 중'):'입기')+'</button>'
+    const pm=cosPriceMap.m||(cosPriceMap.m=cosPriceMap());
+    const btn=have?'<button class="btn xs '+(on?'ghost':'mint')+'" data-eq="'+c.k+':'+(on&&(c.k==='title'||c.k==='face'||c.k==='back')?'':c.id)+'">'+(on?(c.k==='title'||c.k==='face'||c.k==='back'?'벗기':'착용 중'):'입기')+'</button>'+(pm[c.id]?'<div class="cpr"><span class="coin"></span>'+fmtK(pm[c.id])+(ONLINE?' <button class="csl" data-csell="'+c.id+'">되팔기</button>':'')+'</div>':'')
       :c.craft&&itN('mp_'+c.id)>0?'<button class="btn xs pink" data-mpopen="'+c.id+'">🎁 상자 열기</button>'
       :c.trust?'<span class="lock">🤝 신뢰 '+c.trust+'</span>'
       :c.jr&&c.jr[0]!=='any'&&!c.price?'<span class="lock">'+JOBS[c.jr[0]].ic+' '+JR[c.jr[1]].n+'</span>'
@@ -10928,10 +10973,17 @@ function buyCos(id,sure){
   if(!limOn(c)){Snd.sfx('no');toast(limText(c));return}
   if(S.gold<c.price){Snd.sfx('no');toast('골드가 부족해요');return}
   if(c.price>=ASK_MIN&&!sure){askConfirm('「'+esc(c.name)+'」 살까요?',askPrice(c.price),'살게요',()=>buyCos(id,true));return}
+  if(ONLINE&&Net.me){btqAsk='';if(buyCos.w&&Date.now()-buyCos.w<4000)return;buyCos.w=Date.now();Net.send({t:'cos_buy',id});return}   /* 🎀 12-08 밤: 온라인은 서버가 골드를 빼요 (되팔기를 하려면 서버가 산 걸 알아야 해요) */
   btqAsk='';S.gold-=c.price;payTax(c.price);S.cos.own.push(id);Snd.sfx(tierOfCos(c)>=2?'page':'buy');toast('「'+c.name+'」 구매!');btqTry=null;
   if(tierOfCos(c)>=2){if(P)sparkFx(P.x,P.y-14,30,[TIERS[c.tier].c,'#ffffff','#ffd34d']);saveState(true);if(ONLINE)setTimeout(()=>Net.send({t:'brag',id}),600)}
   wearCos(c);renderBoutique();
 }
+function sellCos(id){const c=COS_BY[id],p=(cosPriceMap.m||(cosPriceMap.m=cosPriceMap()))[id];if(!c||!p||!owns(id))return;if(!ONLINE||!Net.me){toast('온라인에서 되팔 수 있어요');return}
+  const back=Math.floor(p*COS_RESELL);askConfirm('「'+esc(c.name)+'」 되팔까요?','<div class="askp"><span class="coin"></span> <b>+'+fmt(back)+'</b> 골드</div><div class="muted" style="font-size:12px">산 값의 반을 돌려받아요 · 다시 사려면 '+fmt(p)+' 골드</div>','팔게요',()=>Net.send({t:'cos_sell',id}))}
+function cosR(m){buyCos.w=0;if(m.note){Snd.sfx('no');toast(m.note);return}const c=COS_BY[m.id];if(!c)return;if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;
+  if(m.buy){if(!owns(m.id))S.cos.own.push(m.id);Snd.sfx(tierOfCos(c)>=2?'page':'buy');toast('「'+c.name+'」 구매!');btqTry=null;if(tierOfCos(c)>=2){if(P)sparkFx(P.x,P.y-14,30,[TIERS[c.tier].c,'#ffffff','#ffd34d']);setTimeout(()=>Net.send({t:'brag',id:m.id}),600)}wearCos(c)}
+  if(m.sell){S.cos.own=S.cos.own.filter(x=>x!==m.id);const L=S.cos.look;for(const k in L)if(L[k]===m.id)L[k]=k==='hat'?'nohat':k==='o'?'tee':k==='rod'?'bamboo':k==='bob'?'basicbob':'';Snd.sfx('coin');toast('「'+c.name+'」 되팔기 · +'+fmt(m.dgold)+' 골드');try{refreshMe()}catch(e){}}
+  saveState(true);if(document.querySelector('.btq-prev'))renderBoutique()}
 /* 찌 · 낚싯대 미리보기: 물 위에서 찌가 동동, 효과까지 */
 let BPV={on:false,P:[],t:0};
 /* 🚩 깃발 치장 미리보기: 낮 · 밤 두 물가에서 크게 펄럭여요 */
@@ -11315,7 +11367,9 @@ $('sheetbody').addEventListener('click',e=>{
   if(t.dataset.bday){btqDay=t.dataset.bday;btqSet='';Snd.sfx('tap');renderBoutique();return}
   if(t.dataset.bhide){S.btqHide=!S.btqHide;saveState();Snd.sfx('tap');renderBoutique();return}
   if(t.dataset.bsort){btqSort={'':'lo','lo':'hi','hi':''}[btqSort];Snd.sfx('tap');renderBoutique();return}
-  if(t.dataset.btq){btqTab=t.dataset.btq;btqSet='';Snd.sfx('tap');renderBoutique();return}
+  if(t.dataset.bsub!=null){btqSub=t.dataset.bsub;btqSet='';Snd.sfx('tap');renderBoutique();return}
+  if(t.dataset.csell){sellCos(t.dataset.csell);return}
+  if(t.dataset.btq){btqTab=t.dataset.btq;btqSet='';btqSub='';Snd.sfx('tap');renderBoutique();return}
   if(t.dataset.buy){buyCos(t.dataset.buy);return}
   if(t.dataset.mpopen){const id=t.dataset.mpopen,c=COS_BY[id];if(itN('mp_'+id)<1||owns(id))return;itAdd('mp_'+id,-1);S.cos.own.push(id);Snd.sfx('page');if(P)sparkFx(P.x,P.y-14,30,[TIERS[c.tier].c,'#ffffff']);toast('🎁 「'+c.name+'」 개봉!');saveState(true);if(ONLINE)setTimeout(()=>Net.send({t:'brag',id}),600);wearCos(c);renderBoutique();return}
   if(t.dataset.clue){useClue(+t.dataset.clue);return}
@@ -11348,6 +11402,8 @@ $('sheetbody').addEventListener('click',e=>{
     if(k==='home'){goHome();return}
     if(k==='ride'){rideSheet();return}
     if(k==='lib'){openDex();return}
+    if(k==='tackle'){openTackle();return}
+    if(k==='shop'){openShop();return}
     if(k==='myhome'){openPetsOverview();return}
     if(k==='hall'){openHall();return}
     if(k==='trapgo'){const mt=myTrap();if(!mt)return;closeSheet();if((mt.y>=60)!==onIsle()||inSea()){toast(mt.y>=60?'통발은 안개 섬에 있어요. 물결호를 타고 가요':'통발은 마을에 있어요. 물결호를 타고 돌아가요');return}GUIDE={id:'trap',x:mt.x*TS+8,y:mt.y*TS+20,n:'내 통발',ic:'🪤'};Snd.sfx('ui');return}
@@ -13132,6 +13188,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='gift')onGift(m);
     else if(m.t==='adm_ok'){if(String(m.text).indexOf('\n')>=0||String(m.text).indexOf('[')>=0)openSheet(/^🎟️/.test(m.text)?'🎟️ 초대 코드':'🐞 최근 화면 오류','<pre style="white-space:pre-wrap;font-size:11.5px;line-height:1.5;user-select:text;-webkit-user-select:text">'+esc(m.text)+'</pre>');else toast('🛠️ '+m.text)}
     else if(m.t==='adq'){ADM.q=m.list||[];if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='운영자 도구')openAdmin()}
+    else if(m.t==='cosr')cosR(m);
     else if(m.t==='cos_back'){S.cos.own=S.cos.own.filter(x=>x!==m.id);const L=S.cos.look;for(const k in L)if(L[k]===m.id)L[k]=k==='hat'?'nohat':k==='o'?'tee':'';refreshMe();saveState()}
     else if(m.t==='tp'){if(m.to==='spawn')forceTp(W.spawn.x,W.spawn.y,m.why);else if(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>0)forceTp(m.x,m.y,m.why)}
     else if(m.t==='adm_who'){ADM.who=m;if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='운영자 도구')openAdmin()}

@@ -116,8 +116,13 @@ async def online(b):
         bad('시냇가 아래쪽이 울타리 밖으로 열려 있어요')
     if not await pg.evaluate("['quick','lift','drag','sink'].every(k=>BOB_TXT[k])"):
         bad('도감 찌 버릇 글이 비었어요')
-    if not await pg.evaluate("BTQ_TABS.some(t=>t[0]==='bob'&&t[2][0]==='bob')"):
-        bad('치장 상점에 찌 칸이 없어요')
+    if not await pg.evaluate("TACK_TABS.some(t=>t[0]==='bob'&&t[2][0]==='bob')&&!BTQ_TABS.some(t=>t[2].includes('bob'))"):
+        bad('낚시 도구에 찌 칸이 없어요 (또는 치장 상점에 찌가 다시 섞였어요)')
+    tk = await pg.evaluate("(()=>{try{openTackle();const n=document.querySelectorAll('.cgrid .ccard').length,b=[...document.querySelectorAll('.cgrid .ccard')].every(e=>{const c=COS_BY[e.dataset.btry];return c&&c.k==='bob'});closeSheet();return n>60&&b}catch(e){return String(e)}})()")
+    if tk is not True:
+        bad('낚시 도구 찌 칸이 이상해요 · %s' % tk)
+    if not await pg.evaluate("Object.keys(cosPriceMap()).filter(id=>id.startsWith('b2_')).length>=27&&COS.filter(c=>c.k==='bob'&&c.price>0&&c.price<1e5).length>=15"):
+        bad('싼 찌가 모자라요')
     if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()===0;S.knot=o;return ok})()"):
         bad('등불 빛 사이에 기다림이 남아 있어요 (knLeft)')
     # 👔 직업 없음 (2026-12-01): 누구나 공방 · 직업 기술 버튼 없음
