@@ -6799,7 +6799,7 @@ function onAqMsg(m){if(m.t==='aq'){AQ.view=m;if(m.note)toast(m.note);if(aqOpenNo
     if(mine){showBanner('😱 '+m.who+' 님이 내 '+fishName(m.id)+' 기록('+m.prev[0]+'cm)을 깼어요! '+m.len+'cm');Snd.sfx('escape')}else toast('🏆 '+m.who+' 님 '+fishName(m.id)+' 마을 신기록 '+m.len+'cm (이전 '+m.prev[1]+' 님 '+m.prev[0]+'cm)');return true}
   if(m.t==='rec'){VREC=m;if(evOpenNow())renderEv();if(dexOpen())renderDex();return true}
   if(m.t==='shq'){if(F.fish&&F.fish.id===m.f&&F.shq===null)F.shq=!!m.sh;return true}
-  if(m.t==='shiny'){if(KINGS.sh&&Net.me&&KINGS.sh.name===Net.me.name)shRain();if(m.shb)S.shb=m.shb;if(m.enh)S.enh=Object.assign(enhDefault(),m.enh);shinyGot(m.id,m.n,m.cos);if(m.tk)setTimeout(()=>showBanner('✨ 반짝 도장! 「'+fishName(m.id)+'」 강화권 +'+m.tk),2600);if(forgeOpen())renderForge();return true}
+  if(m.t==='shiny'){if(KINGS.sh&&Net.me&&KINGS.sh.name===Net.me.name)shRain();if(m.shb)S.shb=m.shb;if(m.enh)S.enh=Object.assign(enhDefault(),m.enh);shinyGot(m.id,m.n,m.cos);/* 12-08: 반짝 도장 강화권 배너 없앰 (강화권은 쓸 곳이 없어요) */if(forgeOpen())renderForge();return true}
   if(m.t==='pv'){PVL=m;if(!$('sheetwrap').hidden&&['치장 상점','🏝️ 안개 섬 상점'].indexOf($('sheettitle').textContent)>=0)renderBoutique();return true}
   if(m.t==='cup'){S.cup=m.cup||{};if(m.shb)S.shb=m.shb;refreshMe();recalc();saveState();const c=COS_BY[m.id];showBanner('✨ 「'+(c?c.name:'')+'」 ★'+(S.cup[m.id]|0)+'!');Snd.sfx('page');if(P)sparkFx(P.x,P.y-16,24,['#fff6b0','#ffffff','#ffd6e6']);if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방')renderBag();return true}
   if(m.t==='shb'){S.shb=m.shb||{};if(m.sold!==undefined){coinRain(m.g);showBanner('✨ 반짝 '+fishName(m.sold)+' → '+fmt(m.g)+' 골드!')}if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방')renderBag();saveState();return true}
