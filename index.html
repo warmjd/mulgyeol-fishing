@@ -2875,7 +2875,7 @@ const ENH={
   DAILY:5, FISH_CAP:40, FISH_PER:25, IDLE_MIN:40, IDLE_CAP:15,   /* 2026-11-13: 켜 두기는 하루 15장 */ PIECE_CAP:20, PIECE_PER:5, TK_MAX:9999,
   PTS:[1,2,5,15,40],ESS_FROM:20
 };
-ENH.K=ENH.P.map(p=>Math.max(2,Math.round(1.8/p)));
+ENH.K=ENH.P.map(()=>Infinity);   /* 12-08 조돌맹 「확정 없어도 돼」: 천장 없음 · 한 번 값 = 평균 들이는 골드가 예전과 같게 (ENH_GOLD k=∞) */
 /* 🚪 봉인된 문 (2026-11-18): 서버에서 누가 처음 +30에 닿으면 열리고 +40까지 · 💠 정수 · 🌠 별의 조각은 server.js ENH_ES · ENH_SF와 같아요 */
 let E30=null,E40F={};Object.defineProperty(ENH,'MAX',{get:()=>E30?40:30});
 const ENH_SF0=L=>L<34?0:[1,1,2,2,3,3][L-34]||3,S2ON=()=>SEASON>=2;var SEASON=0;
@@ -5399,7 +5399,7 @@ const WED_LEN=600,WED_STEP=WED_LEN/WED_STEPS.length;
 const CEL_ITEMS=[['fw','🎆','작은 폭죽',10000,'톡! 하고 터지는 작은 불꽃'],['big','🎇','대형 불꽃',60000,'하늘 가득 퍼지는 큰 불꽃'],['sp','✨','반짝이 가루',12000,'주변에 반짝반짝 가루를 뿌려요'],['pt','🌸','꽃잎 비',25000,'꽃잎이 살랑살랑 내려요'],['cf','🎊','색종이 대포',15000,'팡! 알록달록 색종이'],['bub','🫧','비눗방울',8000,'몽글몽글 비눗방울'],['bal','🎈','하트 풍선',20000,'하트 풍선이 둥실 날아가요'],['lan','🏮','소원 등불',40000,'소원을 담은 등불이 하늘로']];
 const CEL_BY={};CEL_ITEMS.forEach(c=>CEL_BY[c[0]]=c);
 let WED={live:null,list:null,me:null,joined:0,pad:{},bookT:0},CFX=[];
-(function(){VEN_CHAIRS.forEach(c=>{});[[VEN_PIANO[0],VEN_PIANO[1]],[VEN_PIANO[0]+1,VEN_PIANO[1]],VEN_BOOK,VEN_STAND,HOF_AT].concat(VEN_TABLES).forEach(p=>{if(W.inb(p[0],p[1]))W.SOL[p[1]][p[0]]=true});[60,64].forEach(x=>{if(W.inb(x,3))W.SOL[3][x]=true})})();
+(function(){VEN_CHAIRS.forEach(c=>{});[[VEN_PIANO[0],VEN_PIANO[1]],[VEN_PIANO[0]+1,VEN_PIANO[1]],VEN_BOOK,VEN_STAND].concat(VEN_TABLES).forEach(p=>{if(W.inb(p[0],p[1]))W.SOL[p[1]][p[0]]=true});[60,64].forEach(x=>{if(W.inb(x,3))W.SOL[3][x]=true})})();
 const inVen=(x,y)=>x>=VEN.x0*TS&&x<=(VEN.x1+3)*TS&&y>=VEN.y0*TS&&y<=(VEN.y1+1)*TS;
 const wedMe=()=>S.mar&&S.mar.p?S.mar:null;
 const wedStep=()=>{const L=WED.live;if(!L)return-1;const s=(Date.now()-L.at)/1000;return s<0||s>=WED_LEN?-1:Math.floor(s/WED_STEP)};
@@ -11498,8 +11498,8 @@ function renderForge(){
   h+='<div class="fg-card"><div class="fg-lv"><span>+'+L+'</span>'+(max?'':'<em>→ +'+(L+1)+'</em>')+'</div>'+(max?'<div class="fg-max">'+(L>=30&&!E30?'🚪 +30… 그다음이 있어요<br><small>강화소 옆 봉인된 문을 보세요</small>':'최고 단계 달성!')+'</div>':'')+'<div class="fg-res" id="fgres">'+(FG.last||'')+'</div></div>';
   h+='<div class="fg-pow"><div><small>판매가</small><b>×'+enhSell(L).toFixed(2).replace(/0$/,'')+'</b>'+(max?'':'<em>→ ×'+enhSell(L+1).toFixed(2).replace(/0$/,'')+'</em>')+'</div><div><small>행운</small><b>+'+Math.round((enhFx(L).luck-1)*100)+'%</b>'+(max?'':'<em>→ +'+Math.round((enhFx(L+1).luck-1)*100)+'%</em>')+'</div><div><small>거대 개체</small><b>'+Math.round(giantP(L)*100)+'%</b>'+(max?'':'<em>→ '+Math.round(giantP(L+1)*100)+'%</em>')+'</div></div>';
   if(!max){
-    h+='<div class="fg-odds"><div><small>한 번에</small><b>'+fmtK(cost)+'</b></div><div><small>성공 확률</small><b class="pc">'+(sl===0?'100':Math.round(p*100))+'%</b></div><div><small>확정까지</small><b>'+(sl?sl+'번':'다음!')+'</b><div class="mini"><i style="width:'+((e.fl|0)/ENH.K[L]*100)+'%"></i></div></div></div>';
-    h+='<div class="muted" style="font-size:12px;text-align:center;margin:-2px 0 8px">골드만 들어요 · 성공하면 바로 +'+(L+1)+' · 실패해도 안 떨어지고 '+ENH.K[L]+'번 실패하면 다음은 꼭 성공</div>';
+    h+='<div class="fg-odds"><div><small>한 번에</small><b>'+fmtK(cost)+'</b></div><div><small>성공 확률</small><b class="pc">'+Math.round(p*100)+'%</b></div></div>';
+    h+='<div class="muted" style="font-size:12px;text-align:center;margin:-2px 0 8px">골드만 들어요 · 성공하면 바로 +'+(L+1)+' · 실패해도 단계는 안 떨어져요</div>';
     h+='<div class="fg-btns"><button class="btn pink" data-fg="1"'+(can?'':' disabled')+'>'+(FG.busy?'강화 중…':S.gold<cost?'골드가 모자라요':'강화하기')+'</button><button class="btn ghost" data-fg="10"'+(can&&S.gold>=cost*2?'':' disabled')+'>10번 연속</button></div>';
   }
   if(nx)h+='<div class="fg-next"><span class="ic">'+nx[2]+'</span><div><small>다음 보상 · +'+nx[0]+'</small><div>'+esc(nx[1])+'</div></div></div>';
@@ -11507,8 +11507,8 @@ function renderForge(){
   const fx=enhFx(L);
   h+='<details class="more"><summary>강화 효과 · 단계 보상</summary><div class="srcs"><span>조절 바 · 힘 <b>+'+Math.round((fx.bar-1)*100)+'%</b></span><span>행운 <b>+'+Math.round((fx.luck-1)*1000)/10+'%</b></span><span>입질 <b>'+Math.round((1-fx.wait)*100)+'% 빨리</b></span><span>거대 개체 <b>'+(Math.round(giantP(L)*1000)/10)+'%</b></span></div>'+
     '<div class="rwl">'+ENH_MILE.map(a=>'<div class="rw'+(L>=a[0]?' on':'')+'"><b>+'+a[0]+'</b><span>'+a[2]+' '+a[1]+'</span><i>'+(L>=a[0]?'✓':'')+'</i></div>').join('')+'</div></details>';
-  h+='<details class="more"><summary>확률표</summary><table class="ptab"><tr><th>단계</th><th>성공</th><th>확정</th><th>한 번에</th></tr>'+
-    ENH.P.slice(0,ENH.MAX).map((q,i)=>'<tr'+(i===L?' class="cur"':'')+'><td>+'+i+'→+'+(i+1)+'</td><td>'+Math.round(q*100)+'%</td><td>'+ENH.K[i]+'번 실패 후</td><td>'+fmt(ENH_GOLD(i))+'</td></tr>').join('')+'</table></details>';
+  h+='<details class="more"><summary>확률표</summary><table class="ptab"><tr><th>단계</th><th>성공</th><th>한 번에</th></tr>'+
+    ENH.P.slice(0,ENH.MAX).map((q,i)=>'<tr'+(i===L?' class="cur"':'')+'><td>+'+i+'→+'+(i+1)+'</td><td>'+Math.round(q*100)+'%</td><td>'+fmt(ENH_GOLD(i))+'</td></tr>').join('')+'</table></details>';
   h+='<details class="more"><summary>낚시터 권장 강화</summary><div class="srcs">'+[1,2,3,4,5,6,7,8].map(z=>'<span'+(L<REC_ENH[z]?' class="bad"':'')+'>'+esc(zoneNm(z))+' <b>+'+REC_ENH[z]+'</b></span>').join('')+'</div></details>';
   body().innerHTML=h;
 }
@@ -11524,7 +11524,7 @@ function forgeShow(rolls,from,to){
   const lvUp=to>from,gotM=ENH_MILE.filter(a=>a[0]>from&&a[0]<=to);   /* 12-08: 오른 단계에서 새로 생긴 것을 바로 보여 줘요 */
   if(gotM.length)FG.last+='<div class="fg-new">'+gotM.map(a=>'<div><span>'+a[2]+'</span><b>+'+a[0]+'</b> '+esc(a[1])+'</div>').join('')+'</div>';
   if(lvUp){toast('🎉 +'+to+' 달성!');if(gotM.length){const g=gotM[gotM.length-1];setTimeout(()=>showBanner(g[2]+' +'+g[0]+' · '+g[1]),700)}Snd.sfx(to>=10?'page':'buy');if(P)sparkFx(P.x,P.y-20,to>=10?34:18,['#ffd27a','#ffffff','#ffb3c8'])}
-  else{toast('아쉬워요… 확정 게이지가 찼어요');Snd.sfx('miss')}
+  else{toast('아쉬워요… 다음엔 될 거예요');Snd.sfx('miss')}
   if(rolls.some(r=>r.sm))setTimeout(()=>{showBanner('🔨 대장장이: 「오늘은 내가 한 번 봐줬어. 너무 애쓰지 마」');Snd.sfx('sparkle')},900);
   enhTitles();recalc();refreshMe();updateTrapDot();if(forgeOpen())renderForge();saveState();
   const el=$('fgres');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}

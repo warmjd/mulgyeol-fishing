@@ -391,7 +391,7 @@ const ENH = {
   PTS: [1, 2, 5, 15, 40],
   ESS_FROM: 20   /* 2026-11-16 💠 꿈의 정수: +20부터는 강화 한 번에 정수 1개 (사냥터 우두머리 · 바다 보스 · 레이드에서 얻어요) */
 };
-ENH.K = ENH.P.map(p => Math.max(2, Math.round(1.8 / p)));
+ENH.K = ENH.P.map(() => Infinity);   /* 12-08: 천장(확정) 없음 · index.html과 같아요 */
 Object.defineProperty(ENH, 'MAX', { get: () => V && V.e30 ? 40 : 30 });
 /* 💰 강화는 골드로만 (2026-12-02 저녁 조돌맹 「강화 골드로만 해」): 강화권 · 별 · 꿈의 정수 · 별의 조각 없이 한 번에 ENH_GOLD(L) 골드 · 성공하면 바로 +1 · 실패해도 안 떨어지고 ENH.K번 연속 실패하면 다음은 확정
    평균 누적: +1 약 1천 · +5 약 4만 · +10 약 220만 · +15 약 5천만 · +20 약 7.6억 · +25 약 92억 · +30 약 980억 (index.html ENH_GOLD와 같아요 · tests/consistency.py) */
