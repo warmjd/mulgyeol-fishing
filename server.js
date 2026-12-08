@@ -756,6 +756,7 @@ wss.on('connection', (ws) => {
         let sreset = false;   /* 🌱 시즌 2 새 출발: 예전 시즌 저장이면 이름 · 실명 · 이웃 마을 · 치장만 남기고 처음부터 */
         if (V && (V.season | 0) >= 2) { if (row.save && (row.save.season | 0) !== V.season) { row.save = seasonReset(row.save, key); queueSave(key, row.save); sreset = true; } V.s2 = Array.isArray(V.s2) ? V.s2 : []; if (!V.s2.includes(key)) { V.s2.push(key); vMark(); }
           /* 🏷️ 테스트 개척 주민: 지명 명단(V.tsl)에 없는데 칭호가 있으면 빼요 (자동으로 받았던 것 정리) */ const tsl = Array.isArray(V.tsl) ? V.tsl : [], rs = row.save; if (rs && rs.cos && Array.isArray(rs.cos.own) && rs.cos.own.includes('t_tester') && !tsl.includes(key)) { rs.cos.own = rs.cos.own.filter(x => x !== 't_tester'); if (rs.cos.look && rs.cos.look.ti === 't_tester') rs.cos.look.ti = ''; rs.tst = 0; rs.rev = (rs.rev | 0) + 1; queueSave(key, rs); } }
+        try { if (vgRet(key, row.save)) queueSave(key, row.save); } catch (e) { }
         let admBob = [];   /* 🎣 운영자는 찌를 모두 가져요 (시험용 · 2026-12-08) */ if (ADMINS.has(key) && row.save) { admBob = giveCos(row.save, [...new Set(LOOK_IDS.bob.flat())]); if (admBob.length) queueSave(key, row.save); }
         const color = colorOf(key);
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
@@ -962,14 +963,19 @@ function hideOf(n) { const out = []; for (const [a, b] of HIDE_PAIRS) { if (a ==
 /* 🪧 내 땅 (2026-12-03 · 조돌맹 「한 명의 땅 · 팻말엔 아이디 · 방명록만 · 꾸밈은 맵에 있는 것들도」)
    V.vgl = { 주인 이름: { s: 땅 번호, ch: 주인 key, chn: 주인 이름, t, it: [[꾸밈 id, dx, dy]...], gb: [[이름, 글, t]...], vis: {d, n:[이름...]}, vn } }
    땅은 client EAST.VPLOT[s] (가로 VPW · 세로 VPH) · 칸 좌표는 땅 안 상대값 (왼쪽 위) · 꾸밈은 ISL_OBJ · 가방은 쉼터 가방(farmOf(s).inv)을 같이 써요 (치우면 가방으로) */
-const VPN = 6, VPW = 22, VPH = 13, VL_OMAX = [VPW * VPH, 150];
+const VPN = 6, VPW = 14, VPH = 10,   /* 12-08: 노을 바닷가로 옮기며 22×13 → 14×10 */ VL_OMAX = [VPW * VPH, 150];
 const VG_OLD = { path: 'st', fr: 'tulr', fy: 'tuly', fp: 'tulp', fb: 'lav', fw: 'daisy', fg: 'glow', fv: 'glow', fence: 'fence', bush: 'bush', tree: 'oak', bench: 'bench', lamp: 'lamp', well: 'well', mail: 'mail', house: 'mh0' };
 function vgL() { if (!V.vgl || typeof V.vgl !== 'object') V.vgl = {};
   if (!V.vgv2) { const o = {}; for (const v of Object.values(V.vgl)) { if (!v || !v.chn || o[v.chn]) continue; const it = [];   /* 예전 마을 땅 → 주인 한 사람의 땅 · 예전 꾸밈은 비슷한 것으로 */
       for (const q of v.it || []) { if (!Array.isArray(q)) continue; if (typeof q[0] === 'string') { it.push(q.slice(0, 3)); continue; } const id = VG_OLD[q[2]]; if (!id || !ISL_OBJ[id]) continue; it.push([id, q[0] | 0, (q[1] | 0) - (q[2] === 'house' ? 2 : 0)]); }
       o[v.chn] = { s: v.s | 0, ch: v.ch, chn: v.chn, t: v.t || Date.now(), it, gb: Array.isArray(v.gb) ? v.gb.filter(g => g && g[1]).slice(0, 40) : [], vis: { d: '', n: [] }, vn: v.vn | 0 }; }
     V.vgl = o; V.vgv2 = 1; vMark(); }
+  if (!V.vgv3) { for (const v of Object.values(V.vgl)) { if (!v) continue; const keep = [], ret = v.ret || {};   /* 12-08: 땅이 작아져서 밖으로 나간 꾸밈은 주인 가방으로 (접속할 때 vgRet) */
+      for (const q of v.it || []) { const D = ISL_OBJ[q[0]]; if (D && q[1] >= 0 && q[2] >= 0 && q[1] + D[1] <= VPW && q[2] + D[2] <= VPH) keep.push(q); else if (D) ret[q[0]] = (ret[q[0]] | 0) + 1; }
+      v.it = keep; if (Object.keys(ret).length) v.ret = ret; }
+    V.vgv3 = 1; vMark(); }
   return V.vgl; }
+function vgRet(key, s) { if (!s) return false; let got = false; for (const v of Object.values(vgL())) { if (!v || v.ch !== key || !v.ret) continue; const F = farmOf(s); for (const [id, n] of Object.entries(v.ret)) F.inv[id] = Math.min(999, (F.inv[id] | 0) + (n | 0)); delete v.ret; vMark(); got = true; } return got; }
 function vgPub() { const out = []; for (const [n, v] of Object.entries(vgL())) out.push({ n, s: v.s, chn: v.chn, it: v.it || [] }); return { t: 'vls', v: out }; }
 function vgOcc(v) { const g = {}, o = {}; for (const it of v.it || []) { const D = ISL_OBJ[it[0]]; if (!D) continue; for (let dx = 0; dx < D[1]; dx++) for (let dy = 0; dy < D[2]; dy++) (D[3] ? o : g)[(it[1] + dx) + ',' + (it[2] + dy)] = it; } return { g, o }; }
 function vgMsg(ws, me, m) {

@@ -3939,7 +3939,7 @@ const TS=16,OW=34,MW=400,OLDW=194,W1=50,MH=330;   /* 2026-11-24: 동쪽으로 �
 const EAST={x0:200,road:58,lane:76,coast:x=>Math.round(100+3*Math.sin(x/23)+2*Math.sin(x/9.3)),
   R:[{n:'🌲 물안개 숲',x0:194,x1:232,t:'g',sea:11},{n:'⛰️ 물결 산',x0:232,x1:268,t:'g',sea:11},{n:'🏡 새벽 들판',x0:268,x1:322,t:'g',sea:15},{n:'❄️ 눈꽃 고원',x0:322,x1:361,t:'n',sea:19},{n:'🍭 사탕 마을',x0:361,x1:400,t:'c',sea:17}],
   LAKES:[[213,34,8,8,13],[250,22,6,5,10],[295,26,11,9,5],[341,32,9,8,18],[380,34,8,7,16]],
-  VPLOT:[0,1,2,3,4,5].map(i=>[208+26*i,62]),VPW:22,VPH:13,
+  VPLOT:[0,1,2,3,4,5].map(i=>[101+16*i,34]),VPW:14,VPH:10,   /* 12-08 조돌맹 「동선이 별로」: 마을 · 별빛 광장 바로 옆 노을 바닷가 큰길(31줄) 아래로 · 14×10 */
   LINKS:[231,257,283,309,335,361],COASTR:[257,335],
   ISLES:[[300,116,14,8,'shell'],[238,112,5,4,'light'],[364,119,6,4,'rock']],
   /* 🌲 마을 들판 몬스터 (2026-12-01): [가운데 x, y, 반지름 x, y, 이름, 권장 용사 Lv] · server.js VF_KEYS · 🌾 농장 들녘 */
@@ -3972,7 +3972,7 @@ function eastBuild(T,Z,SOL,prop,buildings){const rnd=RNG(2411),set=(x,y,t,z)=>{i
   /* 가운데 마을 광장 (새벽 들판) */
   for(let y=EAST.road-5;y<=EAST.road+2;y++)for(let x=287;x<=304;x++)if(((x+.5-295.5)/8.5)**2+((y+.5-58)/4)**2<1&&T[y][x]!=='w')T[y][x]='p';
   /* 🏘️ 마을 땅 (빈 땅 · 큰길에서 들어가는 짧은 길) */
-  EAST.VPLOT.forEach(([a,b])=>{const t=eastReg(a).t;for(let y=b-1;y<b+EAST.VPH+1;y++)for(let x=a-1;x<a+EAST.VPW+1;x++){if(!T[y])continue;T[y][x]=t;Z[y][x]=0;SOL[y][x]=false}for(let y=(b>EAST.lane?EAST.lane+1:EAST.road+2);y<b;y++){T[y][a+11]='p';T[y][a+10]='p';SOL[y][a+11]=false;SOL[y][a+10]=false}});
+  /* 내 땅은 12-08부터 노을 바닷가 (genWorld 끝 블록 vgLand) */
   /* ⛰️ 바위 (산) */
   /* ⛰️ 물결 산 봉우리 (2026-11-29): 산 느낌 · 3칸 바닥은 못 지나가요 */
   for(const[px,py]of[[236,7],[242,13],[258,5],[264,12],[237,29],[244,35],[261,31],[265,42],[239,45],[257,45],[247,26],[262,22]]){
@@ -4015,6 +4015,7 @@ function eastDecor(T,SOL,trees,deco,prop){const r=RNG(2412),near=(x,y,ch,d)=>{fo
    동쪽 큰길 남쪽 빈 땅 6곳 · 한 사람이 한 곳 · 꾸밈은 ISL_OBJ (마을에 있는 것들 포함) · 가방은 쉼터와 같이 (FARM.inv) · 밟고 지나가요 (server vgMsg · V.vgl) */
 const VG_HC=[[[255,244,232],[214,150,120],[184,120,96]],[[246,250,255],[120,170,230],[90,140,200]],[[255,246,250],[240,150,190],[210,120,160]],[[250,255,240],[130,200,140],[100,170,110]],[[255,250,230],[240,200,90],[210,170,60]],[[246,240,255],[170,140,220],[140,110,190]],[[240,240,236],[120,110,100],[90,80,74]],[[255,240,236],[220,90,80],[190,64,60]]];
 let VG={},VGI=-1;const VG_SLOT=()=>{const o={};for(const n in VG)o[VG[n].s]=n;return o};
+const VG_SX=(EAST.VPW>>1)-2.5;   /* 팻말 자리 = 들어가는 길 왼쪽 */
 const vgRect=i=>{const[a,b]=EAST.VPLOT[i];return{a,b}};
 const vgMy=()=>{const n=myName();return n&&VG[n]&&VG[n].chn===n?VG[n]:null};
 function vgOccM(v){const g={},o={};for(const it of v.it||[]){const D=ISL_OBJ[it[0]];if(!D)continue;for(let dx=0;dx<D[2];dx++)for(let dy=0;dy<D[3];dy++)(D[4]?o:g)[(it[1]+dx)+','+(it[2]+dy)]=it}return{g,o}}
@@ -4031,7 +4032,7 @@ function eastFest(){const k=new Date(Date.now()+9*3600e3);if(k.getUTCHours()!==2
 function vgTick(){{const f=eastFest();if(f!==vgTick.f){vgTick.f=f;if(f)showBanner('🎆 지금 '+EAST_FEST[EAST.R.indexOf(f)]+' · '+f.n+'에서 9시까지 낚시 행운 ↑')}if(f&&P&&P.x>=f.x0*TS&&P.x<f.x1*TS&&Math.random()<.25)parts.push({x:P.x+(Math.random()-.5)*VW,y:P.y-VH/2+Math.random()*VH*.4,vx:0,vy:-10,life:1.4,t:0,c:['#ffd34d','#ff8fb8','#9ae0ff'][(Math.random()*3)|0],g:0,s:2})}if(!P||!ONLINE)return;const tx=P.x/TS|0,ty=(P.y-2)/TS|0,i=inPlot(tx,ty);if(i===VGI)return;VGI=i;if(i<0)return;const n=VG_SLOT()[i];
   if(!n){toast('🌱 빈 땅이에요 · 입구 팻말에서 내 땅으로 정할 수 있어요');return}
   if(n===myName()){toast('🪧 내 땅');return}toast('👣 '+n+' 님의 땅');Net.send({t:'vl_visit',v:n})}
-function vgNear(tx,ty){if(!P||tx<EAST.x0)return null;for(let i=0;i<EAST.VPLOT.length;i++){const{a,b}=vgRect(i);if(Math.abs(tx-(a+8.5))<=1.6&&ty>=b-2&&ty<=b)return{type:'x',fn:()=>vgSheet(i),label:VG_SLOT()[i]?'🪧<br>팻말':'🌱<br>빈 땅'}}return null}
+function vgNear(tx,ty){if(!P)return null;for(let i=0;i<EAST.VPLOT.length;i++){const{a,b}=vgRect(i);if(Math.abs(tx-(a+VG_SX))<=1.6&&ty>=b-2&&ty<=b)return{type:'x',fn:()=>vgSheet(i),label:VG_SLOT()[i]?'🪧<br>팻말':'🌱<br>빈 땅'}}return null}
 function vgFront(){const tx=P.x/TS|0,ty=(P.y-2)/TS|0,d={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]}[P.dir]||[0,1];return[tx+d[0],ty+d[1]]}
 /* 내 땅 안에서: 바라보는 칸에 놓기 · 놓인 것 앞에선 치우기 (가방으로) · 아니면 꾸미기 창 */
 function vgPin(tx,ty){const v=vgMy();return!!v&&inPlot(tx,ty)===v.s}
@@ -4056,17 +4057,17 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.vgdeco){farmSheet(null,1);return}
   if(t.dataset.vgleave){askConfirm('땅을 내놓을까요?','놓아 둔 꾸밈은 모두 가방으로 돌아가요 · 방명록은 사라져요','내놓기',()=>{closeSheet();Net.send({t:'vl_leave',v:vgSheet.cur})});return}});
 /* ---- 그림: 바닥(경계 · 땅 꾸밈) · 물건 · 팻말 · 바라보는 칸 ---- */
-function vgGround(x0,x1,y0,y1){if(!P||x1<EAST.x0||inRealm())return;const S2=VG_SLOT(),t=performance.now(),c=cx,PW=EAST.VPW,PH=EAST.VPH;IS.seaNow=islSeason();
+function vgGround(x0,x1,y0,y1){if(!P||inRealm())return;const S2=VG_SLOT(),t=performance.now(),c=cx,PW=EAST.VPW,PH=EAST.VPH;IS.seaNow=islSeason();
   EAST.VPLOT.forEach(([a,b],i)=>{if(a+PW<x0-1||a>x1+1||b+PH<y0-1||b>y1+1)return;const n=S2[i],v=n&&VG[n],X=a*TS,Y=b*TS,w=PW*TS,h=PH*TS;
     c.fillStyle=v?'rgba(255,248,214,.08)':'rgba(255,255,255,.03)';c.fillRect(X,Y,w,h);
     c.fillStyle='rgba(70,110,60,.22)';c.fillRect(X,Y,w,1);c.fillRect(X,Y+h-1,w,1);c.fillRect(X,Y,1,h);c.fillRect(X+w-1,Y,1,h);   /* 살짝 깎은 풀 가장자리 */
     const peb=(px,py)=>{c.fillStyle='rgba(50,60,40,.18)';c.fillRect(px,py+2,4,1);c.fillStyle='#cdc6c0';c.fillRect(px,py,4,2);c.fillStyle='#f0ebe4';c.fillRect(px,py,2,1)};
-    for(let k=2;k<PW-1;k+=2){if(k<9||k>12)peb(X+k*TS-2,Y+2);peb(X+k*TS-2,Y+h-5)}for(let k=2;k<PH-1;k+=2){peb(X+2,Y+k*TS-2);peb(X+w-6,Y+k*TS-2)}
+    for(let k=2;k<PW-1;k+=2){if(k<(PW>>1)-2||k>(PW>>1)+1)peb(X+k*TS-2,Y+2);peb(X+k*TS-2,Y+h-5)}for(let k=2;k<PH-1;k+=2){peb(X+2,Y+k*TS-2);peb(X+w-6,Y+k*TS-2)}
     const stake=(px,py)=>{c.fillStyle='rgba(0,0,0,.16)';c.fillRect(px-1,py+6,5,1);c.fillStyle='#8a5a3c';c.fillRect(px,py-2,3,8);c.fillStyle='#b8835a';c.fillRect(px,py-2,1,8);c.fillStyle=v?'#ff9ab8':'#d8d2e0';c.fillRect(px+1,py-1,3,2)};
     stake(X+2,Y+3);stake(X+w-5,Y+3);stake(X+2,Y+h-8);stake(X+w-5,Y+h-8);
     if(v){const O=vgOccM(v);for(const q of v.it||[]){const D=ISL_OBJ[q[0]];if(!D||D[4])continue;islGnd(c,q[0],(a+q[1])*TS,(b+q[2])*TS,t,(dx,dy)=>{const z=O.g[(q[1]+dx)+','+(q[2]+dy)];return!!z&&z[0]===q[0]})}}})}
-function vgDrawables(list){if(!P||P.x<EAST.x0*TS-VW||inRealm())return;const x0=P.x-VW,x1=P.x+VW,y0=P.y-VH,y1=P.y+VH,S2=VG_SLOT(),t=performance.now(),night=isNight(dayTint().ph);
-  EAST.VPLOT.forEach(([a,b],i)=>{const sx=(a+8.5)*TS,sy=b*TS;if(sx<x0-400||sx>x1+400||sy<y0-300||sy>y1+300)return;const n=S2[i];
+function vgDrawables(list){if(!P||inRealm())return;const x0=P.x-VW,x1=P.x+VW,y0=P.y-VH,y1=P.y+VH,S2=VG_SLOT(),t=performance.now(),night=isNight(dayTint().ph);
+  EAST.VPLOT.forEach(([a,b],i)=>{const sx=(a+VG_SX)*TS,sy=b*TS;if(sx<x0-400||sx>x1+400||sy<y0-300||sy>y1+300)return;const n=S2[i];
     list.push({y:sy-1,fn:()=>vgSignDraw(sx,sy,n)});
     if(!n)return;(VG[n].it||[]).forEach(q=>{const D=ISL_OBJ[q[0]];if(!D||!D[4])return;const X=(a+q[1])*TS,Y=(b+q[2])*TS;if(X<x0-80||X>x1+80||Y<y0-80||Y>y1+80)return;let nb=0;if(q[0]==='mfence'||q[0]==='fence'||q[0]==='wfence'){const O=vgOccM(VG[n]).o,f=(x,y)=>{const z=O[x+','+y];return z&&z[0]===q[0]?1:0};nb=f(q[1]-1,q[2])|f(q[1]+1,q[2])<<1|f(q[1],q[2]-1)<<2|f(q[1],q[2]+1)<<3}list.push({y:Y+D[3]*TS-(q[0]==='pic'||q[0]==='lily'?40:0),fn:()=>{mapObjDraw.nb=nb;islObj(cx,q[0],X,Y,t,night);mapObjDraw.nb=0}})})});   /* 울타리는 옆 · 위아래 이웃 따라 저절로 이어져요 */
   const v=vgMy(),tx=P.x/TS|0,ty=(P.y-2)/TS|0;if(!v||inPlot(tx,ty)!==v.s||uiOpen)return;const{a,b}=vgRect(v.s),[fx,fy]=vgFront();if(inPlot(fx,fy)!==v.s)return;
@@ -4354,6 +4355,11 @@ function genWorld(){
    /* 큰길 잇기 (2026-11-30): 정원 남쪽 큰길(31줄) 끝 → 동쪽 새 땅 길(196칸)까지 끊긴 곳 */
    {const pv=(x,y)=>{if(inb(x,y)&&!SOL[y][x]&&(T[y][x]==='g'||T[y][x]==='s'))T[y][x]='p'};for(let x=190;x<=196;x++)pv(x,31);for(let y=31;y<=36;y++)pv(196,y);for(let x=65;x<=72;x++)pv(x,32)}
    /* 꽃배 부두 끝(63~64, 48~51)은 「내 섬행」 나루터라 문을 달지 않아요 · 먼바다 낚시는 낚시터 문(zoneOk)으로만 */}
+  /* 🪧 내 땅 (12-08): 노을 바닷가를 남쪽으로 넓혀 큰길 바로 아래에 땅 6곳 · 바닷가 낚시는 새 모래사장 끝에서 그대로 */
+  {const bot=x=>Math.round(38+9*Math.max(0,Math.min(1,(x-94)/9,(195-x)/3))+Math.sin(x/5.3)*.8),un=(x,y)=>{for(let i=trees.length-1;i>=0;i--)if(trees[i].x===x&&trees[i].y===y)trees.splice(i,1);for(let i=deco.length-1;i>=0;i--)if(deco[i].x===x&&deco[i].y===y)deco.splice(i,1)};
+   for(let x=94;x<=194;x++){const B=bot(x);for(let y=32;y<=B;y++){if(T[y][x]==='p'||T[y][x]==='k')continue;T[y][x]=y>B-3?'s':y<35&&T[y][x]==='s'?'s':'g';Z[y][x]=0;SOL[y][x]=false}}
+   EAST.VPLOT.forEach(([a,b])=>{for(let y=b-1;y<b+EAST.VPH+1;y++)for(let x=a-1;x<a+EAST.VPW+1;x++){T[y][x]='g';Z[y][x]=0;SOL[y][x]=false;un(x,y)}const m=a+(EAST.VPW>>1);for(let y=32;y<b;y++)for(const x of[m-1,m]){T[y][x]='p';SOL[y][x]=false;un(x,y)}});
+   for(let i=props.length-1;i>=0;i--){const q=props[i];if(q.x>=94&&q.x<=194&&q.y>=32&&q.y<=48){if(SOL[q.y])SOL[q.y][q.x]=false;props.splice(i,1)}}}
   const doors={};buildings.forEach(b=>{if(b.id.indexOf('e_')===0&&!b.t)return;doors[b.id]={x0:b.x,x1:b.x+b.w-1,y:b.y+1,t:b.t,lab:b.lab}});
   return{T:T,Z:Z,SOL:SOL,MASK:MASK,fences:fences,gates:gates,buildings:buildings,props:props,deco:deco,trees:trees,doors:doors,inb:inb,
     spawn:{x:17*TS+8,y:23*TS+12}};
@@ -4999,9 +5005,9 @@ function regionName(px,py){
   if(tx>=70&&tx<98&&ty>=38&&ty<64)return'🍊 제주 이벤트 섬';
   if(ty>=60&&tx>=88&&tx<139)return'달콤섬';
   if(ty>=60&&tx>=139)return'소복섬 · 소복마을';
-  if(tx>=113&&tx<=120&&ty>=36&&ty<=45)return'🏝️ 섬 나루터';
   if(deckAt(tx|0,ty|0)>=0)return'🌷 내 정원 · 부서진 꽃배';
-  if(tx>=72&&tx<=114&&ty>=32&&ty<=38)return'🌅 노을 바닷가';   /* 12-08: 생활 거리 건물이 없어져서 */
+  if(tx>=72&&tx<=114&&ty>=32&&ty<=38)return'🌅 노을 바닷가';
+  if(tx>=94&&tx<=195&&ty>=32&&ty<=48)return inPlot(tx|0,ty|0)>=0?'🪧 바닷가 땅':'🌅 노을 바닷가';   /* 12-08: 생활 거리 건물이 없어져서 */
   if(tx>=72&&ty<32){const i=deckAt(tx|0,ty|0);return i>=0?'🌷 내 정원':inEden(tx|0,ty|0)?'🌳 물결 정원':Math.hypot(tx-PLAZA.cx,ty-PLAZA.cy)<12?'🌟 별빛 광장':'🌻 꽃밭 언덕'}
   if(tx>=62&&tx<66&&ty>=31&&ty<52)return'섬 나루터';
   if(tx>=GARDEN.x0&&ty>=15&&ty<31)return'꽃밭 언덕';

@@ -50,7 +50,7 @@ async def main():
         print('가방', inv)
         if not inv or inv.get('mtree') != 2:
             bad('꾸밈 사기가 안 돼요 %s' % inv)
-        puts = [('mh2', 2, 2), ('mtree', 7, 3), ('mtree', 18, 2), ('well', 12, 4), ('bush', 9, 3), ('mlamp', 6, 6), ('tulp', 14, 8), ('tulp', 15, 8), ('tulp', 16, 8)] + [('st', 10 + i % 2, 5 + i // 2) for i in range(6)] + [('mfence', 0, 9), ('mfence', 1, 9), ('mfence', 2, 9), ('mfence', 2, 10), ('mfence', 2, 11), ('mfence', 2, 12)]
+        puts = [('mh2', 1, 1), ('mtree', 6, 1), ('mtree', 11, 1), ('well', 9, 4), ('bush', 6, 4), ('mlamp', 5, 6), ('tulp', 11, 7), ('tulp', 12, 7), ('tulp', 13, 7)] + [('st', 7 + i % 2, 5 + i // 2) for i in range(6)] + [('mfence', 0, 7), ('mfence', 1, 7), ('mfence', 2, 7), ('mfence', 2, 8), ('mfence', 2, 9), ('mfence', 3, 9)]
         for id_, x, y in puts:
             await pg.evaluate("Net.send({t:'vl_put',v:myName(),id:'%s',x:%d,y:%d})" % (id_, x, y))
             await pg.wait_for_timeout(260)
@@ -72,19 +72,19 @@ async def main():
         await pg.screenshot(path='/tmp/plot_shop.png')
         await pg.evaluate("closeSheet()")
         # 겹쳐 놓기는 막혀요
-        await pg.evaluate("Net.send({t:'vl_put',v:myName(),id:'bush',x:7,y:3})")
+        await pg.evaluate("Net.send({t:'vl_put',v:myName(),id:'bush',x:6,y:1})")
         await pg.wait_for_timeout(600)
         if await pg.evaluate("vgMy().it.length") != len(puts):
             bad('겹쳐 놓기가 돼요')
         # 치우기 → 가방으로
         b0 = await pg.evaluate("FARM.inv.mtree|0")
-        await pg.evaluate("Net.send({t:'vl_del',v:myName(),x:18,y:2})")
+        await pg.evaluate("Net.send({t:'vl_del',v:myName(),x:11,y:1})")
         await pg.wait_for_timeout(900)
         b1 = await pg.evaluate("FARM.inv.mtree|0")
         if b1 != b0 + 1:
             bad('치우기 뒤 가방 %s → %s' % (b0, b1))
         # 밟고 지나가요 (나무 칸이 막히지 않아요)
-        sol = await pg.evaluate("(()=>{const{a,b}=vgRect(vgMy().s);return W.SOL[b+3][a+7]})()")
+        sol = await pg.evaluate("(()=>{const{a,b}=vgRect(vgMy().s);return W.SOL[b+1][a+6]})()")
         if sol:
             bad('꾸밈 칸이 막혀요')
         # 다른 이웃: 팻말 이름 · 방명록
@@ -103,7 +103,7 @@ async def main():
         await pg.screenshot(path='/tmp/plot_sheet.png')
         await pg.evaluate("closeSheet()")
         # 땅 안에 서서 미리보기 (놓기 모드)
-        await pg.evaluate("""(()=>{const{a,b}=vgRect(vgMy().s);P.x=(a+16)*TS+8;P.y=(b+6)*TS+12;P.x=(a+9)*TS+8;P.y=(b+8)*TS+12;P.dir='left';FD.deco='mtree'})()""")
+        await pg.evaluate("""(()=>{const{a,b}=vgRect(vgMy().s);P.x=(a+16)*TS+8;P.y=(b+6)*TS+12;P.x=(a+11)*TS+8;P.y=(b+5)*TS+12;P.dir='left';FD.deco='mtree'})()""")
         await pg.evaluate("setInterval(()=>{S.t=DAY_LEN*.5},5)")
         await pg.wait_for_timeout(1500)
         lab = await pg.evaluate("(nearAction()||{}).label||''")
@@ -114,7 +114,7 @@ async def main():
         await pg.evaluate("""(()=>{const{a,b}=vgRect(vgMy().s);P.x=(a+6)*TS+8;P.y=(b+8)*TS+12;P.dir='down';FD.deco=''})()""")
         await pg.wait_for_timeout(1200)
         await pg.screenshot(path='/tmp/plot_fence.png')
-        await pg.evaluate("""(()=>{const{a,b}=vgRect(vgMy().s);P.x=(a+10.5)*TS;P.y=(b-3)*TS+12;P.dir='down';FD.deco=''})()""")
+        await pg.evaluate("""(()=>{const{a,b}=vgRect(vgMy().s);P.x=(a+7)*TS;P.y=(b-3)*TS+12;P.dir='down';FD.deco=''})()""")
         await pg.wait_for_timeout(1500)
         await pg.screenshot(path='/tmp/plot_sign.png')
         for q in (pg, o, ad):
