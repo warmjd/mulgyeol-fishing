@@ -2886,7 +2886,9 @@ const sureLeft=e=>Math.max(0,ENH.K[e.lv]-(e.fl|0));
 const enhDefault=()=>({lv:0,max:0,tk:0,star:0,fl:0,sure:0,day:'',fp:0,ft:0,it:0,idle:0,pc:0,pcd:0,lit:0,st:0});
 const streakBonus=st=>st>=7?3:st>=3?1:0;   // 연속 출석: 3일째부터 +1, 7일째부터 +3
 /* 낚싯대 강화 효과: 단계마다 조절 바 · 당기는 힘 +3%, 행운 +1.5%, 입질 1% 빨라짐. +10부터 걷는 속도 두 배 */
-const enhFx=lv=>({bar:1+.03*lv+(lv>=24?.1:0)+(lv>=13?.05:0)+(lv>=27?.05:0),reel:1+.03*lv,luck:1+.05*lv,wait:Math.max(.45,1-.03*lv)*(lv>=4?.95:1)*(lv>=14?.95:1)*(lv>=23?.95:1)*(lv>=29?.95:1)});
+const enhFx=lv=>({bar:1+.03*lv+(lv>=24?.1:0),reel:1+.03*lv,luck:1+.05*lv,wait:Math.max(.45,1-.03*lv)});
+/* 12-08 「직관적으로」: 눈에 보이는 단계 · +4 던질 때 하늘빛 물방울 · +13 걸었을 때 물기둥 · +14/+27 낚은 물고기 위 빛(금빛) · +23 감을 때 물방울 · +29 기다릴 때 금빛 물결 */
+const enhDrops=(x,y,n,c,up)=>{for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*(up?3:8),y:y,vx:(Math.random()-.5)*(up?8:30),vy:-(up?55+Math.random()*45:20+Math.random()*25),life:.5+Math.random()*.4,t:0,c:c,g:110,s:1})};
 /* 12-08 사이사이 단계 (조돌맹 「강화가 어려워졌으니 중간중간 체감」): +2 · +9 · +19 줄다리기 앞에서 시작 · +6 · +16 꾹 던지기 +1칸 · +1 던질 때 물결 하나 더 · +11 끌어올릴 때 큰 물보라 · +26 팽팽할 때 한 번 덜 밀려요 · 낚싯줄 빛 LINE_STEP */
 const enhLead=lv=>lv>=19?10:lv>=9?6:lv>=2?3:0,enhReach=lv=>(lv>=6?1:0)+(lv>=16?1:0);
 const LINE_STEP=[[20,'#ffd34d'],[15,'#d4c4ff'],[10,'#aee6ff'],[8,'#c9f2d8'],[3,'#e3f3ff'],[0,'rgba(255,255,255,.9)']];   // 강화 3.0: 행운 단계마다 +5% · 입질 3% 빨라짐
@@ -2900,7 +2902,7 @@ const enhSpeed=lv=>1;   /* 2026-12-01 조돌맹 「이동은 탈것으로」: �
 const REC_ENH={1:0,2:1,3:2,4:3,5:4,6:6,7:5,8:2,9:7,10:7,11:8,13:9,14:10,15:10,16:12,17:12,18:14,19:14};   /* 2026-12-01: 강화가 천천히 오르게 바뀌어서 섬 · 새 땅 권장도 낮췄어요 (안개 섬 +14 → +6 · 달콤 · 소복 +20/+22 → +12/+14) */   // 달콤섬 +20 · 소복섬 +22   // 2026-11-09: 섬은 지금 친구들 강화에 맞춰
 const recGap=z=>{const g=Math.max(0,(REC_ENH[z]|0)-((S.enh&&S.enh.lv)|0));return z>=16&&z<=19?g*3:g};   // 달콤 · 소복은 모자란 단계마다 세 배로 어려워요
 /* 강화로 열리는 새 능력 */
-const ENH_MILE=[[1, '던질 때 찌 둘레에 동그란 물결이 하나 더', '💧'], [2, '줄다리기를 조금 앞에서 시작해요', '🎣'], [3, '낚싯줄이 은은한 물빛으로', '🧵'], [4, '입질이 조금 더 빨리 와요', '⏱️'], [5, '두 마리 확률 ×2 · 거대 개체 등장', '🐟'], [6, '꾹 던지기 +1칸', '🎯'], [7, '그물 · 흔한 물고기는 한 번에 3마리', '🕸️'], [8, '낚싯줄이 연둣빛으로', '🧵'], [9, '줄다리기를 더 앞에서 시작해요', '🎣'], [10, '월척 · 크기 1.3배 개체 · 하늘빛 낚싯줄 · 칭호', '⚡'], [11, '끌어올릴 때 물보라가 크게', '🌊'], [12, '줄다리기 자석 막대', '🧲'], [13, '줄다리기 막대가 조금 넓어져요', '📏'], [14, '입질이 한 번 더 빨라져요', '⏱️'], [15, '전설과 한 번 더 겨뤄요 · 보랏빛 낚싯줄 · 칭호', '🌈'], [16, '꾹 던지기 +1칸 더', '🎯'], [17, '섬 물고기가 덜 버텨요 · 자석이 더 세게', '🏝️'], [18, '반짝 개체 확률 ×2', '💎'], [19, '줄다리기를 훨씬 앞에서 시작해요', '🎣'], [20, '황금 낚싯줄 · 칭호', '👑'], [21, '별빛 오라 · 강화 효과가 우주빛으로', '🌌'], [22, '희귀 이상 +10% · 머리 위로 별똥별', '🌠'], [23, '입질이 또 빨라져요', '⏱️'], [24, '줄다리기 막대 +10%', '🎯'], [25, '빛의 날개 · 칭호 「별의 낚시꾼」', '🪽'], [26, '줄이 팽팽해도 한 번은 덜 밀려요', '🪢'], [27, '줄다리기 막대가 조금 더 넓게', '📏'], [28, '반짝 개체 ×1.5', '✨'], [29, '입질이 가장 빨라져요', '⏱️'], [30, '물결 후광 · 발밑 마법진 · 칭호', '🔱']];   /* 12-08: +1~+30 모든 단계에 하나씩 */
+const ENH_MILE=[[1, '던질 때 찌 둘레에 동그란 물결이 하나 더', '💧'], [2, '줄다리기를 조금 앞에서 시작해요', '🎣'], [3, '낚싯줄이 은은한 물빛으로', '🧵'], [4, '던질 때 하늘빛 물방울이 튀어요', '💧'], [5, '두 마리 확률 ×2 · 거대 개체 등장', '🐟'], [6, '꾹 던지기 +1칸', '🎯'], [7, '그물 · 흔한 물고기는 한 번에 3마리', '🕸️'], [8, '낚싯줄이 연둣빛으로', '🧵'], [9, '줄다리기를 더 앞에서 시작해요', '🎣'], [10, '월척 · 크기 1.3배 개체 · 하늘빛 낚싯줄 · 칭호', '⚡'], [11, '끌어올릴 때 물보라가 크게', '🌊'], [12, '줄다리기 자석 막대', '🧲'], [13, '물고기를 걸면 찌 자리에서 물기둥이 솟아요', '⛲'], [14, '낚은 물고기 위로 빛이 퍼져요', '✨'], [15, '전설과 한 번 더 겨뤄요 · 보랏빛 낚싯줄 · 칭호', '🌈'], [16, '꾹 던지기 +1칸 더', '🎯'], [17, '섬 물고기가 덜 버텨요 · 자석이 더 세게', '🏝️'], [18, '반짝 개체 확률 ×2', '💎'], [19, '줄다리기를 훨씬 앞에서 시작해요', '🎣'], [20, '황금 낚싯줄 · 칭호', '👑'], [21, '별빛 오라 · 강화 효과가 우주빛으로', '🌌'], [22, '희귀 이상 +10% · 머리 위로 별똥별', '🌠'], [23, '감을 때 찌 둘레로 물방울이 튀어요', '💦'], [24, '줄다리기 막대 +10%', '🎯'], [25, '빛의 날개 · 칭호 「별의 낚시꾼」', '🪽'], [26, '줄이 팽팽해도 한 번은 덜 밀려요', '🪢'], [27, '낚은 물고기 위로 금빛 가루가 퍼져요', '🌟'], [28, '반짝 개체 ×1.5', '✨'], [29, '기다리는 동안 찌 둘레 물결이 금빛으로', '🌕'], [30, '물결 후광 · 발밑 마법진 · 칭호', '🔱']];   /* 12-08: +1~+30 모든 단계에 하나씩 */
 const giantP=lv=>lv<5?0:lv<10?.02+.006*(lv-5):lv<15?.08+.008*(lv-10):.16+.012*(lv-15);   // +20이면 22%
 const giantS=()=>{if(!S.giant||typeof S.giant!=='object')S.giant={};return S.giant};
 let recWarned={};
@@ -6718,7 +6720,7 @@ const REEL={
   easy:[null,null,{p:45,s:1.15,d:.85,g:1,l:1},{p:34,s:1,d:1,g:.78,l:1.3},{p:28,s:.92,d:1.05,g:.66,l:1.55}]
 };
 function hook(){
-  try{const b=bobberPos();splashFx(b[0],b[1]);splashFx(b[0],b[1]);ripple(b[0],b[1]);SHK={t:.18,a:1.2};navigator.vibrate&&navigator.vibrate([0,28,30,45])}catch(e){}   /* 🎣 2026-12-02 밤 손맛: 챔질 순간 물보라 · 살짝 흔들 · 진동 */
+  try{const b=bobberPos();splashFx(b[0],b[1]);splashFx(b[0],b[1]);ripple(b[0],b[1]);if(ENH_LV()>=13)enhDrops(b[0],b[1],14,'#dff6ff',1);SHK={t:.18,a:1.2};navigator.vibrate&&navigator.vibrate([0,28,30,45])}catch(e){}   /* 🎣 2026-12-02 밤 손맛: 챔질 순간 물보라 · 살짝 흔들 · 진동 */
   const f=F.fish;F.perfect=false;F.reeled=false;const shy=F.shq===true;F.reelSh=shy;
   if(shy){const b=bobberPos();sparkFx(b[0],b[1],26,['#ffffff','#fff6b0','#c8f0ff']);toast('✨ 반짝이는 물고기가 거세게 저항해요!')}
   if(!shy&&!easyMode()&&f.rar<=1&&f.cel==null&&mastered(f.id)){F.mode='pull';F.t=0;F.from=bobberPos();F.familiar=true;Snd.sfx('hook');Snd.sfx('splash');return}
@@ -6979,7 +6981,7 @@ function stepReel(dt){
   /* 🎣 손맛 (2026-12-02 밤 · 실제 낚시처럼): 물고기가 당길 때 손에 「툭툭」 · 달리면 「드르륵」 · 줄이 팽팽하면 길게 · 찌 자리에 물보라 */
   r.hap=(r.hap||0)-dt;const pulling=(r.tenOn&&r.ph==='pull')||r.dash>0;
   if(r.hap<=0){const big=r.dash>0||r.jmp>0;r.hap=big?.12:pulling?.22:.45;const ms=big?30:pulling?(up?18+Math.round(r.ten/8):12):(inBar?6:0);if(ms)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}
-    if(pulling||big||Math.random()<.35){const b=reelBob();if(b){ripple(b[0],b[1]);if(pulling||big)for(let i=0;i<(big?6:3);i++)parts.push({x:b[0]+(Math.random()-.5)*6,y:b[1],vx:(Math.random()-.5)*30,vy:-18-Math.random()*26,life:.45+Math.random()*.25,t:0,c:'#ffffff',g:110,s:1})}}}
+    if(pulling||big||Math.random()<.35){const b=reelBob();if(b){ripple(b[0],b[1]);if(ENH_LV()>=23&&Math.random()<.5)enhDrops(b[0],b[1]-2,2,'#bfe9ff');if(pulling||big)for(let i=0;i<(big?6:3);i++)parts.push({x:b[0]+(Math.random()-.5)*6,y:b[1],vx:(Math.random()-.5)*30,vy:-18-Math.random()*26,life:.45+Math.random()*.25,t:0,c:'#ffffff',g:110,s:1})}}}
   if(r.ten>80&&up&&Math.random()<dt*3)SHK={t:.08,a:.8};
   r.tick-=dt;if(inBar&&r.tick<=0){r.tick=.16;Snd.sfx('reel',r.prog/100)}
   if(r.ten>=100){r.prog-=(S.enh.lv>=26&&!r.h26?(r.h26=1,10):30);r.ten=40;r.warn='줄이 끊어질 뻔!';SHK={t:.3,a:2};Snd.sfx('escape');setTimeout(()=>{if(F.reel===r&&r.warn==='줄이 끊어질 뻔!')r.warn=''},900)}   // 퇴근 모드: 끊어지지 않고 조금 밀려나요
@@ -6993,6 +6995,7 @@ function reelLost(r){if(F.reelSh&&!r.snap&&Math.random()<.04){F.shOk=true;F.reel
   toast(r.snap?'줄이 끊어졌어요! 물고기가 당길 때는 손을 살짝 풀어요':r.gap?'앗, 놓쳤어요… 「'+zoneNm(F.zone)+'」 권장 강화 +'+REC_ENH[F.zone]+' (지금 +'+S.enh.lv+')':'앗, 놓쳤어요… '+(F.fish.rar>=2?'다음엔 또 만날 거예요':'다시 던져 봐요'))}
 
 function finishCatch(){
+  if(ENH_LV()>=14&&P)sparkFx(P.x,P.y-26,ENH_LV()>=27?14:8,ENH_LV()>=27?['#ffd34d','#fff2b0','#ffffff']:['#ffffff','#c8f0ff']);
   if(F.fish&&F.fish.cel!=null)return celCatchDone(F.fish);
   const f=F.fish,id=f.id,_sl=F.slowFish&&F.slowFish.id===id?1:0;if(_sl){const ms=Date.now()-(F.slowT0||Date.now());F.slowFish=null;if(ONLINE&&Net.me)setTimeout(()=>Net.send({t:'slow_got',id,ms}),700);else toast('🍃 '+Math.round(ms/60000)+'분을 기다려 만난 물고기예요')}if(!F.afk)try{crownPop()}catch(e){}try{edCatch(f)}catch(e){}if(autoOn()&&!F.afk&&!F.reelHand)S.rcx=(S.rcx|0)+1;F.reelHand=0;if(F.shOk){F.shOk=false;F.reelSh=false;setTimeout(()=>Net.send({t:'shok',f:id}),1500)}{const _had=!!S.dex[id];setTimeout(()=>{diaryCatch(f,_had);wfCatch(id)},60);}if(P)rodSig(S.cos.look.rod,P.x,P.y-8,false);if(ONLINE&&Net.me&&!f.boss)setTimeout(()=>Net.send({t:'fdrop',slow:_sl,rar:f.myth?4:f.rar,z:F.zone,q:huDisc()?0:1})   /* q: 사냥(꿈의 문)을 찾기 전엔 주문서 · 장비가 안 딸려 와요 (처음 손님 알림이 너무 많아서) */,400);
   F.len=Math.max(1,Math.round(f.len*(.7+Math.random()*.6)));
@@ -7106,8 +7109,8 @@ function closeResult(){if(F.mode!=='result'||F.t<.5)return;F.mode='idle';$('resu
 function updateFishing(dt){
   F.t+=dt;
   switch(F.mode){
-    case'cast':if(F.t>=.5){F.mode='wait';F.t=0;F.wait=F.slowFish?F.slowWait:(easyMode()?1.5+Math.random()*3:2+Math.random()*4)*ST.wait*(autoOn()?1.6:1)*(F.zone===8?.6:F.zone===7?seaWait():1)*fogBite()*coldWait()*((F.hsK==='school'||F.hsK==='legend')?.35:1);F.ripT=0;const b=bobberPos();ripple(b[0],b[1]);splashFx(b[0],b[1]);if(ENH_LV()>=1)setTimeout(()=>ripple(b[0],b[1]),200);bobLand(S.cos.look.bob,b[0],b[1]);rodSig(S.cos.look.rod,b[0],b[1],true)}break;
-    case'wait':F.wait-=dt;F.ripT-=dt;if(F.ripT<=0){F.ripT=3.5+Math.random()*2;const b=bobberPos();ripple(b[0],b[1])}
+    case'cast':if(F.t>=.5){F.mode='wait';F.t=0;F.wait=F.slowFish?F.slowWait:(easyMode()?1.5+Math.random()*3:2+Math.random()*4)*ST.wait*(autoOn()?1.6:1)*(F.zone===8?.6:F.zone===7?seaWait():1)*fogBite()*coldWait()*((F.hsK==='school'||F.hsK==='legend')?.35:1);F.ripT=0;const b=bobberPos();ripple(b[0],b[1]);splashFx(b[0],b[1]);if(ENH_LV()>=1)setTimeout(()=>ripple(b[0],b[1]),200);if(ENH_LV()>=4)enhDrops(b[0],b[1],7,'#a8e4ff');bobLand(S.cos.look.bob,b[0],b[1]);rodSig(S.cos.look.rod,b[0],b[1],true)}break;
+    case'wait':F.wait-=dt;F.ripT-=dt;if(F.ripT<=0){F.ripT=3.5+Math.random()*2;const b=bobberPos();ripple(b[0],b[1],ENH_LV()>=29?'255,222,140':null)}
       if(F.afk){if(F.wait<=0)afkBite();break}
       if(F.wait<=0)startNibble();break;
     case'nibble':stepNibble(dt);break;
@@ -7119,7 +7122,7 @@ function updateFishing(dt){
 
 /* ----- 파티클 ----- */
 const parts=[],ripples=[];
-function ripple(x,y){ripples.push({x:x,y:y,r:1,life:1.4})}
+function ripple(x,y,c){ripples.push({x:x,y:y,r:1,life:1.4,c:c})}
 function splashFx(x,y){for(let i=0;i<9;i++)parts.push({x:x,y:y,vx:(Math.random()-.5)*34,vy:-30-Math.random()*30,life:.6+Math.random()*.3,t:0,c:'#ffffff',g:110,s:1})}
 /* ✨ 반짝 개체가 걸리면 낚는 동안 찌 주변이 반짝반짝 (2026-11-12) */
 setInterval(()=>{if(F.shq!==true||HUNT.on)return;const md=F.mode;if(md!=='wait'&&md!=='bite'&&md!=='reel')return;try{const [x,y]=bobberPos();sparkFx(x+(Math.random()-.5)*10,y-3+(Math.random()-.5)*6,md==='wait'?1:2,['#ffffff','#fff6a0','#ffc8f0','#b8f0ff'])}catch(e){}},180);
@@ -9392,7 +9395,7 @@ function render(dt){
   // 물 위 연잎 · 파문
   W.deco.forEach(d=>{if(d.k==='lily'&&d.x>=x0&&d.x<=x1&&d.y>=y0&&d.y<=y1)cx.drawImage(SP.lily[d.v],d.x*TS+2,d.y*TS+4+Math.round(Math.sin(wt+d.x)*.6))});
   for(let i=ripples.length-1;i>=0;i--){const r=ripples[i];r.life-=dt;r.r+=dt*11;if(r.life<=0){ripples.splice(i,1);continue}
-    cx.strokeStyle='rgba(255,255,255,'+(r.life/1.4*.8)+')';cx.lineWidth=1;cx.beginPath();cx.ellipse(r.x,r.y,r.r,r.r*.5,0,0,6.28);cx.stroke()}
+    cx.strokeStyle='rgba('+(r.c||'255,255,255')+','+(r.life/1.4*.8)+')';cx.lineWidth=1;cx.beginPath();cx.ellipse(r.x,r.y,r.r,r.r*.5,0,0,6.28);cx.stroke()}
   // 문 · 울타리
   const drawables=[];
   W.fences.forEach(f=>{if(f.x>=x0-1&&f.x<=x1+1&&f.y>=y0-1&&f.y<=y1+1)drawables.push({y:f.y*TS+14,fn:()=>cx.drawImage(f.k==='h'?SP.fenceH:SP.fenceV,f.x*TS,f.y*TS)})});
