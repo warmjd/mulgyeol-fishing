@@ -400,3 +400,4 @@
 - 🧹 12-08 길 정리 (조돌맹 「결혼식장 옆 구름 문 애매 · 구름과자 라운지 · 부서진 건물 · 꽃배 필요 없어」): 별빛 광장 구름 문(PLAZA.gate) 그림 · 누르기 · 기둥 SOL · 문까지 가는 길 없앰 (구름 문은 물결 산 sgPos 하나 · PLAZA.gate 좌표는 천상계에서 돌아오는 자리로만 남김) · 구름과자 라운지 건물(st_roof) 안 지어요 · 무너진 가게 ruinsDraw · ALOF 간판 alofSignDraw return · 바닷가 부서진 꽃배 SHIP_N 0 (client만 · 땅은 모래 · 바다 그대로) · +25 꽃배 부르기 boatOK false. 다시 꺼내지 않기.
 - 🌿 12-08: 정원지기 이름표만 정원에 떠 있던 것 → edkPlace return · 생활 거리 자리 지역 이름 「🌅 노을 바닷가」.
 - 🪧 12-08 내 땅은 노을 바닷가로 (조돌맹 「동선이 별로 · 알아서」): EAST.VPLOT [101+16i, 34] · VPW 14 · VPH 10 (client · server 같이) · genWorld 끝 블록이 노을 바닷가(94~194칸)를 47줄쯤까지 땅으로 넓혀요(바닷가 낚시는 새 모래 끝에서) · 큰길(31줄)에서 땅마다 짧은 길 · 팻말 VG_SX(길 왼쪽) · vgNear/vgGround/vgDrawables의 EAST.x0 조건 뺌 · 지역 이름 「🪧 바닷가 땅」. server vgL V.vgv3: 작아진 땅 밖 꾸밈은 v.ret → 주인이 접속하면 vgRet로 가방에. 예전 동쪽 땅 자리는 그냥 들판.
+- 💤 12-08: keepalive는 SITE_URL이 없어도 기본 주소 https://mulgyeol-fishing.onrender.com 을 깨워요 (저장소 변수는 Claude가 못 넣어서 파일에 적었어요).

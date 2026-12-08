@@ -1,5 +1,5 @@
 # 💤 Render 무료 서버는 15분 동안 아무도 없으면 잠들어요 (처음 들어올 때 30초~1분 빈 화면)
-# 10분마다 /version을 한 번 두드려 깨워 둬요 · 저장소 설정 → Secrets and variables → Actions → Variables 에 SITE_URL (예: https://xxx.onrender.com) 을 넣으면 켜져요
+# 10분마다 /version을 한 번 두드려 깨워 둬요 · 저장소 설정 → Secrets and variables → Actions → Variables 에 SITE_URL (예: https://xxx.onrender.com) 을 넣으면 그 주소로 · 없으면 기본 주소 mulgyeol-fishing.onrender.com (2026-12-08)
 name: 서버 깨우기
 on:
   schedule:
@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 jobs:
   ping:
-    if: ${{ vars.SITE_URL != '' }}
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS -m 60 "${{ vars.SITE_URL }}/version" || curl -fsS -m 90 "${{ vars.SITE_URL }}/version"
+      - run: curl -fsS -m 60 "${{ vars.SITE_URL || 'https://mulgyeol-fishing.onrender.com' }}/version" || curl -fsS -m 90 "${{ vars.SITE_URL || 'https://mulgyeol-fishing.onrender.com' }}/version"
