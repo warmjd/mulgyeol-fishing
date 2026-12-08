@@ -27,7 +27,12 @@ BOT = """(()=>{window.__fishZone=z=>{const c=[];const sx=P.x/TS,sy=P.y/TS;
   c.sort((a,b)=>a[2]-b[2]);for(const q of c.slice(0,80)){P.x=q[0]*TS+8;P.y=q[1]*TS+12;const a=nearAction();if(a&&a.type==='fish'&&a.cast&&W.Z[a.cast.y][a.cast.x]===z)return true}return false};
   __fishZone(1);window.__bot=setInterval(()=>{try{if(window.__pause)return;if(F.mode==='result'){if(F.t>.6)closeResult();return}
   if(uiOpen){const sw=document.getElementById('sheetwrap');if(sw&&!sw.hidden)closeSheet();return}
-  if(F.mode==='reel'&&F.reel){F.reel.prog=100;return}if(F.mode==='idle'||F.mode==='bite'){pressAct();if(CHG)setTimeout(chgEnd,60)}}catch(e){console.error('bot',e)}},250)})()"""
+  /* 12-08 보통 사람처럼: 진짜 입질엔 0.3~0.9초 늦게 · 깊은 훼이크엔 가끔 속아요 · 줄다리기는 85% 이겨요 */
+  const H=window.__H||(window.__H={bite:0,got:0,lateMiss:0,fake:0,reelLost:0});
+  if(F.mode==='reel'&&F.reel){if(!F.reel.__d){F.reel.__d=1;if(Math.random()<.15){F.reel.prog=0;H.reelLost++}else F.reel.prog=100}return}
+  if(F.mode==='nibble'){if(F.dip>.5&&F.dipK/bobVis()>1.8&&!F.__fk){F.__fk=1;if(Math.random()<.3){H.fake++;pressAct();return}}if(F.dip<=.1)F.__fk=0;return}
+  if(F.mode==='bite'){if(F.__bt!==F.fish){F.__bt=F.fish;F.__rt=.3+Math.random()*.6;H.bite++}if(F.t>=F.__rt){const w=bobWin(F.fish);if(F.t>w)H.lateMiss++;else H.got++;pressAct()}return}
+  if(F.mode==='idle'){pressAct();if(CHG)setTimeout(chgEnd,60)}}catch(e){console.error('bot',e)}},100)})()"""
 
 TOASTS = """window.__ev=[];const iv=setInterval(()=>{if(typeof toast==='function'&&!toast.__w){const o=toast;
   window.toast=toast=function(m){window.__ev.push(String(m));return o.apply(this,arguments)};toast.__w=1;clearInterval(iv)}},50);
@@ -111,6 +116,8 @@ async def main():
             new = [e for e in ev if e[:14] not in seen]
             for e in new:
                 seen.add(e[:14])
+            h = await pg.evaluate('window.__H||{}')
+            print('      🎣 입질 %d · 낚음 %d · 늦음 %d · 훼이크에 속음 %d · 줄다리기 놓침 %d' % (h.get('bite',0), h.get('got',0), h.get('lateMiss',0), h.get('fake',0), h.get('reelLost',0)))
             print('%2d분 골드 %s · %d마리 · 도감 %d · 낚시터 %d · 강화 +%d(별 %d · 권 %d) · 등불 %d · 첫걸음 %d · 잠긴메뉴 %d | %s' % (
                 i + 1, format(s['g'], ','), s['c'], s['dex'], s['z'], s['lv'], s['star'], s['tk'], s['kn'], s['fst'], s['menu'], ' · '.join(did)))
             for e in new[:6]:

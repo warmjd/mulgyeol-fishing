@@ -2880,8 +2880,8 @@ ENH.K=ENH.P.map(p=>Math.max(2,Math.round(1.8/p)));
 let E30=null,E40F={};Object.defineProperty(ENH,'MAX',{get:()=>E30?40:30});
 const ENH_SF0=L=>L<34?0:[1,1,2,2,3,3][L-34]||3,S2ON=()=>SEASON>=2;var SEASON=0;
 const ENH_ES=L=>(L<ENH.ESS_FROM?0:L<30?1:[2,2,2,3,3,3,4,4,5,5][L-30]||5)+(S2ON()?ENH_SF0(L)*2:0),ENH_SF=L=>S2ON()?0:ENH_SF0(L);
-const ENH_MILE2=[[31,'별을 품은 낚싯대 · 판매가 · 행운이 더 · 낚싯대 끝에 작은 별','⭐'],[32,'입질 더 빨리 · 던질 때 별똥별 꼬리','🌠'],[34,'월척이 더 잘 · 물 위 발자국이 별자리처럼','✨'],[35,'🐴 탈것 빠르기 +10%','🐴'],
-  [36,'반짝 확률 ×1.2 · 물가에서 물고기가 튀어 올라요','🐟'],[37,'하늘낚시 전설 · 신화가 더 잘 · 밤에 머리 위 「내 별」','🌟'],[38,'오로라 망토','🌈'],[40,'🌠 하늘을 낚은 자 · 발밑에 구름 · 서버 첫 달성자는 문 안 벽에 영원히','☁️']];
+const ENH_MILE2=[[31,'별을 품은 낚싯대 · 판매가 · 행운이 더 · 낚싯대 끝에 작은 별','⭐'],[32,'입질 더 빨리 · 던질 때 별똥별 꼬리','🌠'],[33,'낚싯줄이 별빛으로','🧵'],[34,'물 위 발자국이 별자리처럼','✨'],[35,'🐴 탈것 빠르기 +10%','🐴'],
+  [36,'반짝 확률 ×1.2 · 물가에서 물고기가 튀어 올라요','🐟'],[37,'하늘낚시 전설 · 신화가 더 잘 · 밤에 머리 위 「내 별」','🌟'],[38,'오로라 망토','🌈'],[39,'낚은 물고기 둘레로 별빛 고리','💫'],[40,'🌠 하늘을 낚은 자 · 발밑에 구름 · 서버 첫 달성자는 문 안 벽에 영원히','☁️']];
 const sureLeft=e=>Math.max(0,ENH.K[e.lv]-(e.fl|0));
 const enhDefault=()=>({lv:0,max:0,tk:0,star:0,fl:0,sure:0,day:'',fp:0,ft:0,it:0,idle:0,pc:0,pcd:0,lit:0,st:0});
 const streakBonus=st=>st>=7?3:st>=3?1:0;   // 연속 출석: 3일째부터 +1, 7일째부터 +3
@@ -2891,7 +2891,7 @@ const enhFx=lv=>({bar:1+.03*lv+(lv>=24?.1:0),reel:1+.03*lv,luck:1+.05*lv,wait:Ma
 const enhDrops=(x,y,n,c,up)=>{for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*(up?3:8),y:y,vx:(Math.random()-.5)*(up?8:30),vy:-(up?55+Math.random()*45:20+Math.random()*25),life:.5+Math.random()*.4,t:0,c:c,g:110,s:1})};
 /* 12-08 사이사이 단계 (조돌맹 「강화가 어려워졌으니 중간중간 체감」): +2 · +9 · +19 줄다리기 앞에서 시작 · +6 · +16 꾹 던지기 +1칸 · +1 던질 때 물결 하나 더 · +11 끌어올릴 때 큰 물보라 · +26 팽팽할 때 한 번 덜 밀려요 · 낚싯줄 빛 LINE_STEP */
 const enhLead=lv=>lv>=19?10:lv>=9?6:lv>=2?3:0,enhReach=lv=>(lv>=6?1:0)+(lv>=16?1:0);
-const LINE_STEP=[[20,'#ffd34d'],[15,'#d4c4ff'],[10,'#aee6ff'],[8,'#c9f2d8'],[3,'#e3f3ff'],[0,'rgba(255,255,255,.9)']];   // 강화 3.0: 행운 단계마다 +5% · 입질 3% 빨라짐
+const LINE_STEP=[[33,'#fff6c0'],[20,'#ffd34d'],[15,'#d4c4ff'],[10,'#aee6ff'],[8,'#c9f2d8'],[3,'#e3f3ff'],[0,'rgba(255,255,255,.9)']];   // 강화 3.0: 행운 단계마다 +5% · 입질 3% 빨라짐
 /* 강화 3.0: 낚싯대가 곧 수입. 단계마다 판매가 +25% (+20이면 6배). server.js enhSell과 같아요 */
 const enhSell=lv=>1+.25*(lv|0);
 const ENH_LV=()=>(S.enh&&S.enh.lv)|0;
@@ -4518,7 +4518,7 @@ function rollFish(zone,c){
 }
 let regC={k:''};const isRegular=id=>{const k=dayNum()+':'+rk('mer','reg');if(regC.k!==k)regC={k:k,l:regulars()};return regC.l.indexOf(id)>=0};
 /* 💰 12-07: 잡을 때 손맛 돈 없음 · 그만큼 파는 값으로 (server SELL_X · SELL_MX) */
-const SELL_X=6,SELL_MX=2,sellX=f=>f&&f.myth?SELL_MX:SELL_X;
+const SELL_X=9,SELL_MX=2,sellX=f=>f&&f.myth?SELL_MX:SELL_X;
 const sellPrice=f=>Math.max(1,Math.round(f.price*sellX(f)*enhSell(ENH_LV())*zoneSell(f.zone)*(f.mk&&f.id===mkSpecial()?1.5:1)));   /* 2026-12-03: 값은 물고기 · 낚싯대 강화로만 */
 function reservedMats(){return{};const r={};GEAR_KEYS.forEach(k=>{const u=GEAR[k].up[S.gear[k]];if(u)u.m.forEach(m=>{r[m[0]]=(r[m[0]]||0)+m[1]})});return r}
 
@@ -6923,6 +6923,7 @@ const bobPerf=()=>bobPerfOf((S.cos&&S.cos.look&&S.cos.look.bob)||'basicbob');
 const bobNight=()=>{try{return skyNow().sa<-4||weatherNow()==='rain'||weatherNow()==='fog'}catch(e){return false}};
 const bobVis=()=>{const p=bobPerf();return Math.max(.45,p.v*(bobNight()&&!p.glow?.8:1))};
 const bobPerfTxt=id=>{const p=bobPerfOf(id),st=Math.max(1,Math.min(7,Math.round((p.v-.45)/.12)));return'또렷 '+'●'.repeat(st)+'○'.repeat(7-st)+'<br>여유 +'+p.w.toFixed(1)+'초'+(p.f?' · 깔짝 -'+Math.round(p.f*100)+'%':'')+(p.glow?' · 밤 또렷':'')+(p.ring?' · 큰 물결':'')+(p.t>=4?' · 입질 반짝':'')};
+const BOB_TXT={quick:'쏙 빨려 들어가요 · 망설이면 놓쳐요',lift:'찌가 살짝 떠올랐다가 들어가요',drag:'찌를 옆으로 끌고 가요',sink:'묵직하게 천천히 잠겨요 · 서두르지 않아도 돼요'};
 function bobPat(f){if(!f)return'lift';if(f._bp)return f._bp;let k='';try{k=BOB_K[f2Gene(f).kind]||''}catch(e){}if(!k)k=(f.len|0)&&f.len<15?'quick':'lift';return f._bp=k}
 const bobWin=f=>Math.max(.45,BOB_WIN[bobPat(f)]*.85-((f.myth?5:f.rar)|0)*.1+(easyMode()?.6:0));   /* 12-08: 기본은 15% 짧게 · 찌는 여유를 안 줘요 (보이는 것만 달라요) */
 const NIB=[[0,0],[0,1],[1,2],[2,3],[2,2]];   // 희귀도별 가짜 입질 횟수 (최소 · 최대)
@@ -6995,6 +6996,7 @@ function reelLost(r){if(F.reelSh&&!r.snap&&Math.random()<.04){F.shOk=true;F.reel
   toast(r.snap?'줄이 끊어졌어요! 물고기가 당길 때는 손을 살짝 풀어요':r.gap?'앗, 놓쳤어요… 「'+zoneNm(F.zone)+'」 권장 강화 +'+REC_ENH[F.zone]+' (지금 +'+S.enh.lv+')':'앗, 놓쳤어요… '+(F.fish.rar>=2?'다음엔 또 만날 거예요':'다시 던져 봐요'))}
 
 function finishCatch(){
+  if(ENH_LV()>=39&&P){for(let i=0;i<12;i++){const a=i/12*6.28;parts.push({x:P.x+Math.cos(a)*14,y:P.y-26+Math.sin(a)*7,vx:Math.cos(a)*8,vy:Math.sin(a)*4,life:.9,t:0,c:'#fff6c0',g:0,s:2})}}
   if(ENH_LV()>=14&&P)sparkFx(P.x,P.y-26,ENH_LV()>=27?14:8,ENH_LV()>=27?['#ffd34d','#fff2b0','#ffffff']:['#ffffff','#c8f0ff']);
   if(F.fish&&F.fish.cel!=null)return celCatchDone(F.fish);
   const f=F.fish,id=f.id,_sl=F.slowFish&&F.slowFish.id===id?1:0;if(_sl){const ms=Date.now()-(F.slowT0||Date.now());F.slowFish=null;if(ONLINE&&Net.me)setTimeout(()=>Net.send({t:'slow_got',id,ms}),700);else toast('🍃 '+Math.round(ms/60000)+'분을 기다려 만난 물고기예요')}if(!F.afk)try{crownPop()}catch(e){}try{edCatch(f)}catch(e){}if(autoOn()&&!F.afk&&!F.reelHand)S.rcx=(S.rcx|0)+1;F.reelHand=0;if(F.shOk){F.shOk=false;F.reelSh=false;setTimeout(()=>Net.send({t:'shok',f:id}),1500)}{const _had=!!S.dex[id];setTimeout(()=>{diaryCatch(f,_had);wfCatch(id)},60);}if(P)rodSig(S.cos.look.rod,P.x,P.y-8,false);if(ONLINE&&Net.me&&!f.boss)setTimeout(()=>Net.send({t:'fdrop',slow:_sl,rar:f.myth?4:f.rar,z:F.zone,q:huDisc()?0:1})   /* q: 사냥(꿈의 문)을 찾기 전엔 주문서 · 장비가 안 딸려 와요 (처음 손님 알림이 너무 많아서) */,400);
@@ -11032,8 +11034,9 @@ function dexDetail(id){let h='';const p=FISH[id].page;
     h+='<div class="detail">'+(a?'<img src="'+(c?shinyURL(id):fishURL(id))+'" alt="" style="height:'+Math.min(66,fishCan(id).height*3)+'px"><div style="font-size:17px;margin-top:4px">'+esc(f.name)+' '+rarTagF(f)+'</div><div class="muted" style="margin:4px 0">'+esc(f.desc)+'</div>'
       :'<div style="font-size:30px;margin:8px 0;color:#c9bedd">?</div><div class="muted">'+(f.ult?ULT_GN[f.ult]+' 등급 · 어느 낚시터에서든 아주 아주 가끔':ZONES[f.zone-1].name+'에서 만날 수 있어요.')+(hasZone(f.zone)?'':' (아직 못 가 봤어요)')+'</div>')+chips;
     h+='<div class="stp-rows">'+
-      '<div class="sr s2'+(b?' on':'')+'"><i>🎣</i><div><b>도감</b><small>'+(b?'직접 '+(sdS()[id]|0)+'마리 낚았어요'+(a?' · 최대 '+e.best+'cm':''):'내 낚싯대로 직접 낚으면 도감에 올라요'+(a?' (통발 · 교환으로는 '+e.n+'마리 만났어요)':''))+'</small></div><em>'+(b?'✓ 강화권 +'+stampTk(id,'sd'):'강화권 +'+stampTk(id,'sd'))+'</em></div>'+
-      '<div class="sr s3'+(c?' on':'')+'"><i>✨</i><div><b>반짝</b><small>'+(c?'반짝 '+shS()[id]+'마리 · 가방에 '+(shbS()[id]|0)+'마리':'직접 낚을 때 '+(f.myth?60:f.rar>=4?150:300)+'마리에 1마리쯤'+(ENH_LV()>=18?' (+18 낚싯대: 2배)':''))+'</small></div><em>'+(c?'✓ 강화권 +'+stampTk(id,'sh'):'강화권 +'+stampTk(id,'sh'))+'</em></div></div>';
+      '<div class="sr s2'+(b?' on':'')+'"><i>🎣</i><div><b>도감</b><small>'+(b?'직접 '+(sdS()[id]|0)+'마리 낚았어요'+(a?' · 최대 '+e.best+'cm':''):'내 낚싯대로 직접 낚으면 도감에 올라요'+(a?' (통발 · 교환으로는 '+e.n+'마리 만났어요)':''))+'</small></div><em>'+(b?'✓':'')+'</em></div>'+
+      '<div class="sr s3'+(c?' on':'')+'"><i>✨</i><div><b>반짝</b><small>'+(c?'반짝 '+shS()[id]+'마리 · 가방에 '+(shbS()[id]|0)+'마리':'직접 낚을 때 '+(f.myth?60:f.rar>=4?150:300)+'마리에 1마리쯤'+(ENH_LV()>=18?' (+18 낚싯대: 2배)':''))+'</small></div><em>'+(c?'✓':'')+'</em></div>'+
+      '<div class="sr s1'+(b?' on':'')+'"><i>🪶</i><div><b>찌 버릇</b><small>'+(b?BOB_TXT[bobPat(f)]:'직접 낚아 보면 알 수 있어요')+'</small></div></div></div>';   /* 12-08: 낚아 본 물고기는 찌 버릇이 적혀요 */
     if(f.myth)h+='<div style="margin-top:6px;font-size:13px;font-weight:700;color:#c07a10">💰 상점 '+fmt(f.price)+' 골드 · 모두에게 공개</div>';
     if(a)h+='<div class="muted" style="font-size:12px;margin-top:6px">'+(soldKnown(id)||f.myth?'상점 '+fmt(sellPrice(f))+'골드':'값은 상점에서 팔아 봐야 알아요')+(c?' · 반짝은 '+fmt(shSell(id))+'골드':'')+' · <span style="color:#e0a83a">'+stars(tierOf(id))+'</span> '+(maxed(id)?'단골':e.n+'/'+needOf(id)+'마리면 다음 별')+(giantS()[id]?' · 👑 '+giantS()[id]+'cm':'')+(VREC&&VREC.rec&&VREC.rec[id]?'<br>🏆 마을 최고 '+VREC.rec[id][0]+'cm · '+esc(VREC.rec[id][1]):'')+'</div>';
     h+='</div>';

@@ -170,7 +170,7 @@ const FISH_MAX = SEA2_FIRST + SEA2_R.length;
 const ZONE_PRICE = [8, 30, 90, 280, 950, 2000, 400, 100, 1200, 1500, 2600, 400, 3000, 3400, 4200, 7000, 8000, 10000, 12000, 3000, 9000, 2600, 4000], RAR_MULT = [1, 2.2, 5, 20, 120];   // 2026-11-09: 영웅 · 전설 값 올림 (index.html RARITY와 같아요)
 const rarOf = i => i < 8 ? 0 : i < 14 ? 1 : i < 18 ? 2 : i < 19 ? 3 : 4;
 /* 💰 2026-12-07 조돌맹 「잡을 때 손맛 돈 말고 팔 때 설레게」: 손맛 보너스(값 ×5)를 없애고 그만큼 파는 값에 (보통 ×6 · 신화 · 초월 ×2) · index.html SELL_X와 같아요 */
-const SELL_X = 6, SELL_MX = 2;
+const SELL_X = 9, SELL_MX = 2;
 const fishSell = id => fishPrice(id) * ((isMyth(id) || isUlt(id)) ? SELL_MX : SELL_X);
 function fishPrice(id) {
   let z, r;
