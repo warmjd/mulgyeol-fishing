@@ -25,7 +25,7 @@ async def main():
         await pg.evaluate("Net.send({t:'sky_got',id:'d1',r:5})"); await pg.wait_for_timeout(1500)
         g2 = await pg.evaluate("S.gold")
         print('흔한 손님(r=5라고 우겨도)', g1, '→', g2)
-        if g2 - g1 != 5000: bad('흔한 손님 값이 5천이 아니에요 (%s)' % (g2 - g1))
+        if g2 - g1 != 17500: bad('흔한 손님 값이 1만7천5백이 아니에요 (%s)' % (g2 - g1))
         await pg.evaluate("Net.send({t:'sky_got',id:'d2'})"); await pg.wait_for_timeout(1200)
         g3 = await pg.evaluate("S.gold")
         if g3 != g2: bad('3초 안에 또 받았어요')

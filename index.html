@@ -2341,7 +2341,7 @@ const RARITY=[
  {name:'영웅',color:'#b886ee',base:4,mult:20},
  {name:'전설',color:'#f2b238',base:1,mult:120}   // 2026-11-09: 전설 값을 크게 올렸어요 (예전 45)
 ];
-const ZONE_PRICE=[8,30,90,280,950,2000,400,100,1200,1500,2600,400,3000,3400,4200,7000,8000,10000,12000,3000,9000,2600,4000]; // 9 안개 연못 · 10 안개 계곡 · 11 산호초 해안 // server.js ZONE_PRICE와 같아야 해요 (7 배낚시 · 8 시장)
+const ZONE_PRICE=[8,30,90,280,950,2000,400,100,2000,2400,2600,400,2800,3000,3200,15000,16000,9000,10000,3000,9000,2600,25000];   /* 12-08 다시 깔기 (조돌맹 「다음 낚시터 = 더 큰 벌이」): 달빛 호수 950 → 안개 섬 2~3천 → ❄️ 소복(18·19 · 눈꽃 고원 물가) 9천~1만 → 🍭 달콤(16·17 · 사탕 마을 물가) 1.5~1.6만 → 🐚 산호 석호 2.5만 */ // 9 안개 연못 · 10 안개 계곡 · 11 산호초 해안 // server.js ZONE_PRICE와 같아야 해요 (7 배낚시 · 8 시장)
 
 /* [이름, 틀, 몸색, 무늬, 길이cm, 설명, {pc,belly,fin}] — 각 낚시터 20종, 순서가 희귀도 (8·6·4·1·1) */
 const RAW=[
@@ -3024,6 +3024,10 @@ COS.push({id:'tp_bamboo',k:'trap',name:'대나무 통발',price:0},{id:'tp_ratta
  {id:'tf_none',k:'tflag',name:'부표 없음',price:0},{id:'tfl_red',k:'tflag',name:'빨간 부표',price:20000},{id:'tfl_stripe',k:'tflag',name:'줄무늬 부표',price:60000},
  {id:'tfl_star',k:'tflag',name:'별 깃발',price:150000},{id:'tfl_heart',k:'tflag',name:'하트 깃발',price:200000},{id:'tfl_lamp',k:'tflag',name:'등불 부표 (밤에 빛나요)',price:400000},{id:'tfl_rainbow',k:'tflag',name:'무지개 깃발',price:700000});
 const COS_BY={};COS.forEach(c=>COS_BY[c.id]=c);
+/* 💰 12-08 치장 값 다시 (조돌맹 「치장 가격도 밸런스」): 낚시터 사다리(연못 시간당 6천 → 산호 · 하늘 1억+)에 맞춰 · 10만 아래는 그대로 · 1천만까지 ×1.5 · 1억까지 ×2.5 · 그 위 ×4 (최대 100억) · 두 자리로 다듬어요 · 찌 미스틱은 30~50억 (끝판 자랑) · 모든 치장이 다 만들어진 뒤 한 번 */
+function cosRebal(){if(cosRebal.d)return;cosRebal.d=1;const nice=v=>{const e=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.round(v/e)*e};
+  COS.forEach(c=>{const p=+c.price||0;if(p<=1e5||c.k==='ring'||c.k==='trap'||p>=1e13)return;const m=p<=1e7?1.5:p<=1e8?2.5:4;c.price=Math.min(1e10,nice(p*m))})}
+setTimeout(cosRebal,0);
 const COS_KINDS={ring:'결혼반지',hat:'모자',outfit:'옷',face:'얼굴',back:'망토 · 날개',dye:'염색',hstyle:'헤어스타일',frame:'이름표 테두리',foot:'발자국',rod:'낚싯대',bob:'찌',title:'칭호'};
 const LOOK_KEY={hat:'hat',outfit:'o',face:'fa',back:'bk',dye:'h',hstyle:'hs',frame:'tf',foot:'ft',rod:'rod',bob:'bob',title:'ti'};
 /* ===== 치장 3.0 (2026-11-05): 명품 찌 · 명품 낚싯대 · 새 옷 · 모자 · 망토 · 헤어 · 시즌 한정 · 신제품 =====
@@ -4171,7 +4175,7 @@ function genWorld(){
   for(let x=72;x<=76;x++)for(const y of[51,52]){T[y][x]='k';Z[y][x]=0}
   /* 3차-3 달콤섬 (동쪽) · 소복섬 (더 동쪽): 고래 만 부두에서 배로 가요 */
   for(let y=63;y<100;y++)for(let x=92;x<142;x++)if(T[y][x]==='w'&&Z[y][x]===6)Z[y][x]=17;
-  for(let y=63;y<100;y++)for(let x=142;x<MW;x++)if(T[y][x]==='w'&&Z[y][x]===6)Z[y][x]=19;
+  for(let y=63;y<100;y++)for(let x=142;x<MW;x++)if(T[y][x]==='w'&&Z[y][x]===6)Z[y][x]=x<OLDW?19:11;   /* 12-08: 동쪽 숲 앞바다는 산호초 해안(11) · 눈꽃 바다(19)는 소복섬 쪽만 */
   for(let y=64;y<100;y++)for(let x=93;x<142;x++){const dx=(x+.5-117)/23.5,dy=(y+.5-82)/16.5,d=dx*dx+dy*dy;if(d<=1){T[y][x]=d>.84?'s':'c';Z[y][x]=0}}
   for(let y=73;y<=85;y++)for(let x=107;x<=129;x++){const dx=(x+.5-118)/9.5,dy=(y+.5-79)/4.6;   /* 12-07 조돌맹 「상위 콘텐츠인데 약해」: 시럽 호수 크게 */if(dx*dx+dy*dy<=1){T[y][x]='w';Z[y][x]=16}}
   for(let x=89;x<=95;x++)for(const y of[82,83]){T[y][x]='k';Z[y][x]=0}
@@ -6714,7 +6718,8 @@ function startCast(c){
   if(rideOnNow()&&blockedAt(P.x,P.y)){toast('🐴 건물 · 나무 위에선 못 던져요 · 땅으로 내려와요');Snd.sfx('no');return}   /* 2026-12-02 탈것으로 건물에 겹친 채 던지면 꼬였어요 */
   if(W.Z[c.y][c.x]===22&&!S.wend&&!isAdmin()){toast('🌳 정원 연못은 아직 잠잠해요 · 물고기들이 누군가를 기다리고 있는 것 같아요');Snd.sfx('no');return}   /* 2026-11-30 조돌맹: 정원에선 엔딩(온 세상의 반지 · S.wend) 전까지 낚시 안 돼요 */
   {const z=W.Z[c.y][c.x];if(z&&z<=6&&!hasZone(z)&&!isAdmin()&&c.x<OLDW){toast('🔒 「'+ZONES[z-1].name+'」 낚시터 문을 열어야 여기 물고기를 낚을 수 있어요');Snd.sfx('no');return}   /* 🐾 탈것이 울타리 밖 물가까지 가도 문 연 낚시터만 */
-  if(z===23&&!isAdmin()&&!ezHas(5)){ezSheet(5);Snd.sfx('no');return}   /* 🐚 산호 군도도 골드로 (2026-12-02 오후) */
+  if(z===23&&!isAdmin()&&!ezHas(5)){ezSheet(5);Snd.sfx('no');return}
+  if(z>=16&&z<=19&&!isAdmin()){const need=z<=17?4:3;if(!ezHas(need)){toast(z<=17?'🍭 동쪽 「사탕 마을」 물가를 열면 달콤한 물고기들을 만날 수 있어요':'❄️ 동쪽 「눈꽃 고원」 물가를 열면 눈꽃 물고기들을 만날 수 있어요');ezSheet(need);Snd.sfx('no');return}}   /* 12-08 벌이 사다리 */   /* 🐚 산호 군도도 골드로 (2026-12-02 오후) */
   if(c.x>=OLDW&&z&&z!==23&&!isAdmin()){const r=ezReg(c.x);if(r>=0&&!ezHas(r)){ezSheet(r);Snd.sfx('no');return}if(r<0&&!(hasZone(z)||(z>=7&&hasZone(6)))){toast('🔒 이 물의 물고기는 아직 만날 수 없어요');Snd.sfx('no');return}}}   /* 🗺️ 2026-12-02: 동쪽 물가는 지역마다 골드로 열어요 (ezSheet) */   /* 2026-11-30: 새 땅의 섬 물고기(7번부터)는 안개 섬을 다녀오면 열려요 (예전엔 영영 잠겨 있었어요) */
   F.slowFish=null;F.slowT0=0;
   if(slowOn()&&!F.afk){const z=W.Z[c.y][c.x],pool=slowPool(z,condNow(c));
@@ -8312,19 +8317,19 @@ function craftClick(t){const D=t.dataset;
 const BOAT_REC={knack:13,map:1,sail:1},BOAT_G=10000000; // server.js BOAT_NEED와 같아야 해요
 const ISLE_FARE=15000000;   /* ⛵ 2026-12-02: 안개 섬 첫 뱃삯 (처음 한 번 · server GATE_PRICE[6]) · 달빛 호수 손맛 GATE_SD[6]종도 */
 /* 🗺️ 동쪽 물가 열기 (2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」): 안개 섬 다음부터 EAST.R 지역마다 차례로 · server EZ_G · 'ez_open' (골드는 서버가 빼요) */
-const EZ_G=[3e7,6e7,8e7,2e8,4e8,5e8,3e8,2e7];   /* 12-08: 7 🌌 하늘 낚시터 */   /* 0~4 EAST.R 지역 · 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 (2026-12-02 오후: 앞 물가 15~50시간쯤 벌이로 늘림) */
+const EZ_G=[2e7,3e7,4e7,1.5e8,8e8,2e9,3e8,4.5e9];   /* 12-08 다시: 숲 · 산 · 들판은 구경 · 도감(벌이 그대로) · 눈꽃 고원 = 소복섬 물 · 사탕 마을 = 달콤섬 물 · 산호 · 하늘 낚시터(산호 다음 · 마지막) */   /* 12-08: 7 🌌 하늘 낚시터 */   /* 0~4 EAST.R 지역 · 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 (2026-12-02 오후: 앞 물가 15~50시간쯤 벌이로 늘림) */
 const EZ_NM=i=>i<5?EAST.R[i].n:['🐚 산호 군도','☁️ 천상계 구름 문','🌌 하늘 낚시터'][i-5];
 const ezS=()=>Array.isArray(S.ez)?S.ez:[];
 const ezHas=r=>ezS().indexOf(r)>=0;
 const ezReg=x=>EAST.R.findIndex(R=>x>=R.x0&&x<R.x1);
 const EZ_ZR={13:0,10:1,15:2,18:3,19:3,16:4,17:4};   /* 통발 · 그물용: 동쪽에만 있는 물 번호 → 지역 */
-function ezSheet(r){if(r<0||r>=EZ_G.length)return;const g=EZ_G[r],isl=r===6||hasZone(6),pv=r===0||r===6||r===7||ezHas(r-1),ok=isl&&pv&&S.gold>=g;Snd.sfx('ui');
+function ezSheet(r){if(r<0||r>=EZ_G.length)return;const g=EZ_G[r],isl=r===6||hasZone(6),pv=r===0||r===6||(r===7?ezHas(5):ezHas(r-1)),ok=isl&&pv&&S.gold>=g;Snd.sfx('ui');
   openSheet(EZ_NM(r)+(r<6?' 물가':''),'<div class="gate"><div class="muted">'+(r===6?'구름 문을 지나려면 통행 값을 내요':r===7?'마을 북쪽 끝에서 하늘로 낚싯대를 던지려면 하늘 낚시터를 열어요':'이 땅의 물가는 아직 잠겨 있어요')+'</div>'+
     (isl?'':'<div class="req"><span>🌫️ 안개 섬 다녀오기</span><b>🔒</b></div>')+
-    (pv?'':'<div class="req"><span>🗺️ 「'+esc(EZ_NM(r-1))+'」 먼저</span><b>🔒</b></div>')+
+    (pv?'':'<div class="req"><span>🗺️ 「'+esc(EZ_NM(r===7?5:r-1))+'」 먼저</span><b>🔒</b></div>')+
     '<div class="req'+(S.gold>=g?' ok':'')+'"><span><span class="coin"></span> 골드</span><b>'+fmt(g)+'</b></div>'+
     '<button class="btn pink big" data-ezo="'+r+'"'+(ok?'':' disabled')+'>'+(!isl?'안개 섬부터 다녀와요':!pv?'앞에서부터 차례로 열어요':S.gold<g?'골드를 더 모아 주세요':r===6?'구름 문 통행 값 내기':r===7?'하늘 낚시터 열기':'물가 열기')+'</button>'+
-    '<p class="note">'+(r===6?'한 번 내면 구름 문을 언제든 지나요.':r===7?'한 번 열면 밤낮 언제든 하늘 손님을 낚아요. 별자리 · 별똥별 소원도 여기서.':'한 번 열면 이곳 물에서 언제든 낚을 수 있어요. 차례: 숲 → 산 → 새벽 들판 → 눈꽃 고원 → 사탕 마을 → 산호 군도')+'</p></div>')}
+    '<p class="note">'+(r===6?'한 번 내면 구름 문을 언제든 지나요.':r===7?'한 번 열면 밤낮 언제든 하늘 손님을 낚아요. 별자리 · 별똥별 소원도 여기서.':'한 번 열면 이곳 물에서 언제든 낚을 수 있어요. 차례: 숲 → 산 → 새벽 들판 → 눈꽃 고원(소복섬 물도) → 사탕 마을(달콤섬 물도) → 산호 군도 → 하늘 낚시터')+'</p></div>')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ezo]');if(!t)return;const r=+t.dataset.ezo;Snd.sfx('tap');
   if(!ONLINE||!Net.me){if(S.gold<EZ_G[r])return;S.gold-=EZ_G[r];S.ez=ezS().concat([r]);saveState(true);ezDone(r);return}
   Net.flushSave(true);setTimeout(()=>Net.send({t:'ez_open',r}),300)});
@@ -9601,7 +9606,7 @@ function skyGlint(cX,cY,x0,x1,y0,y1){if(atSeaView&&atSeaView())return;const K=sk
    하늘 도감 59종 (물고기 42 · 별자리 12 · 특별 5) · 시간대 · 진짜 달 · 날씨 · 계절 별자리 · 직접 낚기만 (자동 없음)
    손맛 「별 잡기」: 누르면 빛의 원이 오른쪽으로, 떼면 왼쪽으로 · 손님을 원 안에 두면 끌려 내려와요 */
 const SKY_RW=[100,45,16,4,.8,.12],SKY_RN=['흔함','보통','희귀','영웅','전설','신화'],SKY_RC=['#9aa8c0','#5aa8e0','#a070e0','#e0a020','#ff5a8a','#c0a0ff'];
-const SKY_PRICE=[5e3,1.2e4,5e4,2.5e5,1.2e6,6e6],SKY_RING=[58,50,42,36,30,26],SKY_SPD=[26,36,50,64,80,96],SKY_BITE=[1.3,1.2,1.05,.95,.85,.75];
+const SKY_PRICE=[1.75e4,4.2e4,1.75e5,8.75e5,4.2e6,2.1e7],SKY_RING=[58,50,42,36,30,26],SKY_SPD=[26,36,50,64,80,96],SKY_BITE=[1.3,1.2,1.05,.95,.85,.75];
 const SKY_SLOT={dawn:'🌅 새벽',day:'☀️ 낮',dusk:'🌇 노을',night:'🌙 밤',any:'언제든'},SKY_COND={full:'🌕 보름달',new:'🌑 그믐',rain:'🌧️ 비',fog:'🌫️ 안개',rainbow:'🌈 무지개',winter:'❄️ 겨울'};
 /* [id, 이름, 시간, 조건, 희귀도, 모양, 색, 무늬, 무늬색, 이야기] */
 const SKY_FR=[
