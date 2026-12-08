@@ -4574,9 +4574,24 @@ function buildSprites(){SP.crystal=toCan(crystalSprite());
 }
 /* 🍂 가을 (현실 9~11월): 마을 · 꽃밭 언덕 나무 셋에 하나는 노란 은행나무 · 흔들면 은행잎 우수수 · 바닥에 은행잎 */
 const isAutumn=()=>{const m=+kstMD().slice(0,2);return m>=9&&m<=11};
+/* ❄️ 12-08 겨울 마을 (12~2월): 지붕 · 나무 위에 쌓인 눈(snowCap · 그림마다 한 번만 만들어 둬요) · 호수 가장자리 살얼음(iceEdge) · 움직이는 건 원래 있던 아주 느린 눈송이뿐 */
+const isWinterS=()=>{const m=+kstMD().slice(0,2);return m===12||m<=2};
+const SNOWC=new WeakMap();
+function snowCap(c){if(!c||!c.width)return c;let o=SNOWC.get(c);if(o)return o;o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);
+  try{const im=x.getImageData(0,0,o.width,o.height),d=im.data,w=o.width,h=o.height,lim=h*.72,A=(X,Y)=>Y>=0&&d[(Y*w+X)*4+3]>40,S=(X,Y,r,g,b)=>{const i=(Y*w+X)*4;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255};
+   const top=[];for(let X=0;X<w;X++)for(let Y=0;Y<lim;Y++){if(A(X,Y)&&!A(X,Y-1))top.push([X,Y])}
+   top.forEach(([X,Y])=>{const k=((X*7+Y*13)%5);S(X,Y,250,252,255);if(Y+1<h&&A(X,Y+1))S(X,Y+1,244,248,255);if(Y+2<h&&A(X,Y+2)&&k!==0)S(X,Y+2,232,241,252);if(Y+3<h&&A(X,Y+3)&&k>2)S(X,Y+3,210,226,244)});
+   x.putImageData(im,0,0)}catch(e){}
+  SNOWC.set(c,o);return o}
+const ICE_NO={3:1,4:1,7:1,8:1,23:1};
+function iceEdge(x0,x1,y0,y1){if(!isWinterS()||inRealm())return;const T=W.T;
+  for(let y=y0;y<=y1;y++){const R_=T[y];if(!R_)continue;for(let x=x0;x<=x1;x++){if(R_[x]!=='w')continue;const z=W.Z[y][x];if(!z||ICE_NO[z])continue;const px_=x*TS,py_=y*TS,L=(X,Y)=>T[Y]&&T[Y][X]&&T[Y][X]!=='w';
+    cx.fillStyle='rgba(238,247,255,.78)';if(L(x,y-1))cx.fillRect(px_,py_,TS,3);if(L(x,y+1))cx.fillRect(px_,py_+TS-3,TS,3);if(L(x-1,y))cx.fillRect(px_,py_,3,TS);if(L(x+1,y))cx.fillRect(px_+TS-3,py_,3,TS);
+    cx.fillStyle='rgba(196,222,244,.55)';if(L(x,y-1))cx.fillRect(px_,py_+3,TS,1);if(L(x,y+1))cx.fillRect(px_,py_+TS-4,TS,1);if(L(x-1,y))cx.fillRect(px_+3,py_,1,TS);if(L(x+1,y))cx.fillRect(px_+TS-4,py_,1,TS)}}}
 const ginkgoTree=t=>t.x<72&&t.y<34&&!(t.kind||'').startsWith('ed_')&&(t.kind==='green'||t.kind==='autumn'||t.kind==='teal'||t.kind==='sakura')&&((t.x*7+t.y*3)%2===0);
 const GLEAF=[];   // 흔들어서 떨어진 은행잎 (이번 접속 동안)
-function treeSpr(t){if(isAutumn()&&ginkgoTree(t)){const k='gk'+t.seed;return SP.treeBy[k]||(SP.treeBy[k]=toCan(EDA.ginkgo(t.seed)))}const k=t.kind+t.seed;return SP.treeBy[k]||(SP.treeBy[k]=toCan(t.kind.indexOf('ed_')===0?EDA.tree(t):treeSprite(t.kind,t.seed)))}
+function treeSpr(t){const c=treeSpr0(t);return isWinterS()?snowCap(c):c}
+function treeSpr0(t){if(isAutumn()&&ginkgoTree(t)){const k='gk'+t.seed;return SP.treeBy[k]||(SP.treeBy[k]=toCan(EDA.ginkgo(t.seed)))}const k=t.kind+t.seed;return SP.treeBy[k]||(SP.treeBy[k]=toCan(t.kind.indexOf('ed_')===0?EDA.tree(t):treeSprite(t.kind,t.seed)))}
 const iconCache={};
 function fishCan(id){if(id<0)return celFishCan(-1-id);if(iconCache[id])return iconCache[id];const f=FISH[id];let b;try{b=(F2_OLD[f.spec.tpl]||(f.spec.art&&f.rar<4))&&!F2_DRAGON.test(f.name)?buildFish(f.spec,id*7+3):f2Build(f)}catch(e){b=buildFish(f.spec,id*7+3)}return iconCache[id]=toCan(b)}   /* 🐟 2026-12-03 물고기 2.0 (f2Build) */
 const fishMini=(c,m)=>{const k=Math.min(1,(m||24)/Math.max(c.width,c.height*1.4));return[Math.max(4,Math.round(c.width*k)),Math.max(3,Math.round(c.height*k))]};
@@ -9392,7 +9407,7 @@ function render(dt){
   cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdShore(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdShore(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -9409,7 +9424,7 @@ function render(dt){
   if(shaking){shaking.time+=dt;if(shaking.time>.6)shaking=null}
   W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*40)*1.5):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>hdTree(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height,t.x*3+t.y)})}});
   drawFishBoat(drawables);realmFieldTick(dt);vfTick(dt);farmTick();if(RLM){realmDraws(drawables,x0,x1,y0,y1);realmHoldDraw(drawables);realmFieldDraws(drawables)}else if(VFX.f)realmFieldDraws(drawables);
-  W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
+  W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(isWinterS()?snowCap(SP.house[b.id]):SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
   drawables.push({y:1e8,fn:rideShowDraw});
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});

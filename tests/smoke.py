@@ -108,6 +108,8 @@ async def online(b):
     await pg.evaluate("try{closeSheet()}catch(e){}")
     # 새 친구 그림
     # 등불 빛 사이 기다림 없음 (2026-12-02 조돌맹: 조건만 채우면 바로)
+    if not await pg.evaluate("(()=>{const c=document.createElement('canvas');c.width=4;c.height=4;return snowCap(c).width===4})()"):
+        bad('겨울 눈 쌓기(snowCap)가 안 돼요')
     if not await pg.evaluate("[30,31,32,33].every(x=>W.T[28][x]!=='w'&&W.T[29][x]!=='w')"):
         bad('시냇가 아래쪽이 울타리 밖으로 열려 있어요')
     if not await pg.evaluate("['quick','lift','drag','sink'].every(k=>BOB_TXT[k])"):
