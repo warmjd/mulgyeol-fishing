@@ -3911,7 +3911,8 @@ function realmBuild(T,Z,SOL){
   RLAND.forEach(([k,need,x1,r1,x2,r2])=>{const t=.12,x=Math.round(x1+(x2-x1)*t),y=RY0+Math.round(r1+(r2-r1)*t);RDECO.push({k:'lgate',x:x-1,y,v:0,land:k,need})})}
 
 /* 2026-11-17 밤 🌪️ 하늘이 갈라진 밤: 큰 바람에 내 정원(꽃배)이 바닷가로 밀려와 부서졌어요 · 심은 꽃 · 나무 · 장식은 그대로 · 부서진 꽃배 안에서 계속 가꿔요 */
-const SHIP_N=1,SHIP_W=24,SHIP_H=13,SHIP_PX=7,SHIP_PLOT_ROWS=[2,4,9,11];
+const SHIP_N=0,   /* 2026-12-08: 바닷가 부서진 꽃배 없앰 (조돌맹) */
+SHIP_W=24,SHIP_H=13,SHIP_PX=7,SHIP_PLOT_ROWS=[2,4,9,11];
 const shipO=i=>[155,36];   // 바닷가 (생활 거리 동쪽 · 모래사장에 걸쳐 반쯤 바다)
 const SHIP_ORCH=[[2,2],[4,2],[2,10],[4,10],[19,2],[19,10]],SHIP_HIVE=[[21,6],[21,8]],SHIP_HELM=[5,6],SHIP_MAST=[12,7],SHIP_EXIT=[5,0];   // 들어가는 곳은 위쪽 (모래사장 쪽)
 const VBERTH=[[62,41],[65,41],[62,44],[65,44],[62,47],[65,47],[62,50],[65,50]],IBERTH=[[15,64],[18,64],[15,66],[18,66],[15,68],[18,68],[15,70],[18,70]];
@@ -4219,7 +4220,6 @@ function genWorld(){
     /* 🐠 물결 수족관 건물 없앰 (2026-12-02 저녁 조돌맹 「수족관이랑 우리 집 꾸미기 없애」) → 그 자리에 🐴 탈것 마구간 (같은 날 「탈것 뽑는 건물 · 모두 모여 구경」) */
     {id:'ride',x:36,y:21,w:3,h:3,door:[37,22],opts:{wall:[250,236,214],roof:[190,120,80],roofD:[150,92,60],door:[120,84,60],kind:'ride'}},
     {id:'home',x:28,y:19,w:3,h:3,door:[29,20],opts:{wall:[255,244,232],roof:[214,150,120],roofD:[184,120,96],door:[170,120,90],kind:'home'}},
-    {id:'st_roof',x:109,y:35,w:3,h:3,door:[110,36],st:'roof',opts:{wall:[140,100,76],roof:[90,66,52],roofD:[64,46,36],door:[70,48,36],kind:'st_roof'}},
     {id:'isleshop',x:19,y:80,w:3,h:3,door:[20,81],opts:{wall:[236,246,244],roof:[90,170,170],roofD:[60,130,136],door:[120,150,160],kind:'isleshop'}},
     {id:'isleforge',x:46,y:87,w:3,h:3,door:[47,88],opts:{wall:[232,236,240],roof:[96,110,150],roofD:[70,80,120],door:[130,110,100],kind:'shop'}}
   ];
@@ -4621,7 +4621,7 @@ W.lilyNear=new Set();W.deco.forEach(d=>{if(d.k==='lily')for(let dy=-1;dy<=1;dy++
 const gateAt={};W.gates.forEach(g=>gateAt[g.x+','+g.y]=g);
 const isSolid=(tx,ty)=>{if(!W.inb(tx,ty))return true;if(W.SOL[ty][tx])return true;const g=gateAt[tx+','+ty];return!!(g&&!hasZone(g.zone))};
 /* ⛵ 내 꽃배 부르기 (2026-11-16): 낚싯대 +25부터 물에 들어서면 꽃배가 와서 물 위를 가로질러요 (먼바다 · 사냥터 · 배 위에선 안 돼요) */
-const boatOK=()=>ENH_LV()>=25&&!S.noBoat&&P&&P.aboard==null&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL);
+const boatOK=()=>false&&ENH_LV()>=25&&!S.noBoat&&P&&P.aboard==null&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL);
 const isWaterT=(tx,ty)=>!!(W.T[ty]&&W.T[ty][tx]==='w');
 function boatPass(x,y){if(y>=99*TS)return false;const hw=4,c=[[x-hw,y],[x+hw,y],[x-hw,y-4],[x+hw,y-4]];for(const[a,b]of c){const tx=Math.floor(a/TS),ty=Math.floor(b/TS);if(!W.inb(tx,ty))return false;if(isSolid(tx,ty)&&!isWaterT(tx,ty))return false}return true}
 const passAt=(x,y)=>!blockedAt(x,y)||(boatOK()&&boatPass(x,y))||ridePass(x,y);
@@ -12365,7 +12365,8 @@ function shipDeco(list,i,x){return wreckYard(list,i,x)}
 /* 🌪️ 부서진 꽃배: 모래사장에 걸린 선체 · 뜯긴 난간 · 부러진 돛대와 찢어진 돛 · 구멍 · 파도 거품 · 갈라진 틈마다 꽃 */
 /* 🌪️ 무너진 가게 (하늘이 갈라진 밤): 폴댄스 · 필라테스 · 헬스장 자리엔 잔해 · 바다엔 떠다니는 조각 · 산 굿즈는 그대로예요 */
 const RUINS=[['pole',74,[255,120,190],[255,240,248]],['pila',80,[170,220,200],[244,252,248]],['gym',86,[70,74,92],[236,238,244]],['ortho',92,[120,180,230],[255,255,255]],['rock',98,[120,170,90],[250,244,232]],['alof',104,[44,44,44],[250,250,250]]];
-function ruinsDraw(list,x0,x1,y0,y1){if(x1<70||x0>125||y1<30||y0>70)return;const rgb=a=>'rgb('+a.join(',')+')';
+function ruinsDraw(list,x0,x1,y0,y1){return;   /* 2026-12-08: 무너진 가게 · 떠다니는 조각 없앰 */
+if(x1<70||x0>125||y1<30||y0>70)return;const rgb=a=>'rgb('+a.join(',')+')';
   RUINS.forEach(([k,bx,roof,wall],n)=>{const X=bx*TS,Y=33*TS,R=RNG(70+n);list.push({y:Y+3*TS-2,fn:()=>{const c=cx;
     c.fillStyle='rgba(0,0,0,.14)';c.beginPath();c.ellipse(X+24,Y+40,26,6,0,0,6.283);c.fill();
     c.fillStyle=rgb(wall);c.fillRect(X+2,Y+22,12,18);c.fillRect(X+30,Y+28,14,12);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(X+2,Y+22,12,2);c.fillRect(X+30,Y+28,14,2);   // 남은 벽
@@ -12388,7 +12389,8 @@ function ruinsDraw(list,x0,x1,y0,y1){if(x1<70||x0>125||y1<30||y0>70)return;const
       else{c.fillStyle='#fff6ec';c.fillRect(x,y,14,7);c.fillStyle=rgb(R[2]);c.fillRect(x+2,y+2,10,3)}   // 간판 조각
       c.fillStyle='rgba(255,255,255,.55)';c.fillRect(x-1,y+5,3,1);c.fillRect(x+17,y+5,3,1)}})})}
 /* 🏭 ALOF 간판: 바람에 떨어져 바다에 둥둥 · 생활 거리 앞바다를 천천히 오가요 (멀리서도 보이게 크게) */
-function alofSignDraw(list,x0,x1,y0,y1){if(x1<88||x0>136||y1<36||y0>46)return;const t=wt,X=Math.round((106+Math.sin(t*.045)*14)*TS),Y=Math.round(40.6*TS+Math.sin(t*1.1)*2),tl=Math.sin(t*.8)*.06;
+function alofSignDraw(list,x0,x1,y0,y1){return;
+if(x1<88||x0>136||y1<36||y0>46)return;const t=wt,X=Math.round((106+Math.sin(t*.045)*14)*TS),Y=Math.round(40.6*TS+Math.sin(t*1.1)*2),tl=Math.sin(t*.8)*.06;
   list.push({y:Y-100,fn:()=>{const c=cx;c.fillStyle='rgba(30,60,110,.28)';c.beginPath();c.ellipse(X+2,Y+12,40,5,0,0,6.283);c.fill();c.save();c.translate(X,Y);c.rotate(tl);
     c.fillStyle='#111';c.fillRect(-36,-12,72,22);c.fillStyle='#2a2a2a';c.fillRect(-36,6,72,4);c.fillStyle='#fafafa';c.font='bold 15px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ALOF',0,-1);c.textBaseline='alphabetic';
     c.fillStyle='#8a5a30';c.fillRect(-30,9,4,6);c.fillRect(26,9,4,6);c.restore();
@@ -14769,7 +14771,7 @@ function celOnMsg(m){
    ===================================================================== */
 function plazaBuild(T,Z,SOL,prop){const C=PLAZA;for(let y=0;y<30;y++)for(let x=72;x<101;x++){if(!T[y]||T[y][x]===undefined)continue;const d=Math.hypot(x-C.cx,(y-C.cy)*1.15);if(d<=C.r+.5){T[y][x]='p';Z[y][x]=0;SOL[y][x]=false}}
   for(let y=C.cy-1;y<=C.cy+1;y++)for(let x=C.cx-1;x<=C.cx+1;x++)SOL[y][x]=true;   // 별 분수
-  SOL[C.gate[1]][C.gate[0]-1]=true;SOL[C.gate[1]][C.gate[0]+1]=true;for(let y=C.gate[1];y<C.cy;y++)if(T[y][C.gate[0]]==='g')T[y][C.gate[0]]='p';
+  /* 2026-12-08: 구름 문 기둥 · 문까지 가는 길 없앰 */
   [[C.cx-6,C.cy-4],[C.cx+6,C.cy-4],[C.cx-6,C.cy+4],[C.cx+6,C.cy+4]].forEach(([x,y])=>prop('lamp',x,y));
   [[C.cx-4,C.cy+6],[C.cx+4,C.cy+6]].forEach(([x,y])=>{if(T[y]&&T[y][x])prop('bench',x,y)})}
 /* ===== 🎉 구름 위 나라 그랜드 오픈 (2026-11-18 · server.js GO_와 같아요) =====
@@ -14907,6 +14909,7 @@ function plazaDraw(list,x0,x1,y0,y1){const C=PLAZA;
     cx.fillStyle='#ece8f6';cx.fillRect(X-3,Y-12,6,16);cx.fillStyle='#fff6c8';const s=Math.sin(wt*1.5)*.15+1;cx.save();cx.translate(X,Y-18);cx.scale(s,s);cx.beginPath();for(let i=0;i<10;i++){const a=i/10*6.283-Math.PI/2,r=i%2?3:7;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill();cx.restore();
     for(let i=0;i<4;i++){const a=i/4*6.283+wt*.3,k=(wt*1.6+i*.25)%1;cx.fillStyle='rgba(200,235,255,'+(1-k)+')';cx.fillRect(Math.round(X+Math.cos(a)*k*16),Math.round(Y-12+k*k*18-Math.sin(k*Math.PI)*8),1,2)}
     const g=cx.createRadialGradient(X,Y-18,2,X,Y-18,30);g.addColorStop(0,'rgba(255,246,200,.35)');g.addColorStop(1,'rgba(255,246,200,0)');cx.fillStyle=g;cx.fillRect(X-30,Y-48,60,60)}});
+  return;   /* 2026-12-08: 별빛 광장 구름 문 없앰 (구름 문은 물결 산 하나 · 지나가는 길을 막아서) */
   const[gx,gy]=C.gate,GX=gx*TS+8,GY=gy*TS+16,on=PLAZA.ready||(Net.me&&Net.me.admin);
   list.push({y:GY,fn:()=>{cx.fillStyle='#f4f0ff';cx.fillRect(GX-18,GY-30,6,30);cx.fillRect(GX+12,GY-30,6,30);cx.strokeStyle='#f4f0ff';cx.lineWidth=5;cx.beginPath();cx.arc(GX,GY-30,15,Math.PI,0);cx.stroke();
     [[-15,-30],[15,-30],[0,-45],[-10,-42],[10,-42]].forEach(([dx,dy],i)=>{cx.fillStyle=i%2?'#ffffff':'#e8e4ff';cx.beginPath();cx.arc(GX+dx,GY+dy,5,0,6.283);cx.fill()});
@@ -14915,7 +14918,7 @@ function plazaDraw(list,x0,x1,y0,y1){const C=PLAZA;
 }
 const nagneCh=()=>CEL.info&&CEL.info.al?CEL.info.al.ch|0:0;
 function plazaLantern(){if(PLAZA.lantern&&PLAZA.lantern.d===kstDay())return PLAZA.lantern;const d=kstDay(),r=celRand([...String(d)].reduce((a,c)=>a*31+c.charCodeAt(0),7)),C=[];for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++)if(W.T[y][x]==='p'&&!W.SOL[y][x]&&Math.hypot(x-PLAZA.cx,y-PLAZA.cy)>14&&y<90)C.push([x,y]);const L=C.length?C[(r()*C.length)|0]:[PLAZA.cx-3,PLAZA.cy+5];L.d=d;return PLAZA.lantern=L}
-function plazaNear(tx,ty){const C=PLAZA;if(Math.abs(tx-C.gate[0])<=1&&ty>=C.gate[1]&&ty<=C.gate[1]+2)return{type:'x',label:'구름<br>문',fn:plazaGate};
+function plazaNear(tx,ty){const C=PLAZA;
   if(nagneCh()===1){const L=plazaLantern();if(Math.abs(tx-L[0])<=1&&Math.abs(ty-L[1])<=1)return{type:'x',label:'등불<br>줍기',fn:()=>{Snd.sfx('sparkle');Net.send({t:'al_go',step:2});showBanner('🏮 작은 등불을 찾았어요 · 나그네에게 가져가요',2600)}}}
   return null}
 function plazaGate(){if(Net.me&&Net.me.admin)return askConfirm('🛠️ 운영자 미리보기','구름 위 나라에 들어가 볼까요? (운영자는 숨결 제한 없이 둘러볼 수 있어요)','들어가기',celAsk);
