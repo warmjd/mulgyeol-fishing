@@ -356,7 +356,7 @@ function checkSave(old, neu, elapsedMs, extra, gx, admin) {
    영웅 이상 · 신화를 새로 낚으면 저장 때 받은 표만큼인지 봐요 (index.html 「입질 표」와 같은 식) */
 const RT_BASE = [58, 26, 11, 4, 1], RT_MYTH_P = .015, RT_ULT = 1 / 15000 * 3 + 1 / 60000 * 2 + 1 / 250000;
 const RT_CAP = { h: 6, l: 3, m: 2 };
-const RT_ENF = Date.parse('2026-12-09T15:00:00Z');   // 이때부터는 표를 안 받는 옛 화면도 검사해요 (그 전엔 표를 받은 화면만)
+const RT_ENF = process.env.RT_ENF_NOW ? 0 : Date.parse('2026-12-09T15:00:00Z');   // 이때부터는 표를 안 받는 옛 화면도 검사해요 (그 전엔 표를 받은 화면만)
 const H2s = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function rtFc() { const d = Math.floor((Date.now() + 9 * 3600e3) / 864e5), r = k => H2s(d, k, 977); return { rz: 1 + ((r(1) * 5) | 0), rh: 10 + ((r(2) * 12) | 0), lz: 1 + ((r(3) * 5) | 0), lh: 19 + ((r(4) * 4) | 0) }; }
 function rtRoll(me, s, m) {
@@ -817,7 +817,7 @@ wss.on('connection', (ws) => {
           const need = rtNeed(me.save, m.data);
           if (need.h || need.l || need.m) {
             const left = rtUse(me.save.rtk || {}, need);
-            if (!left) { console.warn('입질 표 없음', me.name, need, me.save.rtk); return send(ws, { t: 'sync', save: me.save, msg: '가방을 서버 기록에 맞췄어요 (서버가 정하지 않은 귀한 물고기가 있어요)' }); }
+            if (!left) { console.warn('입질 표 없음', me.name, need, me.save.rtk); return send(ws, { t: 'sync', save: me.save, msg: me.rtc ? '가방을 서버 기록에 맞췄어요 (서버가 정하지 않은 귀한 물고기가 있어요)' : '새 버전이 나왔어요 · 화면을 새로고침해 주세요 (예전 화면에서 낚은 귀한 물고기는 서버에 남지 않아요)' }); }
             me.save.rtk = left;
           }
         }
