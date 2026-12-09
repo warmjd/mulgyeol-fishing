@@ -2,6 +2,7 @@
 ① 던지면 서버가 물고기를 골라 줘요 (rt f) · 그 물고기를 낚으면 손맛 도감에 들어가요
 ② 서버가 고르지 않은 종을 화면에서 손맛 도감에 몰래 넣으면 서버가 빼요 (물고기 · 골드는 그대로)
 ④ 처음 다섯 마리는 훼이크 없이 · 당길 시간 넉넉히 (learnFish)
+⑤ 물고기마다 별 (손으로 5 · 20 · 50마리 · ★1 찌 버릇 · ★3 금테 · 값 +10%)
 ③ 보낸 목록이 비어도 「언제나 무는 물고기」 중에서 골라요 (원하는 종만 보내도 소용없어요)
 python3 tests/species_check.py   (메모리 서버 · INVITE_OFF=1)
 """
@@ -31,6 +32,10 @@ async def main():
         await pg.wait_for_timeout(5000)
         if not await pg.evaluate("learnFish()&&bobWin(FISH[0])>BOB_WIN[bobPat(FISH[0])]*.85+.4"):
             bad('처음 다섯 마리 배우는 동안 당길 시간이 넉넉하지 않아요')
+        st = await pg.evaluate("(()=>{const f=FISH.find(f=>f.zone===1&&f.rar===0),id=f.id,o=(S.sdex||{})[id];S.sdex=S.sdex||{};const p0=sellPrice(f);S.sdex[id]=5;const t1=tierOf(id),b1=dexDetail(id).includes(BOB_TXT[bobPat(f)]);S.sdex[id]=50;const t3=tierOf(id),p3=sellPrice(f),g=dexCell(id).includes(' gold');if(o==null)delete S.sdex[id];else S.sdex[id]=o;return {t1,b1,t3,r:p3/p0,g}})()")
+        print('⭐ 별', st)
+        if not (st['t1'] == 1 and st['b1'] and st['t3'] == 3 and 1.05 < st['r'] < 1.15 and st['g']):
+            bad('물고기 별이 이상해요 %s' % st)
         # ① 진짜로 던져서 낚기 (연못 물가 찾기 → 낚시 → 바로 챔질 · 감기)
         r = await pg.evaluate("""(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const seen=[],held=[];
           const o=onHsMsg;onHsMsg=m=>{if(m.t==='rt')seen.push(m.f);return o(m)};const ns=Net.send.bind(Net);Net.send=m=>{if(m&&m.t==='hold'&&!m.miss)held.push(m.f);return ns(m)};
