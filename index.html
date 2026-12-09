@@ -6480,7 +6480,7 @@ function pressAct(){
   }else if(F.mode==='wait'&&F.afk){stopAfk('자동 낚시를 멈췄어요')}
   else if(F.mode==='wait'){F.mode='idle';Snd.sfx('back');toast('너무 일찍 당겼어요');Snd.setIntense(false)}
   else if(F.mode==='bite')hook();
-  else if(F.mode==='nibble'){if(!S.nibHint||easyMode()){if(!S.nibHint){S.nibHint=1;saveState()}toast('아직이에요 · 찌가 깔짝이는 건 맛보기예요 · 찌가 확 움직일 때 당겨요');return}F.mode='idle';Snd.sfx('miss');toast('너무 일찍 당겨서 물고기가 눈치챘어요');Snd.setIntense(false)}   /* 12-07: 깔짝임에 당기면 놓쳐요 (처음 한 번 · 느긋하게 모드는 봐줘요) */   // 퇴근 모드: 일찍 눌러도 물고기가 도망가지 않아요
+  else if(F.mode==='nibble'){if(!S.nibHint||easyMode()||learnFish()){if(!S.nibHint){S.nibHint=1;saveState()}toast('아직이에요 · 찌가 깔짝이는 건 맛보기예요 · 찌가 확 움직일 때 당겨요');return}F.mode='idle';Snd.sfx('miss');toast('너무 일찍 당겨서 물고기가 눈치챘어요');Snd.setIntense(false)}   /* 12-07: 깔짝임에 당기면 놓쳐요 (처음 한 번 · 느긋하게 모드는 봐줘요) */   // 퇴근 모드: 일찍 눌러도 물고기가 도망가지 않아요
   else if(F.mode==='reel')inp.hold=true;
   else if(F.mode==='result'){closeResult();const a=nearAction();if(F.mode==='idle'&&a&&a.type==='fish')startCast(a.cast)} // 확인 = 바로 다시 던지기
 }
@@ -6986,7 +6986,8 @@ const bobVis=()=>{const p=bobPerf();return Math.max(.45,p.v*(bobNight()&&!p.glow
 const bobPerfTxt=id=>{const p=bobPerfOf(id),st=Math.max(1,Math.min(7,Math.round((p.v-.45)/.12)));return'또렷 '+'●'.repeat(st)+'○'.repeat(7-st)+'<br>여유 +'+p.w.toFixed(1)+'초'+(p.f?' · 깔짝 -'+Math.round(p.f*100)+'%':'')+(p.glow?' · 밤 또렷':'')+(p.ring?' · 큰 물결':'')+(p.t>=4?' · 입질 반짝':'')};
 const BOB_TXT={quick:'쏙 빨려 들어가요 · 망설이면 놓쳐요',lift:'찌가 살짝 떠올랐다가 들어가요',drag:'찌를 옆으로 끌고 가요',sink:'묵직하게 천천히 잠겨요 · 서두르지 않아도 돼요'};
 function bobPat(f){if(!f)return'lift';if(f._bp)return f._bp;let k='';try{k=BOB_K[f2Gene(f).kind]||''}catch(e){}if(!k)k=(f.len|0)&&f.len<15?'quick':'lift';return f._bp=k}
-const bobWin=f=>Math.max(.45,BOB_WIN[bobPat(f)]*.85-((f.myth?5:f.rar)|0)*.1+(easyMode()?.6:0));   /* 12-08: 기본은 15% 짧게 · 찌는 여유를 안 줘요 (보이는 것만 달라요) */
+const learnFish=()=>((S.stats&&S.stats.catches)|0)<5;   /* 🎓 12-09 처음 다섯 마리는 훼이크 없이 · 당길 시간 넉넉히 (찌 보는 법을 몸으로 익히게) */
+const bobWin=f=>Math.max(.45,BOB_WIN[bobPat(f)]*.85-((f.myth?5:f.rar)|0)*.1+(easyMode()?.6:0)+(learnFish()?.5:0));   /* 12-08: 기본은 15% 짧게 · 찌는 여유를 안 줘요 (보이는 것만 달라요) */
 const NIB=[[0,0],[0,1],[1,2],[2,3],[2,2]];   // 희귀도별 가짜 입질 횟수 (최소 · 최대)
 const VIB=[[60],[35,70,60],[25,60,25,60,90],[20,40,20,40,20,40,160],[120,90,320,120,420]];
 let SHK={t:0,a:0},DARK={t:0};
@@ -7002,7 +7003,7 @@ function startNibble(){if(F.zone>=40){const ct=ONLINE&&Net.me&&!isAdmin()?(RT.t?
   F.bp=bobPat(f);F.bdir=Math.random()<.5?-1:1;if(F.bp==='quick'&&Math.random()<.5)F.nib++;if(Math.random()<.5)F.nib++;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(f)}
   if(!F.afk&&ONLINE&&Net.me&&!F.fish.boss&&!F.fish.get){F.shq=null;Net.send({t:'shq',f:F.fish.id,bx:F.bait==='b_shx'?1:0})}}
 function stepNibble(dt){F.nibT-=dt;F.dip=Math.max(0,F.dip-dt*4);
-  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=1&&Math.random()<.55)?(2.2+Math.random()*.8)*(1-.55*bobPerf().f):.6+Math.random()*.6)*bobVis();   /* 12-08: 훼이크는 늘 같은 만큼 · 좋은 찌일수록 훼이크가 진짜 입질보다 얕게 보여 눈으로 구분돼요 */const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
+  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=1&&!learnFish()&&Math.random()<.55)?(2.2+Math.random()*.8)*(1-.55*bobPerf().f):.6+Math.random()*.6)*bobVis();   /* 12-08: 훼이크는 늘 같은 만큼 · 좋은 찌일수록 훼이크가 진짜 입질보다 얕게 보여 눈으로 구분돼요 */const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
     else{F.mode='bite';F.t=0;biteFx(F.fish)}}}
 /* 섬 숙련 (2026-11-09): 섬에서는 낚싯대 +17부터 단계마다 4%씩 쉬워져요 (최대 30%) */
 const isleEase=()=>onIsle()&&ENH_LV()>=17?Math.max(.7,1-.04*(ENH_LV()-16)):1;
@@ -7177,7 +7178,7 @@ function updateFishing(dt){
       if(F.afk){if(F.wait<=0)afkBite();break}
       if(F.wait<=0)startNibble();break;
     case'nibble':stepNibble(dt);break;
-    case'bite':if(F.t>bobWin(F.fish)+(ST.biteX||0)+(F.slowFish?4:0)){if(F.slowFish){slowAgain('물고기가 찌를 건드리고 갔어요… 아직 근처에 있어요');break}F.mode='idle';Snd.sfx('miss');toast('물고기가 눈치채고 떠났어요');Snd.setIntense(false)}break;
+    case'bite':if(F.t>bobWin(F.fish)+(ST.biteX||0)+(F.slowFish?4:0)){if(F.slowFish){slowAgain('물고기가 찌를 건드리고 갔어요… 아직 근처에 있어요');break}F.mode='idle';Snd.sfx('miss');if(!S.lateHint&&((S.stats&&S.stats.catches)|0)<10){S.lateHint=1;saveState();toast('찌가 쏙 들어가거나 휙 끌려갈 때 바로 당겨요')}else toast('물고기가 눈치채고 떠났어요');Snd.setIntense(false)}break;
     case'reel':stepReel(dt);break;
     case'pull':if(F.t>=.38){if(ENH_LV()>=11&&F.from){const q=F.from;splashFx(q[0],q[1]);splashFx(q[0]+4,q[1]);ripple(q[0],q[1])}finishCatch()}break;
   }
@@ -15013,7 +15014,7 @@ function realmChapter(a){const sg=a.sg|0,d=CEL.celd||{},cnt=(i0,n)=>{let c=0;for
 const KN_ACT=['마을 물가','안개 너머','동쪽 땅','하늘과 정원'];
 /* 📒 물결 할아버지의 낚시 일지 (2026-12-02 · STORY.md 다시 씀 · 조돌맹 「빛을 품은 물고기 · 정원지기 훈수가 어색해」) · [쪽 이름, 할 일, 조건, 나그네 말] · 나그네는 할아버지의 오랜 친구 · 할아버지는 먼 물가로 낚시 여행 중 (반전 없음) */
 const KN=[
- ['연못','손으로 낚은 물고기 10종',()=>sdTotal()>=10,'어서 와. 네가 초대장을 받은 사람이구나.<br>나는 이 낚시터를 오래 지키던 <b>물결 할아버지</b>의 친구란다. 할아버지는 먼 물가로 낚시 여행을 떠나면서, 이 <b>낚시 일지</b>를 다음 사람에게 전해 달라고 했어.<br>첫 쪽엔 이렇게 적혀 있구나. <i>"모든 낚시는 연못에서 시작한다. 손으로 직접 열 가지를 만나 보거라."</i>'],
+ ['연못','손으로 낚은 물고기 10종',()=>sdTotal()>=10,'어서 와. 네가 초대장을 받은 사람이구나.<br>나는 이 낚시터를 오래 지키던 <b>물결 할아버지</b>의 친구란다. 할아버지는 먼 물가로 낚시 여행을 떠나면서, 이 <b>낚시 일지</b>를 다음 사람에게 전해 달라고 했어.<br>첫 쪽엔 이렇게 적혀 있구나. <i>"모든 낚시는 연못에서 시작한다. 손으로 직접 열 가지를 만나 보거라."</i><br>그 아래엔 작은 글씨로… <i>"찌가 살짝 깔짝이면 물고기가 맛만 보는 거다. 쏙 들어가거나 휙 끌려갈 때 당겨라."</i>'],
  ['노을','「노을 바닷가」 문 열기',()=>hasZone(3),'<i>"시냇물을 따라가면 바닷가가 나온다. 노을 질 때 찌가 제일 예쁘게 보이지."</i><br>문 값은 낚시로 모으면 돼. 할아버지도 그렇게 한 칸씩 넓혀 갔단다.'],
  ['달빛','「달빛 호수」 문 열기',()=>hasZone(5),'<i>"달빛 호수는 밤에 가 보거라. 물 위에 달이 두 개 뜬다."</i><br>먼바다를 지나야 닿는 곳이야. 천천히 모아서 가렴.'],
  ['안개 너머','물결호를 타고 안개 섬에 가기 (첫 뱃삯)',()=>hasZone(6),'<i>"안개 섬엔 배로만 간다. 뱃삯은 비싸지만, 그 값을 하는 물고기들이 있다."</i><br>배는 마을 사람들이 함께 띄운 물결호야. 달빛 호수에서 손맛을 충분히 익히고 가렴. 나는 나루터에서 기다릴게.'],

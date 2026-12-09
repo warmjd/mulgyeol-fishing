@@ -1,6 +1,7 @@
 """🐟 서버가 고른 물고기 점검 (2026-12-09)
 ① 던지면 서버가 물고기를 골라 줘요 (rt f) · 그 물고기를 낚으면 손맛 도감에 들어가요
 ② 서버가 고르지 않은 종을 화면에서 손맛 도감에 몰래 넣으면 서버가 빼요 (물고기 · 골드는 그대로)
+④ 처음 다섯 마리는 훼이크 없이 · 당길 시간 넉넉히 (learnFish)
 ③ 보낸 목록이 비어도 「언제나 무는 물고기」 중에서 골라요 (원하는 종만 보내도 소용없어요)
 python3 tests/species_check.py   (메모리 서버 · INVITE_OFF=1)
 """
@@ -28,6 +29,8 @@ async def main():
         await pg.fill('#tCode', '1234')
         await pg.evaluate("document.getElementById('tStart').click()")
         await pg.wait_for_timeout(5000)
+        if not await pg.evaluate("learnFish()&&bobWin(FISH[0])>BOB_WIN[bobPat(FISH[0])]*.85+.4"):
+            bad('처음 다섯 마리 배우는 동안 당길 시간이 넉넉하지 않아요')
         # ① 진짜로 던져서 낚기 (연못 물가 찾기 → 낚시 → 바로 챔질 · 감기)
         r = await pg.evaluate("""(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const seen=[],held=[];
           const o=onHsMsg;onHsMsg=m=>{if(m.t==='rt')seen.push(m.f);return o(m)};const ns=Net.send.bind(Net);Net.send=m=>{if(m&&m.t==='hold'&&!m.miss)held.push(m.f);return ns(m)};
