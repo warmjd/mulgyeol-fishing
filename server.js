@@ -217,6 +217,19 @@ const cleanText = (t, max) => String(t || '').replace(/[\u0000-\u001f\u007f<>]/g
 /* 🎀 치장 값 표 (12-08 밤 · 화면 COS에서 꺼내 tests/cos_price.py --write로 만들어요) · 되팔면 반값 */
 const COS_PRICE = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(__dirname, 'cos_price.json'), 'utf8')); } catch (e) { console.error('cos_price.json 없음', e.message); return {}; } })();
 const COS_RESELL = 0.5;
+/* 🐟 12-09 어떤 물고기가 물지 서버가 골라요 (fish_pool.json · tests/tables.py가 화면 POOL에서 만들어요)
+   화면은 던질 때 지금 조건(때 · 날씨 · 자리)에 맞는 물고기를 등급별로 보내고(p · ev), 서버는 표에 있는 것만 받고 「언제나 무는 것(w)」은 꼭 넣은 뒤 하나를 골라요.
+   손맛 도감에 새로 들어오는 종은 서버가 고르고 화면이 낚았다고 알린(hold) 것만 (spOk · checkSdex) */
+const FPOOL = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(__dirname, 'fish_pool.json'), 'utf8')); } catch (e) { console.error('fish_pool.json 없음', e.message); return { p: {}, ev: {} }; } })();
+function spPick(z, r, m) {
+  const ok = k => { const P = FPOOL.p[z + '-' + k]; if (!P) return []; const A = new Set(P.a), got = new Set(P.w); const L = Array.isArray(m.p) && Array.isArray(m.p[k]) ? m.p[k] : []; for (const id of L.slice(0, 80)) if (A.has(id | 0)) got.add(id | 0); return [...got]; };
+  const one = L => L[(Math.random() * L.length) | 0];
+  const top = Math.max(2, r);
+  if (Array.isArray(m.ev) && Math.random() < .1) { const ev = m.ev.slice(0, 30).map(x => x | 0).filter(id => { const e = FPOOL.ev[id]; return e && e[0] === z && e[1] <= top; }); if (ev.length) return one(ev); }
+  let pool = []; for (let k = r; k >= 0 && !pool.length; k--) pool = ok(k); for (let k = r + 1; k <= top && !pool.length; k++) pool = ok(k);   /* 위로는 희귀까지만 (화면 rtOk와 같아요) */
+  for (let k = r; k >= 0 && !pool.length; k--) pool = (FPOOL.p[z + '-' + k] || {}).a || [];
+  return pool.length ? one(pool) : -1;
+}
 const LOOK_IDS = {
   hat: ['straw', 'nohat', 'cap', 'bucket', 'beanie', 'ribbon', 'flower', 'catear', 'frog', 'crown', 'lily', 'fishhat', 'shell', 'captain', 'moonband', 'maple', 'snowcap', 'lotus', 'leaf', 'whalehat', 'jelly', 'mooncrown', 'pirate', 'tiara', 'bearhood', 'bunnyhood', 'cathood', 'pandahood', 'penguinhood', 'foxhood', 'dinohood', 'pumpkin', 'witchhat', 'ghosthead', 'mummyhead', 'wolfhood', 'clownwig', 'devilhorns', 'nightcap', 'chefhat', 'knighthelm', 'halo', 'bunnyears', 'ebcrown', 'laurel', 'aurora'],
   o: ['tee', 'stripe', 'apron', 'overall', 'raincoat', 'hoodie', 'star', 'suit', 'vest', 'sailor', 'wave', 'pondrobe', 'streamsuit', 'sunset', 'deepsea', 'starcloak', 'lifejacket', 'fogcoat', 'masterjacket', 'pd_pink', 'pd_sky', 'pd_lav', 'pd_rose', 'pd_snow', 'pd_sea', 'pd_gold', 'bearsuit', 'bunnysuit', 'catsuit', 'pandasuit', 'penguinsuit', 'foxsuit', 'dinosuit', 'witchrobe', 'dracula', 'ghostsheet', 'mummysuit', 'skeleton', 'wolfsuit', 'clownsuit', 'xtee_r', 'xtee_n', 'xtee_m', 'xtee_y', 'xtee_k', 'xtee_w', 'mtee', 'school', 'pajama', 'chef', 'hanbok_p', 'hanbok_b', 'knight', 'idol', 'ebsuit', 'stardress', 'legendcoat', 'mastercape'],
@@ -598,15 +611,19 @@ function rideRoll(r) {
   const pool = RIDES.filter(q => q[1] === t), id = pool[(Math.random() * pool.length) | 0][0];
   const had = r.own[id] | 0; r.own[id] = Math.min(5, had + 1); return { id, t, dup: had > 0 };
 }
-function checkSdex(oldS, neu, oldDex, newDex) {
+function checkSdex(oldS, neu, oldDex, newDex, me) {
+  const gate = me && (me.rtp || Date.now() >= RT_ENF) && !me.admin && !(WLIVE && Date.now() - WLIVE.at < WED_LEN) ? me : null, cut = [];   /* 🐟 12-09: 손맛 도감 새 종은 서버가 고른 것만 (결혼식 꽃 물고기 · 신화 · 초월 · 시장 · 보스는 빼요) */
   const os = (oldS && oldS.sdex) || {}, ns = neu.sdex && typeof neu.sdex === 'object' ? neu.sdex : {}, out = {};
   let fixed = false;
   for (const k of new Set([...Object.keys(os), ...Object.keys(ns)])) {
     if (!validFish(+k)) { fixed = true; continue; }
     const a = Math.max(0, os[k] | 0), b = Math.max(0, ns[k] | 0);
     const dn = Math.max(0, (newDex[k] ? newDex[k].n | 0 : 0) - (oldDex[k] ? oldDex[k].n | 0 : 0));
-    const v = Math.max(a, Math.min(b, a + dn)); if (v !== b) fixed = true; if (v > 0) out[k] = v;
+    let v = Math.max(a, Math.min(b, a + dn));
+    if (gate && !a && v > 0) { const id = +k; if (!(isMyth(id) || isUlt(id) || isBoss(id) || placeOf(id) === 8 || (gate.spOk && gate.spOk.has(id)))) { v = 0; cut.push(id); } else if (gate.spOk) gate.spOk.delete(id); }
+    if (v !== b) fixed = true; if (v > 0) out[k] = v;
   }
+  if (cut.length) { console.warn('손맛 도감 새 종 (서버가 안 고름)', gate.name, cut); try { susNote(gate, '손맛 도감 새 종 ' + cut.length + '개 뺌 · ' + cut.slice(0, 5).join(',')); } catch (e) { } }
   neu.sdex = out; return fixed;
 }
 /* 장소마다 하루 한 번: 그날 처음 낚으면 랜덤 선물 (index.html GIFT와 같은 규칙). 어느 낚시터든 선물 가치는 같아요 */
@@ -860,7 +877,7 @@ wss.on('connection', (ws) => {
         const oldSd = (me.save && me.save.sdex) || {}, shxUsed = baitUsed(me.save, m.data, 'b_shx'), luxUsed = baitUsed(me.save, m.data, 'b_lux');
         { let tn = 0; const nsd0 = (m.data && m.data.sdex) || {}; for (const k in nsd0) tn += Math.max(0, (nsd0[k] | 0) - (oldSd[k] | 0)); const an = Math.max(0, ((m.data && m.data.rcx) | 0) - ((me.save && me.save.rcx) | 0)); me.arx = tn ? Math.min(1, an / tn) : 0; }
         { const q = me.bq || (me.bq = {}); for (const k of ['b_scr', 'b_gear']) q[k] = Math.min(500, (q[k] | 0) + baitUsed(me.save, m.data, k)); }   // 주문서 · 장비 미끼: 쓴 만큼 다음 낚시 딸림에 적용
-        const sFixed = checkSdex(me.save, m.data, oldDex, newDex);   // 손맛 도감은 실제로 낚은 만큼만
+        const sFixed = checkSdex(me.save, m.data, oldDex, newDex, me);   // 손맛 도감은 실제로 낚은 만큼만
         m.data.cosg = me.save && Array.isArray(me.save.cosg) ? me.save.cosg : [];   // 서버가 준 옷: 화면 저장에서 빠져도 다시 넣어요
         if (m.data.cosg.length) { const c = m.data.cos && typeof m.data.cos === 'object' ? m.data.cos : (m.data.cos = {}); c.own = Array.isArray(c.own) ? c.own : []; for (const id of m.data.cosg) if (!c.own.includes(id)) c.own.push(id); }
         const e = enhOf(m.data), out = [];
@@ -1243,12 +1260,14 @@ function onMsg(ws, me, m) {
         me.ctk = me.ctk || [0, 0, 0, 0, 0]; if (t >= 2) me.ctk[t] = Math.min(2, (me.ctk[t] | 0) + 1); send(ws, { t: 'rt', q: m.q | 0, r: t, m: 0 }); break; }
       const r = rtRoll(me, me.save, m), tk = me.save.rtk && typeof me.save.rtk === 'object' ? me.save.rtk : (me.save.rtk = {});
       if (r.r === 3) tk.h = Math.min(RT_CAP.h, (tk.h | 0) + 1); if (r.r === 4) tk.l = Math.min(RT_CAP.l, (tk.l | 0) + 1); if (r.m) tk.m = Math.min(RT_CAP.m, (tk.m | 0) + 1);
-      me.rtLast = r.r; send(ws, { t: 'rt', q: m.q | 0, r: r.r, m: r.m }); break;
+      me.rtLast = r.r; let f = -1; if (Array.isArray(m.p)) { me.rtp = 1; f = spPick(m.z | 0, r.r, m); if (f >= 0) me.spPick = [f, ...(me.spPick || [])].slice(0, 2); }
+      send(ws, { t: 'rt', q: m.q | 0, r: r.r, m: r.m, f }); break;
     }
     case 'hold': {   // 잡은 물고기를 머리 위로 번쩍 (친구들 화면에도) · 놓치면 털썩
       const now = Date.now(); if (now - (me.holdT || 0) < 700) return; me.holdT = now;
       if (m.miss) { if ((me.rtLast | 0) >= 2) me.pity = { r: me.rtLast, n: 2 }; broadcast({ t: 'hold', id: me.id, miss: 1 }, ws); break; }   /* 놓친 등급은 다음 두 번 1.6배 (화면 F.mpity와 같아요) */
       const f = m.f | 0; if (!validFish(f)) return; const c = ['small', 'mid', 'big', 'giant'].includes(m.c) ? m.c : 'mid';
+      if (me.spPick && me.spPick.includes(f)) { (me.spOk || (me.spOk = new Set())).add(f); me.spPick = me.spPick.filter(x => x !== f); if (me.spOk.size > 300) me.spOk = new Set([...me.spOk].slice(-150)); }   /* 🐟 서버가 고른 물고기를 낚았어요 */
       try { trcCatch(me, f, c, !!m.sh); } catch (e) { }   // 🎣 낚시 자리의 흔적
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
       if (m.fc === 1) try { spotCatch(me); } catch (e) { }   /* 🪧 같은 자리 1000마리 (숨김) */
@@ -3007,6 +3026,7 @@ const CERRS = [];
 function susCheck(me, old, neu, ms) { if (!old || !neu || me.admin) return; const od = old.dex || {}, nd = neu.dex || {}; let my = 0, lg = 0;
   for (const k in nd) { const dn = (nd[k] && nd[k].n | 0) - (od[k] ? od[k].n | 0 : 0); if (dn <= 0) continue; if (isMyth(+k) || isUlt(+k)) my += dn; else if ((fishRar(+k) | 0) >= 4) lg += dn; }
   const mins = Math.max(1, ms / 60000); if (my > 1 + mins / 20 || lg > 3 + mins / 3) { CERRS.push({ at: Date.now(), n: me.name, w: '의심', m: '저장 한 번에 신화 ' + my + ' · 전설 ' + lg + ' (' + Math.round(mins) + '분 사이)', s: '' }); while (CERRS.length > 60) CERRS.shift(); console.warn('의심 낚시', me.name, my, lg, Math.round(mins)); } }   // 🐞 화면 오류 (메모리에만)
+function susNote(me, m) { CERRS.push({ at: Date.now(), n: me.name, w: '의심', m, s: '' }); while (CERRS.length > 60) CERRS.shift(); }
 const SKILLS = {
   focus: { job: 'fish', node: 'focus', dur: () => 10, cd: s => 180 - 45 * jobRank(s, 'fish', 'focus2') },
   legend: { job: 'fish', node: 'cap', daily: true },
@@ -4120,5 +4140,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ FPOOL, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

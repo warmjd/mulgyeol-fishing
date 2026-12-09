@@ -4531,11 +4531,14 @@ function condOk(f,c){const w=f.when;if(f.isl&&w&&w.w==='fog'&&!lampLv())return f
 function condText(f){if(condHidden(f))return'??? (숨은 조건)';const w=f.when;const a=[];if(f.need)a.push(needText(f.need));if(!w)return a.join(' · ');if(w.t){const ts=w.t.split('|');a.push(ts.map(k=>TIME_NAME[k]).join('·')+(!f.myth&&!w.w&&ts.length===1&&TIME_ALT_TXT[ts[0]]?' ('+TIME_ALT_TXT[ts[0]]+')':''))}if(w.w)a.push(WX_COND[w.w]);if(w.s)a.push(SPOT_NAME[w.s]);if(w.td)a.push(TIDE_NAME[w.td]+' 때');if(w.gs)a.push(GS_NAME[w.gs]);return a.join(' · ')}
 /* 🎫 2026-12-07 입질 표: 온라인이면 어떤 등급이 물지는 서버가 정해요 (server rtRoll) · 화면은 그 등급 안에서 종을 골라요 · 표가 늦으면 희귀까지만 */
 const RT={q:0,t:null,x:null};
-function rtAsk(){RT.t=null;if(!ONLINE||!Net.me||isAdmin()||F.zone===8)return;RT.q=(RT.q+1)%1e6;Net.send({t:'rt',q:RT.q,z:F.zone,e:easyMode()?1:0,sr:F.zone===7?seaRare():1,sp:F.zone>=40?(RZ[F.zone]||[0,'r'])[1]:''})}   /* ☁️ 구름 호수도 (12-07) */
+function rtAsk(){RT.t=null;if(!ONLINE||!Net.me||isAdmin()||F.zone===8)return;RT.q=(RT.q+1)%1e6;const z=F.zone,o={t:'rt',q:RT.q,z,e:easyMode()?1:0,sr:z===7?seaRare():1,sp:z>=40?(RZ[z]||[0,'r'])[1]:''};
+  if(z<40){const c=condNow(F.target);o.p=[0,1,2,3,4].map(k=>(POOL[z+'-'+k]||[]).filter(f=>!f.myth&&!f.boss&&condOk(f,c)).map(f=>f.id));o.ev=[];SEASONS.forEach(x=>{if(seasonOn(x))x.ids.forEach(id=>{const f=FISH[id];if(f&&f.zone===z&&condOk(f,c))o.ev.push(id)})})}   /* 🐟 12-09: 지금 물 수 있는 물고기를 보내면 서버가 하나 골라요 */
+  Net.send(o)}   /* ☁️ 구름 호수도 (12-07) */
 const rtOk=f=>!RT.x||!f||f.boss||(f.myth?RT.x.m:f.rar<=Math.max(2,RT.x.r));
 function rtDown(zone,c){const top=Math.max(2,RT.x.r);let pl=[];for(let k=top;k>=0&&!pl.length;k--)pl=(POOL[zone+'-'+k]||[]).filter(f=>!f.myth&&condOk(f,c));for(let k=top;k>=0&&!pl.length;k--)pl=(POOL[zone+'-'+k]||[]).filter(f=>!f.myth);return pl.length?pl[(Math.random()*pl.length)|0]:FISH[0]}
 function rollFish(zone,c){
   {const wf=wedFish(zone);if(wf&&rtOk(wf))return wf}
+  if(RT.x&&RT.x.f>=0&&FISH[RT.x.f]){if(RT.x.m&&zone>=1&&zone<=6){const my=mythRoll(zone,c||condNow(null),1);if(my)return my}return FISH[RT.x.f]}   /* 🐟 서버가 고른 물고기 (신화 표면 신화 먼저) */
   c=c||condNow(null);
   const ev=[];SEASONS.forEach(s=>{if(seasonOn(s))s.ids.forEach(id=>{const f=FISH[id];if(f.zone===zone&&condOk(f,c)&&rtOk(f))ev.push(f)})});
   if(ev.length&&Math.random()<.1)return ev[(Math.random()*ev.length)|0];
@@ -6358,7 +6361,7 @@ setInterval(()=>{if(!P||HUNT.on||!fireNow())return;const day=kstDay();if(FIRE_SA
 const HS_K={shiny:['✨','반짝 물결','반짝 개체 2배'],giant:['🌊','거대한 그림자','거대 개체 2배'],loot:['🎁','보물 거품','장비 · 주문서 2배'],myth:['🔮','신비한 소용돌이','귀한 물고기가 더 잘 물어요'],school:['🐟','물고기 떼','입질이 아주 빨라요'],legend:['🌈','전설의 포인트','모든 효과!']};
 let HSL=[];const HS_SEEN={};
 const hsAt=(x,y)=>HSL.find(h=>h.until>Date.now()&&Math.max(Math.abs(h.x-x),Math.abs(h.y-y))<=1);
-function onHsMsg(m){if(m.t==='skt'){if(m.q===SKT.q)SKT.r=m.r|0;return true}if(m.t==='sky_w'){const e=SKY_BY[m.id];if(e){skyGot(e,true);if(m.id==='comet')itAdd('sp_comet',1)}return true}if(m.t==='rt'){if(m.q===RT.q)RT.t={r:m.r|0,m:m.m?1:0};return true}if(m.t==='hs'){HSL=m.list||[];return true}
+function onHsMsg(m){if(m.t==='skt'){if(m.q===SKT.q)SKT.r=m.r|0;return true}if(m.t==='sky_w'){const e=SKY_BY[m.id];if(e){skyGot(e,true);if(m.id==='comet')itAdd('sp_comet',1)}return true}if(m.t==='rt'){if(m.q===RT.q)RT.t={r:m.r|0,m:m.m?1:0,f:m.f==null?-1:m.f|0};return true}if(m.t==='hs'){HSL=m.list||[];return true}
   if(m.t==='hs_ok'){const K=HS_K[m.k];F.hsK=m.k;floatAt(K[0]+' '+K[1]+'! '+K[2]);toast(K[0]+' '+K[1]+' 효과! '+K[2]+' · 이 포인트 '+m.left+'번 남음');Snd.sfx('sparkle');const b=bobberPos();for(let i=0;i<24;i++){const a=Math.random()*6.28,s2=20+Math.random()*30;parts.push({x:b[0],y:b[1],vx:Math.cos(a)*s2,vy:Math.sin(a)*s2-20,life:.9,t:0,c:['#fff6b0','#ffb0d8','#bfe6ff'][i%3],g:30,s:2})}return true}
   if(m.t==='hs_no'){F.hsK=null;toast('💧 '+m.text);return true}return false}
 function hsCastHook(c){F.hsK=null;if(!ONLINE||!Net.me)return;const h=hsAt(c.x,c.y);if(h)Net.send({t:'hs_cast',id:h.id,x:c.x,y:c.y});else Net.send({t:'hs_cast',off:1})}
@@ -6994,7 +6997,7 @@ function slowAlert(){try{if(ECO.on)ecoOff()}catch(e){}try{navigator.vibrate&&nav
 function slowAgain(msg){F.mode='wait';F.t=0;F.wait=20+Math.random()*25;toast('🍃 '+msg)}
 function startNibble(){if(F.zone>=40){const ct=ONLINE&&Net.me&&!isAdmin()?(RT.t?RT.t.r:Math.min(1,celPick(F.zone).rar)):null;RT.t=null;F.fish=celPick(F.zone,ct);F.shq=false;F.shOk=false;const n=NIB[F.fish.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));F.bp=bobPat(F.fish);F.bdir=Math.random()<.5?-1:1;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(F.fish)}return}   // ☁️ 구름 호수
   RT.x=ONLINE&&Net.me&&!isAdmin()&&F.zone!==8?(RT.t||{r:-1,m:0}):null;RT.t=null;
-  if(F.slowFish)slowAlert();let U=F.slowFish?null:RT.x?(RT.x.m&&!(F.zone>=1&&F.zone<=6)?ultRoll(1):null):ultRoll();F.fish=F.slowFish||U||surpFish(rollFish(F.zone,condNow(F.target)),F.zone);F.shq=false;F.shOk=false;if(!U&&!F.slowFish&&!RT.x&&(F.hsK==='myth'||F.hsK==='legend')&&!F.fish.boss){for(let i=0;i<2;i++){const g=rollFish(F.zone,condNow(F.target));if(g&&!g.boss&&(g.myth?5:g.rar)>(F.fish.myth?5:F.fish.rar))F.fish=g}}
+  if(F.slowFish)slowAlert();let U=F.slowFish?null:RT.x?(RT.x.m&&!(F.zone>=1&&F.zone<=6)?ultRoll(1):null):ultRoll();F.fish=F.slowFish||U||(RT.x&&RT.x.f>=0?rollFish(F.zone,condNow(F.target)):surpFish(rollFish(F.zone,condNow(F.target)),F.zone));F.shq=false;F.shOk=false;if(!U&&!F.slowFish&&!RT.x&&(F.hsK==='myth'||F.hsK==='legend')&&!F.fish.boss){for(let i=0;i<2;i++){const g=rollFish(F.zone,condNow(F.target));if(g&&!g.boss&&(g.myth?5:g.rar)>(F.fish.myth?5:F.fish.rar))F.fish=g}}
   if(RT.x&&!rtOk(F.fish))F.fish=rtDown(F.zone,condNow(F.target));RT.x=null;const f=F.fish,n=NIB[f.myth?4:f.rar];F.nib=n[0]+Math.floor(Math.random()*(n[1]-n[0]+1));
   F.bp=bobPat(f);F.bdir=Math.random()<.5?-1:1;if(F.bp==='quick'&&Math.random()<.5)F.nib++;if(Math.random()<.5)F.nib++;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(f)}
   if(!F.afk&&ONLINE&&Net.me&&!F.fish.boss&&!F.fish.get){F.shq=null;Net.send({t:'shq',f:F.fish.id,bx:F.bait==='b_shx'?1:0})}}
@@ -10910,6 +10913,8 @@ function openTackle(){btqTry=null;btqTack=true;btqIsle=false;if(btqTab!=='bob'&&
 /* 🎀 서버 값 표와 같은 기준 (tests/cos_price.py가 이걸로 cos_price.json을 만들어요) */
 function cosPriceMap(){const o={};COS.forEach(c=>{const p=c.price;if(typeof p==='number'&&p>0&&isFinite(p)&&!c.pv&&!c.lux&&!c.egg&&!c.craft&&c.k!=='trap'&&c.k!=='ring')o[c.id]=Math.round(p)});return o}
 const COS_RESELL=.5;
+/* 🐟 12-09 서버가 고르는 물고기 표 (tests/tables.py → fish_pool.json): 낚시터-등급마다 a 모두 · w 언제나 무는 것(때 · 날씨 · 자리 · 낚싯대 조건 없음) · ev 계절 물고기 [낚시터, 등급] */
+function fishPoolMap(){const o={p:{},ev:{}};for(const k in POOL){const L=POOL[k].filter(f=>f&&!f.myth&&!f.boss);if(L.length)o.p[k]={a:L.map(f=>f.id),w:L.filter(f=>!f.when&&!f.need).map(f=>f.id)}}SEASONS.forEach(x=>x.ids.forEach(id=>{const f=FISH[id];if(f&&!f.myth)o.ev[id]=[f.zone,f.rar]}));return o}
 let btqIsle=false,btqAsk='',btqAskT=0;
 function openIsleShop(){btqTry=null;btqIsle=true;btqTab='isle';openSheet('🏝️ 안개 섬 상점','',()=>{btqTry=null;btqIsle=false});renderBoutique()}
 function tierTag(c){const t=tierOfCos(c);return t>=0?'<span class="tierb" style="background:'+TIERS[t].c+'">'+TIERS[t].n+'</span>':''}
