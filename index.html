@@ -1853,8 +1853,10 @@ function grassTile(v){/* 🌿 풀밭 2.0 (12-07): 바탕 색 얼룩 · 풀 포�
   for(let i=0;i<3;i++){const x=(r()*16)|0,y=(r()*16)|0,w=2+(r()*3|0);for(let k=0;k<w;k++)px(b,(x+k)%16,y,r()<.5?[191,226,178]:[201,233,186])}
   if(v%4===0)for(let i=0;i<2;i++){const x=(1+r()*13)|0,y=(4+r()*10)|0;px(b,x,y,[164,208,156]);px(b,x,y-1,[176,216,166]);px(b,x,y-2,[214,240,198])}
   return b}
-function pathTile(v){/* 🪨 흙길 2.0 (12-07): 흙 얼룩 · 조약돌(위 밝게 · 아래 그늘) · 바퀴 자국 같은 옅은 줄 */const b=Buf(16,16),r=RNG(200+v);fillR(b,0,0,16,16,[240,226,196]);
-  for(let i=0;i<5;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[233,218,187]:[245,233,206])}
+function pathTile(v){/* 🪨 흙길 2.0 (12-07) · 12-09: 흙 얼룩 덩어리(짙은 · 밝은) · 작은 돌 알갱이 */const b=Buf(16,16),r=RNG(200+v);fillR(b,0,0,16,16,[240,226,196]);
+  for(let i=0;i<3;i++){const x=(r()*14)|0,y=(r()*14)|0,dk=r()<.55,c=dk?[234,219,188]:[245,234,208];px(b,x,y,c);px(b,x+1,y,c);px(b,x,y+1,c);if(r()<.6)px(b,x+1,y+1,c);if(r()<.4)px(b,x+2,y,c)}
+  for(let i=0;i<5;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[230,214,182]:[248,239,216])}
+  for(let i=0;i<2;i++){const x=(1+r()*13)|0,y=(1+r()*13)|0;px(b,x,y,[252,246,230]);px(b,x,y+1,[222,206,174])}
   if(v%3===0){const x=(2+r()*11)|0,y=(2+r()*11)|0;fillR(b,x,y,2,1,[250,242,222]);fillR(b,x,y+1,2,1,[220,204,172])}   /* 조약돌은 가끔만 */
   return b}
 function creamTile(v){const b=Buf(16,16),r=RNG(500+v);fillR(b,0,0,16,16,[255,226,236]);for(let i=0;i<14;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,[[255,200,220],[255,255,255],[200,236,255],[255,240,170]][(r()*4)|0])}return b}
@@ -2253,16 +2255,21 @@ function stDeco(b,k){const W=[255,255,255],K=[26,26,26],aw=(c1,c2)=>{for(let i=0
 function buildHouse(o){/* o:{wall,roof,roofD,door,kind} → 48x50 */
   const b=Buf(48,50);
   // 지붕
-  for(let y=0;y<18;y++){const inset=Math.max(0,Math.floor((17-y)*.9));fillR(b,2+inset,y+2,44-inset*2,1,y%4===3?o.roofD:o.roof)}
+  for(let y=0;y<18;y++){const inset=Math.max(0,Math.floor((17-y)*.9)),x0=2+inset,w=44-inset*2,r=y&3,off=(y>>2)&1?3:0;fillR(b,x0,y+2,w,1,r===3?o.roofD:r===0?lighten(o.roof,.08):o.roof);
+    /* 기와 줄: 줄마다 엇갈린 이음 · 아래 끝 살짝 둥글게 */if(r!==3)for(let x=x0+((off+6-x0%6)%6);x<x0+w;x+=6){if(r===2)px(b,x,y+2,o.roofD);else if(r===1)px(b,x,y+2,darken(o.roof,.06))}}
+  fillR(b,22,1,4,2,lighten(o.roof,.22));
   fillR(b,1,19,46,2,o.roofD);fillR(b,1,19,46,1,lighten(o.roof,.3));
   // 벽
   fillR(b,5,21,38,26,o.wall);fillR(b,5,21,38,2,darken(o.wall,.12));fillR(b,5,45,38,2,darken(o.wall,.16));
-  for(let x=5;x<43;x+=6)px(b,x,30,darken(o.wall,.08));
+  /* 판자벽: 4줄마다 옅은 이음 · 바로 위 밝은 줄 · 띄엄띄엄 세로 이음 */for(let y=25;y<44;y+=4){fillR(b,5,y,38,1,darken(o.wall,.06));fillR(b,5,y+1,38,1,lighten(o.wall,.05));for(let x=7+((y>>2)&1)*7;x<43;x+=14)px(b,x,y+2,darken(o.wall,.05))}
   // 창
-  const win=(x)=>{fillR(b,x,27,8,9,[255,252,236]);fillR(b,x+1,28,6,7,[196,230,244]);fillR(b,x+1,28,6,2,[222,244,252]);fillR(b,x+4,28,1,7,[255,252,236]);fillR(b,x,36,8,1,o.roofD)};
+  const win=(x)=>{fillR(b,x,27,8,9,[255,252,236]);fillR(b,x+1,28,6,7,[196,230,244]);fillR(b,x+1,28,6,2,[222,244,252]);fillR(b,x+4,28,1,7,[255,252,236]);fillR(b,x+1,31,6,1,[255,252,236]);px(b,x+2,29,[250,254,255]);px(b,x+5,32,[214,238,248]);
+    /* 창틀 · 창턱 · 꽃 상자 */fillR(b,x-1,36,10,1,lighten(o.roofD,.15));fillR(b,x,37,8,2,[176,128,96]);fillR(b,x,37,8,1,[198,150,112]);
+    const fc=[[255,150,170],[255,214,110],[200,170,240]];for(let i=0;i<4;i++){px(b,x+1+i*2,36,[118,180,104]);px(b,x+1+i*2,35,fc[(x+i)%3])}};
   win(9);win(31);
   // 문
-  fillR(b,20,29,8,18,o.door);fillR(b,21,30,6,16,lighten(o.door,.12));px(b,25,38,[255,238,170]);fillR(b,19,28,10,1,o.roofD);
+  fillR(b,20,29,8,18,o.door);fillR(b,21,30,6,16,lighten(o.door,.12));fillR(b,22,32,4,5,lighten(o.door,.2));fillR(b,22,39,4,5,lighten(o.door,.2));px(b,22,32,lighten(o.door,.3));px(b,22,39,lighten(o.door,.3));px(b,25,38,[255,238,170]);px(b,25,37,[255,250,210]);fillR(b,19,28,10,1,o.roofD);fillR(b,19,29,1,18,darken(o.wall,.14));fillR(b,28,29,1,18,darken(o.wall,.1));
+  /* 문 앞 디딤돌 */fillR(b,19,47,10,2,[214,206,222]);fillR(b,19,47,10,1,[236,232,242]);fillR(b,19,48,1,1,[190,182,204]);fillR(b,28,48,1,1,[176,168,192]);
   if(o.kind==='shop'){
     for(let i=0;i<10;i++)fillR(b,4+i*4,16,4,5,i%2?[255,255,255]:[255,186,200]);
     fillR(b,17,9,14,8,[255,246,214]);ell(b,24,13,3,3,[255,214,110]);px(b,24,13,[255,240,170]);px(b,23,12,[255,240,170]);
@@ -4631,7 +4638,7 @@ function snowCap(c){if(!c||!c.width)return c;let o=SNOWC.get(c);if(o)return o;o=
    x.putImageData(im,0,0)}catch(e){}
   SNOWC.set(c,o);return o}
 const ICE_NO={3:1,4:1,7:1,8:1,23:1};
-function iceEdge(x0,x1,y0,y1){if(!isWinterS()||inRealm())return;const T=W.T;
+function iceEdge(x0,x1,y0,y1){if(!isWinterS()||inRealm()||HD.on)return;   /* 빛 효과가 켜져 있으면 hdCoast가 물가 모양대로 얼려요 */const T=W.T;
   for(let y=y0;y<=y1;y++){const R_=T[y];if(!R_)continue;for(let x=x0;x<=x1;x++){if(R_[x]!=='w')continue;const z=W.Z[y][x];if(!z||ICE_NO[z])continue;const px_=x*TS,py_=y*TS,L=(X,Y)=>T[Y]&&T[Y][X]&&T[Y][X]!=='w';
     cx.fillStyle='rgba(238,247,255,.78)';if(L(x,y-1))cx.fillRect(px_,py_,TS,3);if(L(x,y+1))cx.fillRect(px_,py_+TS-3,TS,3);if(L(x-1,y))cx.fillRect(px_,py_,3,TS);if(L(x+1,y))cx.fillRect(px_+TS-3,py_,3,TS);
     cx.fillStyle='rgba(196,222,244,.55)';if(L(x,y-1))cx.fillRect(px_,py_+3,TS,1);if(L(x,y+1))cx.fillRect(px_,py_+TS-4,TS,1);if(L(x-1,y))cx.fillRect(px_+3,py_,1,TS);if(L(x+1,y))cx.fillRect(px_+TS-4,py_,1,TS)}}}
@@ -9126,7 +9133,7 @@ function drawTile(x,y){
   else if(t==='w'){
     const f=((wt*2.2+x*.35+y*.2)|0)%4;cx.drawImage((SP.water[W.Z[y][x]]||SP.water[2])[f],px_,py_);
     const m=W.MASK[y][x];
-    if(m){cx.fillStyle='rgba(255,255,255,.55)';
+    if(m&&!HD.on){cx.fillStyle='rgba(255,255,255,.55)';   /* 빛 효과를 켜면 hdCoast가 들쭉날쭉한 물가를 그려요 */
       if(m&1)cx.fillRect(px_,py_,TS,1);if(m&4)cx.fillRect(px_,py_+TS-1,TS,1);if(m&8)cx.fillRect(px_,py_,1,TS);if(m&2)cx.fillRect(px_+TS-1,py_,1,TS);}
   }
 }
@@ -9342,6 +9349,19 @@ function hdFringe(dir,v){const k=dir+v;HD.fr=HD.fr||{};if(HD.fr[k])return HD.fr[
 function hdEdges(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='g')continue;const v=(x*7+y*13)&1,px_=x*TS,py_=y*TS;
   if(HD_SOFT[R[x+1]])cx.drawImage(hdFringe('r',v),px_+TS,py_);if(HD_SOFT[R[x-1]])cx.drawImage(hdFringe('l',v),px_-3,py_);
   if(T[y+1]&&HD_SOFT[T[y+1][x]])cx.drawImage(hdFringe('d',v),px_,py_+TS);if(T[y-1]&&HD_SOFT[T[y-1][x]])cx.drawImage(hdFringe('u',v),px_,py_-3)}}}
+/* 🛤️ 12-09 길 가장자리 다듬기: 풀밭이 길 · 모래로 들쭉날쭉 번지고(1~4px) · 풀 끝은 짙은 풀빛 한 줄 · 길 쪽엔 밟힌 자국 한 줄 (칸마다 한 번 그려 둬요 HD.ec) */
+const EDGE_BASE={p:[240,226,196],s:[248,234,202],c:[255,226,236],n:[244,248,255]};
+function edgeNz(u,k){const i=Math.floor(u/5),f=u/5-i,a=H2(i,k,53),b=H2(i+1,k,53),t=f*f*(3-2*f);return .6+(a+(b-a)*t)*2.6+H2(u,k,17)*.8}
+function edgeCan(x,y,t){const key=y*MW+x;HD.ec=HD.ec||new Map();if(HD.ec.has(key))return HD.ec.get(key);const T=W.T,G=(tx,ty)=>{const R=T[ty];return R&&R[tx]==='g'};
+  const n=G(x,y-1),s_=G(x,y+1),w=G(x-1,y),e=G(x+1,y);if(!n&&!s_&&!w&&!e){HD.ec.set(key,null);return null}
+  const hl=(tx,ty)=>typeof inHill==='function'&&inHill(tx,ty),gc=(tx,ty)=>hl(tx,ty)?[210,240,190]:[196,230,182],c=document.createElement('canvas');c.width=c.height=TS;const g=c.getContext('2d'),im=g.createImageData(TS,TS),D=im.data,X0=x*TS,Y0=y*TS,base=EDGE_BASE[t];
+  for(let py=0;py<TS;py++)for(let px=0;px<TS;px++){let d=99,gx=x,gy=y;const wx=X0+px,wy=Y0+py,cand=(v,ax,ay)=>{if(v<d){d=v;gx=ax;gy=ay}};
+    if(n)cand(py-edgeNz(wx,11),x,y-1);if(s_)cand(TS-1-py-edgeNz(wx,12)*.7,x,y+1);if(w)cand(px-edgeNz(wy,13),x-1,y);if(e)cand(TS-1-px-edgeNz(wy,14),x+1,y);
+    const i=(py*TS+px)*4;let col=null,al=255;
+    if(d<-1)col=gc(gx,gy);else if(d<0)col=hl(gx,gy)?[188,222,170]:[172,212,160];else if(d<1){col=darken(base,.07);al=150}else if(d<2&&H2(wx,wy,5)<.35){col=darken(base,.05);al=110}
+    if(col){D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=al}}
+  g.putImageData(im,0,0);HD.ec.set(key,c);return c}
+function hdEdges2(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){const t=R[x];if(!EDGE_BASE[t])continue;const c=edgeCan(x,y,t);if(c)cx.drawImage(c,x*TS,y*TS)}}}
 /* ⑤ 물 반사: 서 있는 것들을 뒤집어 물에만 비춰요 (물결 따라 일렁) */
 function hdReflect(x0,x1,y0,y1,cX,cY){if(!HD.on||!HD.rg)return;const g=HD.rg,m=HD.mg;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,VW,VH);m.fillStyle='#000';let any=0;
   for(let y=y0;y<=y1;y++){const R=W.T[y];if(!R)continue;for(let x=x0;x<=x1;x++)if(R[x]==='w'){m.fillRect(x*TS-cX,y*TS-cY,TS,TS);any=1}}
@@ -9382,6 +9402,29 @@ function shoreCan(lc,wc,dir){HD.sh=HD.sh||{};const k=lc+'|'+wc+'|'+dir;if(HD.sh[
   /* 얕은 물빛 한 줄 (아주 옅게) */
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.10)';if(v)g.fillRect(0,dir==='n'?L+1:Wd-3,TS,2);else g.fillRect(dir==='w'?L+1:Wd-3,0,2,TS);
   return HD.sh[k]=c}
+/* 🌊 12-09 물가 다듬기 (조돌맹 「도트 퀄리티」): 칸 네모 대신 들쭉날쭉한 물가 · 땅 끝 한 줄 그늘 · 하얀 거품 줄 · 얕은 물 점 — 모두 가만히 있어요 (세상 좌표 씨앗이라 칸 사이도 이어져요) · 칸마다 한 번 그려 두고(HD.cc) 다시 써요 */
+const COAST_LAND={g:[196,230,182],s:[248,234,202],p:[240,226,196],c:[255,226,236],n:[244,248,255]};
+function coastNz(u,k){const i=Math.floor(u/6),f=u/6-i,a=H2(i,k,77),b=H2(i+1,k,77),t=f*f*(3-2*f),j=Math.floor(u/2);return 1+(a+(b-a)*t)*4.2+H2(j,k,91)*.9}   /* 1~6px 들쭉날쭉 (큰 물결 + 잔 계단) */
+function coastCan(x,y){const ice=isWinterS()&&!ICE_NO[W.Z[y][x]],key=(y*MW+x)*2+(ice?1:0);HD.cc=HD.cc||new Map();if(HD.cc.has(key))return HD.cc.get(key);const T=W.T,L=(tx,ty)=>{const R=T[ty];const t=R&&R[tx];return t&&t!=='w'&&COAST_LAND[t]?t:null};
+  const n=L(x,y-1),s_=L(x,y+1),w=L(x-1,y),e=L(x+1,y),nw=!n&&!w&&L(x-1,y-1),ne=!n&&!e&&L(x+1,y-1),sw=!s_&&!w&&L(x-1,y+1),se=!s_&&!e&&L(x+1,y+1);
+  if(!n&&!s_&&!w&&!e&&!nw&&!ne&&!sw&&!se){HD.cc.set(key,null);return null}
+  const c=document.createElement('canvas');c.width=c.height=TS;const g=c.getContext('2d'),im=g.createImageData(TS,TS),D=im.data,X0=x*TS,Y0=y*TS;
+  for(let py=0;py<TS;py++)for(let px=0;px<TS;px++){let d=99,lt=null;const wx=X0+px,wy=Y0+py,cand=(v,t)=>{if(v<d){d=v;lt=t}};
+    if(n)cand(py-coastNz(wx,1),n);if(s_)cand(TS-1-py-coastNz(wx,2)*.8,s_);if(w)cand(px-coastNz(wy,3),w);if(e)cand(TS-1-px-coastNz(wy,4),e);
+    if(nw)cand(Math.hypot(px+.5,py+.5)-1.5-coastNz(wx+wy,5)*.5,nw);if(ne)cand(Math.hypot(TS-px-.5,py+.5)-1.5-coastNz(wx-wy,6)*.5,ne);
+    if(sw)cand(Math.hypot(px+.5,TS-py-.5)-1.5-coastNz(wx-wy,7)*.5,sw);if(se)cand(Math.hypot(TS-px-.5,TS-py-.5)-1.5-coastNz(wx+wy,8)*.5,se);
+    const i=(py*TS+px)*4,h=H2(wx,wy,31);let col=null,al=0;
+    if(ice&&d>=0&&d<3.2){col=d<1.6?[246,251,255]:[214,234,250];al=d<1.6?230:170}   /* ❄️ 겨울엔 물가 모양대로 살얼음 */
+    else if(ice&&d>=3.2&&d<4){col=[196,222,244];al=110}
+    else if(d<-1){col=COAST_LAND[lt];al=255}
+    else if(d<0){col=lt==='g'?[160,204,150]:darken(COAST_LAND[lt],.14);al=255}   /* 땅 끝 한 줄 (풀밭은 짙은 풀빛) */
+    else if(d<1.1){col=[255,255,255];al=235}   /* 거품 */
+    else if(d<2.2){if(h<.6){col=[255,255,255];al=170}}
+    else if(d<4){if(h<.16){col=[255,255,255];al=120}else{col=[255,255,255];al=34}}   /* 얕은 물 */
+    else if(d<5.5){col=[255,255,255];al=16}
+    if(col){D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=al}}
+  g.putImageData(im,0,0);HD.cc.set(key,c);return c}
+function hdCoast(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const c=coastCan(x,y);if(c)cx.drawImage(c,x*TS,y*TS)}}}
 function hdShore(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const z=W.Z[y][x],px_=x*TS,py_=y*TS,L=SHORE_L;
   const up=T[y-1]&&T[y-1][x],dn=T[y+1]&&T[y+1][x],lf=R[x-1],rt=R[x+1];
   if(SHORE_LAND[up])cx.drawImage(shoreCan(up,z,'n'),px_,py_-L);if(SHORE_LAND[dn])cx.drawImage(shoreCan(dn,z,'s'),px_,py_+TS-SHORE_W);
@@ -9456,7 +9499,7 @@ function render(dt){
   cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdShore(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
