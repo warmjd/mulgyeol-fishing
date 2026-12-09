@@ -10957,7 +10957,7 @@ function renderBoutique(){
   const list=pool.filter(c=>!btqSet||c.set===btqSet).sort((a,b)=>btqSort==='lo'?(a.price||0)-(b.price||0):btqSort==='hi'?(b.price||0)-(a.price||0):(owns(b.id)?0:1)-(owns(a.id)?0:1)||((a.price===undefined)-(b.price===undefined))||(btqTab==='new'?(b.price||0)-(a.price||0):(a.price||0)-(b.price||0)));
   h+=(list.length?'':'<p class="note" style="text-align:center">'+(hideOwn?'여기 있는 건 다 가지고 있어요 ✨':'아직 없어요')+'</p>')+'<div class="cgrid">'+list.map(c=>{const have=owns(c.id),on=cosOn(c),buyable=c.price!==undefined,sale=limOn(c),ask=btqAsk===c.id&&Date.now()-btqAskT<5000;
     const pm=cosPriceMap.m||(cosPriceMap.m=cosPriceMap());
-    const btn=have?'<button class="btn xs '+(on?'ghost':'mint')+'" data-eq="'+c.k+':'+(on&&(c.k==='title'||c.k==='face'||c.k==='back')?'':c.id)+'">'+(on?(c.k==='title'||c.k==='face'||c.k==='back'?'벗기':'착용 중'):'입기')+'</button>'+(pm[c.id]?'<div class="cpr"><span class="coin"></span>'+fmtK(pm[c.id])+(ONLINE?' <button class="csl" data-csell="'+c.id+'">되팔기</button>':'')+'</div>':'')
+    const btn=have?'<button class="btn xs '+(on?'ghost':'mint')+'" data-eq="'+c.k+':'+(on&&(c.k==='title'||c.k==='face'||c.k==='back')?'':c.id)+'">'+(on?(c.k==='title'||c.k==='face'||c.k==='back'?'벗기':'착용 중'):'입기')+'</button>'+(pm[c.id]?'<div class="cpr"><span>산 값 '+fmtK(pm[c.id])+'</span>'+(ONLINE?' <button class="csl" data-csell="'+c.id+'">되팔기 +'+fmtK(Math.floor(pm[c.id]*COS_RESELL))+'</button>':'')+'</div>':'')   /* 12-09: 되팔면 반값이라는 게 바로 보이게 */
       :c.craft&&itN('mp_'+c.id)>0?'<button class="btn xs pink" data-mpopen="'+c.id+'">🎁 상자 열기</button>'
       :c.trust?'<span class="lock">🤝 신뢰 '+c.trust+'</span>'
       :c.jr&&c.jr[0]!=='any'&&!c.price?'<span class="lock">'+JOBS[c.jr[0]].ic+' '+JR[c.jr[1]].n+'</span>'
