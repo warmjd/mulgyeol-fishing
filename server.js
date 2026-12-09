@@ -1118,6 +1118,18 @@ function addMail(key, text) {
   const l = liveByKey(key); if (l) send(l[0], { t: 'mail', text });
 }
 const okPair = a => a === null || a === undefined || (Array.isArray(a) && a.length === 2 && validFish(a[0]) && Number.isInteger(a[1]) && a[1] >= 1 && a[1] <= 99);
+/* 🔁 12-09 거래 게시판 하나로 (조돌맹 「교환소 아무도 안 써 · 치장도 유저끼리 · 게시판 1개로」): 줄 것 = 물고기 [id, n] 또는 치장 ['c', id] (상점 치장 · 서버가 아는 것 cosg만 · 칭호 빼고) · 받을 것 = 물고기 · 골드 ['g', n] · 없음.
+   골드 상한: 치장은 상점 값까지 · 물고기는 파는 값 3배(최소 3천) — 골드를 몰래 옮기는 길이 되지 않게 */
+const bdCos = a => Array.isArray(a) && a.length === 2 && a[0] === 'c' && typeof a[1] === 'string' && Math.floor(Number(COS_PRICE[a[1]]) || 0) > 0 && !a[1].startsWith('t_');
+const bdGold = a => Array.isArray(a) && a.length === 2 && a[0] === 'g' && Number.isInteger(a[1]) && a[1] >= 1 && a[1] <= 1e12;
+const bdGive = a => a === null || a === undefined || okPair(a) || bdCos(a);
+const bdWant = a => a === null || a === undefined || okPair(a) || bdGold(a);
+const bdGoldCap = give => !give ? 0 : give[0] === 'c' ? Math.floor(Number(COS_PRICE[give[1]]) || 0) : Math.max(3000, fishPrice(give[0]) * give[1] * 3);
+function bdCosTake(key, s, id, why) { const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = (Array.isArray(c.own) ? c.own : []).filter(x => x !== id); s.cosg = (Array.isArray(s.cosg) ? s.cosg : []).filter(x => x !== id);
+  const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
+  s.rev = (s.rev | 0) + 1; queueSave(key, s); const l = liveByKey(key); if (l) send(l[0], { t: 'cosr', id, gone: why, rev: s.rev }); }
+function bdCosGive(key, s, id, why) { const got = giveCos(s, [id]); s.rev = (s.rev | 0) + 1; queueSave(key, s); const l = liveByKey(key); if (l) send(l[0], { t: 'cos_got', ids: got, quiet: 1, why, rev: s.rev }); }
+async function bdBack(p, why) { if (!p.give) return; if (p.give[0] === 'c') { const s = await loadSave(p.by_key); if (s) bdCosGive(p.by_key, s, p.give[1], why); } else await changeBag(p.by_key, { [p.give[0]]: p.give[1] }, why); }
 const fishSpec = a => a ? [a[0], a[1]] : null;
 
 function onMsg(ws, me, m) {
@@ -1286,16 +1298,20 @@ function onMsg(ws, me, m) {
     case 'bd_list': boardTo(ws, me.key); break;
     case 'bd_post': withLock(me.key, async () => {
       const kind = m.kind === 'want' ? 'want' : 'give', give = m.give || null, want = m.want || null;
-      if (!okPair(give) || !okPair(want) || (kind === 'give' && !give) || (kind === 'want' && !want)) return send(ws, { t: 'bd_err', msg: '글 내용이 이상해요' });
-      if (!give && !want) return send(ws, { t: 'bd_err', msg: '줄 물고기나 받을 물고기를 골라 주세요' });
+      if (!bdGive(give) || !bdWant(want) || (kind === 'give' && !give) || (kind === 'want' && !want)) return send(ws, { t: 'bd_err', msg: '글 내용이 이상해요' });
+      if (!give && !want) return send(ws, { t: 'bd_err', msg: '줄 것이나 받을 것을 골라 주세요' });
+      if (want && want[0] === 'g') { if (!give) return send(ws, { t: 'bd_err', msg: '골드는 물고기나 치장과 바꿔요' }); const cap = bdGoldCap(give); if (want[1] > cap) return send(ws, { t: 'bd_err', msg: '골드는 ' + cap.toLocaleString() + '까지 받을 수 있어요' }); }
+      const isCos = give && give[0] === 'c';
+      if (isCos) { const s = me.save || {}; if (!ownsCos(s, give[1]) || !(Array.isArray(s.cosg) && s.cosg.includes(give[1]))) return send(ws, { t: 'bd_err', msg: '올릴 수 없는 치장이에요 (상점에서 산 것 · 받은 것만)' }); }
       const myMax = POST_MAX_EACH + jobRank(me.save, 'mer', 'slot');
       if (posts.filter(p => p.by_key === me.key).length >= myMax) return send(ws, { t: 'bd_err', msg: '글은 ' + myMax + '개까지 올릴 수 있어요' });
       if (posts.length >= POST_MAX_ALL) return send(ws, { t: 'bd_err', msg: '게시판이 꽉 찼어요. 조금 뒤에 올려 주세요' });
-      if (give && !has(me.save, give[0], give[1])) return send(ws, { t: 'bd_err', msg: '가방에 그 물고기가 부족해요' });
+      if (give && !isCos && !has(me.save, give[0], give[1])) return send(ws, { t: 'bd_err', msg: '가방에 그 물고기가 부족해요' });
       const p = { id: crypto.randomUUID(), by_key: me.key, by_name: me.name, kind, give: fishSpec(give), want: fishSpec(want), note: cleanText(m.note, 20), created_at: new Date().toISOString() };
       try { await db.addPost(p); } catch (e) { console.error('글 저장 실패', e.message); return send(ws, { t: 'bd_err', msg: '게시판에 저장하지 못했어요' }); }
       posts.unshift(p);
-      if (give) await changeBag(me.key, { [give[0]]: -give[1] }, '교환소에 물고기를 맡겼어요');
+      if (isCos) bdCosTake(me.key, me.save, give[1], '게시판에 맡겼어요');
+      else if (give) await changeBag(me.key, { [give[0]]: -give[1] }, '게시판에 물고기를 맡겼어요');
       boardTo(ws, me.key);
     }).catch(e => { console.error('bd_post', e.message); send(ws, { t: 'bd_err', msg: '처리하지 못했어요' }); }); break;
     case 'bd_del': withLock(me.key, async () => {
@@ -1303,7 +1319,7 @@ function onMsg(ws, me, m) {
       if (i < 0) return send(ws, { t: 'bd_err', msg: '이미 없어진 글이에요' });
       const p = posts.splice(i, 1)[0];
       await db.delPost(p.id);
-      if (p.give) await changeBag(me.key, { [p.give[0]]: p.give[1] }, '글을 내리고 맡긴 물고기를 돌려받았어요');
+      await bdBack(p, '글을 내리고 맡긴 것을 돌려받았어요');
       boardTo(ws, me.key);
     }).catch(e => { console.error('bd_del', e.message); send(ws, { t: 'bd_err', msg: '처리하지 못했어요' }); }); break;
     case 'bd_take': {
@@ -1315,14 +1331,18 @@ function onMsg(ws, me, m) {
         if (i < 0) return send(ws, { t: 'bd_err', msg: '이미 누가 가져갔어요' });
         const p = posts[i];
         if (!postOk(p)) return send(ws, { t: 'bd_err', msg: '예전 규칙으로 쓴 글이라 받을 수 없어요 (곧 내려가요)' });
-        if (p.want && !has(me.save, p.want[0], p.want[1])) return send(ws, { t: 'bd_err', msg: '가방에 그 물고기가 부족해요' });
+        const wg = p.want && p.want[0] === 'g', gc = p.give && p.give[0] === 'c';
+        if (wg && (Number(me.save && me.save.gold) || 0) < p.want[1]) return send(ws, { t: 'bd_err', msg: '골드가 부족해요' });
+        if (p.want && !wg && !has(me.save, p.want[0], p.want[1])) return send(ws, { t: 'bd_err', msg: '가방에 그 물고기가 부족해요' });
+        if (gc && ownsCos(me.save, p.give[1])) return send(ws, { t: 'bd_err', msg: '이미 가지고 있는 치장이에요' });
         posts.splice(i, 1); await db.delPost(p.id);
         const d = {};
-        if (p.want) d[p.want[0]] = (d[p.want[0]] | 0) - p.want[1];
-        if (p.give) d[p.give[0]] = (d[p.give[0]] | 0) + p.give[1];
-        await changeBag(me.key, d, '교환소 거래 완료!');
-        if (p.want) await changeBag(p.by_key, { [p.want[0]]: p.want[1] }, false);
-        addMail(p.by_key, me.name + ' 님이 「' + (p.kind === 'give' ? '드려요' : '구해요') + '」 글에 응했어요!' + (p.want ? ' 물고기가 가방에 들어왔어요.' : ''));
+        if (p.want) d[wg ? 'g' : p.want[0]] = -p.want[1];
+        if (p.give && !gc) d[p.give[0]] = (d[p.give[0]] | 0) + p.give[1];
+        if (Object.keys(d).length) await changeBag(me.key, d, '거래 완료!');
+        if (gc) bdCosGive(me.key, me.save, p.give[1], '거래 완료!');
+        if (p.want) await changeBag(p.by_key, { [wg ? 'g' : p.want[0]]: p.want[1] }, false);
+        addMail(p.by_key, me.name + ' 님이 「' + (p.kind === 'give' ? '드려요' : '구해요') + '」 글에 응했어요!' + (p.want ? (wg ? ' 골드가' : ' 물고기가') + ' 가방에 들어왔어요.' : ''));
         boardTo(ws, me.key);
       }).catch(e => { console.error('bd_take', e.message); send(ws, { t: 'bd_err', msg: '처리하지 못했어요' }); });
       break;
@@ -4057,7 +4077,7 @@ async function expirePosts() {
       if (!posts.includes(p)) return;
       const rule = postOk(p);
       posts = posts.filter(x => x !== p); await db.delPost(p.id);
-      if (p.give) await changeBag(p.by_key, { [p.give[0]]: p.give[1] }, rule ? '게시판 글 기한이 지나 맡긴 물고기가 돌아왔어요' : '교환 규칙이 바뀌어 글을 내리고 맡긴 물고기를 돌려드렸어요');
+      await bdBack(p, rule ? '게시판 글 기한이 지나 맡긴 것이 돌아왔어요' : '거래 규칙이 바뀌어 글을 내리고 맡긴 것을 돌려드렸어요');
       addMail(p.by_key, rule ? '게시판 글이 ' + POST_DAYS + '일이 지나 내려갔어요.' : '이제 물고기는 같은 낚시터 물고기끼리만 바꿔요. 예전 글은 내려갔어요.');
     }).catch(e => console.error('글 정리 실패', e.message));
   }

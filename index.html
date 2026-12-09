@@ -4754,7 +4754,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   if(tx>=158&&tx<=160&&ty===85)return{type:'snowsign',label:'털실<br>가게'};
   if((tx===16||tx===17)&&ty===58)return{type:'boat',label:boatReady()?'물결호<br>타기':'물결호'};
   if((tx===16||tx===17)&&ty>=64&&ty<=65)return{type:'sailhome',label:'물결호<br>· 섬 장비'};
-  if(Math.abs(tx-26)+Math.abs(ty-23)<=1)return{type:'party',label:'배낚시<br>모집'};
+  /* 배낚시 모집 팻말 없앰 (12-09 · 팻말은 안 그려지는데 강화소 위에서 눌렸어요) */
   if(Math.abs(tx-7)+Math.abs(ty-37)<=1)return{type:'market',label:'시세판'};
   if(Math.abs(tx-13)+Math.abs(ty-23)<=1)return{type:'roster',label:'마을<br>현황판'};
   if(Math.abs(tx-12)+Math.abs(ty-21)<=1)return{type:'x',fn:()=>{HOF_TAB='sd';openHof()},label:'손맛 왕<br>동상'};
@@ -4770,7 +4770,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   const tr=nearTree();if(tr&&!treeCut(tr))return{type:'tree',tree:tr,label:'흔들기'};
   {const b=nearBug();if(b)return{type:'nat_bug',b,label:'잡기'}}
   {const ve=vgEditNear(tx,ty);if(ve)return ve}
-  if(ONLINE&&Net.me){let best=null,bd=22;others.forEach(o=>{if(!o.seen)return;const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;best=o}});if(best)return{type:'player',id:best.id,label:'교환<br>신청'}}
+  /* 🔁 12-09 곁에 선 사람과 직접 교환 없앰 (거래는 교환소 게시판 하나로) */
   return null;
 }
 
@@ -10967,10 +10967,15 @@ function fishPoolMap(){const o={p:{},ev:{}};for(const k in POOL){const L=POOL[k]
 let btqIsle=false,btqAsk='',btqAskT=0;
 function openIsleShop(){btqTry=null;btqIsle=true;btqTab='isle';openSheet('🏝️ 안개 섬 상점','',()=>{btqTry=null;btqIsle=false});renderBoutique()}
 function tierTag(c){const t=tierOfCos(c);return t>=0?'<span class="tierb" style="background:'+TIERS[t].c+'">'+TIERS[t].n+'</span>':''}
-function cardHtml(c,btn){const have=owns(c.id),ic=cosIcon(c.id),t=tierOfCos(c);
+/* 🏃 12-09 (조돌맹 「옷가게 들어가면 너무 오래」): 옷차림 324칸 그림을 한 번에 만들면 폰에서 2~3초 → 처음 12칸만 바로 · 나머지는 화면 그린 뒤 조금씩 (lzIcons) */
+const LZ_K={hat:1,outfit:1,face:1,back:1,dye:1,hstyle:1,bob:1,rod:1};let lzN=0;
+function lzIcons(){const run=()=>{const els=document.querySelectorAll('img[data-lzc]');if(!els.length)return;const t0=performance.now();
+  for(const el of els){const id=el.dataset.lzc;el.removeAttribute('data-lzc');let u=null;try{u=cosIcon(id)}catch(e){}if(u)el.src=u;else el.remove();if(performance.now()-t0>12)break}
+  requestAnimationFrame(run)};requestAnimationFrame(run)}
+function cardHtml(c,btn){const have=owns(c.id),lz=LZ_K[c.k]&&!lookURL[c.id]&&lzN++>=12,ic=lz?'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-lzc="'+c.id:cosIcon(c.id),t=tierOfCos(c);
   return'<div class="ccard'+(btqTry===c.id?' sel':'')+(have?' have':'')+(t>=2?' glowc':'')+'" data-btry="'+c.id+'"'+(t>=0?' style="border-color:'+TIERS[t].c+'"':'')+'>'+(isNew(c)&&!have?'<span class="nwb">NEW</span>':'')+
     (ic?'<img class="ci" src="'+ic+'" alt="">':c.k==='title'?'<span class="tcard">'+titleHtml(Object.assign({},c,{name:TG_NAME[c.tg|0]}),'tcn')+'</span>':'<span class="ttl sm">「」</span>')+tierTag(c)+'<div class="cn">'+(c.k==='title'?'「'+esc(c.name)+'」':esc(c.name))+'</div>'+(c.k==='rod'&&ROD_PERK[c.id]?'<div class="rpk">'+rodPerkTxt(c.id)+'</div>':'')+((c.k==='rod'||c.k==='bob')?sigDescHtml(c):'')+(c.lim?'<div class="limb">'+LIMS[c.lim].n+(limOn(c)?'':' · 쉬는 중')+'</div>':'')+btn+'</div>'}
-function renderBoutique(){
+function renderBoutique(){lzN=0;
   if(btqIsle&&btqTab!=='isle')btqTab='isle';
   const TABS=btqTack?TACK_TABS:BTQ_TABS;if(!btqIsle&&!TABS.some(t=>t[0]===btqTab))btqTab=TABS[0][0];
   const T=TABS.find(t=>t[0]===btqTab)||TABS[0],SUB=BTQ_SUB[btqTab],kinds=SUB&&btqSub?(btqSub==='hair'?['dye','hstyle']:[btqSub]):T[2],shopable=c=>c.price!==0&&!c.pv&&!c.lux&&c.k!=='trap'&&!(c.egg&&!owns(c.id))&&(btqTack||btqIsle||!TACK_K(c));
@@ -10989,7 +10994,7 @@ function renderBoutique(){
   /* 2026-11-17 빠르게: 카드를 눌러 입어 볼 땐 위 미리보기만 바꿔요 (예전엔 카드 수백 장을 매번 다시 그려서 느렸어요) */
   if(renderBoutique.po){renderBoutique.po=0;const el=document.querySelector('.btq-prev');if(el){el.outerHTML=h;document.querySelectorAll('.cgrid .ccard').forEach(c=>c.classList.toggle('sel',c.dataset.btry===btqTry));if(showPrev)bobPrevStart();if(showSf)sfPrevStart();return}}
   if(!btqIsle)h+='<div class="tabs scroll">'+TABS.map(t=>'<button class="tab'+(btqTab===t[0]?' on':'')+'" data-btq="'+t[0]+'">'+t[1]+(t[0]==='new'?' <span class="nwdot">'+COS.filter(c=>shopable(c)&&isNew(c)&&c.price!==undefined&&!owns(c.id)).length+'</span>':'')+'</button>').join('')+'</div>';
-  if(btqTab==='pv'||btqTab==='isle'){h+=pvTabHtml(btqTab==='isle'?'isle':'week');body().innerHTML=h;if(showPrev)bobPrevStart();return}
+  if(btqTab==='pv'||btqTab==='isle'){h+=pvTabHtml(btqTab==='isle'?'isle':'week');body().innerHTML=h;lzIcons();if(showPrev)bobPrevStart();return}
   if(btqTab==='new')h+='<div class="fchips">'+days.map(d=>{const n=COS.filter(c=>shopable(c)&&c.nw===d&&!owns(c.id)&&(c.price!==undefined||c.craft)).length;return'<button class="fchip'+(btqDay===d?' on':'')+'" data-bday="'+d+'">📅 '+mdText(d.slice(5))+(n?' <b style="color:#ff4f7a">'+n+'</b>':' ✓')+'</button>'}).join('')+'</div>';
   /* ✨ 명품관 버튼은 2026-12-02에 없앴어요 */
   h+='<div class="btq-tools"><input id="btqQ" type="search" placeholder="🔍 이름으로 찾기" value="'+esc(btqQ)+'" autocomplete="off"><button class="fchip'+(hideOwn?' on':'')+'" data-bhide="1">'+(hideOwn?'✓ ':'')+'산 것 숨기기</button><button class="fchip" data-bsort="1">'+({'':'추천순','lo':'싼 순','hi':'비싼 순'}[btqSort])+' ⇅</button></div>';
@@ -11010,7 +11015,7 @@ function renderBoutique(){
       :buyable?'<button class="btn xs '+(ask?'':'pink')+'" data-buy="'+c.id+'"'+(S.gold>=c.price?'':' disabled')+(ask?' style="background:#ff4f6a;color:#fff"':'')+'>'+(ask?'정말 살까요?':'<span class="coin"></span>'+fmtK(c.price))+'</button>'
       :'<span class="lock" title="'+esc(rewardText(c))+'">'+(c.eb?'🎰 경품':c.med?'🌰 도토리':'🔒 보상')+'</span>';
     return cardHtml(c,btn)}).join('')+'</div>';
-  body().innerHTML=h;if(showPrev)bobPrevStart();if(showSf)sfPrevStart();btqFilter();
+  body().innerHTML=h;lzIcons();if(showPrev)bobPrevStart();if(showSf)sfPrevStart();btqFilter();
   if(btqTab==='new'&&S.btqSeen!==NEW_DAY){S.btqSeen=NEW_DAY;saveState()}
 }
 function btqFilter(){const q=btqQ.trim();document.querySelectorAll('.cgrid .ccard').forEach(el=>{const c=COS_BY[el.dataset.btry];el.style.display=!q||(c&&(c.name.includes(q)||(c.set||'').includes(q)))?'':'none'})}
@@ -11036,7 +11041,7 @@ function sellCos(id){const c=COS_BY[id],p=(cosPriceMap.m||(cosPriceMap.m=cosPric
   const back=Math.floor(p*COS_RESELL);askConfirm('「'+esc(c.name)+'」 되팔까요?','<div class="askp"><span class="coin"></span> <b>+'+fmt(back)+'</b> 골드</div><div class="muted" style="font-size:12px">산 값의 반을 돌려받아요 · 다시 사려면 '+fmt(p)+' 골드</div>','팔게요',()=>Net.send({t:'cos_sell',id}))}
 function cosR(m){buyCos.w=0;if(m.note){Snd.sfx('no');toast(m.note);return}const c=COS_BY[m.id];if(!c)return;if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;
   if(m.buy){if(!owns(m.id))S.cos.own.push(m.id);Snd.sfx(tierOfCos(c)>=2?'page':'buy');toast('「'+c.name+'」 구매!');btqTry=null;if(tierOfCos(c)>=2){if(P)sparkFx(P.x,P.y-14,30,[TIERS[c.tier].c,'#ffffff','#ffd34d']);setTimeout(()=>Net.send({t:'brag',id:m.id}),600)}wearCos(c)}
-  if(m.sell){S.cos.own=S.cos.own.filter(x=>x!==m.id);const L=S.cos.look;for(const k in L)if(L[k]===m.id)L[k]=k==='hat'?'nohat':k==='o'?'tee':k==='rod'?'bamboo':k==='bob'?'basicbob':'';Snd.sfx('coin');toast('「'+c.name+'」 되팔기 · +'+fmt(m.dgold)+' 골드');try{refreshMe()}catch(e){}}
+  if(m.sell||m.gone){S.cos.own=S.cos.own.filter(x=>x!==m.id);const L=S.cos.look;for(const k in L)if(L[k]===m.id)L[k]=k==='hat'?'nohat':k==='o'?'tee':k==='rod'?'bamboo':k==='bob'?'basicbob':'';Snd.sfx('coin');toast(m.gone?'「'+c.name+'」 '+m.gone:'「'+c.name+'」 되팔기 · +'+fmt(m.dgold)+' 골드');try{refreshMe()}catch(e){}}
   saveState(true);if(document.querySelector('.btq-prev'))renderBoutique()}
 /* 찌 · 낚싯대 미리보기: 물 위에서 찌가 동동, 효과까지 */
 let BPV={on:false,P:[],t:0};
@@ -12956,11 +12961,13 @@ function tradeRule(a,b){const all=[a||{},b||{}];if(all.some(o=>(o['i:shard']|0)>
 /* 교환 중인 물고기의 낚시터 (없으면 0) */
 function sesZone(s){if(!s)return 0;for(const o of [s.mine,s.theirs])for(const k in o)if(isFishKey(k)&&o[k]>0)return placeOf(+k);return 0}
 const fishName=id=>FISH[id]?FISH[id].name:'?';
+const bdCosOk=id=>!!(COS_BY[id]&&cosPriceMap()[id]&&id.indexOf('t_')!==0&&owns(id));
+const tchip=(a)=>!a?'':a[0]==='c'?'<span class="fishchip">'+(COS_BY[a[1]]?'<img src="'+cosIcon(a[1])+'" alt="" style="image-rendering:pixelated">'+esc(COS_BY[a[1]].name):esc(a[1]))+'</span>':a[0]==='g'?'<span class="fishchip">'+fmt(a[1])+' 골드</span>':fchip(a[0],a[1]);
 const fchip=(id,n)=>'<span class="fishchip"><img src="'+fishURL(id)+'" alt=""'+(S.dex[id]?'':' style="filter:brightness(0) opacity(.25)"')+'>'+esc(fishName(id))+' ×'+n+'</span>';
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
 function openTrade(tab){
   if(tab)TR.tab=tab;TR.view='list';TR.pick=null;TR.bag=null;TR.goldp=null;
-  openSheet('교환소','',()=>{if(TR.ses){Net.send({t:'tr_cancel'});TR.ses=null}});
+  TR.tab='board';openSheet('교환소','',()=>{if(TR.ses){Net.send({t:'tr_cancel'});TR.ses=null}});
   if(!ONLINE||!Net.me){body().innerHTML='<div style="text-align:center;padding:18px 6px;line-height:1.7"><div style="font-size:17px">교환소는 친구들과 함께 열려요</div><div class="muted" style="margin-top:6px">Render 주소로 접속해 로그인하면<br>게시판에 글을 남기고 친구와 물고기를 바꿀 수 있어요.</div></div>';return}
   if(TR.tab==='board')loadBoard();if(TR.tab==='rq')loadReq();renderTrade();
 }
@@ -12969,8 +12976,9 @@ function loadBoard(){TR.err='';TR.wait=performance.now();Net.flushSave(true);Net
 const tradeOpen=()=>!$('sheetwrap').hidden&&$('sheettitle').textContent==='교환소';
 function renderTrade(){
   if(!tradeOpen())return;
-  let h='<div class="tabs"><button class="tab'+(TR.tab==='board'?' on':'')+'" data-tr="tab" data-v="board">게시판</button><button class="tab'+(TR.tab==='direct'?' on':'')+'" data-tr="tab" data-v="direct">직접 교환</button><button class="tab'+(TR.tab==='fr'?' on':'')+'" data-tr="tab" data-v="fr">친구 물고기</button></div>';
+  let h='';   /* 🔁 12-09 거래 게시판 하나 (직접 교환 · 친구 물고기 탭 없앰) */
   if(TR.ipick&&TR.ses)h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn ghost sm" data-tr="ipk" data-v="">◀ 돌아가기</button><div class="muted" style="font-size:13px">올릴 아이템</div></div>'+(ITEM_IDS.filter(k=>itN(k)>0&&k!=='shard').map(k=>'<div class="row"><span style="font-size:22px;width:30px;text-align:center">'+ITEMS[k].ic+'</span><div class="nm">'+ITEMS[k].n+' ×'+itN(k)+'</div><div class="go"><button class="btn sm" data-tr="ipk" data-v="'+k+'">올리기</button></div></div>').join('')||'<div class="muted" style="text-align:center;padding:16px">아이템이 없어요</div>');
+  else if(TR.pick&&TR.pick.key==='cos')h+=cosPickHtml();
   else if(TR.pick)h+=pickHtml();
   else if(TR.tab==='board')h+=TR.view==='write'?writeHtml():boardHtml();
   else if(TR.tab==='fr')h+=frHtml();
@@ -12980,38 +12988,49 @@ function renderTrade(){
   const ni=$('trNote');if(ni)ni.oninput=e=>{TR.draft.note=e.target.value};
 }
 function boardHtml(){
-  let h='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><div class="muted" style="flex:1;font-size:13px">접속 시간이 달라도 줄 물고기는 교환소가 맡아 둬요. 어떤 물고기끼리든 바꿀 수 있어요.</div><button class="btn pink sm" data-tr="write">글 쓰기</button></div>';
+  let h='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><div class="muted" style="flex:1;font-size:13px">물고기 · 치장을 맡겨 두고 물고기나 골드와 바꿔요. 접속 시간이 달라도 돼요.</div><button class="btn pink sm" data-tr="write">글 쓰기</button></div>';
   if(TR.mail.length)h+='<div class="post" style="background:#effaf6"><div class="muted" style="font-size:12px;margin-bottom:4px">받은 소식</div>'+TR.mail.slice(0,5).map(m=>'<div style="font-size:13px;margin:2px 0">'+esc(m.text)+' <span class="muted" style="font-size:11px">'+ago(m.at)+'</span></div>').join('')+'</div>';
   if(TR.err)return h+'<div class="muted" style="text-align:center;padding:16px">'+esc(TR.err)+'</div>';
   if(!TR.posts)return h+'<div class="muted" style="text-align:center;padding:16px">게시판을 불러오는 중…</div>';
   if(!TR.posts.length)return h+'<div class="muted" style="text-align:center;padding:16px">아직 글이 없어요. 첫 글을 남겨 보세요!</div>';
   TR.posts.forEach(p=>{
-    const g=p.give,w=p.want,okRule=!!(g||w),newG=g&&!hasDex(g[0]);
-    h+='<div class="post"><div><span class="badge '+p.kind+'">'+(p.kind==='give'?'드려요':'구해요')+'</span> <span style="font-size:14px">'+esc(p.by)+'</span> <span class="muted" style="font-size:12px">· '+(g?esc(zoneNm(placeOf(g[0])))+' · ':'')+ago(p.at)+'</span>'+(newG&&!p.mine?' <span class="badge new">✨ 내 도감에 없어요</span>':'')+'</div>';
-    h+='<div class="ex">'+(g?'<span class="muted" style="font-size:12px">줄게요</span>'+fchip(g[0],g[1]):'')+(g&&w?'<span>↔</span>':'')+(w?'<span class="muted" style="font-size:12px">원해요</span>'+fchip(w[0],w[1]):'')+(!w&&g?'<span class="muted" style="font-size:12px">· 선물이에요</span>':'')+(!g&&w?'<span class="muted" style="font-size:12px">· 답례 없음</span>':'')+'</div>';
+    const g=p.give,w=p.want,okRule=!!(g||w),gc=g&&g[0]==='c',wg=w&&w[0]==='g',newG=g&&!gc&&!hasDex(g[0]);
+    h+='<div class="post"><div><span class="badge '+p.kind+'">'+(p.kind==='give'?'드려요':'구해요')+'</span> <span style="font-size:14px">'+esc(p.by)+'</span> <span class="muted" style="font-size:12px">· '+(g&&!gc?esc(zoneNm(placeOf(g[0])))+' · ':'')+ago(p.at)+'</span>'+(newG&&!p.mine?' <span class="badge new">✨ 내 도감에 없어요</span>':'')+'</div>';
+    h+='<div class="ex">'+(g?'<span class="muted" style="font-size:12px">줄게요</span>'+tchip(g):'')+(g&&w?'<span>↔</span>':'')+(w?'<span class="muted" style="font-size:12px">원해요</span>'+tchip(w):'')+(!w&&g?'<span class="muted" style="font-size:12px">· 선물이에요</span>':'')+(!g&&w?'<span class="muted" style="font-size:12px">· 답례 없음</span>':'')+'</div>';
     if(p.note)h+='<div style="font-size:13px;margin-bottom:6px">“'+esc(p.note)+'”</div>';
-    if(p.mine)h+='<button class="btn ghost sm" data-tr="del" data-v="'+p.id+'">글 내리기'+(g?' (맡긴 물고기 돌려받기)':'')+'</button>';
+    if(p.mine)h+='<button class="btn ghost sm" data-tr="del" data-v="'+p.id+'">글 내리기'+(g?' (맡긴 것 돌려받기)':'')+'</button>';
     else if(!okRule)h+='<div class="muted" style="font-size:12px">예전 규칙으로 쓴 글이에요 · 곧 내려가고 물고기는 주인에게 돌아가요</div>';
-    else{const can=!w||(S.inv[w[0]]||0)>=w[1];
-      h+='<button class="btn mint sm" data-tr="take" data-v="'+p.id+'"'+(can?'':' disabled')+'>'+(w&&g?'교환하기':w?'드리기':'받기')+'</button>'+(can?'':' <span class="muted" style="font-size:12px">'+esc(fishName(w[0]))+'이(가) '+w[1]+'마리 필요해요</span>')}
+    else{const own=gc&&owns(g[1]),can=!own&&(!w||(wg?S.gold>=w[1]:(S.inv[w[0]]||0)>=w[1]));
+      h+='<button class="btn mint sm" data-tr="take" data-v="'+p.id+'"'+(can?'':' disabled')+'>'+(wg?'사기':w&&g?'교환하기':w?'드리기':'받기')+'</button>'+(can?'':' <span class="muted" style="font-size:12px">'+(own?'이미 가지고 있어요':wg?'골드가 모자라요':esc(fishName(w[0]))+'이(가) '+w[1]+'마리 필요해요')+'</span>')}
     h+='</div>';
   });
   return h;
 }
 function writeHtml(){
-  const d=TR.draft,isGive=d.kind==='give',z=d.give>=0?placeOf(d.give):d.want>=0?placeOf(d.want):0;
-  const slot=(key,id,n,label)=>'<div class="sec">'+label+'</div><div style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><button class="slot" data-tr="pick" data-v="'+key+'">'+(id>=0?fchip(id,n)+(key==='want'&&!hasDex(id)?' <span class="badge new">✨ 내 도감에 없어요</span>':''):'<span class="muted">눌러서 고르기</span>')+'</button>'+
+  const d=TR.draft,isGive=d.kind==='give';d.gt=d.gt||'f';d.wt=d.wt||'f';
+  const chips=(key,cur,opts)=>'<div class="fchips" style="margin:2px 0 4px">'+opts.map(o=>'<button class="fchip'+(cur===o[0]?' on':'')+'" data-tr="'+key+'" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
+  const slot=(key,id,n,label)=>'<div style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><button class="slot" data-tr="pick" data-v="'+key+'">'+(id>=0?fchip(id,n)+(key==='want'&&!hasDex(id)?' <span class="badge new">✨ 내 도감에 없어요</span>':''):'<span class="muted">눌러서 고르기</span>')+'</button>'+
     (id>=0?'<span class="step"><button data-tr="cnt" data-v="'+key+':-1" aria-label="한 마리 빼기">−</button><button data-tr="cnt" data-v="'+key+':1" aria-label="한 마리 더하기">+</button><button data-tr="clr" data-v="'+key+'" aria-label="비우기">×</button></span>':'')+'</div>';
   let h='<div class="tabs" style="margin-top:-2px"><button class="tab'+(isGive?' on':'')+'" data-tr="kind" data-v="give">드려요</button><button class="tab'+(!isGive?' on':'')+'" data-tr="kind" data-v="want">구해요</button></div>';
-
-  const gs=slot('give',d.give,d.gn,'줄 물고기 (교환소에 맡겨 둬요)'),ws=slot('want',d.want,d.wn,'받고 싶은 물고기');
+  let gs='<div class="sec">줄 것 (게시판에 맡겨 둬요)</div>'+chips('gt',d.gt,[['f','물고기'],['c','치장']]);
+  if(d.gt==='c')gs+='<div style="margin:4px 0 10px"><button class="slot" data-tr="pick" data-v="cos">'+(d.gc?tchip(['c',d.gc]):'<span class="muted">눌러서 고르기 (상점에서 산 치장 · 받은 치장)</span>')+'</button></div>';
+  else gs+=slot('give',d.give,d.gn,'');
+  const cap=bdCap(d);
+  let ws='<div class="sec">받을 것</div>'+chips('wt',d.wt,[['f','물고기'],['g','골드'],['n','없음 (선물)']]);
+  if(d.wt==='f')ws+=slot('want',d.want,d.wn,'');
+  else if(d.wt==='g')ws+='<div style="display:flex;gap:8px;align-items:center;margin:4px 0 4px"><input class="tin" id="trGold" inputmode="numeric" value="'+(d.wg||'')+'" placeholder="골드" style="flex:1"></div><div class="muted" style="font-size:12px;margin-bottom:10px">'+(cap?'최대 '+fmt(cap)+' 골드 ('+(d.gt==='c'?'상점 값까지':'파는 값의 3배까지')+')':'먼저 줄 것을 골라 주세요')+'</div>';
+  else ws+='<div class="muted" style="font-size:12px;margin:2px 0 10px">아무나 받아 갈 수 있어요</div>';
   h+=isGive?gs+ws:ws+gs;
   h+='<div class="sec">한마디 (20자)</div><input class="tin" id="trNote" maxlength="20" value="'+esc(d.note||'')+'" placeholder="예: 밤에만 나오는 애예요" style="width:100%;margin:4px 0 12px">';
-  const ok=d.give>=0||d.want>=0;
-  h+='<div style="display:flex;gap:8px"><button class="btn ghost" data-tr="back" style="flex:1">취소</button><button class="btn pink" data-tr="post" style="flex:2"'+(ok?'':' disabled')+'>게시판에 올리기</button></div>';
-  h+='<div class="muted" style="font-size:12px;margin-top:8px">한쪽만 골라도 돼요 (줄 것만 고르면 선물). 글은 3일 뒤 내려가고, 맡긴 물고기는 그때 돌아와요.</div>';
+  h+='<div style="display:flex;gap:8px"><button class="btn ghost" data-tr="back" style="flex:1">취소</button><button class="btn pink" data-tr="post" style="flex:2">게시판에 올리기</button></div>';
+  h+='<div class="muted" style="font-size:12px;margin-top:8px">글은 3일 뒤 내려가고, 맡긴 것은 그때 돌아와요.</div>';
   return h;
 }
+const bdCap=d=>d.gt==='c'?(d.gc?cosPriceMap()[d.gc]||0:0):d.give>=0?Math.max(3000,(FISH[d.give]?FISH[d.give].price:0)*d.gn*3):0;
+function cosPickHtml(){const ids=S.cos.own.filter(bdCosOk);
+  let h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn ghost sm" data-tr="unpick">◀ 돌아가기</button><div class="muted" style="font-size:13px">맡길 치장 (입고 있으면 벗겨져요)</div></div>';
+  if(!ids.length)return h+'<div class="muted" style="text-align:center;padding:16px">올릴 수 있는 치장이 없어요.</div>';
+  return h+'<div class="fplist">'+ids.map(id=>'<button class="fprow" data-tr="cpk" data-v="'+id+'"><img src="'+cosIcon(id)+'" alt="" style="image-rendering:pixelated;object-fit:contain"><span class="fpn"><b>'+esc(COS_BY[id].name)+'</b></span><span class="fpr">상점 '+fmt(cosPriceMap()[id])+'</span></button>').join('')+'</div>'}
 /* ===== 물고기 고르기 공통 (2026-11-09): 이름 · 등급 · 검색 · 등급 거르기 · 정렬 — 교환소 · 수족관에서 같이 써요 ===== */
 const FP={};const FP_RENDER={tr:()=>{if(typeof renderTrade==='function')renderTrade()},aq:()=>renderAquaEdit()};
 const fpSt=k=>FP[k]||(FP[k]={q:'',r:-1,sort:'rar'});
@@ -13112,6 +13131,7 @@ function goldPadHtml(){const s=TR.ses,g=TR.goldp.g,max=Math.floor(S.gold);
     '<div class="gin"><input class="tin" id="gIn" inputmode="numeric" placeholder="직접 입력 (예: 250000)"><button class="btn ghost sm" data-tr="gset">입력</button></div>'+
     '<div class="fchips"><button class="fchip" data-tr="gall">전부</button><button class="fchip" data-tr="gzero">0</button></div>'+
     '<div class="fg-btns"><button class="btn pink" data-tr="gok">'+(g?fmt(g)+' 골드 올리기':'골드 빼기')+'</button><button class="btn ghost" data-tr="gback">취소</button></div>'}
+function trGoldRead(){const el=$('trGold'),d=TR.draft;if(el&&d)d.wg=Math.floor(Number(String(el.value).replace(/[^0-9]/g,''))||0)}
 function sendOffer(){const s=TR.ses;if(!s)return;s.okMe=false;Net.flushSave(true);Net.send({t:'tr_offer',items:s.mine});renderTrade()}
 function onTradeClick(t){
   const a=t.dataset.tr,v=t.dataset.v,d=TR.draft;Snd.sfx('tap');
@@ -13121,18 +13141,26 @@ function onTradeClick(t){
   if(a==='write'){TR.draft={kind:'give',give:-1,gn:1,want:-1,wn:1,note:''};TR.view='write';renderTrade();return true}
   if(a==='back'){TR.view='list';renderTrade();return true}
   if(a==='kind'){d.kind=v;renderTrade();return true}
-  if(a==='pick'){TR.pick={from:v==='give'?'bag':'all',key:v,zone:0};renderTrade();return true}
+  if(a==='gt'||a==='wt'){trGoldRead();d[a]=v;renderTrade();return true}
+  if(a==='cpk'){TR.pick=null;d.gc=v;renderTrade();return true}
+  if(a==='pick'){trGoldRead();TR.pick=v==='cos'?{key:'cos'}:{from:v==='give'?'bag':'all',key:v,zone:0};renderTrade();return true}
   if(a==='unpick'){TR.pick=null;renderTrade();return true}
   if(a==='pk'){const pk=TR.pick,id=+v;TR.pick=null;
     if(pk.key==='dadd'){const s=TR.ses;if(s){s.mine[id]=Math.min(S.inv[id]||0,(s.mine[id]||0)+1);sendOffer()}return true}
     if(pk.key==='give'){d.give=id;d.gn=1}else{d.want=id;d.wn=1}renderTrade();return true}
   if(a==='cnt'){const p=v.split(':'),k=p[0],dn=+p[1];if(k==='give')d.gn=Math.max(1,Math.min(S.inv[d.give]||1,99,d.gn+dn));else d.wn=Math.max(1,Math.min(99,d.wn+dn));renderTrade();return true}
   if(a==='clr'){if(v==='give')d.give=-1;else d.want=-1;renderTrade();return true}
-  if(a==='post'){
-    if(d.give<0&&d.want<0){toast('줄 물고기나 받을 물고기를 골라 주세요');return true}
-    if(d.give>=0&&(S.inv[d.give]||0)<d.gn){toast('가방에 그만큼 없어요');return true}
+  if(a==='post'){trGoldRead();
+    const give=d.gt==='c'?(d.gc?['c',d.gc]:null):d.give>=0?[d.give,d.gn]:null,want=d.wt==='g'?(d.wg>0?['g',d.wg]:null):d.wt==='f'&&d.want>=0?[d.want,d.wn]:null;
+    if(!give&&!want){toast('줄 것이나 받을 것을 골라 주세요');return true}
+    if(d.wt==='g'&&!give){toast('골드는 물고기나 치장과 바꿔요');return true}
+    if(d.wt==='g'&&!(d.wg>0)){toast('받을 골드를 적어 주세요');return true}
+    if(want&&want[0]==='g'&&want[1]>bdCap(d)){toast('골드는 '+fmt(bdCap(d))+'까지예요');return true}
+    if(d.kind==='want'&&!want){toast('받고 싶은 것을 골라 주세요');return true}
+    if(d.kind==='give'&&!give){toast('줄 것을 골라 주세요');return true}
+    if(give&&give[0]!=='c'&&(S.inv[d.give]||0)<d.gn){toast('가방에 그만큼 없어요');return true}
     t.disabled=true;Net.flushSave(true);
-    Net.send({t:'bd_post',kind:d.kind,give:d.give>=0?[d.give,d.gn]:null,want:d.want>=0?[d.want,d.wn]:null,note:cleanText(d.note).slice(0,20)});
+    Net.send({t:'bd_post',kind:d.kind,give,want,note:cleanText(d.note).slice(0,20)});
     TR.view='list';TR.posts=null;renderTrade();return true}
   if(a==='take'){t.disabled=true;Net.flushSave(true);Net.send({t:'bd_take',id:v});return true}
   if(a==='del'){t.disabled=true;Net.send({t:'bd_del',id:v});return true}
@@ -13314,14 +13342,14 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='roster'){try{const top=f=>new Set((m.list||[]).filter(r=>(r[f]|0)>0).sort((a,b)=>(b[f]|0)-(a[f]|0)).slice(0,3).map(r=>r.name)),sig=k=>[...(k||[])].join(','),was=['sd','gt','sh','hl'].map(f=>sig(CU3[f])).join('|');CU3={sd:top('sd'),gt:top('gt'),sh:top('sh'),hl:top('hl'),ok:1};if(['sd','gt','sh','hl'].map(f=>sig(CU3[f])).join('|')!==was)setTimeout(()=>{try{recalc()}catch(e){}},50)}catch(e){}const pk=KING&&KING.name,pks=JSON.stringify(KINGS);try{kingTake(JSON.parse(pks),pk,m.kings||{},m.king&&m.king.name)}catch(e){}KINGS=m.kings||{gt:null,sh:null,hl:null,eb:null};if(JSON.stringify(KINGS)!==pks)refreshTagsAll();KING=m.king||null;if((KING&&KING.name)!==pk){refreshTagsAll();if(KING&&Net.me&&KING.name===Net.me.name&&pk!==undefined)setTimeout(()=>{toast('👑 당신이 손맛 왕이에요! 왕관 · 황금 물고기 오라');Snd.sfx('page')},600)}RICH=m.rich||null;ROSTER=(m.list||[]).map(p=>Object.assign({},p,{me:Net.me&&p.name===Net.me.name}));recalc();vilHud();if(m.note)VNOTE=m.note;VBOAT=m.boat||null;VPATHS=Array.isArray(m.paths)?m.paths:[];if(Array.isArray(m.vdex))VDEX=m.vdex;if($('sheettitle').textContent==='오늘의 마을 일꾼'&&!$('sheetwrap').hidden)openRoster()}
     else if(m.t==='vil_note'){VNOTE=m.note;vilNews(m.note.by+' 님의 예보: '+m.note.text)}
     else if(m.t==='pt')onPt(m);
-    else if(m.t==='cos_got'){(m.ids||[]).forEach(id=>{if(COS_BY[id]&&!owns(id))S.cos.own.push(id)});if(Array.isArray(m.zrw))S.zrw=m.zrw;if(m.z)conquerMsg(m.z);else if(m.ids&&m.ids.length&&!m.quiet)toast('새 옷: '+m.ids.map(id=>COS_BY[id]?COS_BY[id].name:id).join(', '));recalc();saveState(true)}
+    else if(m.t==='cos_got'){(m.ids||[]).forEach(id=>{if(COS_BY[id]&&!owns(id))S.cos.own.push(id)});if(m.why&&m.ids&&m.ids.length){toast(m.why+' · 「'+m.ids.map(id=>COS_BY[id]?COS_BY[id].name:id).join(', ')+'」');if(Number.isInteger(m.rev))S.rev=m.rev}if(Array.isArray(m.zrw))S.zrw=m.zrw;if(m.z)conquerMsg(m.z);else if(m.ids&&m.ids.length&&!m.quiet)toast('새 옷: '+m.ids.map(id=>COS_BY[id]?COS_BY[id].name:id).join(', '));recalc();saveState(true)}
     else if(m.t==='don_list'){BOX={tot:m.tot||{},donors:m.donors||[],per:m.per||{}};if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='물결호 · 안개 섬')openBoat()}
     else if(m.t==='cs_list'){CONS={mine:m.mine||[],all:m.all||[]};if(craftOpen()&&craftTab==='cons'&&!craftPick)renderCraft()}
     else if(m.t==='sync'){const keep={px:S.px,py:S.py,set:S.set,hinted:S.hinted};S=fromSave(m.save||{});Object.assign(S,keep);grantRewards();recalc();refreshMe();lastGold=-1;toast(m.msg||'가방을 서버 기록에 맞췄어요');if(!$('sheetwrap').hidden)closeSheet()}
     else if(m.t==='bd_list'){TR.wait=0;TR.err='';TR.posts=m.posts||[];TR.mail=m.mail||TR.mail;renderTrade()}
     else if(m.t==='bd_err'){TR.wait=0;toast(m.msg||'교환소에서 처리하지 못했어요');Net.send({t:'bd_list'})}
     else if(m.t==='mail'){TR.mail.unshift({at:Date.now(),text:m.text});toast(m.text);if(tradeOpen()&&TR.tab==='board')renderTrade()}
-    else if(m.t==='tr_req'){if(TR.ses||askFrom||F.mode!=='idle'||HUNT.on)Net.send({t:'tr_ans',from:m.from,ok:false,busy:true});else showAsk(m.from,m.name)}
+    else if(m.t==='tr_req'){if(1)Net.send({t:'tr_ans',from:m.from,ok:false,busy:true});else showAsk(m.from,m.name)}
     else if(m.t==='tr_no'){TR.asking=0;toast(m.msg||'교환이 성사되지 않았어요');if(tradeOpen())renderTrade()}
     else if(m.t==='tr_open'){TR.asking=0;TR.ses={id:m.with,name:m.name,mine:{},theirs:{},okMe:false,okThem:false};TR.tab='direct';TR.pick=null;TR.bag=null;TR.goldp=null;
       if(!$('sheetwrap').hidden&&!tradeOpen()){openSheet.onClose=null;closeSheet()}
