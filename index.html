@@ -3664,8 +3664,8 @@ function cleanLook(l,color){
 
 /* ---------- 오디오: 코드로 만든 BGM + 효과음 (WebAudio) ---------- */
 const Snd=(()=>{
-  let ctx=null,master,bgmBus,sfxBus,rev,revSend,delay,delayFB;
-  const vol={bgm:.6,sfx:.8,mute:false};
+  let ctx=null,master,bgmBus,sfxBus,ambBus,rev,revSend,delay,delayFB;
+  const vol={bgm:.6,sfx:.8,amb:.7,mute:false};
   let cur=null,timer=null,intense=false;
   const tracks={};
   const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -3692,10 +3692,11 @@ const Snd=(()=>{
     bgmBus.connect(master);bgmBus.connect(revSend);
     sfxBus.connect(master);
     const sfxRev=ctx.createGain();sfxRev.gain.value=.25;sfxBus.connect(sfxRev);sfxRev.connect(revSend);
+    ambBus=ctx.createGain();ambBus.gain.value=vol.amb*.8;ambBus.connect(master);   /* 🌿 12-10 주변 소리는 음악 · 효과음과 따로 */
     timer=setInterval(tick,90);
   }
   function resume(){if(ctx&&ctx.state!=='running')ctx.resume()}
-  function setVol(k,v){vol[k]=v;if(!ctx)return;if(k==='bgm')bgmBus.gain.setTargetAtTime(v*.55,ctx.currentTime,.05);if(k==='sfx')sfxBus.gain.setTargetAtTime(v*.9,ctx.currentTime,.05)}
+  function setVol(k,v){vol[k]=v;if(!ctx)return;if(k==='bgm')bgmBus.gain.setTargetAtTime(v*.55,ctx.currentTime,.05);if(k==='sfx')sfxBus.gain.setTargetAtTime(v*.9,ctx.currentTime,.05);if(k==='amb')ambBus.gain.setTargetAtTime(v*.8,ctx.currentTime,.05)}
   function setMute(m){vol.mute=m;if(ctx)master.gain.setTargetAtTime(m?0:1,ctx.currentTime,.05)}
 
   /* ----- 악기 ----- */
@@ -3823,11 +3824,23 @@ const Snd=(()=>{
       nextT+=sd;stepI++;if(stepI>=tr.steps){stepI=0;loopN++}
     }
   }
+  /* 🌿 12-10 주변 소리 (조돌맹 「효과음 · 배경음 구분」): 음악(bgmBus)과 따로 ambBus · 바다 물결 · 개울 · 비는 이어지는 소리, 새 · 귀뚜라미 · 개구리는 가끔 · 설정 「주변 소리」 */
+  const AL={};
+  function ambLoop(k,type,f,q,lfoF,lfoD){if(AL[k])return AL[k];const src=ctx.createBufferSource();src.buffer=noise();src.loop=true;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+    const mod=ctx.createGain();mod.gain.value=1-lfoD;const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=lfoF;lg.gain.value=lfoD;lfo.connect(lg);lg.connect(mod.gain);
+    const g=ctx.createGain();g.gain.value=0;src.connect(fl);fl.connect(mod);mod.connect(g);g.connect(ambBus);src.start();lfo.start();return AL[k]=g}
+  let ambC=0;
+  function amb(st){if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime,set=(k,v,ty,f,q,lf,ld)=>{if(!v&&!AL[k])return;ambLoop(k,ty,f,q,lf,ld).gain.setTargetAtTime(v,t,1.2)};
+    set('sea',st.sea*.16,'lowpass',520,.6,.11,.75);set('brook',st.brook*.05,'bandpass',1700,.9,.9,.35);set('rain',st.rain?.08:0,'bandpass',3200,.45,.3,.2);
+    ambC+=1;if(st.bird&&Math.random()<.09){let tt=t+.05;const f=2300+Math.random()*1400,n=2+(Math.random()*3|0);for(let i=0;i<n;i++){glide(ambBus,f*(1+i*.06),f*(1.25+i*.05),tt,.09,.035);tt+=.11+Math.random()*.06}}
+    if(st.night&&!st.rain&&Math.random()<.45){let tt=t+Math.random()*.3;for(let i=0;i<3;i++){glide(ambBus,4300,4250,tt,.035,.012);tt+=.06}}
+    if(st.frog&&Math.random()<.05){glide(ambBus,210,130,t+.05,.16,.05,'triangle');glide(ambBus,200,125,t+.3,.16,.04,'triangle')}
+    if(st.gull&&Math.random()<.025)glide(ambBus,1500,1050,t+.05,.35,.025,'triangle')}
   function setIntense(v){intense=v}
 
   /* ----- 효과음 ----- */
   const S={
-    step(){const t=ctx.currentTime;nz(sfxBus,t,.06,'bandpass',900+Math.random()*500,500,.05,1.2)},
+    step(k){const t=ctx.currentTime;if(k==='g')nz(sfxBus,t,.07,'lowpass',700+Math.random()*300,300,.035,.8);else if(k==='s')nz(sfxBus,t,.09,'highpass',2600,1800,.03,.6);else if(k==='n')nz(sfxBus,t,.1,'bandpass',1500+Math.random()*400,700,.05,2);else if(k==='b'){nz(sfxBus,t,.05,'bandpass',420,300,.06,3);glide(sfxBus,190,150,t,.05,.03,'triangle')}else nz(sfxBus,t,.06,'bandpass',900+Math.random()*500,500,.05,1.2)},   /* 🌿 12-10 땅마다 발소리: 풀 g 부드럽게 · 모래 s 사각 · 눈 n 뽀득 · 판자 b 통통 */
     ui(){const t=ctx.currentTime;bell(sfxBus,880,t,.18,.1);bell(sfxBus,1320,t+.05,.2,.07)},
     tap(){const t=ctx.currentTime;bell(sfxBus,1046,t,.12,.08)},
     back(){const t=ctx.currentTime;bell(sfxBus,784,t,.14,.08)},
@@ -3900,7 +3913,7 @@ const Snd=(()=>{
     else if(k==='lv'){[72,76,79,84,88].forEach((m,i)=>bell(sfxBus,mtof(m),t+i*.09,.7,.09))}
     else if(k==='drop'){bell(sfxBus,mtof(91),t,.3,.08);bell(sfxBus,mtof(96),t+.07,.3,.07)}
     else if(k==='boss'){nz(sfxBus,t,.9,'lowpass',400,60,.3,1);pluck(sfxBus,mtof(28),t,.9,.22)}}catch(e){}}
-  return{init,resume,setTrack,setIntense,sfx,setVol,setMute,vol,chime,hfx,get ready(){return!!ctx}};
+  return{init,resume,setTrack,setIntense,sfx,setVol,setMute,vol,chime,hfx,amb,get ready(){return!!ctx}};
 })();
 
 /* ---------- 월드: 타일맵 · 낚시터 · 문 ---------- */
@@ -10005,6 +10018,14 @@ function drawWeather(dt){
 
 /* ----- 메인 업데이트 ----- */
 let last=0,saveT=0,lastTrack='',lastRegion='';
+/* 🌿 12-10 주변 소리 상태: 0.5초마다 둘레 9칸의 물을 세어요 (바다 ICE_NO 구역 · 그 밖은 개울 · 연못) · 밤 귀뚜라미 · 낮 새 · 밤 민물가 개구리 · 비 */
+let AMB_T=0;
+function stepKind(){if(!P)return'';const x=(P.x/TS)|0,y=(P.y/TS)|0,t=W.inb(x,y)?W.T[y][x]:'';if(P.onBoat||t==='k'||t==='F')return'b';if(t==='g'||t==='f')return'g';if(t==='s')return's';if(t==='n')return'n';return''}
+function ambSndTick(dt){if(!Snd.ready||!P)return;AMB_T-=dt;if(AMB_T>0)return;AMB_T=.5;
+  const off=P.swing||F.mode==='sky'||render.sv||inRealm()||(HUNT&&HUNT.on);if(off){Snd.amb({sea:0,brook:0});return}
+  const cx_=(P.x/TS)|0,cy_=(P.y/TS)|0;let sea=0,fr=0;for(let y=cy_-9;y<=cy_+9;y++){const R=W.T[y];if(!R)continue;for(let x=cx_-9;x<=cx_+9;x++){if(R[x]!=='w')continue;const d=Math.hypot(x-cx_,y-cy_);if(d>9)continue;const w=1-d/10;if(ICE_NO[W.Z[y][x]])sea+=w;else fr+=w}}
+  let wx='clear';try{wx=weatherNow()}catch(e){}let night=false;try{night=isNight(dayTint().ph)}catch(e){}const cold=onWinter&&onWinter();
+  Snd.amb({sea:Math.min(1,sea/40),brook:Math.min(1,fr/18),rain:wx==='rain',night:night&&!cold,bird:!night&&wx!=='rain'&&!cold&&sea<30,frog:night&&fr>4&&!cold,gull:!night&&sea>20})}
 /* 🐴 탈것에서 내려온 자리가 건물 · 나무 · 물이면 가장 가까운 땅으로 (2026-12-02 · 겹친 채 갇히던 것) */
 let RUNST=0;function rideUnstick(dt){if(!P||rideOnNow()||P.aboard!=null||P.sit||P.swing||P.onBoat||(typeof SAIL!=='undefined'&&SAIL)||inRealm())return;if(!blockedAt(P.x,P.y)||(boatOK()&&boatPass(P.x,P.y))){RUNST=0;return}
   if((RUNST+=dt)<.25)return;RUNST=0;const tx0=Math.floor(P.x/TS),ty0=Math.floor(P.y/TS);
@@ -10035,7 +10056,7 @@ function update(dt){
       if(passAt(nx,P.y)){P.x=nx;P.moving=true}if(passAt(P.x,ny)){P.y=ny;P.moving=true}
       {const was=P.onBoat;P.onBoat=onBoatNow();if(P.onBoat&&!was){Snd.sfx('splash');if(!S.boatTip){S.boatTip=1;toast('⛵ 내 꽃배를 불렀어요! 물 위를 가로질러요 (낚싯대 +25 특권)')}}}
       if(P.moving){const i0=((P.anim*8)|0)%4;P.anim+=dt*Math.min(1.7,Math.max(.75,sp/62));const i1=((P.anim*8)|0)%4;   // 빨라지면 걸음도 빨라져요
-        if(i1!==i0&&!(i1&1)){Snd.sfx('step');stepDust(P.x,P.y,P.dir)}}   // 발이 땅에 닿을 때 발소리 · 흙먼지
+        if(i1!==i0&&!(i1&1)){Snd.sfx('step',stepKind());stepDust(P.x,P.y,P.dir)}}   // 발이 땅에 닿을 때 발소리 · 흙먼지
     }
   }else P.moving=false;
   walkTick(dt);petTick();bugTick(dt);
@@ -10047,6 +10068,7 @@ function update(dt){
   const wantT=F.mode==='idle'||F.mode==='result'?want:'fish';
   const tr=P&&P.swing?'swing':F.mode==='sky'||render.sv?(skyNow().sa<-4?'skyn':'skyd'):((F.mode!=='idle'&&F.mode!=='result')?(FISH_BGM_T=performance.now(),1):performance.now()-FISH_BGM_T<15000)?'fish':onWinter()?'snow':onDessert()?'sweet':(P&&inEden((P.x/TS)|0,(P.y/TS)|0))||isNight(dayTint().ph)?'night':'town';
   if(Snd.ready&&tr!==lastTrack){lastTrack=tr;Snd.setTrack(tr)}
+  ambSndTick(dt);
   const rg=regionName();if(rg!==lastRegion){lastRegion=rg;showRegion(rg)}
   saveT+=dt;if(saveT>8){saveT=0;saveState()}
   if(ONLINE)Net.tick(dt);
@@ -11449,6 +11471,7 @@ function openSettings(){
   Snd.sfx('ui');
   openSheet('설정','<div style="margin-bottom:10px"><div class="muted">배경음악</div><input type="range" id="sBgm" min="0" max="100" value="'+Math.round(S.set.bgm*100)+'"></div>'+
     '<div style="margin-bottom:10px"><div class="muted">효과음</div><input type="range" id="sSfx" min="0" max="100" value="'+Math.round(S.set.sfx*100)+'"></div>'+
+    '<div style="margin-bottom:10px"><div class="muted">주변 소리 (물결 · 새 · 비)</div><input type="range" id="sAmb" min="0" max="100" value="'+Math.round((S.set.amb!=null?S.set.amb:.7)*100)+'"></div>'+
     '<div class="muted">화면</div><div class="mtog" style="margin:6px 0 12px">'+[['mmap','미니맵',mmOn()],['qoff','길 안내',!S.qOff],['dkoff2','낚시왕 순위판',!S.dkOff],['hdoff','빛 · 그림자 효과',!S.hdOff],['tickon','마을 소식 띠',!!S.tickOn]].map(x=>'<button class="mtg'+(x[2]?' on':'')+'" data-mn="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div>'+
     '<div class="muted">낚시 방식</div><div class="tabs" style="margin:6px 0 4px"><button class="tab'+(easyMode()?'':' on')+'" data-mode="hard">손맛 있게</button><button class="tab'+(easyMode()?' on':'')+'" data-mode="easy">느긋하게</button></div>'+
     '<div class="muted" style="font-size:12px;margin-bottom:14px">'+(easyMode()?'흔한 물고기는 바로 올라오고 줄다리기가 쉬워요. 대신 희귀 이상이 조금 덜 나와요.':'모든 물고기와 줄다리기해요. 도감 ★1을 단 흔한 · 보통 물고기는 익숙해져서 바로 올라와요.')+'</div>'+
@@ -11461,6 +11484,7 @@ function openSettings(){
   $('sEco').onclick=()=>{closeSheet();Snd.resume();ecoOn()};
   $('sBgm').oninput=e=>{S.set.bgm=e.target.value/100;Snd.setVol('bgm',S.set.bgm)};
   $('sSfx').oninput=e=>{S.set.sfx=e.target.value/100;Snd.setVol('sfx',S.set.sfx)};
+  $('sAmb').oninput=e=>{S.set.amb=e.target.value/100;Snd.setVol('amb',S.set.amb)};
   $('sSfx').onchange=()=>Snd.sfx('tap');
   $('sMute').onchange=e=>{S.set.mute=e.target.checked;Snd.setMute(S.set.mute)};
   if($('sAdm'))$('sAdm').onclick=()=>{if(!admOn()){S.set.adm=true;saveState();toast('🛠️ 운영자 모드를 켰어요')}openAdmin()};
@@ -14128,7 +14152,7 @@ function onLoggedIn(m){
 function startGame(){
   setTimeout(()=>{if(ONLINE&&Net.me&&RQ.list===null)Net.send({t:'rq_list'})},6000);
   setTimeout(()=>{trapHud()},2500);
-  Snd.init();Snd.resume();Snd.setVol('bgm',S.set.bgm);Snd.setVol('sfx',S.set.sfx);Snd.setMute(S.set.mute);
+  Snd.init();Snd.resume();Snd.setVol('bgm',S.set.bgm);Snd.setVol('sfx',S.set.sfx);Snd.setVol('amb',S.set.amb!=null?S.set.amb:.7);Snd.setMute(S.set.mute);
   $('title').hidden=true;Snd.sfx('ui');
   $('hint').hidden=!!S.hinted;
   if(!S.trap)S.trap=Date.now(); // 통발은 처음부터 놓여 있어요
