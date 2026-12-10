@@ -117,6 +117,12 @@ async def main():
         await pg.evaluate("""(()=>{const{a,b}=vgRect(vgMy().s);P.x=(a+7)*TS;P.y=(b-3)*TS+12;P.dir='down';FD.deco=''})()""")
         await pg.wait_for_timeout(1500)
         await pg.screenshot(path='/tmp/plot_sign.png')
+        # 📒 12-10 동쪽 주민 다섯 명 부탁을 끝까지 → 해먹 · 피크닉 매트 한 번 (두 번째엔 안 와요)
+        r = await pg.evaluate("""(async()=>{const h0=(FARM.inv||{}).hammock|0;for(const id of GPA_ID)for(let st=0;st<3;st++){Net.send({t:'npc_done',id,st});await new Promise(r=>setTimeout(r,350))}await new Promise(r=>setTimeout(r,2500));const h1=(FARM.inv||{}).hammock|0;Net.send({t:'npc_done',id:'lolly',st:2});await new Promise(r=>setTimeout(r,1500));S.npcq={moss:3,dol:1};return{h0,h1,h2:(FARM.inv||{}).hammock|0,n:gpaNotes().length}})()""")
+        if r['h1'] != r['h0'] + 1 or r['h2'] != r['h1'] or r['n'] != 4:
+            bad('할아버지 쪽지 · 해먹 선물이 이상해요: %s' % r)
+        else:
+            print('✅ 동쪽 주민 다섯 명 → 해먹 한 번 · 쪽지 %d줄' % r['n'])
         for q in (pg, o, ad):
             if q.errs:
                 bad('스크립트 오류 %s' % q.errs[:3])

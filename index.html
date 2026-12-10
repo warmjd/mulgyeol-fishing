@@ -4979,6 +4979,15 @@ const NPCS=[
  {id:'sobok',name:'소복옹',x:166,y:73,look:{h:7,k:1,s:3,hat:'beanie',o:'tee'},work:['night','dawn'],
   talk:{day:'소복옹: 낮엔 눈사람들이 녹을까 봐 그늘에서 쉰다네. 밤에 오게나.',dusk:'소복옹: 노을이 지면 발판들이 노래할 준비를 하지. 도레미파솔라시도, 한 번 걸어 보게.'},
   q:[{t:'반짝 눈송이 5개만 구해 주게. 눈사람들 눈을 반짝이게 해 주고 싶다네.',item:'flake',n:5,g:500000},{t:'얼음 호수의 영웅을 데려와 주겠나? 옛 친구 같거든.',z:[18],r:3,n:1,g:1.5e6},{t:'눈꽃 바다의 전설… 그 녀석을 보면 내 겨울도 끝날 것 같구먼.',z:[19],r:4,n:1,g:8e6,ti:'t_npc3'}]}];
+/* 📒 12-10 동쪽 주민의 할아버지 이야기 (조돌맹 「우측 NPC · 건물이 허무해」): 부탁 하나 들어줄 때마다 한 줄 · 일지 「할아버지의 쪽지」에 모여요 · 다섯 명 모두 끝까지면 서버가 해먹 · 피크닉 매트 (s.gpa) */
+const GPA_MEM={
+ moss:['할아버지는 반딧불 개울에서 찌가 반딧불이랑 같이 깜빡인다고 한참을 웃으셨어요.','숲 호수 가에 나무 의자 보셨어요? 할아버지가 앉으시던 자리예요. 지금도 거기 앉으면 물고기가 더 잘 문대요.','떠나시던 날 그러셨어요. 「숲은 조용히 걷는 사람에게만 물고기를 보여 준다.」 당신도 그렇게 걸었죠?'],
+ dol:['할아버지는 계곡 물살이 제일 센 바위에서만 낚으셨어요. 미끄러져도 웃으시면서요.','산장 벽에 걸린 물고기 그림, 할아버지가 그리신 거예요. 실제보다 두 배는 크게 그리셨지만요.','「높은 데 올라가면 물가가 다 보인다」고 하셨어요. 구름 너머까지 보고 오겠다며 산을 넘어가셨죠.'],
+ bori:['들판 잔치 날이면 할아버지가 낚은 물고기 굽는 냄새가 온 들판에 퍼졌어요.','할아버지는 고래 만에 가면 고래 숨소리가 들린다고, 그게 바다의 인사라고 하셨어요.','새벽 들판에서 손을 흔들며 그러셨어요. 「다음 잔치엔 더 큰 걸 낚아 오마.」 그 잔치, 아직 기다리고 있어요.'],
+ haru:['할아버지가 얼음에 구멍 뚫는 법을 알려 주셨어요. 너무 크게 뚫으면 물고기가 놀란대요.','눈꽃 바다에 「눈송이 물고기」가 있대요. 할아버지만 본 물고기예요. 진짜일까요?','할아버지가 털모자를 두고 가셨어요. 다시 오면 돌려드릴 거예요. 그때까지 제가 쓰고 있을래요.'],
+ lolly:['할아버지는 시럽 호수 물고기를 가져오면 꼭 사탕 두 개씩 사 가셨어요.','하나는 누구 주려고요? 물으니까 「오래된 친구」라고만 하셨어요. 아마 그 나그네 아저씨일 거예요.','마지막엔 사탕값 대신 낚시 일지 한 장을 주고 가셨어요. 그 쪽지가 바로 이거예요. 당신이 가지세요.']};
+const GPA_ID=['moss','dol','bori','haru','lolly'];
+function gpaNotes(){const out=[];GPA_ID.forEach(id=>{const n=NPCS.find(x=>x.id===id),st=npcStep(id);for(let i=0;i<st&&i<3;i++)out.push([n.name,GPA_MEM[id][i]])});return out}
 /* 🕰️ 주민 하루 일과: 일하는 시간엔 자리 근처를 서성이고, 쉬는 시간엔 산책 자리로, 밤엔 집 앞에서 꾸벅꾸벅 */
 function npcRoutine(dt){if(!P||HUNT.on)return;const slot=timeSlot();NPCS.forEach(n=>{if(n.hx==null){n.hx=n.x;n.hy=n.y;let best=null;for(let r=3;r<=6&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r;dx++){const x=n.hx+dx,y=n.hy+dy;if(Math.abs(dx)+Math.abs(dy)<3||!W.inb(x,y)||isSolid(x,y)||W.T[y][x]==='w')continue;best=[x,y];break}n.off=best||[n.hx,n.hy];n.tx=n.hx;n.ty=n.hy;n.wt=0}
   if(Math.abs(n.hx*TS-P.x)>VW*1.5||Math.abs(n.hy*TS-P.y)>VH*1.5)return;const work=npcWork(n),sleep=!work&&(slot==='night'||(n.id==='sobok'&&slot==='day'));n.sleep=sleep;
@@ -5003,13 +5012,13 @@ function npcPress(n){const st=npcStep(n.id),q=n.q[st],slot=timeSlot();Snd.chime(
   n.tap=(n.tap||[]).filter(t=>performance.now()-t<3000);n.tap.push(performance.now());if(n.tap.length>=7){n.tap=[];toast(n.name+': 아이고 간지러워! 그만 눌러~ 🤭');Snd.sfx('tap');if(P)heartsAt(n.x*TS+8,n.y*TS-10,4);return}
   if(n.id==='grand'&&ONLINE&&Net.me&&S.fortd!==kstDay()&&!n.fortSkip){openSheet(n.name,'<div class="npcq"><b>파도 할멈</b><p>바다 냄새를 맡아 보면 그날 하루가 보인단다. 오늘 운세 한번 봐 줄까?</p><div class="muted" style="font-size:12px">하루 한 번 · 재미로 보는 운세예요 (낚시엔 영향 없어요)</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn pink sm" data-fortnpc="1" style="flex:2">🔮 오늘의 운세</button><button class="btn ghost sm" data-fortnpc="0" style="flex:1">다음에</button></div></div>');return}   /* 🔮 2026-12-01 예전 별빛 예언자 대신 파도 할멈이 (하루 한 번 · 나만) */
   {const ex=npcExtra(n);if(ex){toast(ex.t);saveState();return}}
-  if(!q){toast(n.name+': 고마워, 덕분에 행복했어. 언제든 놀러 오렴.');return}
+  if(!q){const gm=GPA_MEM[n.id];toast(n.name+': '+(gm?gm[(kstDay()|0)%3]:'고마워, 덕분에 행복했어. 언제든 놀러 오렴.'));return}
   if(!npcWork(n)){toast(n.talk[slot]||n.name+': …');return}
   const ask='<div class="npcq"><b>'+esc(n.name)+'</b><p>'+esc(q.t)+'</p><div class="muted" style="font-size:12px">'+(q.item?ITEMS[q.item].n+' '+q.n+'개':q.z.map(z=>ZONES[z-1].name).join(' · ')+' · '+RARITY[q.r].name+' 이상 '+q.n+'마리')+' → '+fmtShort(q.g)+' 골드'+(q.ti?' · 숨은 선물':'')+' ('+(st+1)+'/'+n.q.length+')</div>'+(npcHave(q)?'<button class="btn pink sm" data-npc="'+n.id+'" style="margin-top:8px">건네주기</button>':'<div class="muted" style="margin-top:8px">아직 없어요. 구해서 다시 와요</div>')+'</div>';
   openSheet(n.name,ask)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fortnpc]');if(!t)return;e.stopPropagation();closeSheet();const n=NPCS.find(x=>x.id==='grand');if(t.dataset.fortnpc==='1'){S.fortd=kstDay();saveState();Net.send({t:'fort_npc'});Snd.sfx('sparkle')}else if(n){n.fortSkip=1;npcPress(n)}},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-npc]');if(!t)return;e.stopPropagation();const n=NPCS.find(x=>x.id===t.dataset.npc),st=npcStep(n.id),q=n.q[st];if(!q||!npcHave(q))return;
-  npcTake(q);S.npcq=Object.assign({},S.npcq||{},{[n.id]:st+1});saveState(true);if(ONLINE&&Net.me)setTimeout(()=>Net.send({t:'npc_done',id:n.id,st}),600);closeSheet();showBanner('💝 '+n.name+'의 부탁을 들어줬어요!');Snd.sfx('page')},true);
+  npcTake(q);S.npcq=Object.assign({},S.npcq||{},{[n.id]:st+1});saveState(true);if(ONLINE&&Net.me)setTimeout(()=>Net.send({t:'npc_done',id:n.id,st}),600);const gm=GPA_MEM[n.id]&&GPA_MEM[n.id][st];if(gm)openSheet(n.name,'<div class="npcq"><b>'+esc(n.name)+'</b><p>고마워요! 그런데 이 물고기를 보니 생각나요.</p><p style="line-height:1.8">'+esc(gm)+'</p><div class="muted" style="font-size:12px">📒 일지에 「할아버지의 쪽지」로 적어 뒀어요</div></div>');else{closeSheet();showBanner('💝 '+n.name+'의 부탁을 들어줬어요!')}Snd.sfx('page')},true);
 function npcDrawables(list){NPCS.forEach(n=>{if(Math.abs(n.x*TS-P.x)>VW||Math.abs(n.y*TS-P.y)>VH)return;list.push({y:n.y*TS+12,fn:()=>{if(!n.spr)n.spr=lookSprites(Object.assign({},S.cos.look,n.look,{ti:'',e:0,rod:'bamboo',bk:'',fa:'',tf:'',ft:''}));const x=n.x*TS+8,y=n.y*TS+12,bob=Math.round(Math.sin(wt*2+n.x)*.6);
   cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(x,y-1,6,2.5,0,0,6.28);cx.fill();cx.drawImage(n.spr.down[0],x-8,y-21+bob);if(n.id==='nagne'){const fl=.75+.25*Math.sin(wt*5);cx.fillStyle='rgba(255,214,120,'+(.18*fl)+')';cx.beginPath();cx.arc(x+8,y-9+bob,7,0,6.28);cx.fill();cx.fillStyle='#6a5040';cx.fillRect(x+7,y-15+bob,1,3);cx.fillStyle='#4a3a30';cx.fillRect(x+6,y-12+bob,4,1);cx.fillRect(x+6,y-7+bob,4,1);cx.fillStyle='rgba(255,226,140,'+fl+')';cx.fillRect(x+6,y-11+bob,4,4);cx.fillStyle='#fff6d0';cx.fillRect(x+7,y-10+bob,2,2)}   /* 🕯️ 나그네의 등불 */if(weatherNow()==='rain'&&!n.sleep){const uc=n.id==='grand'?'#7ac0ff':n.id==='sugar'?'#ff9ac8':'#a0d090';cx.fillStyle='#6a5a7a';cx.fillRect(x,y-30+bob,1,10);cx.fillStyle=uc;cx.beginPath();cx.arc(x,y-29+bob,9,Math.PI,0);cx.fill();cx.fillStyle='rgba(255,255,255,.5)';cx.fillRect(x-6,y-33+bob,3,1)}
   const st=npcStep(n.id),q=n.q[st];if(q&&npcWork(n)){const m='!';cx.fillStyle='#ffd34d';cx.font='bold 11px sans-serif';cx.textAlign='center';cx.strokeStyle='#4a3d6b';cx.lineWidth=2;cx.strokeText(m,x,y-26);cx.fillText(m,x,y-26)}   /* 12-08 조용하게: 「?」 없음 · 할 일이 있을 때만 가만히 「!」 */}})})}
@@ -6921,7 +6930,7 @@ function onAqMsg(m){if(m.t==='aq'){AQ.view=m;if(m.note)toast(m.note);if(aqOpenNo
   if(m.t==='pt_result'){ptResult(m);return true}
   if(m.t==='snowmen'){SNOWMEN=m.list||[];return true}
   if(m.t==='lans'){LANS=m.list||[];if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='소원 등불')openLantern();return true}
-  if(m.t==='npc_ok'){(m.cos||[]).forEach(id=>{if(!owns(id))S.cos.own.push(id)});if(m.cos&&m.cos.length)showBanner('🎁 숨은 선물: 칭호 「'+COS_BY[m.cos[0]].name+'」');return true}
+  if(m.t==='npc_ok'){(m.cos||[]).forEach(id=>{if(!owns(id))S.cos.own.push(id)});if(m.gpa)setTimeout(()=>openSheet('✉️ 할아버지의 쪽지','<p style="line-height:1.9">동쪽 주민들에게서 할아버지 이야기를 다 모았어요.<br>롤리가 쪽지와 함께 할아버지가 쓰시던 <b>해먹</b>과 <b>피크닉 매트</b>를 건네줬어요.</p><div class="muted" style="font-size:12px">「내 땅」 꾸밈 가방에 들어 있어요</div>'),1500);if(m.cos&&m.cos.length)showBanner('🎁 숨은 선물: 칭호 「'+COS_BY[m.cos[0]].name+'」');return true}
   if(m.t==='egg_ok'){S.egg=Object.assign({},S.egg||{},{[m.k]:Date.now()});(m.cos||[]).forEach(id=>{if(!owns(id))S.cos.own.push(id)});saveState(true);showBanner(m.k==='ruby30'?'🐕💎 루비가 숨겨 둔 보물을 찾았어요! 500만 골드 · 칭호 「루비의 영원한 산책 친구」':'🐈✨ 고양이들의 감사 선물! 200만 골드 · 솜씨 재료 30 · 칭호 「고양이 화장실의 수호자」');if(P)sparkFx(P.x,P.y-20,40,['#ff6a8a','#ffd34d','#ffffff']);Snd.sfx('gate');return true}
   if(m.t==='dayk'){DAYK=m;dkTick();if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='오늘의 낚시왕')openDayK();return true}
   if(m.t==='myth_news'){const f=FISH[m.id],pr=m.price||(f&&f.price)||0;showBanner((f&&f.ult?'🌌🌌 ':'🌌 ')+m.who+' 님이 '+(f&&f.ult?ULT_GN[f.ult]:'신화')+' 「'+fishName(m.id)+'」을(를) 낚았어요! 💰 '+fmtK(pr)+' 골드'+(m.first?' · 마을 최초!':''));Snd.sfx('page');return true}
@@ -10249,7 +10258,7 @@ $('result').addEventListener('pointerdown',()=>{closeResult()});
 /* ----- 시트 ----- */
 /* 🏘️ 장소마다 할 일 (2026-12-01 조돌맹 「메뉴에 너무 많아 · 건물이나 NPC로 · 직접 가서」): 건물 · 게시판 · 동상에 가면 그곳의 일들이 위에 칩으로 · 메뉴에서는 뺐어요 */
 let PLACE_K=null;
-const PLACES={evboard:['🎪 행사 게시판',[['ev','🎪','행사'],['dayk','🏆','낚시왕'],['fest','🗓️','축제 달력'],['wh','💪','성실 보상']]],
+const PLACES={evboard:['📜 기록판',[['ev','📜','기록'],['dayk','🏆','낚시왕'],['fest','🗓️','축제 달력'],['wh','💪','성실 보상']]],
  shop:['🛒 물결 상점',[['shop','🐟','물고기 팔기'],['tackle','🎣','낚시 도구']]],   /* 🎣 12-08 밤: 찌 · 낚싯대는 여기 */
  forge:['⚒️ 강화소',[['forge','⚒️','강화']]],   /* 2026-12-03: 공방 없앰 (낚싯대 하나) */
  boutique:['🎀 치장 상점',[['boutique','🎀','치장']]],   /* 2026-12-02: 명품관 없앰 */
@@ -10895,7 +10904,7 @@ const KSTL={el:null};function kstPlace(ox,oy,cX,cY){let el=KSTL.el;if(!el){el=KS
   el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'}
 const EVBL={el:null};function evbPlace(ox,oy,cX,cY){let el=EVBL.el;if(!el){el=EVBL.el=document.createElement('div');el.className='stsg evbl';$('tags').appendChild(el)}
   const sx=ox+(21*TS+8-cX)*SC,sy=oy+(23*TS-26-cY)*SC,vis=!HUNT.on&&((S.stats&&S.stats.catches)|0)>=MENU_GATE.ev&&sx>-120&&sx<innerWidth+120&&sy>-60&&sy<innerHeight+80;if(el.hidden===vis)el.hidden=!vis;if(!vis)return;
-  const n=EVS.length,k=n+'';if(el.k!==k){el.k=k;el.style.setProperty('--c','#ff8ab0');el.innerHTML='<b>🎪 행사 게시판</b>'+(n?'<i>'+n+'개 열림</i>':'')}
+  const n=EVS.length,k=n+'';if(el.k!==k){el.k=k;el.style.setProperty('--c','#ff8ab0');el.innerHTML='<b>📜 기록판</b>'}
   el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'}
 const STSG={};function stSignsPlace(ox,oy,cX,cY){const ph=dayTint().ph,eve=ph>.7||ph<.06;(W.buildings||[]).forEach(b=>{if(!b.st)return;let el=STSG[b.id];if(!el){el=STSG[b.id]=document.createElement('div');el.className='stsg';$('tags').appendChild(el)}
   const sx=ox+(b.x*TS+b.w*TS/2-cX)*SC,sy=oy+((b.y+1)*TS-52-cY)*SC,vis=sx>-120&&sx<innerWidth+120&&sy>-60&&sy<innerHeight+80;if(el.hidden===vis)el.hidden=!vis;if(!vis)return;
@@ -12904,7 +12913,7 @@ setInterval(()=>{if(!P||!$('title')||!$('title').hidden||!$('sheetwrap').hidden|
 setInterval(()=>{if(!P||!$('title')||!$('title').hidden||!$('sheetwrap').hidden||S.upd1109||!S.cur2)return;if(ONLINE&&!Net.me)return;S.upd1109=1;saveState(true);Snd.sfx('page');openSheet('11월 9일 업데이트',UPD1109)},3000);
 /* ===== 길 안내: 메뉴에서 장소를 누르면 화살표가 그 건물 문까지 데려다줘요 ===== */
 const GO_PLACES=[['garden','🌷','꽃밭 언덕',[57,23],()=>{const n=bloomCount();return n?'활짝 '+n+'송이':'꽃 · 나무 · 꿀'}],['shipdock','🏝️','섬 나루터',[63,47],()=>'내 섬으로 가는 배'],['myyard','🌷','내 정원 (부서진 꽃배)',[160,34],()=>{const n=shipBloom(gdS());return n?'활짝 '+n+'송이':'꽃 · 나무 · 꾸미기'}],['forge','🔨','강화소',null,()=>'+'+S.enh.lv+' · 강화권 '+S.enh.tk],['shop','🛒','물결 상점',null,()=>'팔기 · 장비'],['boutique','🎀','치장 상점',null,()=>S.btqSeen!==NEW_DAY?'🆕 신제품!':'옷 · 한정'],['trade','🔁','교환소',null,()=>'게시판 · 교환'],
- ['lib','📚','도감관',null,()=>'도감'],['evboard','🎪','행사 게시판',[21,24],()=>EVS.length?EVS.length+'개 열림':'행사'],['roster','📋','마을 현황판',[13,24],()=>'마을 사람들'],
+ ['lib','📚','도감관',null,()=>'도감'],['evboard','📜','기록판',[21,24],()=>'기록'],['roster','📋','마을 현황판',[13,24],()=>'마을 사람들'],
  ['hunthut','🌀','꿈의 문 (사냥터)',null,()=>'물결 용사 Lv'+huS().lv],['home','🏠','우리 집',null,()=>'다리 옆'],['islport','🏝️','섬 나루터',[116,41],()=>'내 섬 · 친구 섬'],['street','🏙️','물결 생활 거리',[100,37],()=>'라운지 · 무너진 자리'],['party','⚓','물결 어선',[17,46],()=>PTY&&PTY.state==='lobby'?PTY.members.length+'명 탐':PTY&&PTY.state==='sea'?'바다 위':'배낚시'],['boat','⛵','물결호 부두',[17,57],()=>boatReady()?'안개 섬':'배 만들기'],['grand','🔮','파도 할멈',[12,37],()=>S.fortd===kstDay()?'오늘 운세 봤어요':'오늘의 운세'],['fount','⛲','새벽 들판 분수',[295,EAST.road-1],()=>fountOn()?'행운 중':'소원 동전']];
 let GUIDE=null;
 function goPos(id){const g=GO_PLACES.find(x=>x[0]===id);if(!g)return null;if(id==='hunthut'){if(!huDisc())return null;const[hx,hy]=hPort();return[hx*TS+8,(hy+1)*TS+8]}if(g[3])return[g[3][0]*TS+8,g[3][1]*TS+8];const d=W.doors[id];return d?[((d.x0+d.x1)/2)*TS+8,d.y*TS+10]:null}
@@ -14244,7 +14253,7 @@ function evDrawables(list,x0,x1,y0,y1){EVS.forEach(e=>{const tx=e.x/TS,ty=e.y/TS
 function nearEv(mine){if(!ONLINE||!Net.me||!P)return null;let best=null,bd=22;EVS.forEach(e=>{if((e.host===Net.me.name)!==mine)return;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}});return best}
 const evLabel=e=>({cup:'대회판',bounty:'수배지',stall:'포장<br>마차',play:'놀이터',auc:'장터'})[e.kind];
 /* ----- 행사 화면 ----- */
-function openEvents(sel,tab){if(!ONLINE||!Net.me){toast('행사는 친구들과 함께하는 온라인에서 열려요');return}EVU.sel=sel||null;EVU.pick=false;EVU.tab=(tab==='rec'?'rec':'ev');Snd.sfx('ui');openSheet('마을 행사','');Net.send({t:'ev_list'});Net.send({t:'vil'});Net.send({t:'rrec_get'});renderEv()}
+function openEvents(sel,tab){if(!ONLINE||!Net.me){toast('기록판은 온라인에서 볼 수 있어요');return}EVU.sel=sel||null;EVU.pick=false;EVU.tab='rec';Snd.sfx('ui');openSheet('기록판','');Net.send({t:'ev_list'});Net.send({t:'vil'});Net.send({t:'rrec_get'});renderEv()}
 function renderEv(){
   if(EVU.pick)return renderBountyPick();
   let h='';const me=myName(),kind=EV_KIND[EVU.kind]?EVU.kind:'cup',job='';   /* 2026-12-01 직업 없음: 누구나 다섯 행사 중 골라 열어요 */
@@ -14414,7 +14423,7 @@ function vfDrawables(list,x0,x1,y0,y1){if(vSt()<1||x1<35)return;VF.forEach((f,i)
 const wkLeftTxt=()=>{const t=new Date(Date.now()+9*3600e3),dow=(t.getUTCDay()+6)%7;return(7-dow)+'일 남음'};
 function hubTop(){const v=VIL||{},f=v.fest,tg=v.tog||{};
   return'<div class="hub-top"><div class="'+(f?'hot':'')+'"><small>축제 시간</small><b>'+(f?'🎉 지금!':'밤 '+(v.festH||21)+'시')+'</b></div><div class="'+(tg.on?'hot':'')+'"><small>함께 접속</small><b>👥 '+(tg.n|0)+'명</b></div></div>'}
-function hubTabs(){return'<div class="tabs scroll">'+[['ev','행사'],['rec','기록']]   /* 2026-12-02 밤: 레이드 · 주간 목표 · 도토리 상점 · 마을 발전 없앰 */.map(t=>'<button class="tab'+(EVU.tab===t[0]?' on':'')+'" data-hub="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'}
+function hubTabs(){return'';return'<div class="tabs scroll">'+[['ev','행사'],['rec','기록']]   /* 2026-12-02 밤: 레이드 · 주간 목표 · 도토리 상점 · 마을 발전 없앰 */.map(t=>'<button class="tab'+(EVU.tab===t[0]?' on':'')+'" data-hub="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'}
 function renderWk(){const w=VIL&&VIL.wk;if(!w)return'<div class="muted">불러오는 중…</div>';const c=S.wkc&&S.wkc.id===w.id?S.wkc:{got:[]},all=w.goals.every(g=>g.p>=g.n);
   let h='<div class="wk-head">이번 주 마을 목표 <span>'+wkLeftTxt()+'</span></div>';
   h+=w.goals.map((g,i)=>{const done=g.p>=g.n,got=c.got.indexOf(i)>=0;return'<div class="wk-goal'+(done?' done':'')+'"><div class="t">'+esc(g.t)+'</div><div class="sbar"><i style="width:'+Math.min(100,g.p/g.n*100)+'%"></i><span>'+fmt(g.p)+' / '+fmt(g.n)+'</span></div>'+
@@ -15244,6 +15253,7 @@ function storyTalk(){const n=knN(),k=KN[Math.min(n,KN.length-1)],act=Math.min(3,
   else if(ok&&left)h+='<p class="muted" style="font-size:12.5px;text-align:center;line-height:1.6">나그네: 등불이 아직 새 빛에 익숙해지는 중이구나. 조금 기다리자.<br>⏳ '+Math.ceil(left/864e5)+'일 뒤에 다음 빛을 담을 수 있어요</p>';
   else h+='<button class="btn '+(ok?'pink':'ghost')+'" style="width:100%" data-knot="1"'+(ok?'':' disabled')+'>'+(ok?'📒 이 쪽 마치기':'아직이에요')+'</button>';
   h+='<div class="wishc" style="font-size:12.5px;line-height:1.7;margin-top:8px;background:#fbf7ff">💬 <b>할아버지 이야기</b><br>'+knWait(act)+'</div>';
+  {const G=gpaNotes();if(G.length)h+='<details class="wishc" style="font-size:12.5px;line-height:1.7;margin-top:8px;background:#fffaf0"><summary>✉️ <b>할아버지의 쪽지</b> '+G.length+' / 15</summary>'+G.map(g=>'<div style="margin-top:6px"><span class="muted">'+esc(g[0])+'</span><br>'+esc(g[1])+'</div>').join('')+(G.length<15?'<div class="muted" style="margin-top:6px">동쪽 주민들이 할아버지 이야기를 더 알고 있어요</div>':'')+'</details>'}
   if(n>=6)h+='<button class="btn sm" style="width:100%;margin-top:8px" data-knot="cel">☁️ 구름 위 이야기 듣기</button>';
   openSheet('🕯️ 나그네',h)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-knot]');if(!t)return;
