@@ -36,6 +36,10 @@ async def main():
         print('⭐ 별', st)
         if not (st['t1'] == 1 and st['b1'] and st['t3'] == 3 and 1.05 < st['r'] < 1.15 and st['g']):
             bad('물고기 별이 이상해요 %s' % st)
+        bd = await pg.evaluate("(()=>{const v0=bobPerf().v;const o={seen:1,b:5,x:P.x+TS*3,y:P.y,cel:0};others.set('__bud',o);BUD.t=0;const v1=bobPerf().v;o.x=P.x+TS*20;BUD.t=0;const v2=bobPerf().v;others.delete('__bud');BUD.t=0;return [v0,v1,v2]})()")
+        print('🤝 함께 낚기', bd)
+        if not (bd[1] > bd[0] and bd[2] == bd[0]):
+            bad('곁에서 함께 낚아도 찌가 또렷해지지 않아요 %s' % bd)
         # ① 진짜로 던져서 낚기 (연못 물가 찾기 → 낚시 → 바로 챔질 · 감기)
         r = await pg.evaluate("""(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const seen=[],held=[];
           const o=onHsMsg;onHsMsg=m=>{if(m.t==='rt')seen.push(m.f);return o(m)};const ns=Net.send.bind(Net);Net.send=m=>{if(m&&m.t==='hold'&&!m.miss)held.push(m.f);return ns(m)};

@@ -1016,8 +1016,10 @@ function vgMsg(ws, me, m) {
     withLock(me.key, async () => { const i = v.it.indexOf(it); if (i < 0) return; v.it.splice(i, 1); const F = farmOf(s); F.inv[it[0]] = Math.min(999, (F.inv[it[0]] | 0) + 1); vMark(); queueSave(me.key, s); send(ws, { t: 'farm', d: { inv: F.inv } }); broadcast({ t: 'vlu', v: n, del: [it[1], it[2], it[0]] }); }).catch(() => { }); return; }
   if (m.t === 'vl_visit') { if (mine) return; const d = kstDay(); if (!v.vis || v.vis.d !== d) v.vis = { d, n: [] }; if (v.vis.n.includes(me.name)) return; v.vis.n.push(me.name); v.vn = (v.vn | 0) + 1; vMark();
     for (const [w2, p2] of players) if (p2.key === v.ch && w2 !== ws) send(w2, { t: 'news', text: '👣 ' + me.name + ' 님이 내 땅에 놀러 왔어요' }); return; }
-  if (m.t === 'vl_gb') { const txt = String(m.m || '').replace(/[<>]/g, '').trim().slice(0, 40); if (!txt) return; v.gb = v.gb || []; const d = kstDay(); s.vgb = s.vgb && s.vgb.d === d ? s.vgb : { d, n: [] }; if (s.vgb.n.includes(n)) return send(ws, { t: 'news', text: '✏️ 방명록은 한 곳에 하루 한 번이에요' }); s.vgb.n.push(n); queueSave(me.key, s);
-    v.gb.unshift([me.name, txt, Date.now()]); v.gb.length = Math.min(v.gb.length, 40); vMark(); gbl(n, v);
+  if (m.t === 'vl_gb') { const txt = String(m.m || '').replace(/[<>]/g, '').trim().slice(0, 40);
+    /* 🐟 12-10 방명록에 내가 손으로 낚은 물고기 한 마리 자랑 (바람의나라처럼 사람 사이 이야깃거리 · 손맛 도감에 있는 종만) */
+    const gf = Number.isInteger(m.f) && m.f >= 0 && s.sdex && (s.sdex[m.f] | 0) > 0 ? m.f : -1; if (!txt && gf < 0) return; v.gb = v.gb || []; const d = kstDay(); s.vgb = s.vgb && s.vgb.d === d ? s.vgb : { d, n: [] }; if (s.vgb.n.includes(n)) return send(ws, { t: 'news', text: '✏️ 방명록은 한 곳에 하루 한 번이에요' }); s.vgb.n.push(n); queueSave(me.key, s);
+    v.gb.unshift(gf >= 0 ? [me.name, txt, Date.now(), gf] : [me.name, txt, Date.now()]); v.gb.length = Math.min(v.gb.length, 40); vMark(); gbl(n, v);
     for (const [w2, p2] of players) if (p2.key === v.ch && w2 !== ws) send(w2, { t: 'news', text: '✏️ ' + me.name + ' 님이 내 땅 방명록에 글을 남겼어요' }); return; }
   if (m.t === 'vl_gb_get') return gbl(n, v);
 }

@@ -4093,13 +4093,15 @@ function vgSheet(i){Snd.sfx('ui');const n=VG_SLOT()[i];vgSheet.cur=n||null;vgShe
 function vgSheetRender(){const d=vgSheet.data||{},n=vgSheet.cur,mine=n===myName();if($('sheetwrap').hidden||!n)return;
   let h='';
   if(mine)h+='<button class="btn sm" style="width:100%;margin-bottom:10px" data-vgdeco="1">🪑 꾸미기</button>';
-  else if(ONLINE)h+='<div style="display:flex;gap:5px;margin-bottom:8px"><input id="vgGbIn" maxlength="40" placeholder="방명록 한 줄 (하루 한 번)" style="flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--line)"><button class="btn sm" data-vggb="1">남기기</button></div>';
-  h+='<div class="vggb">'+((d.gb||[]).slice(0,30).map(g=>'<div style="padding:6px 2px;border-bottom:1px dashed #e6eef0;font-size:12.5px"><b>'+esc(g[0])+'</b> '+esc(g[1]||'')+' <span class="muted" style="font-size:10.5px">'+new Date(g[2]).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})+'</span></div>').join('')||'<div class="muted" style="font-size:12px">아직 방명록이 비어 있어요</div>')+'</div>';
+  else if(ONLINE){const my=Object.keys(S.sdex||{}).map(Number).filter(id=>FISH[id]&&S.sdex[id]>0).sort((a,b)=>(FISH[b].myth?5:FISH[b].rar)-(FISH[a].myth?5:FISH[a].rar)||S.sdex[b]-S.sdex[a]).slice(0,40);
+    h+='<div style="display:flex;gap:5px;margin-bottom:5px"><input id="vgGbIn" maxlength="40" placeholder="방명록 한 줄 (하루 한 번)" style="flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--line)"><button class="btn sm" data-vggb="1">남기기</button></div>'+
+      (my.length?'<select id="vgGbF" style="width:100%;padding:7px;border-radius:10px;border:1.5px solid var(--line);margin-bottom:8px;font-size:13px"><option value="-1">물고기 자랑 없이</option>'+my.map(id=>'<option value="'+id+'">🐟 '+esc(fishName(id))+'</option>').join('')+'</select>':'')}
+  h+='<div class="vggb">'+((d.gb||[]).slice(0,30).map(g=>'<div style="padding:6px 2px;border-bottom:1px dashed #e6eef0;font-size:12.5px">'+(g[3]!=null&&FISH[g[3]]?'<img src="'+fishURL(g[3])+'" alt="" style="height:22px;vertical-align:middle;image-rendering:pixelated;margin-right:4px">':'')+'<b>'+esc(g[0])+'</b> '+esc(g[1]||(g[3]!=null&&FISH[g[3]]?fishName(g[3])+' 낚았어요':''))+' <span class="muted" style="font-size:10.5px">'+new Date(g[2]).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})+'</span></div>').join('')||'<div class="muted" style="font-size:12px">아직 방명록이 비어 있어요</div>')+'</div>';
   if(mine)h+='<button class="btn ghost sm" style="width:100%;margin-top:14px;opacity:.7" data-vgleave="1">땅 내놓기</button>';
   body().innerHTML=h}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vgclaim],[data-vggb],[data-vgdeco],[data-vgleave]');if(!t)return;
   if(t.dataset.vgclaim!=null){askConfirm('🪧 이 땅을 내 땅으로 정할까요?','팻말에 '+myName()+' 이름이 걸려요 · 한 사람이 한 곳','정하기',()=>{closeSheet();Net.send({t:'vl_claim',s:+t.dataset.vgclaim})});return}
-  if(t.dataset.vggb){const m=($('vgGbIn').value||'').trim();if(!m)return;Net.send({t:'vl_gb',v:vgSheet.cur,m});return}
+  if(t.dataset.vggb){const m=($('vgGbIn').value||'').trim(),fe=$('vgGbF'),f=fe?+fe.value:-1;if(!m&&!(f>=0))return;Net.send(f>=0?{t:'vl_gb',v:vgSheet.cur,m,f}:{t:'vl_gb',v:vgSheet.cur,m});return}
   if(t.dataset.vgdeco){farmSheet(null,1);return}
   if(t.dataset.vgleave){askConfirm('땅을 내놓을까요?','놓아 둔 꾸밈은 모두 가방으로 돌아가요 · 방명록은 사라져요','내놓기',()=>{closeSheet();Net.send({t:'vl_leave',v:vgSheet.cur})});return}});
 /* ---- 그림: 바닥(경계 · 땅 꾸밈) · 물건 · 팻말 · 바라보는 칸 ---- */
@@ -6999,7 +7001,12 @@ const BOB_WIN={quick:.75,lift:1.35,drag:1.6,sink:1.9};
 const BOB_PERF={'-2':{v:.55,w:0,f:0},'-1':{v:.68,w:.06,f:.05},0:{v:.8,w:.12,f:.12},1:{v:.9,w:.2,f:.22},2:{v:1.02,w:.3,f:.32},3:{v:1.15,w:.42,f:.45},4:{v:1.3,w:.58,f:.6}};
 function bobTierOf(id){if(!id||id==='basicbob')return-2;if(BOB3[id])return BOB3[id].tier|0;if(/^thb_/.test(id))return 3;return-1}
 function bobPerfOf(id){const t=bobTierOf(id),p=Object.assign({t,glow:0,ring:0},BOB_PERF[t]),fx=(BOB3[id]&&BOB3[id].fx)||{};if(fx.glow||/^thb_/.test(id)){p.glow=1}if(fx.ring||fx.rise){p.ring=1;p.v+=.05}if(fx.spark||fx.orbit||fx.fall)p.f=Math.min(.75,p.f+.05);return p}
-const bobPerf=()=>bobPerfOf((S.cos&&S.cos.look&&S.cos.look.bob)||'basicbob');
+/* 🤝 12-10 함께 낚기 (조돌맹 「바람의나라처럼 사람 사이 이유」 · 예전 「함께 접속」 보너스 자리를 대신해요): 7칸 안에서 다른 사람도 찌를 던져 두면
+   내 찌가 한 단계쯤 또렷해요 (또렷함 +.08 · 훼이크가 더 얕게 · 큰 물결) · 숫자 · 알림 없이 찌 물결로만 느껴져요 · 0.5초마다 한 번 셈 */
+const BUD={t:0,v:false};
+function fishBuddy(){const now=performance.now();if(now-BUD.t<500)return BUD.v;BUD.t=now;BUD.v=false;if(!ONLINE||!P)return false;const R=TS*7;
+  try{for(const o of others.values()){if(o.seen&&o.b>0&&!o.cel&&Math.abs(o.x-P.x)<R&&Math.abs(o.y-P.y)<R){BUD.v=true;break}}}catch(e){}return BUD.v}
+const bobPerf=()=>{const p=bobPerfOf((S.cos&&S.cos.look&&S.cos.look.bob)||'basicbob');if(!fishBuddy())return p;return Object.assign({},p,{v:p.v+.08,f:Math.min(.75,p.f+.15),ring:1})};
 const bobNight=()=>{try{return skyNow().sa<-4||weatherNow()==='rain'||weatherNow()==='fog'}catch(e){return false}};
 const bobVis=()=>{const p=bobPerf();return Math.max(.45,p.v*(bobNight()&&!p.glow?.8:1))};
 const bobPerfTxt=id=>{const p=bobPerfOf(id),st=Math.max(1,Math.min(7,Math.round((p.v-.45)/.12)));return'또렷 '+'●'.repeat(st)+'○'.repeat(7-st)+'<br>여유 +'+p.w.toFixed(1)+'초'+(p.f?' · 깔짝 -'+Math.round(p.f*100)+'%':'')+(p.glow?' · 밤 또렷':'')+(p.ring?' · 큰 물결':'')+(p.t>=4?' · 입질 반짝':'')};
