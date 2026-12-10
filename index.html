@@ -103,16 +103,16 @@ body.blizzard #reel,body.blizzard #reelBox,body.blizzard .reel{opacity:.12}
 body.hunting #bTalk{display:none!important}
 .hinv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}.hit{border:2px solid;border-radius:12px;background:var(--paper-2);font:inherit;color:var(--ink);padding:6px 4px;text-align:center}.hit.on{box-shadow:0 0 0 2px #ffd34d;background:#fff8dc}.hit b{display:block;font-size:11px}.hit span{display:block;font-size:12px}.hit small{display:block;font-size:10.5px;color:var(--ink-soft)}
 #rvbox{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center}#rvbox[hidden]{display:none}
-.rvdim{position:absolute;inset:0;background:rgba(20,26,40,.72)}
+.rvdim{position:absolute;inset:0;background:rgba(20,26,40,.9)}
 .rvdoor{position:relative;width:200px;height:230px;border-radius:14px 14px 6px 6px;background:#8a5a3a;border:4px solid #4a2f1e;box-shadow:inset 0 0 0 4px #a8744c;cursor:pointer}
 .rvleaf{position:absolute;top:10px;bottom:10px;width:84px;background:repeating-linear-gradient(90deg,#a8744c 0 12px,#956340 12px 14px);border:3px solid #5a3a26;border-radius:6px}.rvleaf.l{left:12px}.rvleaf.r{right:12px}
 .rvcrack{position:absolute;left:50%;top:14px;bottom:14px;width:4px;margin-left:-2px;background:#9aa3ad;border-radius:2px;transition:background .3s,box-shadow .3s}
 .rvhint{position:absolute;left:-40px;right:-40px;bottom:-34px;text-align:center;color:#fff;font-size:14px}
 .rvdoor.shk{animation:rvshk .32s}@keyframes rvshk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-1deg)}50%{transform:translateX(3px)}75%{transform:translateX(-2px) rotate(1deg)}}
 .rvwrap{position:relative;width:min(92vw,420px);text-align:center;color:#fff}.rvtitle{font-size:14px;margin-bottom:10px}
-.rvgrid{display:flex;justify-content:center}.rvgrid.many{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.rvgrid{display:flex;justify-content:center}.rvgrid.many{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .rvc{position:relative;aspect-ratio:3/4;width:150px;border:0;border-radius:12px;background:#f7efe0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;color:#3a2a20;box-shadow:0 3px 0 #c9b79a}
-.rvgrid.many .rvc{width:auto}
+.rvgrid.many .rvc{width:100%;min-width:0;padding:4px 3px}.rvgrid.many .rvback{font-size:18px}
 .rvback{width:100%;height:100%;border-radius:9px;background:repeating-linear-gradient(45deg,#5fb3c1 0 8px,#9edce6 8px 16px);display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;font-weight:700}
 .rvc.on{animation:rvflip .35s;border:3px solid var(--tc)}@keyframes rvflip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 .rvc img{width:72%;image-rendering:pixelated}.rvc b{font-size:12px;line-height:1.2}.rvgrid.many .rvc b{font-size:9.5px}
@@ -4773,7 +4773,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   if(EAST.SCOPE&&Math.abs(tx-EAST.SCOPE[0])<=1&&Math.abs(ty-EAST.SCOPE[1])<=1)return{type:'x',fn:openWorldMap,label:'🔭 전망대'};
   if(Math.abs(tx-295)<=2&&ty>=EAST.road-3&&ty<=EAST.road)return{type:'x',fn:fountWish,label:'⛲ 소원<br>동전'};
   {const sw=swNear();if(sw)return sw}
-  {const fl=flagNear();if(fl)return fl}{const hf=mmNear();if(hf)return hf}{const dn=doorNear();if(dn)return dn}
+  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const dn=doorNear();if(dn)return dn}
   if(WK){const w=walkAct();if(w)return w;const pt=nearPet();if(pt&&pt.p.id==='ruby'&&wishReady())return{type:'wish',label:'냄새<br>맡게 하기'};if(pt)return{type:'pet',pet:pt,label:'쓰다듬기'};return null}
   if(P.aboard!=null){if(SAIL&&SAIL.me)return null;if(PTY&&PTY.isLeader&&PTY.state==='lobby'&&PTY.members.length>=PT_MIN)return{type:'sail',label:'출항!'};/* 12-07 조돌맹: 항구에 떠 있는 어선 위에선 낚시 안 돼요 (출항한 뒤 바다에서만) */return{type:'unboard',label:'내리기'}}
   if(P.y>=100*TS&&P.y<RY0*TS){const c=findCast();if(c)return{type:'fish',label:'낚시',cast:c}}   // 배 위에선 낚시가 먼저 (펫 산책 버튼이 낚시를 가리지 않게)
@@ -4796,6 +4796,8 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   {const gn=goNear();if(gn)return gn}
   {const tr=nearTrap();if(tr)return{type:'trap',tr,label:Net.me&&tr.n===Net.me.name?'내 통발<br>보기':'통발<br>구경'}}
   {const na=natAction(tx,ty);if(na&&na.type!=='nat_bug')return na}
+  /* 12-11 조돌맹: 문 앞에서 물을 바라보면 낚시가 먼저 (문은 위를 보고 들어가요) */
+  if(P.dir!=='up'&&Object.values(W.doors).some(d=>tx>=d.x0&&tx<=d.x1&&ty===d.y)){const c=findCast();if(c&&c.dir===P.dir)return{type:'fish',label:'낚시',cast:c}}
   for(const id in W.doors){const d=W.doors[id];if(d.t&&tx>=d.x0&&tx<=d.x1&&ty===d.y)return{type:d.t,label:d.lab};if(id.indexOf('st_')===0&&tx>=d.x0&&tx<=d.x1&&ty===d.y){const k=id.slice(3);return{type:'x',fn:()=>k==='roof'?openLounge():openSt(k),label:k==='roof'?'☁️ 라운지<br>올라가기':ST_SHOP[k][0]+' '+ST_SHOP[k][1].split(' ').pop()}}if(tx>=d.x0&&tx<=d.x1&&ty===d.y)return{type:id,label:{isleshop:'섬<br>상점',shop:'상점',lib:'도감관',boutique:'치장<br>상점',trade:'교환소',forge:'강화소',isleforge:'섬<br>대장간',ebland:'은비<br>랜드',ride:'탈것<br>마구간',home:'동물의<br>집'}[id]}}
   if(tx>=65&&tx<=66&&(ty===96||ty===97))return{type:'ferry',label:'달콤 · 소복<br>배'};
   if(tx>=62&&tx<=64&&(ty===95||ty===96||ty===97))return{type:'lantern',label:'소원<br>등불'};
@@ -6816,12 +6818,12 @@ function rideFlip(i){if(RV.fl[i])return;RV.fl[i]=1;const g=RV.got[i],d=rideDef(g
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rv]');if(!t)return;const v=t.dataset.rv;e.preventDefault();
   if(v==='door'){if(RV.ready)rideRevealCards();return}
   if(v==='all'){RV.fl.forEach((x,i)=>{if(!x)setTimeout(()=>rideFlip(i),i*140)});return}
-  if(v==='ok'){$('rvbox').hidden=true;return}
+  if(v==='ok'){$('rvbox').hidden=true;const f=RV.after;RV.after=null;if(f)f();return}
   if(v[0]==='c')rideFlip(+v.slice(1))});
 const bagOpenRide=()=>!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방'&&bagTab==='ride';
 /* 👀 다른 사람이 뽑으면 마구간 지붕 위로 결과가 떠올라요 (가까이 있는 사람 화면에) */
 let RSHOW=null;
-function rideShowMsg(m){RLOG_C.unshift({n:m.n,g:m.g,at:m.at||Date.now()});if(RLOG_C.length>12)RLOG_C.pop();RSHOW={n:m.n,g:m.g,at:performance.now()};
+function rideShowMsg(m){if(RV.after&&Net.me&&m.n===Net.me.name)return;RLOG_C.unshift({n:m.n,g:m.g,at:m.at||Date.now()});if(RLOG_C.length>12)RLOG_C.pop();RSHOW={n:m.n,g:m.g,at:performance.now()};
   const b=W.buildings.find(q=>q.id==='ride'),near=b&&P&&Math.abs(P.x/TS-b.x-1)<20&&Math.abs(P.y/TS-b.y)<14,best=m.g.reduce((a,q)=>q[1]>a?q[1]:a,0);
   if(near){Snd.sfx(best>=3?'legend':'coin');if(best>=3)toast('🐴 '+m.n+' 님이 '+RIDE_TIER[best][0]+' 탈것을 만났어요!')}
   if(!$('sheetwrap').hidden&&$('sheettitle').textContent.indexOf('마구간')>=0)rideShop(1)}
@@ -6834,10 +6836,11 @@ function rideShowDraw(){if(!RSHOW)return;const k=(performance.now()-RSHOW.at)/10
   cx.font='10px sans-serif';for(let i=0;i<n;i++){const g=RSHOW.g[i],d=rideDef(g[0]),hop=Math.max(0,Math.sin(Math.min(1,(k-.2-i*.12)*3)*Math.PI))*3;cx.fillText(d?d[2]:'?',cxp-(n-1)*6.5+i*13,Math.round(top)+24-hop)}
   cx.textAlign='left';cx.restore();
   if(best>=3&&Math.random()<.4)parts.push({x:cxp+(Math.random()-.5)*w,y:top,vx:(Math.random()-.5)*30,vy:-20-Math.random()*20,life:1,t:0,c:col,g:40,s:2})}
-function rideGot(m){if(m.ride)RIDE=Object.assign({own:{},on:'',tk:0,p:0,g:{}},m.ride);if(Array.isArray(m.log))RLOG_C=m.log.slice();if(m.got&&m.got.length&&Net.me){RSHOW={n:Net.me.name,g:m.got.map(g=>[g.id,g.t]),at:performance.now()}}if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;
+function rideGot(m){if(m.ride)RIDE=Object.assign({own:{},on:'',tk:0,p:0,g:{}},m.ride);const pull=m.got&&m.got.length;   /* 12-11 조돌맹: 뽑은 결과가 문 뒤 목록 · 지붕에 먼저 보이던 것 → 카드를 다 보고 「확인」한 뒤에 */
+  const apply=()=>{if(Array.isArray(m.log))RLOG_C=m.log.slice();if(pull&&Net.me)RSHOW={n:Net.me.name,g:m.got.map(g=>[g.id,g.t]),at:performance.now()}};if(pull)RV.after=()=>{apply();rideSheet(1)};else apply();if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;
   (m.note||[]).forEach((t,i)=>setTimeout(()=>toast(t),i*900));
   if(m.got&&m.got.length)rideReveal(m.got);
-  saveState&&S&&(S.rideOn=RIDE.on);rideSheet(1)}
+  saveState&&S&&(S.rideOn=RIDE.on);if(!pull)rideSheet(1)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ride],[data-ridepull],[data-ridefav]');if(!t)return;e.preventDefault();
   if(!ONLINE||!Net.me){toast('탈것은 온라인에서만 만날 수 있어요');return}
   if(t.dataset.ridepull!=null){const v=t.dataset.ridepull,tk=v[0]==='t',n=+(tk?v.slice(1):v);if(!tk&&S.gold<(n===10?RIDE_PRICE*9:RIDE_PRICE)){toast('골드가 모자라요');Snd.sfx('no');return}t.disabled=true;Net.send({t:'ride_pull',n,tk});return}

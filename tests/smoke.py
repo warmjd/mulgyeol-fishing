@@ -123,6 +123,9 @@ async def online(b):
         bad('낚시 도구 찌 칸이 이상해요 · %s' % tk)
     if not await pg.evaluate("Object.keys(cosPriceMap()).filter(id=>id.startsWith('b2_')).length>=27&&COS.filter(c=>c.k==='bob'&&c.price>0&&c.price<1e5).length>=15"):
         bad('싼 찌가 모자라요')
+    dr = await pg.evaluate("(()=>{const z=S.zones,x=P.x,y=P.y,dd=P.dir;S.zones=[1,2,3,4,5,6];const out=[];for(const id in W.doors){const d=W.doors[id];for(let tx=d.x0;tx<=d.x1;tx++){P.x=tx*TS+8;P.y=d.y*TS+12;for(const dir of ['right','left','down']){P.dir=dir;const c=findCast();if(c&&c.dir===dir){const a=nearAction0();out.push(a&&a.type)}}}}S.zones=z;P.x=x;P.y=y;P.dir=dd;return out})()")
+    if any(t != 'fish' for t in dr):
+        bad('문 앞에서 물을 바라봐도 낚시 버튼이 안 떠요 %s' % dr)
     if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()===0;S.knot=o;return ok})()"):
         bad('등불 빛 사이에 기다림이 남아 있어요 (knLeft)')
     # 👔 직업 없음 (2026-12-01): 누구나 공방 · 직업 기술 버튼 없음

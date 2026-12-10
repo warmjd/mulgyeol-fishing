@@ -38,6 +38,11 @@ async def main():
         g0 = await pg.evaluate('S.gold')
         await pg.evaluate("Net.send({t:'ride_pull',n:10})")
         await pg.wait_for_timeout(2500)
+        sp = await pg.evaluate("(()=>{const before=RLOG_C.filter(q=>q.n===Net.me.name).length;const sp=!!RV.after;const f=RV.after;RV.after=null;$('rvbox').hidden=true;if(f)f();return{sp,before,after:RLOG_C.filter(q=>q.n===Net.me.name).length}})()")
+        if not sp['sp'] or sp['before'] != 0 or sp['after'] < 1:
+            bad('뽑은 결과가 카드 보기 전에 목록에 보여요 %s' % sp)
+        else:
+            print('✅ 뽑은 결과는 「확인」 뒤에 목록에')
         r = await pg.evaluate("({own:RIDE.own,p:RIDE.p,g:S.gold})")
         print('뽑기 10번', json.dumps(r, ensure_ascii=False))
         if sum(r['own'].values()) != 10 and not (sum(r['own'].values()) < 10 and 5 in r['own'].values()):   # 같은 것이 ★5를 넘으면 더 안 쌓여요
