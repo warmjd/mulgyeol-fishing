@@ -31,7 +31,7 @@ CLIENT = """(()=>{const o={};o.SELL=[SELL_X,SELL_MX];o.SKY_R={};SKY.forEach(e=>o
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
  o.CP_RW=CP_RW.map(r=>r[0]);o.CEL_FISH=CEL_FISH.map(f=>f[0]);
  o.ZRW=ZRW;o.RIDES=RIDES.map(q=>[q[0],q[3]]);o.RIDE_RATE=RIDE_RATE;o.RIDE_PRICE=RIDE_PRICE;o.STAMP_TK=STAMP_TK;o.STAMP_MYTH=STAMP_MYTH;o.ENH_S=ENH.S;o.ENH_GOLD=ENH.P.map((q,i)=>ENH_GOLD(i));o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
- o.COS=COS.filter(c=>c&&c.id).map(c=>[c.id,c.k]);o.COS_PRICE=cosPriceMap();o.FPOOL=fishPoolMap();
+ o.COS=COS.filter(c=>c&&c.id).map(c=>[c.id,c.k]);o.COS_PRICE=cosPriceMap();o.FPOOL=fishPoolMap();o.HST=hsTileMap();
  return o})()"""
 
 # 화면 치장 종류 → 서버 LOOK_IDS 칸
@@ -94,6 +94,7 @@ async def main():
         same('강화 ' + k, C[k], S[k])
     same('치장 값 표 (화면 COS ↔ cos_price.json · python3 tests/tables.py --write)', C['COS_PRICE'], S['COS_PRICE'])
     same('물고기 표 (화면 POOL ↔ fish_pool.json · python3 tests/tables.py --write)', C['FPOOL'], S['FPOOL'])
+    same('물빛 포인트 자리 (화면 지도 ↔ hs_tiles.json · python3 tests/tables.py --write)', C['HST'], S['HST'])
     L = S['LOOK_IDS']
     lm = {}
     for cid, k in C['COS']:

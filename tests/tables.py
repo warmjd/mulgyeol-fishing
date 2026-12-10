@@ -3,6 +3,7 @@
 화면(index.html)에서 꺼내 서버가 읽는 JSON으로 적어 둬요. consistency.py가 화면 ↔ 파일을 늘 맞춰 봐요.
   · cos_price.json  — 치장 값 (cosPriceMap · 사기 · 되팔기)
   · fish_pool.json  — 낚시터 · 등급마다 물고기 (fishPoolMap · 서버가 어떤 물고기가 물지 골라요)
+  · hs_tiles.json   — 물빛 포인트가 생길 수 있는 물 칸 (hsTileMap · 지도를 바꾸면 다시)
 치장 · 물고기를 바꾸면:  python3 tests/tables.py --write  (python3 -m http.server 8811 켜 두기)
 """
 import asyncio, json, os, sys
@@ -18,9 +19,9 @@ async def main():
         pg = await b.new_page()
         await pg.goto(URL)
         await pg.wait_for_timeout(2500)
-        t = await pg.evaluate("({cos: cosPriceMap(), pool: fishPoolMap()})")
+        t = await pg.evaluate("({cos: cosPriceMap(), pool: fishPoolMap(), hs: hsTileMap()})")
         await b.close()
-    out = {'cos_price.json': dict(sorted(t['cos'].items())), 'fish_pool.json': t['pool']}
+    out = {'cos_price.json': dict(sorted(t['cos'].items())), 'fish_pool.json': t['pool'], 'hs_tiles.json': t['hs']}
     for fn, d in out.items():
         s = json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n'
         if '--write' in sys.argv:

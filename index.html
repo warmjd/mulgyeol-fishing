@@ -6388,7 +6388,7 @@ function onHsMsg(m){if(m.t==='skt'){if(m.q===SKT.q)SKT.r=m.r|0;return true}if(m.
 function hsCastHook(c){F.hsK=null;if(!ONLINE||!Net.me)return;const h=hsAt(c.x,c.y);if(h)Net.send({t:'hs_cast',id:h.id,x:c.x,y:c.y});else Net.send({t:'hs_cast',off:1})}
 function hsTickC(){if(!P||HUNT.on||((S.stats&&S.stats.catches)|0)<30)return;const now=Date.now(),tx=P.x/TS,ty=P.y/TS;HSL.forEach(h=>{if(h.until<now||HS_SEEN[h.id])return;if(Math.hypot(h.x-tx,h.y-ty)<11){HS_SEEN[h.id]=1;const K=HS_K[h.k];showBanner(K[0]+' 저기 물빛이 이상해요! 「'+K[1]+'」 · '+K[2]+' (꾹 눌러 멀리 던져 봐요)');Snd.sfx('sparkle')}})}
 setInterval(hsTickC,700);
-function hsDraw(){const now=Date.now(),k=performance.now()/1000;HSL.forEach(h=>{if(h.until<now)return;const X=h.x*TS+8,Y=h.y*TS+8;if(Math.abs(X-P.x)>VW||Math.abs(Y-P.y)>VH)return;const left=(h.until-now)/1000,al=left<20?(.45+.55*Math.abs(Math.sin(k*4))):1;cx.save();cx.globalAlpha=al;
+function hsDraw(){const now=Date.now(),k=performance.now()/1000;HSL.forEach(h=>{if(h.until<now)return;if(!W.T[h.y]||W.T[h.y][h.x]!=='w')return;const X=h.x*TS+8,Y=h.y*TS+8;if(Math.abs(X-P.x)>VW||Math.abs(Y-P.y)>VH)return;const left=(h.until-now)/1000,al=left<20?(.45+.55*Math.abs(Math.sin(k*4))):1;cx.save();cx.globalAlpha=al;
   if(h.k==='shiny'||h.k==='legend'){const g=cx.createRadialGradient(X,Y,2,X,Y,22);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.5,'hsla('+((k*80)%360)+',90%,75%,.35)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.beginPath();cx.ellipse(X,Y,24,13,0,0,6.28);cx.fill();for(let i=0;i<6;i++){const a=k*1.5+i*1.05,r=8+((k*10+i*5)%12);const sx=X+Math.cos(a)*r,sy=Y+Math.sin(a)*r*.5;cx.fillStyle='hsl('+((i*60+k*90)%360)+',90%,80%)';cx.fillRect(Math.round(sx),Math.round(sy)-1,1,3);cx.fillRect(Math.round(sx)-1,Math.round(sy),3,1)}}
   if(h.k==='giant'||h.k==='legend'){const a=k*.7,sx=X+Math.cos(a)*9,sy=Y+Math.sin(a)*4;cx.fillStyle='rgba(20,30,60,.35)';cx.beginPath();cx.ellipse(sx,sy,13,4,Math.cos(a)>0?.2:-.2,0,6.28);cx.fill();cx.beginPath();const fx=sx-Math.sin(a)*12;cx.moveTo(fx,sy);cx.lineTo(fx-Math.sin(a)*5,sy-3);cx.lineTo(fx-Math.sin(a)*5,sy+3);cx.fill();cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1;const o=(k*12)%16;cx.beginPath();cx.ellipse(X,Y,8+o,4+o*.5,0,0,6.28);cx.stroke()}
   if(h.k==='loot'||h.k==='legend'){for(let i=0;i<7;i++){const t=(k*.8+i/7)%1,bx=X+Math.sin(i*2.1+k)*10,by=Y+4-t*22;cx.globalAlpha=al*(1-t);cx.fillStyle=i%2?'#ffd84a':'#fff3a0';cx.beginPath();cx.arc(bx,by,1.4+i%3*.6,0,6.28);cx.fill()}cx.globalAlpha=al;cx.fillStyle='rgba(255,210,80,.22)';cx.beginPath();cx.ellipse(X,Y,18,9,0,0,6.28);cx.fill()}
@@ -10985,6 +10985,13 @@ function openTackle(){btqTry=null;btqTack=true;btqIsle=false;if(btqTab!=='bob'&&
 function cosPriceMap(){const o={};COS.forEach(c=>{const p=c.price;if(typeof p==='number'&&p>0&&isFinite(p)&&!c.pv&&!c.lux&&!c.egg&&!c.craft&&c.k!=='trap'&&c.k!=='ring')o[c.id]=Math.round(p)});return o}
 const COS_RESELL=.5;
 /* 🐟 12-09 서버가 고르는 물고기 표 (tests/tables.py → fish_pool.json): 낚시터-등급마다 a 모두 · w 언제나 무는 것(때 · 날씨 · 자리 · 낚싯대 조건 없음) · ev 계절 물고기 [낚시터, 등급] */
+/* ✨ 12-10 물빛 포인트 자리표 (조돌맹 「땅에서도 생겨요」): 서버 HS_TILES가 예전 지도에서 뽑은 거라 시냇가를 메우고 바닷가를 넓힌 뒤 땅에 생겼어요 →
+   지금 지도에서 다시 뽑아요 (tests/tables.py → hs_tiles.json · consistency가 봐요) · 낚시터 1~20 물 칸 중 물가에서 2~3칸(던져서 닿는 곳) · 둘레 한 칸도 모두 물 · 낚시터마다 16곳 고르게 */
+function hsTileMap(){const T=W.T,Z=W.Z,out=[];const land=(x,y)=>{const R=T[y];return!R||R[x]!=='w'};
+  for(let z=1;z<=20;z++){const C=[];for(let y=1;y<VMH-1;y++)for(let x=1;x<OLDW-1;x++){if(T[y][x]!=='w'||Z[y][x]!==z)continue;let ok=true;for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++)if(land(x+dx,y+dy)||Z[y+dy][x+dx]!==z){ok=false;break}if(!ok)continue;
+    let d=9;for(let r=2;r<=3&&d===9;r++)for(let dy=-r;dy<=r&&d===9;dy++)for(let dx=-r;dx<=r;dx++)if(land(x+dx,y+dy)){d=r;break}if(d<=3)C.push([x,y,z])}
+    if(!C.length)for(let y=1;y<VMH-1;y++)for(let x=1;x<OLDW-1;x++)if(T[y][x]==='w'&&Z[y][x]===z)C.push([x,y,z]);   /* 좁은 개울(안개 계곡 · 반딧불 개울)은 물 칸 그대로 */
+    const n=Math.min(16,C.length);for(let i=0;i<n;i++)out.push(C[Math.floor(i*C.length/n)])}return out}
 function fishPoolMap(){const o={p:{},ev:{}};for(const k in POOL){const L=POOL[k].filter(f=>f&&!f.myth&&!f.boss);if(L.length)o.p[k]={a:L.map(f=>f.id),w:L.filter(f=>!f.when&&!f.need).map(f=>f.id)}}SEASONS.forEach(x=>x.ids.forEach(id=>{const f=FISH[id];if(f&&!f.myth)o.ev[id]=[f.zone,f.rar]}));return o}
 let btqIsle=false,btqAsk='',btqAskT=0;
 function openIsleShop(){btqTry=null;btqIsle=true;btqTab='isle';openSheet('🏝️ 안개 섬 상점','',()=>{btqTry=null;btqIsle=false});renderBoutique()}
