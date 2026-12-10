@@ -102,6 +102,25 @@ body.blizzard #reel,body.blizzard #reelBox,body.blizzard .reel{opacity:.12}
 .hubar.boss i{background:linear-gradient(90deg,#c02040,#ff7a5a)}.hlobby .hl-top{display:flex;gap:12px;align-items:center;background:linear-gradient(#7a5434,#5a3a22);border:3px solid #3a2414;border-radius:14px;padding:10px;color:#ffe27a;margin-bottom:8px}.hl-top img{height:56px;image-rendering:pixelated;background:#2a1c14;border-radius:10px;padding:4px}
 body.hunting #bTalk{display:none!important}
 .hinv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}.hit{border:2px solid;border-radius:12px;background:var(--paper-2);font:inherit;color:var(--ink);padding:6px 4px;text-align:center}.hit.on{box-shadow:0 0 0 2px #ffd34d;background:#fff8dc}.hit b{display:block;font-size:11px}.hit span{display:block;font-size:12px}.hit small{display:block;font-size:10.5px;color:var(--ink-soft)}
+#rvbox{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center}#rvbox[hidden]{display:none}
+.rvdim{position:absolute;inset:0;background:rgba(20,26,40,.72)}
+.rvdoor{position:relative;width:200px;height:230px;border-radius:14px 14px 6px 6px;background:#8a5a3a;border:4px solid #4a2f1e;box-shadow:inset 0 0 0 4px #a8744c;cursor:pointer}
+.rvleaf{position:absolute;top:10px;bottom:10px;width:84px;background:repeating-linear-gradient(90deg,#a8744c 0 12px,#956340 12px 14px);border:3px solid #5a3a26;border-radius:6px}.rvleaf.l{left:12px}.rvleaf.r{right:12px}
+.rvcrack{position:absolute;left:50%;top:14px;bottom:14px;width:4px;margin-left:-2px;background:#9aa3ad;border-radius:2px;transition:background .3s,box-shadow .3s}
+.rvhint{position:absolute;left:-40px;right:-40px;bottom:-34px;text-align:center;color:#fff;font-size:14px}
+.rvdoor.shk{animation:rvshk .32s}@keyframes rvshk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-1deg)}50%{transform:translateX(3px)}75%{transform:translateX(-2px) rotate(1deg)}}
+.rvwrap{position:relative;width:min(92vw,420px);text-align:center;color:#fff}.rvtitle{font-size:14px;margin-bottom:10px}
+.rvgrid{display:flex;justify-content:center}.rvgrid.many{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.rvc{position:relative;aspect-ratio:3/4;width:150px;border:0;border-radius:12px;background:#f7efe0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;color:#3a2a20;box-shadow:0 3px 0 #c9b79a}
+.rvgrid.many .rvc{width:auto}
+.rvback{width:100%;height:100%;border-radius:9px;background:repeating-linear-gradient(45deg,#5fb3c1 0 8px,#9edce6 8px 16px);display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;font-weight:700}
+.rvc.on{animation:rvflip .35s;border:3px solid var(--tc)}@keyframes rvflip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.rvc img{width:72%;image-rendering:pixelated}.rvc b{font-size:12px;line-height:1.2}.rvgrid.many .rvc b{font-size:9.5px}
+.rvt{font-size:11px;font-weight:700;color:var(--tc)}.rvgrid.many .rvt{font-size:9px}
+.rvnew{position:absolute;top:4px;right:4px;background:#ff6f91;color:#fff;font-size:9px;font-weight:700;border-radius:6px;padding:1px 4px}
+.rvst{position:absolute;top:4px;right:4px;color:#f0a020;font-size:10px;font-weight:700}
+.rvc.t3{box-shadow:0 0 12px 2px #a35ee0}.rvc.t4{box-shadow:0 0 18px 5px #f0a020;background:#fff6d8}.rvc.t5{box-shadow:0 0 22px 6px #ff5fa8}
+.rvbtns{display:flex;gap:8px;justify-content:center;margin-top:12px}
 </style></head><body>
 <title>물결마을</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -3827,6 +3846,15 @@ const Snd=(()=>{
       if(r>=3){pad(sfxBus,[60,67,72,76],t,1.8,.14);for(let i=0;i<6;i++)bell(sfxBus,mtof(96+(i%3)*2),t+.6+i*.07,.8,.05)}
       if(r>=4){for(let i=0;i<10;i++)bell(sfxBus,mtof(84+[0,4,7,12,16][i%5]),t+.9+i*.08,1.1,.06)}},
     coin(){const t=ctx.currentTime;bell(sfxBus,1976,t,.14,.1);bell(sfxBus,2637,t+.07,.4,.1)},
+    /* 🐴 12-10 탈것 뽑기: 문 덜컹 · 빛이 한 단계 오를 때 · 카드 뒤집기 · 등급마다 다른 만남 소리 */
+    rattle(){const t=ctx.currentTime;for(let i=0;i<3;i++)nz(sfxBus,t+i*.07,.06,'bandpass',300+i*60,200,.09,2)},
+    rstep(r){const t=ctx.currentTime;bell(sfxBus,mtof(67+(r|0)*4),t,.5,.09)},
+    flip(){const t=ctx.currentTime;nz(sfxBus,t,.08,'highpass',1800,3000,.05,1);glide(sfxBus,420,760,t,.08,.05,'triangle')},
+    rrev(r){const t=ctx.currentTime;r=r|0;if(r<=1){bell(sfxBus,mtof(76+r*2),t,.5,.1);return}
+      const sc=[72,76,79,84,88];for(let i=0;i<Math.min(5,r+2);i++)bell(sfxBus,mtof(sc[i]),t+i*.08,.9,.11);
+      if(r>=3){pad(sfxBus,[60,64,67,72],t+.1,1.6,.13);for(let i=0;i<6;i++)bell(sfxBus,mtof(91+(i%3)*2),t+.5+i*.07,.8,.05)}
+      if(r>=4){pad(sfxBus,[55,62,67,71,74],t+.4,2.4,.12);for(let i=0;i<10;i++)bell(sfxBus,mtof(84+[0,4,7,12,16][i%5]),t+.8+i*.08,1.1,.06)}},
+    legend(){S.rrev(4)},
     buy(){const t=ctx.currentTime;S.coin();bell(sfxBus,784,t+.18,.5,.1);bell(sfxBus,1046,t+.26,.6,.1);bell(sfxBus,1318,t+.34,.8,.1)},
     no(){const t=ctx.currentTime;[180,150].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;
       g.gain.setValueAtTime(.12,t+i*.1);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.15);o.connect(g);g.connect(sfxBus);o.start(t+i*.1);o.stop(t+i*.1+.2)})},
@@ -6700,7 +6728,7 @@ function ridePass(x,y){if(!rideOnNow())return false;const d=rideDef(rideMine()),
 /* 그리기: 옆모습 픽셀 (왼쪽을 볼 땐 뒤집어요) · 돌려주는 값 = 탄 사람을 올릴 높이 */
 const RIDE_PAL={snail:['#e8c47a','#a8763a','#f4e6c8'],turtle:['#7fbf6a','#3f7f3a','#d8c890'],sheep:['#fbfbf4','#5a5050','#e0d8d0'],pig:['#f7b8c4','#d07888','#fde0e6'],deer:['#c8894a','#7a4a24','#f4e0c0'],frog:['#7ccf5a','#3e8f2e','#e8f8c8'],
  fox:['#f2883a','#fff4e8','#3a2a20'],wolf:['#d8e4f4','#7a8ca8','#ffffff'],whale:['#6cb8f0','#2f6fb8','#e8f6ff'],tiger:['#ff9a3a','#2a1a14','#fff0dc'],dragon:['#5a6af0','#ffd34d','#c8d0ff'],cloudw:['#ffffff','#c8d8f0','#ffe8f4']};
-function rideDraw(id,x,y,dir,moving,st){const d=rideDef(id);if(!d)return 0;const c=cx,P_=RIDE_PAL[id],t=wt*(moving?9:2.5),k=d[3];
+function rideDraw(id,x,y,dir,moving,st,ctx_){const d=rideDef(id);if(!d)return 0;const c=ctx_||cx,P_=RIDE_PAL[id],t=wt*(moving?9:2.5),k=d[3];
   c.save();c.translate(Math.round(x),Math.round(y));if(dir==='left')c.scale(-1,1);
   const R=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(a,b,w,h)},leg=(a,ph)=>{const u=moving?Math.round(Math.sin(t+ph)*1.5):0;R(a,-4+Math.min(0,u),2,4-Math.abs(u)*.5|0||3,P_[1])};
   let h=6;c.fillStyle='rgba(60,50,100,.18)';c.beginPath();c.ellipse(0,0,10,2.6,0,0,6.28);c.fill();
@@ -6749,6 +6777,25 @@ function rideShop(re){if(!re&&ONLINE&&Net.me)Net.send({t:'ride_get'});
     '<div class="muted" style="font-size:11.5px;margin-bottom:8px">확률 · '+RIDE_TIER.slice(0,5).map((t,i)=>t[0]+' '+RIDE_RATE[i]+'%').join(' · ')+' · 신화는 뽑기로 안 나와요 · 뽑기권은 손맛 도감 100 · 200 · 400종, 주간 낚시 대회 우승으로 받아요</div>'+
     '<div class="sec">👀 마을 사람들의 최근 뽑기</div>'+(lg||'<div class="muted" style="text-align:center;padding:10px">아직 아무도 안 뽑았어요 · 첫 손님이 되어 봐요</div>'))}
 function rideSheet(re){if(!re)rideShop();else if(!$('sheetwrap').hidden&&$('sheettitle').textContent.indexOf('마구간')>=0)rideShop(1);else if(bagOpenRide())renderBag()}   /* 예전 이름은 마구간으로 */
+/* 🐴 12-10 뽑기 설렘 (조돌맹 「기대감 · 디테일하게」): ① 마구간 문이 덜컹거리며 틈으로 빛이 새요 — 빛은 느긋 회색에서 한 단계씩 올라가 「실제로 나온 가장 높은 등급」에서 멈춰요 (가짜 힌트 없음)
+   ② 문을 톡 → 카드가 엎어진 채 놓여요 (10번이면 10장) · 하나씩 눌러 뒤집거나 「모두 열기」 ③ 뒤집으면 탈것 그림 · 등급 · NEW(처음) 또는 ★ 성장 · 영웅부터 테두리 빛 · 전설은 금빛 · 등급마다 다른 소리
+   ④ 다 열면 「확인」 · 결과는 예전처럼 마구간 지붕 위에도 떠요 (RSHOW) */
+const RV={};
+const RCC={};function rideCardCan(id){if(RCC[id])return RCC[id];const c=document.createElement('canvas');c.width=80;c.height=68;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);try{rideDraw(id,20,30,'right',false,1,g)}catch(e){}return RCC[id]=c.toDataURL()}
+function rideReveal(got){const best=got.reduce((a,b)=>b.t>a?b.t:a,0);Object.assign(RV,{got,best,open:0,fl:got.map(()=>0)});let o=$('rvbox');if(!o){o=document.createElement('div');o.id='rvbox';document.body.appendChild(o)}
+  o.innerHTML='<div class="rvdim"></div><div class="rvdoor" data-rv="door"><div class="rvleaf l"></div><div class="rvleaf r"></div><div class="rvcrack"></div><div class="rvhint">마구간 문이 덜컹거려요…</div></div>';o.hidden=false;
+  const crack=o.querySelector('.rvcrack'),door=o.querySelector('.rvdoor');let step=0;const tick=()=>{if(!RV.got||RV.open)return;const col=RIDE_TIER[step][1];crack.style.background=col;crack.style.boxShadow='0 0 '+(10+step*7)+'px '+(3+step*2)+'px '+col;door.classList.remove('shk');void door.offsetWidth;door.classList.add('shk');Snd.sfx('rattle');if(step)Snd.sfx('rstep',step);
+    if(step<best){step++;setTimeout(tick,520+step*120)}else{RV.ready=1;o.querySelector('.rvhint').textContent='문을 톡 눌러 열어요'}};setTimeout(tick,250)}
+function rideRevealCards(){const o=$('rvbox');RV.open=1;Snd.sfx('gate');const n=RV.got.length;
+  o.innerHTML='<div class="rvdim"></div><div class="rvwrap"><div class="rvtitle">'+(n>1?'카드를 눌러 하나씩 뒤집어요':'카드를 눌러 뒤집어요')+'</div><div class="rvgrid'+(n>1?' many':'')+'">'+RV.got.map((g,i)=>'<button class="rvc" data-rv="c'+i+'"><div class="rvback">?</div></button>').join('')+'</div><div class="rvbtns">'+(n>1?'<button class="btn ghost" data-rv="all">모두 열기</button>':'')+'<button class="btn" data-rv="ok" hidden>확인</button></div></div>'}
+function rideFlip(i){if(RV.fl[i])return;RV.fl[i]=1;const g=RV.got[i],d=rideDef(g.id),tr=RIDE_TIER[g.t]||RIDE_TIER[0],b=$('rvbox').querySelector('[data-rv="c'+i+'"]');if(!b||!d)return;
+  b.classList.add('on','t'+g.t);b.style.setProperty('--tc',tr[1]);b.innerHTML='<img src="'+rideCardCan(g.id)+'" alt=""><b>'+esc(d[1])+'</b><span class="rvt">'+tr[0]+'</span>'+(g.dup?'<span class="rvst">★'+(g.st||'')+'</span>':'<span class="rvnew">NEW</span>');
+  Snd.sfx('flip');setTimeout(()=>Snd.sfx('rrev',g.t),90);if(RV.fl.every(x=>x)){const ok=$('rvbox').querySelector('[data-rv="ok"]'),al=$('rvbox').querySelector('[data-rv="all"]');if(ok)ok.hidden=false;if(al)al.hidden=true}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rv]');if(!t)return;const v=t.dataset.rv;e.preventDefault();
+  if(v==='door'){if(RV.ready)rideRevealCards();return}
+  if(v==='all'){RV.fl.forEach((x,i)=>{if(!x)setTimeout(()=>rideFlip(i),i*140)});return}
+  if(v==='ok'){$('rvbox').hidden=true;return}
+  if(v[0]==='c')rideFlip(+v.slice(1))});
 const bagOpenRide=()=>!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방'&&bagTab==='ride';
 /* 👀 다른 사람이 뽑으면 마구간 지붕 위로 결과가 떠올라요 (가까이 있는 사람 화면에) */
 let RSHOW=null;
@@ -6767,8 +6814,7 @@ function rideShowDraw(){if(!RSHOW)return;const k=(performance.now()-RSHOW.at)/10
   if(best>=3&&Math.random()<.4)parts.push({x:cxp+(Math.random()-.5)*w,y:top,vx:(Math.random()-.5)*30,vy:-20-Math.random()*20,life:1,t:0,c:col,g:40,s:2})}
 function rideGot(m){if(m.ride)RIDE=Object.assign({own:{},on:'',tk:0,p:0,g:{}},m.ride);if(Array.isArray(m.log))RLOG_C=m.log.slice();if(m.got&&m.got.length&&Net.me){RSHOW={n:Net.me.name,g:m.got.map(g=>[g.id,g.t]),at:performance.now()}}if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;
   (m.note||[]).forEach((t,i)=>setTimeout(()=>toast(t),i*900));
-  if(m.got&&m.got.length){const best=m.got.reduce((a,b)=>b.t>a.t?b:a,m.got[0]),d=rideDef(best.id);Snd.sfx(best.t>=4?'legend':'catch');showBanner((best.t>=4?'🎉 ':'')+RIDE_TIER[best.t][0]+' 탈것 '+d[2]+' '+d[1]+(best.dup?' ★':'')+(m.got.length>1?' 외 '+(m.got.length-1):''),3200);
-    if(m.got.length>1)toast(m.got.map(g=>rideDef(g.id)[2]).join(' '))}
+  if(m.got&&m.got.length)rideReveal(m.got);
   saveState&&S&&(S.rideOn=RIDE.on);rideSheet(1)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ride],[data-ridepull],[data-ridefav]');if(!t)return;e.preventDefault();
   if(!ONLINE||!Net.me){toast('탈것은 온라인에서만 만날 수 있어요');return}
@@ -9316,7 +9362,13 @@ function updateSparks(dt){
     if(Math.hypot(s.x-P.x,s.y-P.y)<12){sparks.splice(i,1);sparkFx(s.x,s.y-4,14,['#fff6b0','#ffffff','#ffd27a']);Snd.sfx('coin');lifeEvent('spark',undefined,s.x,s.y)}}
 }
 function drawSparks(){sparks.forEach(s=>{const a=.5+.5*Math.sin(s.t*5);cx.fillStyle='rgba(255,246,176,'+a+')';cx.fillRect(Math.round(s.x)-1,Math.round(s.y)-4,3,1);cx.fillRect(Math.round(s.x),Math.round(s.y)-5,1,3);cx.fillStyle='rgba(255,255,255,'+a+')';cx.fillRect(Math.round(s.x),Math.round(s.y)-4,1,1)})}
-/* 나무 흔들기: 나무마다 30분에 한 번 */
+/* 나무 흔들기: 나무마다 30분에 한 번 · 🌳 12-10: 천천히 흔들리고(예전엔 1초에 6번 바르르) · 가끔 「내 땅」 꾸밈이 떨어져요 (서버 treeShake · 'tshk') */
+function treeDrop(m){const[x,y]=String(m.k).split(',').map(Number),D=ISL_OBJ[m.id];if(!D)return;const X=x*TS+8,Y=y*TS-6;
+  TDROP.push({id:m.id,x:X+(Math.random()<.5?-1:1)*(10+Math.random()*6),y:Y,y0:Y,vy:-40,gy:y*TS+14,t:0});for(let i=0;i<8;i++)parts.push({x:X,y:Y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*20,life:.8,t:0,c:'#fff6c8',g:30,s:1});
+  Snd.sfx('pop');toast('🌳 나무에서 「'+D[0]+'」 꾸밈이 떨어졌어요 · 가방 꾸미기에 넣었어요')}
+const TDROP=[];
+function treeDropDraw(dt){for(let i=TDROP.length-1;i>=0;i--){const d=TDROP[i];d.t+=dt;if(d.y<d.gy){d.vy+=260*dt;d.y=Math.min(d.gy,d.y+d.vy*dt)}if(d.t>2.6){TDROP.splice(i,1);continue}
+  const im=d.img||(d.img=(()=>{const u=decoIcon(d.id);if(!u)return null;const o=new Image();o.src=u;return o})());if(!im||!im.complete)continue;const a=d.t>2?Math.max(0,(2.6-d.t)/.6):1,w=Math.min(20,im.width*.5),h=w*im.height/im.width;cx.save();cx.globalAlpha=a;cx.drawImage(im,Math.round(d.x-w/2),Math.round(d.y-h),w,h);cx.restore()}}
 const shakeT={};let shaking=null;
 function nearTree(){const tx=Math.floor(P.x/TS),ty=Math.floor((P.y-2)/TS);return W.trees.find(t=>Math.abs(t.x-tx)<=1&&Math.abs(t.y-ty)<=1)}
 function shakeTree(t){if(isAutumn()&&ginkgoTree(t)){const X=t.x*TS+8,Y=t.y*TS-14;for(let i=0;i<34;i++)parts.push({x:X+(Math.random()-.5)*34,y:Y-Math.random()*20,vx:(Math.random()-.5)*26,vy:-6-Math.random()*10,life:1.6+Math.random(),t:0,c:['#ffd23a','#ffc21a','#f4e070','#ffe680'][(Math.random()*4)|0],g:10,s:Math.random()<.5?2:3});
@@ -9324,7 +9376,7 @@ function shakeTree(t){if(isAutumn()&&ginkgoTree(t)){const X=t.x*TS+8,Y=t.y*TS-14
   const k=t.x+','+t.y;shaking={t:t,time:0};Snd.sfx('step');
   for(let i=0;i<10;i++)parts.push({x:t.x*TS+8+(Math.random()-.5)*20,y:t.y*TS-14+(Math.random()-.5)*10,vx:(Math.random()-.5)*20,vy:-10,life:1.2,t:0,c:t.kind==='sakura'?'#ffc4d6':'#9ad8a0',g:40,s:1});
   if(shakeT[k]&&Date.now()-shakeT[k]<30*60000){toast('나뭇잎만 떨어졌어요. 조금 뒤에 다시 흔들어 봐요');return}
-  shakeT[k]=Date.now();lifeEvent('tree',k,t.x*TS+8,t.y*TS+12);
+  shakeT[k]=Date.now();if(ONLINE&&Net.me)Net.send({t:'tree_shake',k});
 }
 /* 고양이 화장실: 2시간마다 더러워져요 */
 const litterDirty=()=>Date.now()-(S.litT||0)>2*3600e3;
@@ -9545,11 +9597,11 @@ function render(dt){
   W.deco.forEach(d=>{if(d.k==='lily')return;if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)return;
     if(d.k==='flower')drawables.push({y:d.y*TS+1,fn:()=>{const im=SP.flower[d.c][d.v],o=windAt(d.x,d.y);if(!o){cx.drawImage(im,d.x*TS,d.y*TS);return}cx.drawImage(im,0,9,16,7,d.x*TS,d.y*TS+9,16,7);cx.drawImage(im,0,4,16,5,d.x*TS+Math.round(o*.5),d.y*TS+4,16,5);cx.drawImage(im,0,0,16,4,d.x*TS+o,d.y*TS,16,4)}});
     else drawables.push({y:d.y*TS+12,fn:()=>cx.drawImage(SP.reed[d.v],d.x*TS+Math.round(Math.sin(wt*1.5+d.x)*.8)+windAt(d.x,d.y),d.y*TS)})});
-  if(shaking){shaking.time+=dt;if(shaking.time>.6)shaking=null}
-  W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*40)*1.5):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>hdTree(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height,t.x*3+t.y)})}});
+  if(shaking){shaking.time+=dt;if(shaking.time>.9)shaking=null}
+  W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*11)*2*(1-shaking.time/.9)):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>hdTree(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height,t.x*3+t.y)})}});
   drawFishBoat(drawables);realmFieldTick(dt);vfTick(dt);farmTick();if(RLM){realmDraws(drawables,x0,x1,y0,y1);realmHoldDraw(drawables);realmFieldDraws(drawables)}else if(VFX.f)realmFieldDraws(drawables);
   W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(isXmas()?xmasCan(snowCap(SP.house[b.id])):isWinterS()?snowCap(SP.house[b.id]):SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
-  drawables.push({y:1e8,fn:rideShowDraw});
+  drawables.push({y:1e8,fn:rideShowDraw});if(TDROP.length)drawables.push({y:1e7,fn:()=>treeDropDraw(1/60)});
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
@@ -13372,6 +13424,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='skill_ok')skOk(m);
     else if(m.t==='fort')onFort(m);
     else if(m.t==='farm')farmGot(m);
+    else if(m.t==='tshk')treeDrop(m);
     else if(m.t==='sk_reset'){S.sk={};saveState();if(typeof updSkillBar==='function')updSkillBar()}
     else if(m.t==='skill_err')skErr(m);
     else if(m.t==='welcome'){S.rest=(S.rest|0)+(m.rest|0);recalc();saveState();setTimeout(()=>{showBanner('🎁 그동안 모아 둔 선물! ('+m.away+'일 치) 골드 +'+fmt(m.g)+' · 강화권 +'+m.tk);Snd.sfx('page')},1500);setTimeout(()=>toast('🌙 휴식 행운: 다음 '+m.rest+'마리는 행운 +30%'+(m.behind?' · 📣 마을이 응원하고 있어요':'')),5000);vilHud()}

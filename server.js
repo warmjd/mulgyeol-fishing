@@ -609,7 +609,7 @@ function rideRoll(r) {
   { let x = Math.random() * 100; t = 0; for (; t < 4; t++) { if (x < RIDE_RATE[t]) break; x -= RIDE_RATE[t]; } }
   if (t >= 3) r.p = 0;
   const pool = RIDES.filter(q => q[1] === t), id = pool[(Math.random() * pool.length) | 0][0];
-  const had = r.own[id] | 0; r.own[id] = Math.min(5, had + 1); return { id, t, dup: had > 0 };
+  const had = r.own[id] | 0; r.own[id] = Math.min(5, had + 1); return { id, t, dup: had > 0, st: r.own[id] };
 }
 function checkSdex(oldS, neu, oldDex, newDex, me) {
   const gate = me && (me.rtp || Date.now() >= RT_ENF) && !me.admin && !(WLIVE && Date.now() - WLIVE.at < WED_LEN) ? me : null, cut = [];   /* 🐟 12-09: 손맛 도감 새 종은 서버가 고른 것만 (결혼식 꽃 물고기 · 신화 · 초월 · 시장 · 보스는 빼요) */
@@ -869,7 +869,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1408,6 +1408,7 @@ function onMsg(ws, me, m) {
       if (m.rn != null) { const v = cl(m.rn, 10); if (v.length < 2) return send(ws, { t: 'news', text: '실명은 두 글자 이상 적어 주세요' }); if (s.rn && !me.admin) return send(ws, { t: 'news', text: '실명은 한 번 정하면 운영자만 바꿀 수 있어요' }); s.rn = v; out.push('👤 실명을 「' + v + '」(으)로 정했어요'); }
       if (m.vg != null) { const v = cl(m.vg, 8); if (s.vgt && Date.now() - s.vgt < 3600e3 && !me.admin) return send(ws, { t: 'news', text: '🏘️ 이웃 마을은 1시간에 한 번 바꿀 수 있어요' }); s.vg = v; s.vgt = Date.now(); out.push(v ? '🏘️ 이웃 마을: ' + v : '🏘️ 이웃 마을을 비웠어요'); }
       s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'prof_ok', rn: s.rn || '', vg: s.vg || '', rev: s.rev, note: out }); break; }
+    case 'tree_shake': try { treeShake(ws, me, m); } catch (e) { console.error('tree', e.message); } break;
     case 'vl_claim': case 'vl_put': case 'vl_del': case 'vl_visit': case 'vl_gb': case 'vl_gb_get': case 'vl_leave': try { vgMsg(ws, me, m); } catch (e) { console.error('vl', e.message); } break;
     case 's1hof': return send(ws, { t: 's1hof', h: V && V.s1hof || null });
     case 'ez_get': case 'ez_open': withLock(me.key, async () => {   /* 🗺️ 동쪽 물가 열기 (2026-12-02) */
@@ -3252,6 +3253,16 @@ const ISL_OBJ = {   // [가격, 가로, 세로, 층(0 땅 · 1 물건)]
   /* 🏘️ 마을에 있는 것들 (2026-12-03 · client ISL_OBJ 같은 순서) */
   mtree: [3e5, 1, 1, 1], msakura: [5e5, 1, 1, 1], mteal: [5e5, 1, 1, 1], mautumn: [5e5, 1, 1, 1], mrock: [5e4, 1, 1, 1], mcrys: [1e6, 1, 1, 1], mflower: [2e4, 1, 1, 1], mreed: [2e4, 1, 1, 1],
   mlamp: [2e5, 1, 1, 1], mbench: [2e5, 1, 1, 1], mfence: [2e4, 1, 1, 1], mh0: [1e7, 3, 3, 1], mh1: [1e7, 3, 3, 1], mh2: [1e7, 3, 3, 1], mh3: [1e7, 3, 3, 1] };
+/* 🌳 12-10 나무 흔들기 (조돌맹 「흔들어서 뭐 하는지 · 뭔가 넣어 주라」): 나무마다 30분에 한 번 · 가끔 「내 땅」 꾸밈이 떨어져요 (골드 아님 · 서버가 정해요)
+   흔함 22% 꽃 · 풀 · 조약돌 / 드묾 6.5% 장미 · 해바라기 · 라벤더 · 덤불 / 귀함 1.5% 반짝 꽃 · 사과나무 · 하루 6개까지 (s.tsd 보존 목록) · 흔들기는 3초에 한 번 */
+const TS_DROP = [[22, ['daisy', 'tulr', 'tuly', 'tulp', 'mush', 'mflower', 'mreed', 'mrock']], [6.5, ['rose', 'sunf', 'lav', 'bush']], [1.5, ['glow', 'apple']]], TS_DAY = 6;
+function treeShake(ws, me, m) {
+  const s = me.save; if (!s) return; const k = String(m.k || ''); if (!/^\d{1,3},\d{1,3}$/.test(k)) return; const now = Date.now();
+  if (now - (me.tsT || 0) < 3000) return; me.tsT = now; me.tsk = me.tsk || {}; if (now - (me.tsk[k] || 0) < 30 * 60e3) return; me.tsk[k] = now;
+  const d = kstDay(); s.tsd = s.tsd && s.tsd.d === d ? s.tsd : { d, n: 0 }; if (s.tsd.n >= TS_DAY) return;
+  let x = Math.random() * 100, id = null; for (const [w, L] of TS_DROP) { if (x < w) { id = L[(Math.random() * L.length) | 0]; break; } x -= w; } if (!id || !ISL_OBJ[id]) return;
+  withLock(me.key, async () => { const F = farmOf(s); F.inv[id] = Math.min(999, (F.inv[id] | 0) + 1); s.tsd.n++; queueSave(me.key, s); send(ws, { t: 'farm', d: { inv: F.inv } }); send(ws, { t: 'tshk', id, k }); }).catch(() => { });
+}
 const islMax = id => ISL_OBJ[id][3] === 0 ? 320 : 40;
 const islOf = s => { const h = s.isl && typeof s.isl === 'object' ? s.isl : (s.isl = {}); h.lv = Math.max(0, Math.min(3, h.lv | 0));
   h.own = h.own && typeof h.own === 'object' ? h.own : {}; h.items = Array.isArray(h.items) ? h.items : []; h.gb = Array.isArray(h.gb) ? h.gb : []; return h; };
