@@ -290,7 +290,15 @@ input[type=range]{width:100%;accent-color:var(--lav);height:32px}
 #tLogin{background:rgba(40,36,90,.22);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:12px;box-sizing:border-box;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #tLogin #tMsg{color:rgba(255,255,255,.9)!important;text-shadow:0 1px 2px rgba(30,20,60,.6)}
 #tfish{display:none!important}
-@media (max-height:740px){#title{padding-top:24px;gap:8px}#title h1{font-size:32px}#tLogin{padding:9px;gap:6px!important}#title input{min-height:38px;padding:6px 12px}}
+#title{bottom:auto!important;height:100%;height:100lvh}
+#title #tLogin{width:min(220px,78vw)!important;padding:8px;gap:6px!important;border-radius:16px}
+#title #tLogin input{font-size:15px;min-height:34px;padding:5px 12px;border-radius:11px}
+#title #tStart{min-width:150px!important;font-size:15px!important;min-height:40px;padding:8px 18px}
+#title #tLogin #tMsg{font-size:11px!important;min-height:14px!important}
+#title.tday h1{color:#2f3f74!important;text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(255,255,255,.8)}
+#title.tday .tsub,#title.tday #tLogin #tMsg{color:#2f3f74!important;text-shadow:0 0 6px rgba(255,255,255,.9)}
+#title.tday #tLogin{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.6)}
+@media (max-height:740px){#title{padding-top:24px;gap:8px}#title h1{font-size:32px}}
 #tfish{height:56px;display:flex;gap:14px;align-items:center;opacity:.9}
 #tfish img{image-rendering:pixelated;height:30px;animation:bob 2.4s ease-in-out infinite}
 #tfish img:nth-child(2){animation-delay:-.8s;height:38px}#tfish img:nth-child(3){animation-delay:-1.6s}
@@ -14181,7 +14189,7 @@ function startGame(){
   setTimeout(()=>{if(ONLINE&&Net.me&&RQ.list===null)Net.send({t:'rq_list'})},6000);
   setTimeout(()=>{trapHud()},2500);
   Snd.init();Snd.resume();Snd.setVol('bgm',S.set.bgm);Snd.setVol('sfx',S.set.sfx);Snd.setVol('amb',S.set.amb!=null?S.set.amb:.7);Snd.setMute(S.set.mute);
-  $('title').hidden=true;Snd.sfx('ui');
+  $('title').hidden=true;document.documentElement.style.backgroundColor=document.body.style.backgroundColor='';Snd.sfx('ui');
   $('hint').hidden=!!S.hinted;
   if(!S.trap)S.trap=Date.now(); // 통발은 처음부터 놓여 있어요
   refreshMe();updateTrapDot();pm();petTitles();petClock=0;
@@ -14793,7 +14801,7 @@ function titleScene(cv,ph,W,asp){W=W||160;const H=Math.max(200,Math.round(W*(asp
   g.putImageData(img,0,0);return{hz:hz/H}}
 
 function titlePhase(){const h=(new Date(Date.now()+9*36e5)).getUTCHours()+(new Date(Date.now()+9*36e5)).getUTCMinutes()/60;try{const K=skyNow();if(K&&typeof K.sa==='number'){if(K.sa<-7)return'night';if(K.sa<5)return h<12?'dawn':'dusk';return'day'}}catch(e){}return h>=5&&h<7?'dawn':h>=7&&h<17?'day':h>=17&&h<19.5?'dusk':'night'}
-function titleBg(){const c=$('tbg');if(!c||$('title').hidden)return;try{titleScene(c,titlePhase(),160,(innerHeight||800)/(innerWidth||400))}catch(e){console.error(e)}}
+function titleBg(){const c=$('tbg'),t=$('title');if(!c||t.hidden)return;try{const ph=titlePhase(),r=t.getBoundingClientRect();titleScene(c,ph,160,(r.height||innerHeight||800)/(r.width||innerWidth||400));t.classList.toggle('tday',ph==='day');const d=c.getContext('2d').getImageData(80,c.height-1,1,1).data;t.style.backgroundColor='rgb('+d[0]+','+d[1]+','+d[2]+')';document.documentElement.style.backgroundColor=document.body.style.backgroundColor=t.style.backgroundColor}catch(e){console.error(e)}}
 addEventListener('resize',()=>{clearTimeout(titleBg.t);titleBg.t=setTimeout(titleBg,200)});
 (function boot(){
   grantRewards();recalc();buildSprites();resize();newPlayer();initAmbient();setupTalk();
