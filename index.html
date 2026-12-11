@@ -290,14 +290,26 @@ input[type=range]{width:100%;accent-color:var(--lav);height:32px}
 #tLogin{background:rgba(40,36,90,.22);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:12px;box-sizing:border-box;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #tLogin #tMsg{color:rgba(255,255,255,.9)!important;text-shadow:0 1px 2px rgba(30,20,60,.6)}
 #tfish{display:none!important}
-#title{bottom:auto!important;height:100%;height:100lvh}
-#title #tLogin{width:min(220px,78vw)!important;padding:8px;gap:6px!important;border-radius:16px}
-#title #tLogin input{font-size:15px;min-height:34px;padding:5px 12px;border-radius:11px}
-#title #tStart{min-width:150px!important;font-size:15px!important;min-height:40px;padding:8px 18px}
-#title #tLogin #tMsg{font-size:11px!important;min-height:14px!important}
+#title{bottom:auto!important;height:calc(100% + env(safe-area-inset-bottom,0px));height:calc(100lvh + env(safe-area-inset-bottom,0px))}
+/* 🎮 12-11 도트 입장 화면: 로고 · 나무 액자 · 입력 칸 · 버튼 모두 그림과 같은 도트(pxSkin · 화면 폭/160 크기) */
+.tsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#tlogo{image-rendering:pixelated;display:block;margin-bottom:-4px}
+#title .tsub{color:#fff!important;text-shadow:2px 2px 0 rgba(40,30,80,.55)!important;font-size:12.5px!important;letter-spacing:.04em}
+#title.tday .tsub{color:#fff!important;text-shadow:2px 2px 0 rgba(30,60,110,.55)!important}
+#title #tLogin{display:flex;flex-direction:column;gap:7px;width:min(230px,78vw)!important;padding:18px 16px 14px!important;box-sizing:border-box;background-color:transparent!important;background-repeat:no-repeat!important;border:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-size:100% 100%!important;image-rendering:pixelated}
+#title #tLogin[hidden]{display:none}
+#title input.tpx{font:600 15px var(--font);color:#4a3226;background:transparent no-repeat 0 0/100% 100%;border:0;border-radius:0;outline:0;min-height:36px;padding:6px 10px;image-rendering:pixelated;box-shadow:none}
+#title input.tpx::placeholder{color:#a8927a;font-weight:500}
+#title input.tpx:focus{outline:0}
+#title input.tpx[hidden]{display:none}
+#title #tLogin #tMsg{font-size:11.5px!important;color:#7a4a3a;text-shadow:none!important;min-height:0!important;line-height:1.4;text-align:center}
+#title #tLogin #tMsg:empty,#tLaunch:empty{display:none}
+#tLaunch{font-size:12px;color:#c0406a;font-weight:700}
+.tpxbtn{font:700 15px var(--font);color:#fff;border:0;background:transparent no-repeat 0 0/100% 100%;image-rendering:pixelated;min-width:150px;min-height:44px;padding:8px 22px 12px;text-shadow:2px 2px 0 rgba(150,50,80,.55);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tpxbtn:active{transform:translateY(2px)}
+.tpxbtn:disabled{filter:saturate(.4);opacity:.85}
+#title #tLogin input.tpx{font-size:15px}
 #title.tday h1{color:#2f3f74!important;text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(255,255,255,.8)}
-#title.tday .tsub,#title.tday #tLogin #tMsg{color:#2f3f74!important;text-shadow:0 0 6px rgba(255,255,255,.9)}
-#title.tday #tLogin{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.6)}
 @media (max-height:740px){#title{padding-top:24px;gap:8px}#title h1{font-size:32px}}
 #tfish{height:56px;display:flex;gap:14px;align-items:center;opacity:.9}
 #tfish img{image-rendering:pixelated;height:30px;animation:bob 2.4s ease-in-out infinite}
@@ -742,16 +754,17 @@ details.more summary::-webkit-details-marker{display:none}
 <div id="title">
   <canvas id="tbg" aria-hidden="true"></canvas>
   <div id="tfish"></div>
-  <h1>물결마을</h1>
+  <h1 class="tsr">물결마을</h1>
+  <canvas id="tlogo" aria-hidden="true"></canvas>
   <div class="tsub">연못에서 구름 위까지, 손으로 낚는 작은 마을</div>
-  <div id="tLogin" hidden style="display:flex;flex-direction:column;gap:8px;width:min(260px,100%)">
-    <input id="tName" maxlength="10" placeholder="아이디" autocomplete="username" aria-label="아이디">
-    <input id="tCode" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
-    <input id="tInv" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="초대 코드" aria-label="초대 코드" style="text-transform:uppercase">
-    <div class="muted" id="tMsg" style="min-height:18px;font-size:12px">처음이라면 초대 코드도 적어 주세요</div>
-    <div id="tLaunch" style="font-size:12.5px;color:#e0507e;font-weight:700;margin-top:4px"></div>
+  <div id="tLogin" hidden>
+    <input id="tName" class="tpx" maxlength="10" placeholder="아이디" autocomplete="username" aria-label="아이디">
+    <input id="tCode" class="tpx" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호 (숫자)" autocomplete="current-password" aria-label="비밀번호">
+    <input id="tInv" class="tpx" hidden maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="초대 코드" aria-label="초대 코드" style="text-transform:uppercase">
+    <div id="tMsg"></div>
+    <div id="tLaunch"></div>
   </div>
-  <button class="btn pink" id="tStart" style="min-width:180px;font-size:17px"></button>
+  <button class="tpxbtn" id="tStart"></button>
   <button class="btn ghost sm" id="tNew" hidden>처음부터 다시</button>
 </div>
 
@@ -13401,7 +13414,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
       this.lastPos='';netBanner();if(first&&this.onLogin)this.onLogin(m);else this.flushSave(true);
       if(typeof cpLookStr==='function')S.cos.look.cp=cpLookStr();this.send({t:'look',look:S.cos.look});refreshMe()}
     else if(m.t==='ln'){LAUNCH=+m.at||0;launchInfo()}
-    else if(m.t==='login_fail'){if(!this.me){this.creds=null;loginMsg(m.msg,true);if(m.inv&&$('tInv'))$('tInv').focus()}else toast(m.msg)}
+    else if(m.t==='login_fail'){if(!this.me){this.creds=null;loginMsg(m.msg,true);if(m.inv&&$('tInv')){$('tInv').hidden=false;pxSkin();$('tInv').focus()}}else toast(m.msg)}
     else if(m.t==='kicked'){this.kicked=true;netBanner()}
     else if(m.t==='join')addOther(m);
     else if(m.t==='ice'||m.t==='ice_add'||m.t==='ice_off')iceMsg(m);
@@ -14164,7 +14177,7 @@ function placeTags(cX,cY){
   others.forEach(o=>{if(!o.seen){o.tag.hidden=true;if(o.bub)o.bub.hidden=true;return}put(o,o.x,o.y)});
   stSignsPlace(ox,oy,cX,cY);evbPlace(ox,oy,cX,cY);cwPlace(ox,oy,cX,cY);kstPlace(ox,oy,cX,cY);edkPlace(ox,oy,cX,cY);LCAM={ox,oy,cX,cY};
 }
-function loginMsg(t,bad){const el=$('tMsg');el.textContent=t;el.style.color=bad?'#d9607e':'';if(bad)$('tStart').disabled=false}
+function loginMsg(t,bad){const el=$('tMsg');el.textContent=t;el.style.color=bad?'#b8385a':'';if(bad)$('tStart').disabled=false}
 function doLogin(){
   if($('tStart').disabled)return;
   Snd.init();Snd.resume();
@@ -14801,14 +14814,34 @@ function titleScene(cv,ph,W,asp){W=W||160;const H=Math.max(200,Math.round(W*(asp
   g.putImageData(img,0,0);return{hz:hz/H}}
 
 function titlePhase(){const h=(new Date(Date.now()+9*36e5)).getUTCHours()+(new Date(Date.now()+9*36e5)).getUTCMinutes()/60;try{const K=skyNow();if(K&&typeof K.sa==='number'){if(K.sa<-7)return'night';if(K.sa<5)return h<12?'dawn':'dusk';return'day'}}catch(e){}return h>=5&&h<7?'dawn':h>=7&&h<17?'day':h>=17&&h<19.5?'dusk':'night'}
-function titleBg(){const c=$('tbg'),t=$('title');if(!c||t.hidden)return;try{const ph=titlePhase(),r=t.getBoundingClientRect();titleScene(c,ph,160,(r.height||innerHeight||800)/(r.width||innerWidth||400));t.classList.toggle('tday',ph==='day');const d=c.getContext('2d').getImageData(80,c.height-1,1,1).data;t.style.backgroundColor='rgb('+d[0]+','+d[1]+','+d[2]+')';document.documentElement.style.backgroundColor=document.body.style.backgroundColor=t.style.backgroundColor}catch(e){console.error(e)}}
+/* 🎮 도트 입장 화면 그림: 로고 글씨 · 나무 액자 · 입력 칸 · 분홍 버튼 (가만히 · 화면 폭/160 = 그림 한 칸) */
+function pxSkin(){const t=$('title');if(!t||t.hidden)return;const Wt=t.getBoundingClientRect().width||innerWidth,U=Wt/160;
+  const can=(w,h,f)=>{const c=document.createElement('canvas');c.width=Math.max(4,Math.round(w/U));c.height=Math.max(4,Math.round(h/U));const g=c.getContext('2d');f(g,c.width,c.height);return c};
+  const R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const panel=(g,w,h)=>{R(g,'#3a2433',1,0,w-2,h);R(g,'#3a2433',0,1,w,h-2);R(g,'#8a5a3c',1,1,w-2,h-2);R(g,'#b07a50',2,1,w-4,1);R(g,'#b07a50',1,2,1,h-4);R(g,'#5e3c2a',2,h-2,w-4,1);R(g,'#5e3c2a',w-2,2,1,h-4);
+    for(let y=4;y<h-4;y+=5)R(g,'rgba(60,30,20,.18)',2,y,1,2);R(g,'#5e3c2a',3,3,w-6,h-6);R(g,'#f6ead2',4,4,w-8,h-8);R(g,'#e3d0ae',4,4,w-8,1);R(g,'#e3d0ae',4,4,1,h-8);R(g,'#fffaf0',5,h-5,w-10,1);
+    for(const[x,y]of[[2,2],[w-3,2],[2,h-3],[w-3,h-3]]){R(g,'#ffe08a',x,y,1,1)}
+    R(g,'#c84a5a',(w>>1)-3,0,7,2);R(g,'#ff8a9a',(w>>1)-2,0,5,1)};
+  const slot=(g,w,h,on)=>{R(g,on?'#d0507a':'#6a4a36',1,0,w-2,h);R(g,on?'#d0507a':'#6a4a36',0,1,w,h-2);R(g,'#fffdf6',1,1,w-2,h-2);R(g,'#e8d8bc',1,1,w-2,1);R(g,'#e8d8bc',1,1,1,h-2);if(on){R(g,'#ffd6e2',1,h-2,w-2,1)}};
+  const btn=(g,w,h)=>{R(g,'#4a2a3a',1,0,w-2,h);R(g,'#4a2a3a',0,1,w,h-2);R(g,'#d8607e',1,1,w-2,h-2);R(g,'#ff9fb8',1,1,w-2,h-4);R(g,'#ffd0dc',2,1,w-4,1);R(g,'#ffd0dc',1,2,1,h-6);R(g,'#f07a98',w-2,2,1,h-6);
+    R(g,'#fff4f6',3,2,2,1);for(let x=5;x<w-4;x+=9)R(g,'rgba(255,255,255,.18)',x,3,1,1)};
+  const bg=(el,f)=>{if(!el||el.hidden||!el.offsetWidth)return;const r=el.getBoundingClientRect();el.style.backgroundImage='url('+can(r.width,r.height,f).toDataURL()+')'};
+  bg($('tLogin'),panel);document.querySelectorAll('#title input.tpx').forEach(i=>bg(i,(g,w,h)=>slot(g,w,h,document.activeElement===i)));bg($('tStart'),btn);
+  const lg=$('tlogo');if(lg&&!pxSkin.lg){pxSkin.lg=1;const fs=19,fam=getComputedStyle(document.body).fontFamily,txt='물결마을';const m=document.createElement('canvas').getContext('2d');m.font='800 '+fs+'px '+fam;const tw=Math.ceil(m.measureText(txt).width)+2;
+    const W=tw+8,H=fs+10,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.font='800 '+fs+'px '+fam;g.textBaseline='top';g.fillStyle='#000';g.fillText(txt,4,3);const a=g.getImageData(0,0,W,H).data,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&a[(y*W+x)*4+3]>110;
+    const o=g.createImageData(W,H),d=o.data,put=(x,y,c)=>{const i=(y*W+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(on(x,y)){const t=(y-3)/fs;put(x,y,t<.35?[255,250,232]:t<.6?[255,226,190]:[255,190,170]);if(!on(x,y-1))put(x,y,[255,255,255])}else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)||on(x-1,y-1)||on(x+1,y-1))put(x,y,[58,36,72]);else if(on(x-1,y-2)||on(x,y-2)||on(x-2,y-2))put(x,y,[58,36,72,]),d[(y*W+x)*4+3]=150}
+    g.clearRect(0,0,W,H);g.putImageData(o,0,0);lg.width=W;lg.height=H;lg.getContext('2d').drawImage(c,0,0);pxSkin.lgW=W;pxSkin.lgH=H}
+  if(lg&&pxSkin.lgW){const k=Math.max(1,U*1.15);lg.style.width=Math.round(pxSkin.lgW*k)+'px';lg.style.height=Math.round(pxSkin.lgH*k)+'px'}}
+document.addEventListener('focusin',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('tpx'))pxSkin()});document.addEventListener('focusout',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('tpx'))setTimeout(pxSkin,0)});
+function titleBg(){const c=$('tbg'),t=$('title');if(!c||t.hidden)return;try{const ph=titlePhase(),r=t.getBoundingClientRect();titleScene(c,ph,160,(r.height||innerHeight||800)/(r.width||innerWidth||400));t.classList.toggle('tday',ph==='day');const d=c.getContext('2d').getImageData(80,c.height-1,1,1).data;t.style.backgroundColor='rgb('+d[0]+','+d[1]+','+d[2]+')';document.documentElement.style.backgroundColor=document.body.style.backgroundColor=t.style.backgroundColor;pxSkin()}catch(e){console.error(e)}}
 addEventListener('resize',()=>{clearTimeout(titleBg.t);titleBg.t=setTimeout(titleBg,200)});
 (function boot(){
   grantRewards();recalc();buildSprites();resize();newPlayer();initAmbient();setupTalk();
   const ids=[0,8,19];$('tfish').innerHTML=ids.map(i=>'<img src="'+fishURL(i+0)+'" alt="">').join('');titleBg();
   const has=hasSave()&&(S.stats.casts>0||S.gold!==60);
   if(ONLINE){
-    $('tLogin').hidden=false;$('tStart').textContent='마을로 가기';
+    $('tLogin').hidden=false;$('tStart').textContent='마을로 가기';setTimeout(pxSkin,0);try{new ResizeObserver(()=>pxSkin()).observe($('tLogin'))}catch(e){}
     try{const c=JSON.parse(localStorage.getItem(LOGIN_KEY)||'null');if(c){$('tName').value=c.name;$('tCode').value=c.code}}catch(e){}
     $('tStart').onclick=doLogin;Net.onLogin=onLoggedIn;Net.connect();
   }else{
