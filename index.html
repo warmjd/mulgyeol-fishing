@@ -137,8 +137,8 @@ body.hunting #bTalk{display:none!important}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:#c6eaf0;color:var(--ink);font-family:var(--font);font-size:15px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
-#cv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;image-rendering:crisp-edges}
-#tcv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none} /* 글자만 화면 해상도로 또렷하게 */
+#cv{position:fixed;left:50%;top:0;transform:translate(-50%,0);image-rendering:pixelated;image-rendering:crisp-edges}
+#tcv{position:fixed;left:50%;top:0;transform:translate(-50%,0);pointer-events:none} /* 글자만 화면 해상도로 또렷하게 */
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;-webkit-appearance:none;appearance:none}
 button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
 .hud{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-left,0px)) 0 max(12px,env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
@@ -290,7 +290,7 @@ input[type=range]{width:100%;accent-color:var(--lav);height:32px}
 #tLogin{background:rgba(40,36,90,.22);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:12px;box-sizing:border-box;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #tLogin #tMsg{color:rgba(255,255,255,.9)!important;text-shadow:0 1px 2px rgba(30,20,60,.6)}
 #tfish{display:none!important}
-#title{bottom:auto!important;height:calc(100% + env(safe-area-inset-bottom,0px));height:calc(100lvh + env(safe-area-inset-bottom,0px))}
+#title{bottom:auto!important;height:100%;height:var(--fullh,100lvh)}
 /* 🎮 12-11 도트 입장 화면: 로고 · 나무 액자 · 입력 칸 · 버튼 모두 그림과 같은 도트(pxSkin · 화면 폭/160 크기) */
 .tsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #tlogo{image-rendering:pixelated;display:block;margin-bottom:-4px}
@@ -4964,7 +4964,7 @@ function X_bounce(c){const x=c.x*TS+8,y=c.y*TS-14-Math.abs(Math.sin(wt*3))*2;cx.
 function critNear(){if(!P||P.x>=OLDW*TS||P.x<88*TS||P.y<60*TS||P.y>=100*TS)return null;let b=null,bd=20;CRIT.forEach(c=>{const d=Math.hypot(c.x*TS+8-P.x,c.y*TS+12-P.y);if(d<bd){bd=d;b=c}});return b}
 function critTalk(c){const L=c.lines[timeSlot()]||c.lines.day;Snd.chime(c.k==='penguin'||c.k==='deer'?84:79,.28);parts.push({x:c.x*TS+6,y:c.y*TS-6,vx:0,vy:-14,life:1,t:0,heart:true,g:0});
   const d=kstDay();S.critg=S.critg||{};if(c.gift&&S.critg[c.n]!==d){S.critg[c.n]=d;itAdd(c.gift[0],c.gift[1]);saveState();toast(pick(L));setTimeout(()=>toast('🎁 '+c.gift[2]),1600);return}toast(pick(L))}
-const CRIT_TAGS=[];function critTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2,on=P&&P.x>=88*TS&&P.y>=60*TS&&P.y<100*TS;CRIT.forEach((c,i)=>{let el=CRIT_TAGS[i];if(!el){el=document.createElement('div');el.className='ntag ttag';el.style.borderColor='#ff9ac0';el.textContent=c.n;$('tags').appendChild(el);CRIT_TAGS[i]=el}const sx=ox+(c.x*TS+8-cX)*SC,sy=oy+(c.y*TS+16-cY)*SC,vis=on&&sx>-60&&sx<innerWidth+60&&sy>-40&&sy<innerHeight+40;el.hidden=!vis;if(vis)el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,0)'})}
+const CRIT_TAGS=[];function critTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */,on=P&&P.x>=88*TS&&P.y>=60*TS&&P.y<100*TS;CRIT.forEach((c,i)=>{let el=CRIT_TAGS[i];if(!el){el=document.createElement('div');el.className='ntag ttag';el.style.borderColor='#ff9ac0';el.textContent=c.n;$('tags').appendChild(el);CRIT_TAGS[i]=el}const sx=ox+(c.x*TS+8-cX)*SC,sy=oy+(c.y*TS+16-cY)*SC,vis=on&&sx>-60&&sx<innerWidth+60&&sy>-40&&sy<innerHeight+40;el.hidden=!vis;if(vis)el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,0)'})}
 /* 섬에 도착하면 설레게: 폭죽 · 환영 음악 · 큰 글씨 */
 function arriveFx(k){const mel=k==='win'?[72,76,79,84,88,84]:[76,79,83,88,86,91];mel.forEach((m,i)=>setTimeout(()=>Snd.chime(m,.34),300+i*160));
   setTimeout(()=>{showBanner(k==='win'?'⛄🎄 소복마을에 온 걸 환영해요! 발판을 밟아 봐요':'🍰🍩 달콤섬에 온 걸 환영해요! 냠냠');if(P){const cols=k==='win'?['#ffffff','#a0d0ff','#e04a4a','#9fe0a0','#ffd34d']:['#ff9ac0','#ffd34d','#8ad8c0','#c07aff','#ffffff'];for(let i=0;i<60;i++)parts.push({x:P.x+(Math.random()-.5)*160,y:P.y-90-Math.random()*40,vx:(Math.random()-.5)*20,vy:10+Math.random()*30,life:2.2,t:0,c:cols[i%cols.length],g:12,s:2})}},400)}
@@ -5083,7 +5083,7 @@ function wellDrawables(list,x0,x1,y0,y1){const[wx,wy]=WELL;if(wx<x0-1||wx>x1+1||
 function npcDrawables(list){NPCS.forEach(n=>{if(Math.abs(n.x*TS-P.x)>VW||Math.abs(n.y*TS-P.y)>VH)return;list.push({y:n.y*TS+12,fn:()=>{if(!n.spr)n.spr=lookSprites(Object.assign({},S.cos.look,n.look,{ti:'',e:0,rod:'bamboo',bk:'',fa:'',tf:'',ft:''}));const x=n.x*TS+8,y=n.y*TS+12,bob=Math.round(Math.sin(wt*2+n.x)*.6);
   cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(x,y-1,6,2.5,0,0,6.28);cx.fill();cx.drawImage(n.spr.down[0],x-8,y-21+bob);if(n.id==='nagne'){const fl=.75+.25*Math.sin(wt*5);cx.fillStyle='rgba(255,214,120,'+(.18*fl)+')';cx.beginPath();cx.arc(x+8,y-9+bob,7,0,6.28);cx.fill();cx.fillStyle='#6a5040';cx.fillRect(x+7,y-15+bob,1,3);cx.fillStyle='#4a3a30';cx.fillRect(x+6,y-12+bob,4,1);cx.fillRect(x+6,y-7+bob,4,1);cx.fillStyle='rgba(255,226,140,'+fl+')';cx.fillRect(x+6,y-11+bob,4,4);cx.fillStyle='#fff6d0';cx.fillRect(x+7,y-10+bob,2,2)}   /* 🕯️ 나그네의 등불 */if(weatherNow()==='rain'&&!n.sleep){const uc=n.id==='grand'?'#7ac0ff':n.id==='sugar'?'#ff9ac8':'#a0d090';cx.fillStyle='#6a5a7a';cx.fillRect(x,y-30+bob,1,10);cx.fillStyle=uc;cx.beginPath();cx.arc(x,y-29+bob,9,Math.PI,0);cx.fill();cx.fillStyle='rgba(255,255,255,.5)';cx.fillRect(x-6,y-33+bob,3,1)}
   const st=npcStep(n.id),q=n.q[st];if(q&&npcWork(n)){const m='!';cx.fillStyle='#ffd34d';cx.font='bold 11px sans-serif';cx.textAlign='center';cx.strokeStyle='#4a3d6b';cx.lineWidth=2;cx.strokeText(m,x,y-26);cx.fillText(m,x,y-26)}   /* 12-08 조용하게: 「?」 없음 · 할 일이 있을 때만 가만히 「!」 */}})})}
-const NPC_TAGS=[];function npcTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2;NPCS.forEach((n,i)=>{let el=NPC_TAGS[i];if(!el){el=document.createElement('div');el.className='ntag ttag';el.style.borderColor='#ffb43a';el.textContent=n.name;$('tags').appendChild(el);NPC_TAGS[i]=el}const sx=ox+(n.x*TS+8-cX)*SC,sy=oy+(n.y*TS+14-cY)*SC,vis=sx>-60&&sx<innerWidth+60&&sy>-40&&sy<innerHeight+40;if(el.hidden===vis)el.hidden=!vis;if(vis){const tf='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,0)';if(el._tf!==tf){el._tf=tf;el.style.transform=tf}}})}
+const NPC_TAGS=[];function npcTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */;NPCS.forEach((n,i)=>{let el=NPC_TAGS[i];if(!el){el=document.createElement('div');el.className='ntag ttag';el.style.borderColor='#ffb43a';el.textContent=n.name;$('tags').appendChild(el);NPC_TAGS[i]=el}const sx=ox+(n.x*TS+8-cX)*SC,sy=oy+(n.y*TS+14-cY)*SC,vis=sx>-60&&sx<innerWidth+60&&sy>-40&&sy<innerHeight+40;if(el.hidden===vis)el.hidden=!vis;if(vis){const tf='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,0)';if(el._tf!==tf){el._tf=tf;el.style.transform=tf}}})}
 /* ===================== 3차-3 달콤섬 · 소복섬 (2026-11-09) =====================
    안개가 걷힌 밤, 수평선 너머에서 달콤한 냄새와 차가운 눈송이가 동시에 날아왔어요. 두 섬은 늘 같이 열려요.
    소복마을: 밟으면 오르골 소리가 나는 '방울 발판' · 눈 뭉치기 → 눈사람 (모두에게 보여요, 톡 치면 코코아) · 스키복 없으면 추워서 느려요 */
@@ -5143,7 +5143,7 @@ function smDrawables(list){if(!P||P.x>=OLDW*TS||P.x<142*TS||P.y<60*TS||P.y>=100*
   if(pa.indexOf('scarf')>=0){cx.fillStyle='#e04a4a';cx.fillRect(x-5,y-21,10,2);cx.fillRect(x+2,y-21,2,5)}if(pa.indexOf('hat')>=0){cx.fillStyle='#2a2a33';cx.fillRect(x-5,y-29,10,1);cx.fillRect(x-3,y-34,6,5)}
   if(pa.indexOf('star')>=0){cx.fillStyle='#ffd34d';cx.fillRect(x-1,y-38,3,3);if(Math.random()<.1)parts.push({x:x,y:y-37,vx:0,vy:-6,life:.6,t:0,c:'#fff6b0',g:0,s:1})}}}))}
 const SM_TAGS=[];
-function smTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2;let i=0;if(P&&P.x>=142*TS&&P.y>=60*TS&&P.y<100*TS)SNOWMEN.forEach(s=>{const sx=ox+(s.x*TS+8-cX)*SC,sy=oy+(s.y*TS+18-cY)*SC;if(sx<-80||sx>innerWidth+80||sy<-40||sy>innerHeight+40)return;let el=SM_TAGS[i];if(!el){el=document.createElement('div');el.className='ntag ttag';$('tags').appendChild(el);SM_TAGS[i]=el}i++;const t=s.n+'의 눈사람';if(el.textContent!==t){el.textContent=t;el.style.borderColor=nameCol(s.n)}el.hidden=false;el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,0)'});for(;i<SM_TAGS.length;i++)SM_TAGS[i].hidden=true}
+function smTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */;let i=0;if(P&&P.x>=142*TS&&P.y>=60*TS&&P.y<100*TS)SNOWMEN.forEach(s=>{const sx=ox+(s.x*TS+8-cX)*SC,sy=oy+(s.y*TS+18-cY)*SC;if(sx<-80||sx>innerWidth+80||sy<-40||sy>innerHeight+40)return;let el=SM_TAGS[i];if(!el){el=document.createElement('div');el.className='ntag ttag';$('tags').appendChild(el);SM_TAGS[i]=el}i++;const t=s.n+'의 눈사람';if(el.textContent!==t){el.textContent=t;el.style.borderColor=nameCol(s.n)}el.hidden=false;el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,0)'});for(;i<SM_TAGS.length;i++)SM_TAGS[i].hidden=true}
 /* 섬 분위기: 소복섬엔 늘 눈 · 추우면 화면 가장자리가 하얗게 · 달콤섬엔 설탕 반짝이 */
 const SNOWF=[];function dwFx(dt){{const bz=onWinter()&&!warmNow()&&F.mode!=='idle';if(document.body.classList.contains('blizzard')!==bz)document.body.classList.toggle('blizzard',bz)}if(onWinter()){while(SNOWF.length<60)SNOWF.push({x:Math.random()*VW,y:Math.random()*VH,s:14+Math.random()*20,w:Math.random()*6});cx.fillStyle='rgba(255,255,255,.9)';SNOWF.forEach(f=>{f.y+=f.s*dt;f.x+=Math.sin(wt+f.w)*8*dt;if(f.y>VH){f.y=-3;f.x=Math.random()*VW}cx.fillRect(Math.round(f.x),Math.round(f.y),2,2)});
     if(!warmNow()&&F.mode!=='idle'){cx.fillStyle='rgba(236,244,255,.93)';cx.fillRect(0,0,VW,VH);for(let i=0;i<140;i++){const x=(i*37+wt*240*(1+i%4))%VW,y=(i*53+wt*90)%VH;cx.fillStyle='rgba(255,255,255,.95)';cx.fillRect(x|0,y|0,3,2)}if(Math.random()<.02)Snd.sfx('wave')}
@@ -5341,7 +5341,7 @@ function huExit(msg){if(ONLINE&&Net.me){Net.send({t:'hpos',f:-1});Net.send({t:'h
 function huTreeAt(x,y){const tx=Math.floor(x/TS),ty=Math.floor(y/TS);return tx<=0||ty<=0||tx>=HUNT.W-1||ty>=HUNT.H-1||(HUNT.T[ty]&&HUNT.T[ty][tx]==='w')||HUNT.props.some(p=>p[3]&&p[1]===tx&&p[2]===ty)}
 /* 화면 위 글씨는 또렷하게 (DOM) */
 const HUL={pool:[],dmg:[]};
-function huToScr(x,y){const cX=Math.max(0,Math.min(HUNT.W*TS-VW,HUNT.x-VW/2)),cY=Math.max(0,Math.min(HUNT.H*TS-VH,HUNT.y-VH/2));return[(innerWidth-VW*SC)/2+(x-cX)*SC,(innerHeight-VH*SC)/2+(y-cY)*SC]}
+function huToScr(x,y){const cX=Math.max(0,Math.min(HUNT.W*TS-VW,HUNT.x-VW/2)),cY=Math.max(0,Math.min(HUNT.H*TS-VH,HUNT.y-VH/2));return[(innerWidth-VW*SC)/2+(x-cX)*SC,0/* 화면 그림은 위에 붙여요 */+(y-cY)*SC]}
 function huPop(x,y,txt,cls){const el=document.createElement('div');el.className='hudmg '+(cls||'');el.textContent=txt;$('huL').appendChild(el);const q=huToScr(x,y);el.style.left=q[0]+'px';el.style.top=q[1]+'px';setTimeout(()=>el.remove(),900)}
 function huLabels(){const L=$('huL');let i=0;HUNT.mons.forEach(m=>{if(m.die)return;let el=HUL.pool[i];if(!el){el=document.createElement('div');el.className='hulab';L.appendChild(el);HUL.pool[i]=el}i++;
     const R=bubR(m)[2],q=huToScr(m.x,m.y-R*2-6),nm=m.nm||(S.dex[m.f.id]?m.f.name:'???')+(m.f.myth&&!sdHas(m.f.id)?' · 무적':''),cls='hulab'+(m.red?' red':'')+(m.el?' el':'')+(m.boss?' boss':''),t=(HUNT.scare>performance.now()?'❗❓ ':'')+(m.boss?'👑 ':m.el?'★ ':'')+nm;
@@ -9235,8 +9235,10 @@ function flushText(){
     else{txc.strokeStyle=o.fs;txc.lineWidth=o.lw;o.mw==null?txc.strokeText(o.t,o.x,o.y):txc.strokeText(o.t,o.x,o.y,o.mw)}}
   txc.globalAlpha=1;TXQ.length=0}
 let VW=240,VH=320,SC=2,camX=0,camY=0,camLX=0,camLY=0,wt=0;
+/* 2026-12-11: 아이폰 홈 화면 앱에서 innerHeight가 아래 안전 영역만큼 짧아 맨 아래가 비던 것 → 앱으로 열면 화면 전체 높이 */
+function fullH(){let h=innerHeight;try{const sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;if(sa&&screen&&screen.width){const lg=Math.max(screen.width,screen.height),sm=Math.min(screen.width,screen.height),full=innerWidth>innerHeight?sm:lg;if(full>h&&full-h<120)h=full}}catch(e){}document.documentElement.style.setProperty('--fullh',h+'px');return h}
 function resize(){
-  const w=innerWidth,h=innerHeight;
+  const w=innerWidth,h=fullH();
   SC=Math.max(1,Math.round(Math.min(w/200,h/260)));
   VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);
   cv.width=VW;cv.height=VH;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';
@@ -12238,7 +12240,7 @@ function trapDrawables(list,x0,x1,y0,y1){const now=Date.now(),night=isNight(dayT
     if(n&&Math.random()<FXDT*(full?6:2))parts.push({x:cxp-8+Math.random()*16,y:byp-6,vx:0,vy:-10,life:1,t:0,c:'rgba(255,255,255,.9)',g:0,s:1});
     if(full&&Math.random()<FXDT*4)parts.push({x:cxp-12+Math.random()*24,y:byp-18+Math.random()*10,vx:0,vy:-4,life:.7,t:0,c:'#fff6b0',g:0,s:2})}})})}
 const TRAP_TAGS=[];
-function trapTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2,now=Date.now();let i=0;
+function trapTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */,now=Date.now();let i=0;
   TRAPS.forEach(tr=>{const sx=ox+(tr.x*TS+8-cX)*SC,sy=oy+(tr.y*TS+30-cY)*SC;if(sx<-80||sx>innerWidth+80||sy<-40||sy>innerHeight+40)return;
     let el=TRAP_TAGS[i];if(!el){el=document.createElement('div');el.className='ntag ttag';$('tags').appendChild(el);TRAP_TAGS[i]=el}i++;
     const n=trapN(tr,now),t=tr.n+'의 통발'+(n?' · '+n+(n>=tr.cap?' 가득':''):'');if(el.textContent!==t){el.textContent=t;el.style.borderColor=nameCol(tr.n)}if(el.hidden)el.hidden=false;
@@ -12627,7 +12629,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 const shipCol=name=>{let h=0;for(const c of String(name||''))h=(h*31+c.charCodeAt(0))>>>0;return['#ff8ab0','#5d9be8','#ffb040','#7ac070','#b090ff','#ff6b6b','#40c0c0','#ffd34d'][h%8]};
 const SHIP_LQ=[],SHIP_TAGS=[];
 function shipLabel(text,x,y,col){SHIP_LQ.push([text,x,y,col])}
-function shipTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2,n=Math.max(SHIP_LQ.length,SHIP_TAGS.length);
+function shipTags(cX,cY){const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */,n=Math.max(SHIP_LQ.length,SHIP_TAGS.length);
   for(let i=0;i<n;i++){let el=SHIP_TAGS[i];const q=SHIP_LQ[i];if(!q){if(el&&!el.hidden)el.hidden=true;continue}
     if(!el){el=document.createElement('div');el.className='ntag stag';$('tags').appendChild(el);SHIP_TAGS[i]=el}
     if(el.textContent!==q[0])el.textContent=q[0];el.classList.toggle('empty',q[3]==='#d8d0e0');if(el.hidden)el.hidden=false;
@@ -14156,7 +14158,7 @@ function shFoot(){const k=KINGS.sh;if(!k||!k.name||HUNT.on)return;const one=(o,x
   if(P&&ONLINE&&Net.me&&Net.me.name===k.name)one(ME,P.x,P.y);others.forEach(o=>{if(o.seen&&o.name===k.name)one(o,o.x,o.y)})}
 function placeTags(cX,cY){
   lastCX=cX;lastCY=cY;
-  const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2,now=performance.now();
+  const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */,now=performance.now();
   const put=(a,x,y)=>{
     const sx=ox+(Math.round(x)-cX)*SC,sy=oy+(Math.round(y)-23-((a&&a._rh)|0)-cY)*SC,vis=sx>-90&&sx<innerWidth+90&&sy>-60&&sy<innerHeight+60;
     let top=sy;const hd=a===ME?(F.mode==='result'&&HOLD?HOLD:null):(a.hold&&!a.hold.miss&&now-a.hold.at<4200?a.hold:null);
@@ -14709,7 +14711,7 @@ function ebDrawRace(R){const c=$('ebrace');if(!c)return;const x=c.getContext('2d
 let lastCX=0,lastCY=0;
 $('cv').addEventListener('pointerdown',e=>{
   if(uiOpen||F.mode!=='idle'||!$('title').hidden||HUNT.on)return;   // 사냥 중엔 마을 동물·친구를 누르지 않게
-  const ox=(innerWidth-VW*SC)/2,oy=(innerHeight-VH*SC)/2,wx=(e.clientX-ox)/SC+lastCX,wy=(e.clientY-oy)/SC+lastCY;
+  const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */,wx=(e.clientX-ox)/SC+lastCX,wy=(e.clientY-oy)/SC+lastCY;
   const hit=(x,y)=>Math.abs(wx-x)<10&&wy>y-26&&wy<y+3;
   let best=null;others.forEach(o=>{if(o.seen&&hit(o.x,o.y))best=o});
   if(best){openProfile(best);return}
