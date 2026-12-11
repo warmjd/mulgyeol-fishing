@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel=manifest href="/manifest.webmanifest"><meta name=theme-color content="#c6eaf0"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><meta name=apple-mobile-web-app-title content="물결마을"><link rel=apple-touch-icon href="/apple-touch-icon.png"><link rel=icon href="/icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.aq{width:100%;height:auto;image-rendering:pixelated;border-radius:12px;border:3px solid #9fd2f0;display:block;background:#bfe9ff}.aq-cap{display:flex;justify-content:space-between;margin:6px 2px 8px;font-size:14px}.aq-cap span{color:#e0608a}.aqrow{width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel=manifest href="/manifest.webmanifest"><meta name=theme-color content="#c6eaf0"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><meta name=apple-mobile-web-app-title content="물결마을"><link rel=apple-touch-icon href="/apple-touch-icon.png?v=2"><link rel=icon href="/icon-192.png?v=2"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.aq{width:100%;height:auto;image-rendering:pixelated;border-radius:12px;border:3px solid #9fd2f0;display:block;background:#bfe9ff}.aq-cap{display:flex;justify-content:space-between;margin:6px 2px 8px;font-size:14px}.aq-cap span{color:#e0608a}.aqrow{width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit}
 .fpbar{display:flex;gap:6px;margin:4px 0 6px}.fpbar .fpq{flex:1;min-width:0;margin:0}.fpsel{flex:none;font:inherit;font-size:13px;border:2px solid var(--line);border-radius:10px;background:var(--paper-2);color:var(--ink);padding:4px 6px}
 .fprar{flex-wrap:wrap;margin-bottom:6px}.fprar .fchip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:0}
 .fplist{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
@@ -281,6 +281,16 @@ input[type=range]{width:100%;accent-color:var(--lav);height:32px}
 #title>*{position:relative;z-index:1}
 #title h1{margin:0;font-weight:400;font-size:40px;letter-spacing:.12em;line-height:1.2;color:#4a3d6b}
 #title .tsub{font-size:13px;color:#7a6c94;letter-spacing:.02em;margin-top:-6px}
+/* 🌅 12-11 제목 화면 = 도트 그림 한 장 (titleScene · 서울 시각에 맞춰 새벽 · 낮 · 노을 · 밤) · 글은 위 하늘에 · 아래 마을 · 물 · 부두는 보이게 */
+#title{justify-content:flex-start;padding-top:max(9vh,44px);gap:12px;background:#2a2a62}
+#title::after{display:none}
+#tbg{position:absolute!important;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0!important}
+#title h1{color:#fff!important;text-shadow:0 2px 0 rgba(40,30,80,.45),0 0 18px rgba(40,30,80,.35)}
+#title .tsub{color:rgba(255,255,255,.92)!important;text-shadow:0 1px 3px rgba(30,20,60,.6)}
+#tLogin{background:rgba(40,36,90,.22);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:12px;box-sizing:border-box;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#tLogin #tMsg{color:rgba(255,255,255,.9)!important;text-shadow:0 1px 2px rgba(30,20,60,.6)}
+#tfish{display:none!important}
+@media (max-height:740px){#title{padding-top:24px;gap:8px}#title h1{font-size:32px}#tLogin{padding:9px;gap:6px!important}#title input{min-height:38px;padding:6px 12px}}
 #tfish{height:56px;display:flex;gap:14px;align-items:center;opacity:.9}
 #tfish img{image-rendering:pixelated;height:30px;animation:bob 2.4s ease-in-out infinite}
 #tfish img:nth-child(2){animation-delay:-.8s;height:38px}#tfish img:nth-child(3){animation-delay:-1.6s}
@@ -722,6 +732,7 @@ details.more summary::-webkit-details-marker{display:none}
 </div>
 
 <div id="title">
+  <canvas id="tbg" aria-hidden="true"></canvas>
   <div id="tfish"></div>
   <h1>물결마을</h1>
   <div class="tsub">연못에서 구름 위까지, 손으로 낚는 작은 마을</div>
@@ -14700,9 +14711,93 @@ function setupTalk(){
   $('talkf').onsubmit=e=>{e.preventDefault();const v=$('talkin').value;if(cleanText(v)){say(v);$('talkin').value='';$('talkin').blur();open(false)}};
   ME.tag=document.createElement('div');ME.tag.className='ntag';ME.tag.hidden=true;$('tags').appendChild(ME.tag);ME.tag.addEventListener('pointerdown',e=>{e.stopPropagation();if(!uiOpen)openProfile(null)});
 }
+/* 🌅 제목 화면 도트 그림 (12-11): 지금 시각(서울)에 맞춘 물가 마을 · 가만히 있는 그림 */
+function titleScene(cv,ph,W,asp){W=W||160;const H=Math.max(200,Math.round(W*(asp||innerHeight/innerWidth)));cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H),D=img.data;
+  const hx=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]},mx=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t));
+  const R=(s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296})(7741);
+  const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];const bay=(x,y)=>(B4[(y&3)*4+(x&3)]+.5)/16;
+  const PAL={
+   dawn:{sky:['#3b4a86','#7a77b4','#e7a6b8','#ffd3b0'],sun:'#fff1d0',halo:'#ffd9b8',mt1:'#8f86b8',mt2:'#5f5a8e',land:'#3e4a6a',tree:'#2f3d5a',roof:['#a05a6a','#5a6a9a','#8a6a5a'],wall:'#c8b8c8',win:'#ffd98a',water:['#a88ab8','#4a4a80'],star:.25,sunY:.92,sunX:.2,moon:0,cloud:['#f6c8c8','#9a8ab8']},
+   day:{sky:['#5aa0e0','#8cc4f0','#c4e4f6','#e8f4f8'],sun:'#fffbe8',halo:'#fff6d8',mt1:'#9cc0dc','mt2':'#7aa4c4',land:'#5a8a5a',tree:'#3e6e48',roof:['#d0604a','#4a7ab0','#e09a4a'],wall:'#f4ecdc',win:'#8ab4d8',water:['#7ac0e4','#2e78b4'],star:0,sunY:.12,sunX:.84,moon:0,cloud:['#ffffff','#c4d8ec']},
+   dusk:{sky:['#2a2a62','#6a4a8a','#e07a8a','#ffb87a'],sun:'#ffe2a0',halo:'#ffb07a',mt1:'#9a6a98','mt2':'#5a3e72',land:'#3a2e52',tree:'#2a2242',roof:['#7a3a52','#3e3a6a','#6a4a4a'],wall:'#a888a0',win:'#ffcf6a',water:['#c07a92','#3a2e62'],star:.45,sunY:.94,sunX:.72,moon:0,cloud:['#ffb08a','#8a5a8a']},
+   night:{sky:['#0c1030','#1a2252','#2e3a72','#4a5a8e'],sun:'#fff8e0',halo:'#9aa8e0',mt1:'#3a4478','mt2':'#242a54',land:'#181c3a',tree:'#12162e',roof:['#3a2a4a','#2a3050','#3a3040'],wall:'#3e3a5a',win:'#ffd27a',water:['#2a346a','#0c1030'],star:1,sunY:.11,sunX:.85,moon:1,cloud:['#5a6498','#2a3060']}}[ph];
+  const P=(x,y,c,a)=>{x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;if(a==null||a>=1){D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}else{D[i]+= (c[0]-D[i])*a;D[i+1]+=(c[1]-D[i+1])*a;D[i+2]+=(c[2]-D[i+2])*a;D[i+3]=255}};
+  const get=(x,y)=>{x=Math.max(0,Math.min(W-1,x|0));y=Math.max(0,Math.min(H-1,y|0));const i=(y*W+x)*4;return[D[i],D[i+1],D[i+2]]};
+  const hz=Math.round(H*(H/W<1.9?.67:.6));const sky=PAL.sky.map(hx);const NB=14;
+  const skyAt=t=>{const k=Math.min(.999,Math.max(0,t))*(sky.length-1),i=k|0;return mx(sky[i],sky[i+1],k-i)};
+  /* 1 하늘: 띠 + 디더 */
+  for(let y=0;y<hz;y++){const t=y/hz,b=t*NB,b0=Math.floor(b),f=b-b0;for(let x=0;x<W;x++){const q=f>bay(x,y)?b0+1:b0;P(x,y,skyAt(q/NB))}}
+  /* 2 별 */
+  if(PAL.star){for(let i=0;i<W*H*.012*PAL.star;i++){const x=R()*W|0,y=(Math.pow(R(),1.7)*hz*.8)|0,b=R();const c=mx(get(x,y),[255,250,230],.35+b*.6);P(x,y,c);if(b>.93){P(x-1,y,c,.5);P(x+1,y,c,.5);P(x,y-1,c,.5);P(x,y+1,c,.5)}}
+    if(ph==='night'){for(let x=0;x<W;x++){const cy=hz*(.15+.5*x/W)+Math.sin(x*.05)*6;for(let d=-9;d<=9;d++){const y=cy+d|0,a=(1-Math.abs(d)/9)*.16;if(y>0&&y<hz*.8&&bay(x,y)<.6)P(x,y,[200,190,240],a);if(R()<.04*(1-Math.abs(d)/9))P(x,y,[240,236,255],.5)}}}}
+  /* 3 해 · 달 */
+  const sx=Math.round(W*PAL.sunX),sy=Math.round(hz*PAL.sunY),sr=PAL.moon?7:9,halo=hx(PAL.halo),sun=hx(PAL.sun);
+  for(let y=sy-40;y<sy+40;y++)for(let x=sx-40;x<sx+40;x++){if(y>=hz)continue;const d=Math.hypot(x-sx,y-sy);if(d<=sr)continue;const a=Math.max(0,1-(d-sr)/(PAL.moon?22:34));if(a<=0)continue;const band=Math.ceil(a*4)/4;P(x,y,halo,band*band*(PAL.moon?.28:.4))}
+  for(let y=-sr;y<=sr;y++)for(let x=-sr;x<=sr;x++){if(x*x+y*y>sr*sr+1||sy+y>=hz)continue;let c=sun;if(PAL.moon){const cr=[[-2,-2,2],[3,1,1.5],[-1,3,1.2],[2,-4,1]].some(([a,b,r])=>(x-a)**2+(y-b)**2<=r*r);if(cr)c=mx(sun,[200,200,230],.35);if(x+y>sr*.6)c=mx(c,[190,190,225],.25)}else if(y>sr*.3)c=mx(sun,halo,.25);P(sx+x,sy+y,c)}
+  /* 4 구름 */
+  const cl=PAL.cloud.map(hx);const clouds=ph==='day'?[[.18,.22,20],[.62,.12,14],[.85,.36,18],[.38,.42,12]]:[[.15,.3,18],[.55,.18,12],[.82,.5,16],[.35,.62,13]];
+  for(const[cxr,cyr,s]of clouds){const cx0=W*cxr,cy0=hz*cyr;const blobs=[];for(let k=0;k<6;k++)blobs.push([cx0+(k-2.5)*s*.42+R()*3,cy0-Math.sin(k/5*Math.PI)*s*.28-R()*2,s*(.28+.22*Math.sin(k/5*Math.PI))]);
+    for(let y=cy0-s;y<=cy0+2;y++)for(let x=cx0-s*1.6;x<=cx0+s*1.6;x++){let ins=false,top=0;for(const[bx,by,br]of blobs){const d=Math.hypot(x-bx,(y-by)*1.3);if(d<br){ins=true;top=Math.max(top,1-(y-(by-br/1.3))/(br*1.5))}}if(!ins||y>=hz)continue;const lit=top>.55?1:top>.3?(bay(x,y)<.5?1:0):0;P(x,y,lit?cl[0]:cl[1],ph==='night'?.55:.92)}}
+  /* 5 먼 산 · 가까운 산 */
+  const mt1=hx(PAL.mt1),mt2=hx(PAL.mt2);const ridge=(x,a,b,c)=>Math.sin(x*a+c)*.5+Math.sin(x*b+c*2.3)*.3+Math.sin(x*.21+c)*.2;
+  for(let x=0;x<W;x++){const h1=hz-14-ridge(x,.045,.11,1.3)*9-Math.max(0,8-Math.abs(x-W*.3)*.2);for(let y=h1|0;y<hz;y++){const t=(y-h1)/(hz-h1);P(x,y,mx(mt1,mx(mt1,sky[3],.3),t*.6));if(y===(h1|0)&&ph!=='night')P(x,y,mx(mt1,[255,255,255],.25))}}
+  for(let x=0;x<W;x++){const h2=hz-6-ridge(x,.07,.16,4.1)*5;for(let y=h2|0;y<hz;y++)P(x,y,mx(mt2,mx(mt2,sky[3],.2),(y-h2)/(hz-h2)*.5))}
+  /* 6 물가 땅 · 나무 · 마을 · 등대 */
+  const land=hx(PAL.land),tree=hx(PAL.tree),wall=hx(PAL.wall),win=hx(PAL.win);
+  const shore=x=>{const l=x<W*.62?Math.max(0,7-Math.pow((x-W*.28)/(W*.3),2)*7):0;const r=x>W*.8?Math.max(0,5-Math.pow((x-W*.93)/(W*.13),2)*5):0;return Math.max(l,r)};
+  for(let x=0;x<W;x++){const s=shore(x);for(let y=hz-s|0;y<hz;y++)P(x,y,land)}
+  const treeAt=(x,y,r)=>{for(let j=-r-2;j<=1;j++)for(let i=-r;i<=r;i++){if(i*i+(j+r*.5)*(j+r*.5)*.9>r*r)continue;let c=tree;if(i+j<-r*.6&&ph!=='night')c=mx(tree,[255,255,255],.12);P(x+i,y+j,c)}};
+  const roofs=PAL.roof.map(hx);const houses=[];let hxp=W*.06;while(hxp<W*.55){const w=6+(R()*4|0),h=4+(R()*3|0);houses.push([hxp|0,w,h]);hxp+=w+2+R()*5}
+  for(const[x0]of houses){if(R()<.6)treeAt(x0-2,hz-shore(x0)-1,3+(R()*2|0))}
+  houses.forEach(([x0,w,h],k)=>{const base=Math.round(hz-shore(x0+w/2))+1,top=base-h;const rf=roofs[k%roofs.length];
+    for(let y=top;y<base;y++)for(let x=x0;x<x0+w;x++)P(x,y,x===x0+w-1?mx(wall,[0,0,0],.25):wall);
+    for(let r=0;r<=Math.ceil(w/2);r++)for(let x=x0-1+r;x<=x0+w-r;x++)P(x,top-1-r,r===0?mx(rf,[0,0,0],.2):(x>x0+w/2?mx(rf,[0,0,0],.18):rf));
+    if(R()<.5){P(x0+w-2,top-3-Math.ceil(w/2)+1,mx(wall,[0,0,0],.4));P(x0+w-2,top-2-Math.ceil(w/2)+1,mx(wall,[0,0,0],.4))}
+    const wy=top+1;for(let x=x0+1;x<x0+w-1;x+=3){const on=ph==='day'?true:R()<.8;P(x,wy,on?win:mx(wall,[0,0,0],.35));if(h>4)P(x,wy+1,on?win:mx(wall,[0,0,0],.35))}
+    P(x0+(w>>1),base-1,mx(rf,[0,0,0],.4));P(x0+(w>>1),base-2,mx(rf,[0,0,0],.4))});
+  /* 등대 (오른쪽 곶) */
+  const lx=Math.round(W*.93),lb=Math.round(hz-shore(lx))+1;for(let y=lb-18;y<lb;y++)for(let x=lx-2;x<=lx+1;x++){const red=((lb-y)>>2)%2===1;P(x,y,red?(x>lx?[150,60,70]:[200,80,90]):(x>lx?[200,196,210]:[240,236,240]))}
+  for(let x=lx-3;x<=lx+2;x++)P(x,lb-19,[70,60,90]);P(lx-1,lb-21,win);P(lx,lb-21,win);P(lx-1,lb-20,win);P(lx,lb-20,win);for(let x=lx-2;x<=lx+1;x++)P(x,lb-22,[70,60,90]);
+  if(ph!=='day'){for(let d=1;d<26;d++){const a=.28*(1-d/26);for(let k=-Math.floor(d*.25);k<=Math.floor(d*.25);k++){if(bay(lx-1-d,lb-21+k)<.7)P(lx-1-d,lb-21+k,win,a)}}}
+  /* 7 물: 하늘 · 마을 뒤집어 비추기 (줄마다 살짝 어긋남 · 가만히) */
+  const wa=hx(PAL.water[0]),wb=hx(PAL.water[1]);
+  for(let y=hz;y<H;y++){const t=(y-hz)/(H-hz),src=hz-1-Math.round((y-hz)*.9),off=Math.round(Math.sin(y*1.7)*1.2+Math.sin(y*.37)*1.5*t);for(let x=0;x<W;x++){let c=src>=0?get(x+off,src):wb;c=mx(c,mx(wa,wb,t),.45+t*.35);const q=(t*8+bay(x,y)*.9)|0;c=mx(c,wb,(q/8)*.25);P(x,y,c)}}
+  /* 물결 줄 · 해/달 빛기둥 */
+  for(let y=hz+3;y<H;y+=3){const t=(y-hz)/(H-hz);for(let i=0;i<W*.05;i++){const x=R()*W|0,l=2+(R()*(2+t*6)|0);for(let k=0;k<l;k++)P(x+k,y,mx(wa,[255,255,255],.3),.25+t*.15)}}
+  if(sy<hz){for(let y=hz+1;y<H;y++){const t=(y-hz)/(H-hz),w=Math.round(2+t*(PAL.moon?7:11)),seg=Math.sin(y*2.3)>.1;if(!seg)continue;for(let x=-w;x<=w;x++){if(bay(sx+x,y)>.7-.55*(Math.abs(x)/w))continue;P(sx+x+Math.round(Math.sin(y*.9)*1.5),y,sun,(PAL.moon?.55:.45)*(1-t*.6))}}}
+  if(ph!=='day'){houses.forEach(([x0,w])=>{for(let x=x0+1;x<x0+w-1;x+=3)for(let d=2;d<10;d++)if(Math.sin((hz+d)*2.1+x)>-.3)P(x,hz+d,win,.55*(1-d/10))})}
+  /* 8 부두 · 낚시꾼 · 등불 */
+  const py=Math.round(hz+(H-hz)*.3),pw=Math.round(W*.42),wood=[106,74,58],wood2=[138,100,76];
+  for(let x=0;x<pw;x++){P(x,py,wood2);P(x,py+1,wood);P(x,py+2,mx(wood,[0,0,0],.3));if(x%6===2)P(x,py,mx(wood2,[0,0,0],.2))}
+  for(let x=4;x<pw;x+=9)for(let y=py+3;y<py+10;y++){P(x,y,mx(wood,[0,0,0],.35));if(y>py+5)P(x,y+9,mx(wood,wb,.6),.5)}
+  const fx=pw-6,fy=py-1;const fp=[[0,-9,'h'],[-1,-9,'h'],[1,-9,'h'],[-2,-8,'h'],[2,-8,'h'],[-1,-8,'h'],[0,-8,'h'],[1,-8,'h'],[0,-7,'s'],[-1,-6,'b'],[0,-6,'b'],[1,-6,'b'],[-1,-5,'b'],[0,-5,'b'],[1,-5,'b'],[-1,-4,'b'],[0,-4,'b'],[1,-4,'b'],[-1,-3,'l'],[0,-3,'l'],[1,-3,'l'],[1,-2,'l'],[2,-2,'l'],[2,-1,'l'],[3,-1,'l']];
+  const FC={h:[230,196,120],s:[240,200,170],b:ph==='night'?[70,90,140]:[110,150,200],l:[70,70,110]};fp.forEach(([a,b,k])=>P(fx+a,fy+b,ph==='night'&&k!=='h'?mx(FC[k],[20,20,50],.4):FC[k]));
+  for(let i=0;i<22;i++){const x=fx+2+i,y=fy-6-Math.round(i*.7-i*i*.03);P(x,y,[90,70,60])}
+  const tipx=fx+23,tipy=fy-6-Math.round(23*.7-23*23*.03);for(let y=tipy;y<py+12;y++)P(tipx+Math.round((y-tipy)*.06),y,[235,235,240],.45);
+  const bx=tipx+1,by=py+12;P(bx,by,[240,70,80]);P(bx,by-1,[255,255,255]);for(let k=-4;k<=4;k++)if(Math.abs(k)>1)P(bx+k,by+1,[255,255,255],.35);
+  const lpx=fx-4,lpy=py-3;P(lpx,lpy,[60,40,30]);P(lpx-1,lpy+1,win);P(lpx,lpy+1,win);P(lpx-1,lpy+2,win);P(lpx,lpy+2,win);
+  if(ph!=='day'){for(let d=1;d<14;d++)for(let k=0;k<20;k++){const a=k/20*6.283,x=Math.round(lpx+Math.cos(a)*d),y=Math.round(lpy+1+Math.sin(a)*d*.8);if(bay(x,y)<.5)P(x,y,win,.12*(1-d/14))}for(let d=3;d<16;d++)if(Math.sin(d*1.9)>-.2)P(lpx,py+d,win,.4*(1-d/16))}
+  /* 9 앞쪽 갈대 · 연잎 · 반딧불 */
+  const reed=ph==='night'?[20,24,44]:ph==='dusk'?[40,30,56]:ph==='dawn'?[52,48,84]:[50,90,60];
+  for(let i=0;i<26;i++){const left=i<14,x=left?R()*W*.22:W-R()*W*.2,h=H*(.08+R()*.12),lean=(left?1:-1)*R()*.15;for(let k=0;k<h;k++)P(x+k*lean,H-1-k,reed);if(R()<.5)for(let k=0;k<4;k++)P(x+h*lean+(left?0:0),H-h-k,mx(reed,[120,80,60],.5))}
+  const pad=ph==='night'?[40,70,70]:[80,140,90];for(const[px0,py0]of[[W*.62,H*.86],[W*.7,H*.9],[W*.56,H*.93]]){for(let j=-1;j<=1;j++)for(let i=-3;i<=3;i++)if(i*i/9+j*j<1.2&&!(i===1&&j===-1))P(px0+i,py0+j,j<0?mx(pad,[255,255,255],.2):pad)}
+  if(ph==='night'||ph==='dusk'){for(let i=0;i<10;i++){const x=W*.05+R()*W*.5,y=hz+8+R()*(H-hz)*.4;P(x,y,[230,255,150]);P(x+1,y,[230,255,150],.3);P(x,y+1,[230,255,150],.3)}}
+  /* 10 위 왼쪽 벚꽃 가지 (액자처럼) */
+  const brk=ph==='night'?[24,20,40]:ph==='dusk'?[60,36,60]:[96,64,60],bl=ph==='night'?[120,96,150]:ph==='dusk'?[255,170,190]:ph==='dawn'?[255,190,210]:[255,200,220],bl2=mx(bl,[255,255,255],.45),bl3=mx(bl,brk,.35);
+  const branch=(x0,y0,ang,len,w)=>{for(let i=0;i<len;i++){const x=x0+Math.cos(ang)*i,y=y0+Math.sin(ang)*i+Math.sin(i*.15)*1.5;for(let k=0;k<w*(1-i/len*.6);k++)P(x,y+k,brk)}return[x0+Math.cos(ang)*len,y0+Math.sin(ang)*len]};
+  const e1=branch(-2,8,.32,W*.42,3);const e2=branch(W*.18,14,.75,W*.2,2);branch(W*.28,22,-.15,W*.12,1);
+  const clump=(cx,cy,r)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(i*i+j*j>r*r||R()<.25)continue;const c=(i+j<-r*.3)?bl2:(i+j>r*.5?bl3:bl);P(cx+i,cy+j,c)}};
+  for(let i=0;i<14;i++){const t=R(),bx=-2+Math.cos(.32)*W*.42*t,by=8+Math.sin(.32)*W*.42*t;clump(bx+(R()-.5)*8,by+(R()-.5)*7,2+(R()*3|0))}
+  for(let i=0;i<6;i++){const t=R();clump(W*.18+Math.cos(.75)*W*.2*t+(R()-.5)*6,14+Math.sin(.75)*W*.2*t+(R()-.5)*5,2+(R()*2|0))}
+  for(let i=0;i<9;i++){const x=W*.1+R()*W*.6,y=hz*.3+R()*H*.55;P(x,y,bl2);P(x+1,y,bl,.6)}
+  g.putImageData(img,0,0);return{hz:hz/H}}
+
+function titlePhase(){const h=(new Date(Date.now()+9*36e5)).getUTCHours()+(new Date(Date.now()+9*36e5)).getUTCMinutes()/60;try{const K=skyNow();if(K&&typeof K.sa==='number'){if(K.sa<-7)return'night';if(K.sa<5)return h<12?'dawn':'dusk';return'day'}}catch(e){}return h>=5&&h<7?'dawn':h>=7&&h<17?'day':h>=17&&h<19.5?'dusk':'night'}
+function titleBg(){const c=$('tbg');if(!c||$('title').hidden)return;try{titleScene(c,titlePhase(),160,(innerHeight||800)/(innerWidth||400))}catch(e){console.error(e)}}
+addEventListener('resize',()=>{clearTimeout(titleBg.t);titleBg.t=setTimeout(titleBg,200)});
 (function boot(){
   grantRewards();recalc();buildSprites();resize();newPlayer();initAmbient();setupTalk();
-  const ids=[0,8,19];$('tfish').innerHTML=ids.map(i=>'<img src="'+fishURL(i+0)+'" alt="">').join('');
+  const ids=[0,8,19];$('tfish').innerHTML=ids.map(i=>'<img src="'+fishURL(i+0)+'" alt="">').join('');titleBg();
   const has=hasSave()&&(S.stats.casts>0||S.gold!==60);
   if(ONLINE){
     $('tLogin').hidden=false;$('tStart').textContent='마을로 가기';
