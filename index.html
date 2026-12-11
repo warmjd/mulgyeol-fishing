@@ -9237,6 +9237,12 @@ function flushText(){
 let VW=240,VH=320,SC=2,camX=0,camY=0,camLX=0,camLY=0,wt=0;
 /* 2026-12-11: 아이폰 홈 화면 앱에서 innerHeight가 아래 안전 영역만큼 짧아 맨 아래가 비던 것 → 앱으로 열면 화면 전체 높이 */
 function fullH(){let h=innerHeight;try{const sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;if(sa&&screen&&screen.width){const lg=Math.max(screen.width,screen.height),sm=Math.min(screen.width,screen.height),full=innerWidth>innerHeight?sm:lg;if(full>h&&full-h<120)h=full}}catch(e){}document.documentElement.style.setProperty('--fullh',h+'px');return h}
+/* 2026-12-11: 아이폰 홈 화면 앱(iOS 17~26)은 자판이 한 번 열렸다 닫히면 화면 높이가 줄어든 채 남아 아래에 띠가 생겨요 (로그인 때 자판) → 자판이 닫히면 화면 높이를 가장 컸던 값과 비교해, 줄어 있으면 body를 한 번 숨겼다 보여서 다시 재게 해요 */
+let maxIH=innerHeight;
+function vpHeal(n){n=n|0;try{maxIH=Math.max(maxIH,innerHeight);const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;if(maxIH-innerHeight<=4)return;const b=document.body,y=scrollY;b.style.display='none';void b.offsetHeight;b.style.display='';scrollTo(0,0);if(y)scrollTo(0,0);setTimeout(()=>{maxIH=Math.max(maxIH,innerHeight);resize();if(typeof titleBg==='function')titleBg();if(n<3&&maxIH-innerHeight>4)vpHeal(n+1)},120)}catch(e){}}
+addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){setTimeout(vpHeal,140);setTimeout(vpHeal,600)}},true);
+addEventListener('resize',()=>{if(innerHeight>maxIH)maxIH=innerHeight});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(vpHeal,300)});
 function resize(){
   const w=innerWidth,h=fullH();
   SC=Math.max(1,Math.round(Math.min(w/200,h/260)));
@@ -14200,7 +14206,7 @@ function onLoggedIn(m){
 }
 
 /* ----- 타이틀 · 시작 ----- */
-function startGame(){
+function startGame(){setTimeout(vpHeal,200);setTimeout(vpHeal,800);
   setTimeout(()=>{if(ONLINE&&Net.me&&RQ.list===null)Net.send({t:'rq_list'})},6000);
   setTimeout(()=>{trapHud()},2500);
   Snd.init();Snd.resume();Snd.setVol('bgm',S.set.bgm);Snd.setVol('sfx',S.set.sfx);Snd.setVol('amb',S.set.amb!=null?S.set.amb:.7);Snd.setMute(S.set.mute);
