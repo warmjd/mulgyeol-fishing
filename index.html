@@ -3928,6 +3928,7 @@ const HIVE_AT=[];   /* 벌집 없앰 (12-02 밤) */
    배 갑판은 꽃밭 언덕 동쪽 바다 위 「꽃배 선단」에 떠 있고, 부두에 묶인 배를 누르면 올라타요 */
 /* 2026-11-13: 정원 마당 8곳 → 「내 정원」 한 곳 (누구나 자기 정원이 보여요 · 자리 다툼 없음 · 심은 꽃 · 나무 · 꾸밈 그대로)
    나머지 자리는 🌳 물결 정원 */
+const WELL=[44,26];   /* 🪣 12-11 조돌맹 「1칸짜리 우물 · 거기서도 낚시」: 축제 광장 한가운데 물 한 칸 (연못 zone 1 물고기) */
 const EDEN={x0:101,x1:191,y0:1,y1:30,cx:146,cy:15,rx:36,ry:11,px:25,py:8.4,hx0:122,hx1:171,hy0:6,hy1:21,trees:[[138,11],[154,11]]};   // 🌳 물결 정원 · trees: 금빛 열매 나무 · 생명의 나무
 const inHill=(x,y)=>x>=EDEN.hx0&&x<=EDEN.hx1&&y>=EDEN.hy0&&y<=EDEN.hy1;
 const inEden=(tx,ty)=>tx>=EDEN.x0&&tx<=EDEN.x1&&ty>=EDEN.y0&&ty<=EDEN.y1;
@@ -4439,6 +4440,7 @@ function genWorld(){
    const unf=(x,y)=>{for(let i=fences.length-1;i>=0;i--)if(fences[i].x===x&&fences[i].y===y)fences.splice(i,1);SOL[y][x]=false;T[y][x]='p'};
    for(const x of[30,31,32,33])if(T[28][x]==='w'){T[28][x]='g';Z[28][x]=0}   /* 12-08 조돌맹 「시냇가 오른쪽 아래가 뚫려 있어요」: 시냇가 아래 끝 물을 땅으로 메우고 울타리 → 시냇가는 문으로만 */
    for(const x of[28,29,30,31,32,33]){fk(x,21,'h');fk(x,28,'h')}
+   {const[wx,wy]=WELL;for(let i=deco.length-1;i>=0;i--)if(Math.abs(deco[i].x-wx)<=1&&Math.abs(deco[i].y-wy)<=1)deco.splice(i,1);for(let i=props.length-1;i>=0;i--)if(Math.abs(props[i].x-wx)<=1&&Math.abs(props[i].y-wy)<=1)props.splice(i,1);T[wy][wx]='w';Z[wy][wx]=1;SOL[wy][wx]=false}
    unf(27,20);   /* 우리 집은 마을 쪽에서 바로 */
    for(let y=0;y<=14;y++)fk(34,y,'v');for(let y=16;y<=28;y++)fk(34,y,'v');for(let y=32;y<=40;y++)fk(34,y,'v');
    /* 큰길 잇기 (2026-11-30): 정원 남쪽 큰길(31줄) 끝 → 동쪽 새 땅 길(196칸)까지 끊긴 곳 */
@@ -5034,6 +5036,18 @@ function npcPress(n){const st=npcStep(n.id),q=n.q[st],slot=timeSlot();Snd.chime(
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fortnpc]');if(!t)return;e.stopPropagation();closeSheet();const n=NPCS.find(x=>x.id==='grand');if(t.dataset.fortnpc==='1'){S.fortd=kstDay();saveState();Net.send({t:'fort_npc'});Snd.sfx('sparkle')}else if(n){n.fortSkip=1;npcPress(n)}},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-npc]');if(!t)return;e.stopPropagation();const n=NPCS.find(x=>x.id===t.dataset.npc),st=npcStep(n.id),q=n.q[st];if(!q||!npcHave(q))return;
   npcTake(q);S.npcq=Object.assign({},S.npcq||{},{[n.id]:st+1});saveState(true);if(ONLINE&&Net.me)setTimeout(()=>Net.send({t:'npc_done',id:n.id,st}),600);closeSheet();showBanner('💝 '+n.name+'의 부탁을 들어줬어요!');Snd.sfx('page')},true);
+/* 🪣 우물: 돌 테두리(땅에) + 나무 틀 · 도르래 · 두레박(서 있는 그림) · 가만히 있는 그림만 */
+let WELL_CAN=null;
+function wellCan(){if(WELL_CAN)return WELL_CAN;const c=document.createElement('canvas');c.width=TS+12;c.height=TS+12;const g=c.getContext('2d'),o=6,S=TS;
+  const st=(x,y,w,h,k)=>{g.fillStyle=['#b8b4c4','#a6a2b6','#cac6d4'][k%3];g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,y,w,1);g.fillStyle='rgba(40,30,60,.28)';g.fillRect(x,y+h-1,w,1)};
+  g.fillStyle='#6e6a80';g.fillRect(o-4,o-4,S+8,S+8);let k=0;for(let x=o-4;x<o+S+4;x+=5)st(x,o-4,4,4,k++),st(x,o+S,4,4,k++);for(let y=o;y<o+S;y+=5)st(o-4,y,4,4,k++),st(o+S,y,4,4,k++);
+  g.fillStyle='#35608e';g.fillRect(o,o,S,S);g.fillStyle='#4a7cae';g.fillRect(o+3,o+5,S-5,S-7);g.fillStyle='#6a9ccc';g.fillRect(o+5,o+7,4,1);g.fillRect(o+9,o+11,3,1);g.fillStyle='rgba(20,30,60,.4)';g.fillRect(o,o,S,4);g.fillRect(o,o,3,S);WELL_CAN=c;return c}
+function wellGround(x0,x1,y0,y1){const[wx,wy]=WELL;if(wx<x0-1||wx>x1+1||wy<y0-1||wy>y1+1||inRealm())return;cx.drawImage(wellCan(),wx*TS-6,wy*TS-6)}
+function wellDrawables(list,x0,x1,y0,y1){const[wx,wy]=WELL;if(wx<x0-1||wx>x1+1||wy<y0-2||wy>y1+1||inRealm())return;list.push({y:wy*TS+2,fn:()=>{const X=wx*TS,Y=wy*TS,c=cx;
+  c.fillStyle='#6a4a32';c.fillRect(X-5,Y-16,3,18);c.fillRect(X+TS+2,Y-16,3,18);c.fillStyle='#8a6444';c.fillRect(X-4,Y-16,1,18);c.fillRect(X+TS+3,Y-16,1,18);
+  c.fillStyle='#7a5a3c';c.fillRect(X-6,Y-18,TS+12,3);c.fillStyle='#9a7650';c.fillRect(X-6,Y-18,TS+12,1);
+  c.fillStyle='#c84a3a';c.beginPath();c.moveTo(X-9,Y-18);c.lineTo(X+TS/2,Y-27);c.lineTo(X+TS+9,Y-18);c.closePath();c.fill();c.fillStyle='#e06a50';c.beginPath();c.moveTo(X-9,Y-18);c.lineTo(X+TS/2,Y-27);c.lineTo(X+TS/2,Y-18);c.closePath();c.fill();
+  c.fillStyle='#4a3a2c';c.fillRect(X+TS/2-1,Y-15,1,5);c.fillStyle='#8a6444';c.fillRect(X+TS+5,Y-1,6,5);c.fillStyle='#a07a52';c.fillRect(X+TS+5,Y-1,6,1);c.fillStyle='#5a4030';c.fillRect(X+TS+5,Y+3,6,1)}})}
 function npcDrawables(list){NPCS.forEach(n=>{if(Math.abs(n.x*TS-P.x)>VW||Math.abs(n.y*TS-P.y)>VH)return;list.push({y:n.y*TS+12,fn:()=>{if(!n.spr)n.spr=lookSprites(Object.assign({},S.cos.look,n.look,{ti:'',e:0,rod:'bamboo',bk:'',fa:'',tf:'',ft:''}));const x=n.x*TS+8,y=n.y*TS+12,bob=Math.round(Math.sin(wt*2+n.x)*.6);
   cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(x,y-1,6,2.5,0,0,6.28);cx.fill();cx.drawImage(n.spr.down[0],x-8,y-21+bob);if(n.id==='nagne'){const fl=.75+.25*Math.sin(wt*5);cx.fillStyle='rgba(255,214,120,'+(.18*fl)+')';cx.beginPath();cx.arc(x+8,y-9+bob,7,0,6.28);cx.fill();cx.fillStyle='#6a5040';cx.fillRect(x+7,y-15+bob,1,3);cx.fillStyle='#4a3a30';cx.fillRect(x+6,y-12+bob,4,1);cx.fillRect(x+6,y-7+bob,4,1);cx.fillStyle='rgba(255,226,140,'+fl+')';cx.fillRect(x+6,y-11+bob,4,4);cx.fillStyle='#fff6d0';cx.fillRect(x+7,y-10+bob,2,2)}   /* 🕯️ 나그네의 등불 */if(weatherNow()==='rain'&&!n.sleep){const uc=n.id==='grand'?'#7ac0ff':n.id==='sugar'?'#ff9ac8':'#a0d090';cx.fillStyle='#6a5a7a';cx.fillRect(x,y-30+bob,1,10);cx.fillStyle=uc;cx.beginPath();cx.arc(x,y-29+bob,9,Math.PI,0);cx.fill();cx.fillStyle='rgba(255,255,255,.5)';cx.fillRect(x-6,y-33+bob,3,1)}
   const st=npcStep(n.id),q=n.q[st];if(q&&npcWork(n)){const m='!';cx.fillStyle='#ffd34d';cx.font='bold 11px sans-serif';cx.textAlign='center';cx.strokeStyle='#4a3d6b';cx.lineWidth=2;cx.strokeText(m,x,y-26);cx.fillText(m,x,y-26)}   /* 12-08 조용하게: 「?」 없음 · 할 일이 있을 때만 가만히 「!」 */}})})}
@@ -9608,7 +9622,7 @@ function render(dt){
   cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -9629,7 +9643,7 @@ function render(dt){
   drawables.push({y:1e8,fn:rideShowDraw});if(TDROP.length)drawables.push({y:1e7,fn:()=>treeDropDraw(1/60)});
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
-  natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
+  natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);wellDrawables(drawables,x0,x1,y0,y1);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   if(!P.sit&&!P.onBoat)try{hdCast(SP.pl[P.dir][0],P.x-8,P.y-21,P.x,P.y-1,.7)}catch(e){}
   drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
