@@ -1917,7 +1917,7 @@ function sandTile(v){/* 🏖️ 모래 2.0 (12-07): 바람결 물결 줄(밝은 
   for(let i=0;i<6;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[240,224,190]:[253,243,218])}
   if(v%2===0){const o=(r()*4)|0,y0=6+((r()*4)|0);for(let x=0;x<16;x++){const y=y0+Math.round(Math.sin((x+o+v*3)*.5));px(b,x,y,[252,243,220])}}   /* 바람결은 옅게 한 줄 · 두 칸에 하나 */
   if(r()<.5){const x=(3+r()*10)|0,y=(3+r()*10)|0;px(b,x,y,[255,214,214]);px(b,x+1,y,[255,236,236]);px(b,x,y+1,[226,180,180])}return b}
-const WATER_COL={24:[120,180,150],25:[120,190,230],26:[190,200,170],27:[190,225,245],28:[240,170,210],23:[104,184,224],22:[176,226,214],44:[104,206,236],45:[140,190,246],46:[52,48,110],40:[150,200,255],41:[255,170,206],42:[168,140,236],43:[146,136,210],1:[170,222,226],2:[156,212,236],3:[140,198,236],4:[116,170,224],5:[200,182,240],6:[150,196,204],7:[96,146,206],8:[150,214,222],9:[176,204,206],10:[164,214,228],11:[110,214,214],13:[160,200,190],14:[150,190,220],15:[90,160,220],16:[238,146,190],17:[176,210,250],18:[146,202,240],19:[150,190,228],20:[90,190,210],21:[60,60,130]};
+const WATER_COL={24:[120,180,150],25:[120,190,230],26:[190,200,170],27:[190,225,245],28:[240,170,210],23:[104,184,224],22:[176,226,214],44:[104,206,236],45:[140,190,246],46:[52,48,110],40:[150,200,255],41:[255,170,206],42:[168,140,236],43:[146,136,210],1:[170,222,226],2:[156,212,236],3:[140,198,236],4:[116,170,224],5:[200,182,240],6:[150,196,204],7:[96,146,206],8:[150,214,222],9:[176,204,206],10:[164,214,228],11:[110,214,214],13:[160,200,190],14:[150,190,220],15:[90,160,220],16:[238,146,190],17:[176,210,250],18:[146,202,240],19:[150,190,228],20:[90,190,210],21:[176,156,228]};
 function waterTile(frame,zone){const b=Buf(16,16),c=WATER_COL[zone]||WATER_COL[1];fillR(b,0,0,16,16,c);
   const hi=lighten(c,.5),lo=mixc(c,[90,110,190],.18);
   for(let row=0;row<4;row++){const y=row*4+((row*3)%4)%3,off=(frame*3+row*5)%16;
@@ -7140,9 +7140,9 @@ function bobPerfOf(id){const t=bobTierOf(id),p=Object.assign({t,glow:0,ring:0},B
 const BUD={t:0,v:false};
 /* 🔥 조급함의 열기 (2026-12-14 조돌맹 아이디어 「열기가 식을 때까지 기다리는 시간」 · 보상 없이 상태만): 2분 안에 너무 일찍 세 번 당기면 얼굴이 달아올라 20분 동안 입질 ×1.35 · 걸음 ×.85
    달아오른 동안 또 서두르면 3분씩 늘어요 (최대 40분) · 앱을 꺼 둬도 시간은 흘러요 (S.hotU) · 식으면 한 줄로 알려요 */
-const HOT={n:0,t:0},HOT_CY=10;const hotOn=()=>(+S.hotU||0)>Date.now();
-function hotPull(){if(easyMode()||learnFish()||F.afk)return;const n=Date.now();if(hotOn()){S.hotU=Math.min(n+40*60e3,(+S.hotU)+3*60e3);return}if(n-HOT.t>120e3)HOT.n=0;HOT.t=n;if(++HOT.n<3)return;HOT.n=0;S.hotU=n+20*60e3;saveState();toast('마음이 급해져서 얼굴이 달아올랐어요 · 물이 흐려져 입질이 뜸하고 걸음도 무거워요. 천천히 식혀요')}
-setInterval(()=>{if(S&&S.hotU&&!hotOn()){S.hotU=0;saveState();toast('열기가 식었어요 · 걸음이 가벼워지고 물결이 잔잔해졌어요')}},5000);
+const HOT={n:0,t:0},HOT_CY=10;const hotOn=()=>false;   /* 12-14 조돌맹 「조급함의 열기는 빼자」 → 늘 꺼짐 */
+function hotPull(){return;if(easyMode()||learnFish()||F.afk)return;const n=Date.now();if(hotOn()){S.hotU=Math.min(n+40*60e3,(+S.hotU)+3*60e3);return}if(n-HOT.t>120e3)HOT.n=0;HOT.t=n;if(++HOT.n<3)return;HOT.n=0;S.hotU=n+20*60e3;saveState();toast('마음이 급해져서 얼굴이 달아올랐어요 · 물이 흐려져 입질이 뜸하고 걸음도 무거워요. 천천히 식혀요')}
+setInterval(()=>{if(S&&S.hotU){S.hotU=0;saveState()}},5000);
 /* 🎣 바로 옆 찌 (같은 날 · 「남의 자리를 거칠게」): 다른 사람이 낚는 바로 옆(1.6칸)에서 던지면 물고기가 놀라 입질 ×1.3 · 함께 낚기(7칸)는 그대로 좋아요 */
 function fishCrowd(){if(!ONLINE||!P)return false;const R=TS*1.6;try{for(const o of others.values())if(o.seen&&o.b>0&&!o.cel&&Math.abs(o.x-P.x)<R&&Math.abs(o.y-P.y)<R)return true}catch(e){}return false}
 function fishBuddy(){const now=performance.now();if(now-BUD.t<500)return BUD.v;BUD.t=now;BUD.v=false;if(!ONLINE||!P)return false;const R=TS*7;
@@ -9603,26 +9603,42 @@ function shoreCan(lc,wc,dir){HD.sh=HD.sh||{};const k=lc+'|'+wc+'|'+dir;if(HD.sh[
 /* 🌊 12-09 물가 다듬기 (조돌맹 「도트 퀄리티」): 칸 네모 대신 들쭉날쭉한 물가 · 땅 끝 한 줄 그늘 · 하얀 거품 줄 · 얕은 물 점 — 모두 가만히 있어요 (세상 좌표 씨앗이라 칸 사이도 이어져요) · 칸마다 한 번 그려 두고(HD.cc) 다시 써요 */
 const COAST_LAND={g:[196,230,182],s:[248,234,202],p:[240,226,196],c:[255,226,236],n:[244,248,255]};
 function coastNz(u,k){const i=Math.floor(u/6),f=u/6-i,a=H2(i,k,77),b=H2(i+1,k,77),t=f*f*(3-2*f),j=Math.floor(u/2);return 1+(a+(b-a)*t)*4.2+H2(j,k,91)*.9}   /* 1~6px 들쭉날쭉 (큰 물결 + 잔 계단) */
-function coastCan(x,y){const ice=isWinterS()&&!ICE_NO[W.Z[y][x]],key=(y*MW+x)*2+(ice?1:0);HD.cc=HD.cc||new Map();if(HD.cc.has(key))return HD.cc.get(key);const T=W.T,L=(tx,ty)=>{const R=T[ty];const t=R&&R[tx];return t&&t!=='w'&&COAST_LAND[t]?t:null};
-  const n=L(x,y-1),s_=L(x,y+1),w=L(x-1,y),e=L(x+1,y),nw=!n&&!w&&L(x-1,y-1),ne=!n&&!e&&L(x+1,y-1),sw=!s_&&!w&&L(x-1,y+1),se=!s_&&!e&&L(x+1,y+1);
-  if(!n&&!s_&&!w&&!e&&!nw&&!ne&&!sw&&!se){HD.cc.set(key,null);return null}
-  const c=document.createElement('canvas');c.width=c.height=TS;const g=c.getContext('2d'),im=g.createImageData(TS,TS),D=im.data,X0=x*TS,Y0=y*TS;
-  for(let py=0;py<TS;py++)for(let px=0;px<TS;px++){let d=99,lt=null;const wx=X0+px,wy=Y0+py,cand=(v,t)=>{if(v<d){d=v;lt=t}};
-    if(n)cand(py-coastNz(wx,1),n);if(s_)cand(TS-1-py-coastNz(wx,2)*.8,s_);if(w)cand(px-coastNz(wy,3),w);if(e)cand(TS-1-px-coastNz(wy,4),e);
-    if(nw)cand(Math.hypot(px+.5,py+.5)-1.5-coastNz(wx+wy,5)*.5,nw);if(ne)cand(Math.hypot(TS-px-.5,py+.5)-1.5-coastNz(wx-wy,6)*.5,ne);
-    if(sw)cand(Math.hypot(px+.5,TS-py-.5)-1.5-coastNz(wx-wy,7)*.5,sw);if(se)cand(Math.hypot(TS-px-.5,TS-py-.5)-1.5-coastNz(wx+wy,8)*.5,se);
+/* 🌊 12-14 물가 2.0 (조돌맹 「물가 퀄리티가 낮아」): 칸 네모 대신 칸 가운데끼리 땅 1 · 물 0을 이어(쌍선형) 0.5 선을 물가로 → 대각선 물가는 사선 · 튀어나온 땅 모서리는 둥글게 · 들어간 곳은 메워져요 · 물 칸엔 땅/거품, 땅 칸 모서리엔 물을 칠해요 · 가만히 · 칸마다 캐시 */
+function coastLand(tx,ty){const R=W.T[ty];const t=R&&R[tx];return t&&t!=='w'&&COAST_LAND[t]?t:null}
+function coastV(tx,ty,dflt){const R=W.T[ty];const t=R&&R[tx];if(t===undefined)return dflt;return t==='w'?0:COAST_LAND[t]?1:-1}
+function coastCan(x,y){const z0=W.Z[y]&&W.Z[y][x],me=W.T[y][x],isW=me==='w';const ice=isW&&isWinterS()&&!ICE_NO[z0],key=(y*MW+x)*2+(ice?1:0);HD.cc=HD.cc||new Map();if(HD.cc.has(key))return HD.cc.get(key);
+  const self=isW?0:1;let mix=0,lt=isW?null:me,wz=isW?z0:null;
+  const V=[];for(let dy=-1;dy<=1;dy++){V.push([]);for(let dx=-1;dx<=1;dx++){let v=coastV(x+dx,y+dy,self);if(v<0)v=self;   /* 다리 · 부두 등은 나와 같게 (물가를 안 만들어요) */V[dy+1].push(v);if(v!==self&&(dx===0||dy===0||1))mix=1;
+    if(v===1&&!lt)lt=coastLand(x+dx,y+dy);if(v===0&&wz==null){const Z=W.Z[y+dy];wz=Z&&Z[x+dx]}}}
+  if(!mix||!lt){HD.cc.set(key,null);return null}
+  const wc=WATER_COL[wz]||WATER_COL[1],lc=COAST_LAND[lt],rim=lt==='g'?[160,204,150]:darken(lc,.14);
+  const c=document.createElement('canvas');c.width=c.height=TS;const g=c.getContext('2d'),im=g.createImageData(TS,TS),D=im.data,X0=x*TS,Y0=y*TS;let any=0;
+  for(let py=0;py<TS;py++)for(let px=0;px<TS;px++){
+    const gx=(px+.5)/TS-.5,gy=(py+.5)/TS-.5,i0=gx<0?0:1,j0=gy<0?0:1,fx=gx<0?gx+1:gx,fy=gy<0?gy+1:gy;
+    const f=V[j0][i0]*(1-fx)*(1-fy)+V[j0][i0+1]*fx*(1-fy)+V[j0+1][i0]*(1-fx)*fy+V[j0+1][i0+1]*fx*fy;
+    const wx=X0+px,wy=Y0+py,nz=(H2(wx>>2,wy>>2,61)-.5)*1.6+(H2(wx,wy,67)-.5)*.7;   /* 아주 살짝 들쭉날쭉 */
+    const d=(.5-f)*TS+nz;   /* 물가에서 물 쪽으로 몇 px (땅 쪽은 음수) */
     const i=(py*TS+px)*4,h=H2(wx,wy,31);let col=null,al=0;
-    if(ice&&d>=0&&d<3.2){col=d<1.6?[246,251,255]:[214,234,250];al=d<1.6?230:170}   /* ❄️ 겨울엔 물가 모양대로 살얼음 */
-    else if(ice&&d>=3.2&&d<4){col=[196,222,244];al=110}
-    else if(d<-1){col=COAST_LAND[lt];al=255}
-    else if(d<0){col=lt==='g'?[160,204,150]:darken(COAST_LAND[lt],.14);al=255}   /* 땅 끝 한 줄 (풀밭은 짙은 풀빛) */
-    else if(d<1.1){col=[255,255,255];al=235}   /* 거품 */
-    else if(d<2.2){if(h<.6){col=[255,255,255];al=170}}
-    else if(d<4){if(h<.16){col=[255,255,255];al=120}else{col=[255,255,255];al=34}}   /* 얕은 물 */
-    else if(d<5.5){col=[255,255,255];al=16}
-    if(col){D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=al}}
+    if(isW){
+      if(ice&&d>=0&&d<3.2){col=d<1.6?[246,251,255]:[214,234,250];al=d<1.6?230:170}
+      else if(ice&&d>=3.2&&d<4){col=[196,222,244];al=110}
+      else if(d<-1){col=lc;al=255}
+      else if(d<0){col=rim;al=255}
+      else if(d<1.2){col=[255,255,255];al=200}
+      else if(d<2.4){if(h<.5){col=[255,255,255];al=130}}
+      else if(d<4.5){col=[255,255,255];al=h<.12?100:26}
+      else if(d<6){col=[255,255,255];al=12}
+    }else{
+      if(d>=0){   /* 땅 칸 모서리가 물이 돼요 */
+        if(d<1.2){col=[255,255,255];al=200}else if(d<2.4&&h<.5){col=[255,255,255];al=130}else{col=mixC(wc,[255,255,255],d<4.5?.1:.04);al=255}
+        if(isWinterS()&&!ICE_NO[wz]&&d<3.2){col=d<1.6?[246,251,255]:[214,234,250];al=255}
+      }else if(d>-1){col=rim;al=255}
+    }
+    if(col){D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=al;any=1}}
+  if(!any){HD.cc.set(key,null);return null}
   g.putImageData(im,0,0);HD.cc.set(key,c);return c}
-function hdCoast(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const c=coastCan(x,y);if(c)cx.drawImage(c,x*TS,y*TS)}}}
+function mixC(a,b,t){return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*t))}
+function hdCoast(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){const t=R[x];if(t!=='w'&&!COAST_LAND[t])continue;const c=coastCan(x,y);if(c)cx.drawImage(c,x*TS,y*TS)}}}
 function hdShore(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const z=W.Z[y][x],px_=x*TS,py_=y*TS,L=SHORE_L;
   const up=T[y-1]&&T[y-1][x],dn=T[y+1]&&T[y+1][x],lf=R[x-1],rt=R[x+1];
   if(SHORE_LAND[up])cx.drawImage(shoreCan(up,z,'n'),px_,py_-L);if(SHORE_LAND[dn])cx.drawImage(shoreCan(dn,z,'s'),px_,py_+TS-SHORE_W);
