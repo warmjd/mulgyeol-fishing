@@ -91,6 +91,31 @@ async def main():
         await A.wait_for_timeout(500)
         if await A.evaluate("document.body.classList.contains('benchview')"):
             bad('일어나도 고요 화면이 남아요')
+        # 🔥 모닥불: A가 켜고 둘이 곁에 있으면 꺼질 때 둘 다 고마움 창 (TEST_FIRE=1이면 75초)
+        cp = await A.evaluate("JSON.stringify(campPos()[0])")
+        import json as _j
+        fx, fy = _j.loads(cp)
+        await A.evaluate("P.sit=null;P.x=%d*TS+8+TS;P.y=%d*TS+12;P.dir='left'" % (fx, fy))
+        await B.evaluate("P.sit=null;P.x=%d*TS+8-TS;P.y=%d*TS+12;P.dir='right'" % (fx, fy))
+        await A.wait_for_timeout(1500)
+        await A.evaluate("campLight(0)")
+        await A.wait_for_timeout(1500)
+        on = await B.evaluate("fireOn(0)")
+        print('모닥불 켜짐(친구 화면)', on)
+        if not on:
+            bad('친구 화면에 모닥불이 안 켜졌어요')
+        await A.wait_for_timeout(95000)
+        ta = await A.evaluate("document.getElementById('sheettitle').textContent+' / '+document.getElementById('sheetbody').textContent.slice(0,120)")
+        tb = await B.evaluate("document.getElementById('sheettitle').textContent+' / '+document.getElementById('sheetbody').textContent.slice(0,120)")
+        print('A', ta)
+        print('B', tb)
+        if '모닥불' not in ta or '고마워요' not in ta:
+            bad('불을 켠 사람에게 고마움 창이 안 떠요')
+        if '켜 주셔서' not in tb or '처음 함께' not in tb:
+            bad('함께 쬔 사람에게 고마움 · 함께한 이웃 말이 안 떠요')
+        if await A.evaluate("fireOn(0)"):
+            bad('모닥불이 꺼지지 않았어요')
+        await A.evaluate("closeSheet()")
         # 도감관 수족관 칩
         chip = await A.evaluate("(()=>{const pl=PLACES.lib[1].map(x=>x[0]);return pl.includes('aqua')})()")
         if not chip:

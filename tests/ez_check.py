@@ -60,7 +60,7 @@ async def main():
             print('혼자 모드', r)
             if not r['isle'] or r['g1'] != 4e6:
                 bad('안개 섬 뱃삯 1,500만이 이상해요')
-            if r['sky'] or r['n'] != 13 or not r['skyLk']:
+            if r['sky'] or r['n'] != 14 or not r['skyLk']:
                 bad('구름 문 통행 값 전인데 천상계 문이 열려요 (또는 물가 수가 13이 아니에요 · 하늘 낚시터가 처음부터 열려 있어요)')
             if not r['mtLock']:
                 bad('숲보다 산 물가가 먼저 열려요')
