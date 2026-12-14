@@ -4726,7 +4726,7 @@ function snowCap(c){if(!c||!c.width)return c;let o=SNOWC.get(c);if(o)return o;o=
    x.putImageData(im,0,0)}catch(e){}
   SNOWC.set(c,o);return o}
 const ICE_NO={3:1,4:1,7:1,8:1,23:1};
-function iceEdge(x0,x1,y0,y1){if(!isWinterS()||inRealm()||HD.on)return;   /* 빛 효과가 켜져 있으면 hdCoast가 물가 모양대로 얼려요 */const T=W.T;
+function iceEdge(x0,x1,y0,y1){if(!isWinterS()||inRealm()||coastOn())return;   /* 빛 효과가 켜져 있으면 hdCoast가 물가 모양대로 얼려요 */const T=W.T;
   for(let y=y0;y<=y1;y++){const R_=T[y];if(!R_)continue;for(let x=x0;x<=x1;x++){if(R_[x]!=='w')continue;const z=W.Z[y][x];if(!z||ICE_NO[z])continue;const px_=x*TS,py_=y*TS,L=(X,Y)=>T[Y]&&T[Y][X]&&T[Y][X]!=='w';
     cx.fillStyle='rgba(238,247,255,.78)';if(L(x,y-1))cx.fillRect(px_,py_,TS,3);if(L(x,y+1))cx.fillRect(px_,py_+TS-3,TS,3);if(L(x-1,y))cx.fillRect(px_,py_,3,TS);if(L(x+1,y))cx.fillRect(px_+TS-3,py_,3,TS);
     cx.fillStyle='rgba(196,222,244,.55)';if(L(x,y-1))cx.fillRect(px_,py_+3,TS,1);if(L(x,y+1))cx.fillRect(px_,py_+TS-4,TS,1);if(L(x-1,y))cx.fillRect(px_+3,py_,1,TS);if(L(x+1,y))cx.fillRect(px_+TS-4,py_,1,TS)}}}
@@ -9338,7 +9338,7 @@ function drawTile(x,y){
   else if(t==='w'){
     const f=((wt*2.2+x*.35+y*.2)|0)%4;cx.drawImage((SP.water[W.Z[y][x]]||SP.water[2])[f],px_,py_);
     const m=W.MASK[y][x];
-    if(m&&!HD.on){cx.fillStyle='rgba(255,255,255,.55)';   /* 빛 효과를 켜면 hdCoast가 들쭉날쭉한 물가를 그려요 */
+    if(m&&!coastOn()){cx.fillStyle='rgba(255,255,255,.55)';   /* 빛 효과를 켜면 hdCoast가 들쭉날쭉한 물가를 그려요 */
       if(m&1)cx.fillRect(px_,py_,TS,1);if(m&4)cx.fillRect(px_,py_+TS-1,TS,1);if(m&8)cx.fillRect(px_,py_,1,TS);if(m&2)cx.fillRect(px_+TS-1,py_,1,TS);}
   }
 }
@@ -9539,6 +9539,8 @@ function nearBench(){const tx=Math.floor(P.x/TS),ty=Math.floor((P.y-2)/TS);retur
    ② 공기: 화면 위쪽(먼 곳)은 옅은 안개 · 아래는 따뜻하게 · 해 쪽에서 부드러운 빛
    ③ 미니어처 심도: 화면 맨 위 · 맨 아래 띠를 살짝 흐리게 (작은 캔버스로 줄였다 키워서 · 폰에서도 가벼워요) */
 const HD={sl:null,sg:null,bl:null,bg:null,sil:new WeakMap(),dx:0,on:false,a:0};
+/* 12-14 물가 · 땅 경계는 미리 그려 둔 가벼운 그림이라 빛 효과를 꺼도 늘 그려요 (느린 폰에서 효과가 저절로 꺼지면 네모 물가로 돌아가던 것) */
+const coastOn=()=>!inRealm()&&!(typeof SEA!=='undefined'&&atSeaView());
 const hdOn=()=>!S.hdOff&&!inRealm()&&!(typeof SEA!=='undefined'&&atSeaView());
 function hdSil(img){let c=HD.sil.get(img);if(c)return c;c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);HD.sil.set(img,c);return c}
 function hdBegin(cX,cY,dt){HD.on=hdOn();if(!HD.on)return;
@@ -9574,7 +9576,7 @@ function edgeCan(x,y,t){const key=y*MW+x;HD.ec=HD.ec||new Map();if(HD.ec.has(key
     if(d<-1)col=gc(gx,gy);else if(d<0)col=nt(gx,gy)!=='g'?darken(EDGE_BASE[nt(gx,gy)],.06):hl(gx,gy)?[188,222,170]:[172,212,160];else if(d<1){col=darken(base,.07);al=150}else if(d<2&&H2(wx,wy,5)<.35){col=darken(base,.05);al=110}
     if(col){D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=al}}
   g.putImageData(im,0,0);HD.ec.set(key,c);return c}
-function hdEdges2(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){const t=R[x];if(!EDGE_BASE[t])continue;const c=edgeCan(x,y,t);if(c)cx.drawImage(c,x*TS,y*TS)}}}
+function hdEdges2(x0,x1,y0,y1){if(!coastOn())return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){const t=R[x];if(!EDGE_BASE[t])continue;const c=edgeCan(x,y,t);if(c)cx.drawImage(c,x*TS,y*TS)}}}
 /* ⑤ 물 반사: 서 있는 것들을 뒤집어 물에만 비춰요 (물결 따라 일렁) */
 function hdReflect(x0,x1,y0,y1,cX,cY){if(!HD.on||!HD.rg)return;const g=HD.rg,m=HD.mg;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,VW,VH);m.fillStyle='#000';let any=0;
   for(let y=y0;y<=y1;y++){const R=W.T[y];if(!R)continue;for(let x=x0;x<=x1;x++)if(R[x]==='w'){m.fillRect(x*TS-cX,y*TS-cY,TS,TS);any=1}}
@@ -9660,7 +9662,7 @@ function coastCan(x,y){const z0=W.Z[y]&&W.Z[y][x],me=W.T[y][x],isW=me==='w';cons
   if(!any){HD.cc.set(key,null);return null}
   g.putImageData(im,0,0);HD.cc.set(key,c);return c}
 function mixC(a,b,t){return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*t))}
-function hdCoast(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){const t=R[x];if(t!=='w'&&!COAST_LAND[t])continue;const c=coastCan(x,y);if(c)cx.drawImage(c,x*TS,y*TS)}}}
+function hdCoast(x0,x1,y0,y1){if(!coastOn())return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){const t=R[x];if(t!=='w'&&!COAST_LAND[t])continue;const c=coastCan(x,y);if(c)cx.drawImage(c,x*TS,y*TS)}}}
 function hdShore(x0,x1,y0,y1){if(!HD.on)return;const T=W.T;for(let y=y0;y<=y1;y++){const R=T[y];if(!R||y>=RY0)continue;for(let x=x0;x<=x1;x++){if(R[x]!=='w')continue;const z=W.Z[y][x],px_=x*TS,py_=y*TS,L=SHORE_L;
   const up=T[y-1]&&T[y-1][x],dn=T[y+1]&&T[y+1][x],lf=R[x-1],rt=R[x+1];
   if(SHORE_LAND[up])cx.drawImage(shoreCan(up,z,'n'),px_,py_-L);if(SHORE_LAND[dn])cx.drawImage(shoreCan(dn,z,'s'),px_,py_+TS-SHORE_W);
