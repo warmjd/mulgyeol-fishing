@@ -166,8 +166,11 @@ const isGdn = id => id >= GDN_FIRST && id < GDN_FIRST + GDN_R.length;
 /* 🐚 산호 군도 20종 (879~898 · index.html SEA2_RAW와 같은 순서 · 2026-12-01): 남쪽 바다 섬 석호 zone 23 · 헤엄치거나 나는 탈것으로만 가요 */
 const SEA2_FIRST = GDN_FIRST + GDN_R.length, SEA2_R = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 4];
 const isSea2 = id => id >= SEA2_FIRST && id < SEA2_FIRST + SEA2_R.length;
-const FISH_MAX = SEA2_FIRST + SEA2_R.length;
-const ZONE_PRICE = [8, 30, 90, 280, 950, 2000, 400, 100, 2000, 2400, 2600, 400, 2800, 3000, 3200, 15000, 16000, 9000, 10000, 3000, 9000, 2600, 25000],   /* 12-08 다시 깔기 · index.html과 같아요 */ RAR_MULT = [1, 2.2, 5, 20, 120];   // 2026-11-09: 영웅 · 전설 값 올림 (index.html RARITY와 같아요)
+/* 🏞️ 동쪽 깊은 호수 5곳 150종 (2026-12-14 · index.html E3_RAW와 같은 순서): zone 24~28 · 30종씩 */
+const E3_FIRST = SEA2_FIRST + SEA2_R.length, E3_R = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 4], E3_N = 150;
+const isE3 = id => id >= E3_FIRST && id < E3_FIRST + E3_N;
+const FISH_MAX = E3_FIRST + E3_N;
+const ZONE_PRICE = [8, 30, 90, 280, 950, 2000, 400, 100, 2000, 2400, 2600, 400, 2800, 3000, 3200, 15000, 16000, 9000, 10000, 3000, 9000, 2600, 25000, 35000, 50000, 70000, 100000, 140000],   /* 12-08 다시 깔기 · index.html과 같아요 */ RAR_MULT = [1, 2.2, 5, 20, 120];   // 2026-11-09: 영웅 · 전설 값 올림 (index.html RARITY와 같아요)
 const rarOf = i => i < 8 ? 0 : i < 14 ? 1 : i < 18 ? 2 : i < 19 ? 3 : 4;
 /* 💰 2026-12-07 조돌맹 「잡을 때 손맛 돈 말고 팔 때 설레게」: 손맛 보너스(값 ×5)를 없애고 그만큼 파는 값에 (보통 ×6 · 신화 · 초월 ×2) · index.html SELL_X와 같아요 */
 const SELL_X = 9, SELL_MX = 2;
@@ -177,6 +180,7 @@ function fishPrice(id) {
   if (isUlt(id)) return ULT_PRICE[id - ULT_FIRST];
   if (isGdn(id)) { z = 21; r = GDN_R[id - GDN_FIRST]; return Math.round(ZONE_PRICE[z] * RAR_MULT[r]); }
   if (isSea2(id)) { z = 22; r = SEA2_R[id - SEA2_FIRST]; return Math.round(ZONE_PRICE[z] * RAR_MULT[r]); }
+  if (isE3(id)) { const k = id - E3_FIRST; z = 23 + Math.floor(k / 30); r = E3_R[k % 30]; return Math.round(ZONE_PRICE[z] * RAR_MULT[r]); }
   if (id < 100) { z = Math.floor(id / 20); r = rarOf(id % 20); }
   else if (id < FISH_N) { z = Math.floor((id - 100) / 20); r = rarOf((id - 100) % 20); }
   else if (isGet(id)) { z = GET_ZR[id - GET_FIRST][0] - 1; r = GET_ZR[id - GET_FIRST][1]; }
@@ -304,7 +308,13 @@ function cleanLook(l, save, color) {
    4) 골드는 판(줄어든) 물고기 값만큼만 늘어남 */
 /* 낚시터 문: 연 사람만 들어가요. 새로 연 문은 그 값만큼 골드가 줄어야 해요 (index.html ZONES의 gate와 같아야 해요) */
 const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000, 6: 15000000 };   /* 2026-12-02: 6 = 안개 섬 첫 뱃삯 (index.html ISLE_FARE) */
-const EZ_G = [2e7, 3e7, 4e7, 1.5e8, 8e8, 2e9, 3e8, 4.5e9];   /* 12-08 다시 (index.html과 같아요) */   /* 12-08: 7 🌌 하늘 낚시터 (안개 섬 다녀온 뒤 · 2천만) */   /* 2026-12-02 오후: 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 · 앞 물가 15~50시간쯤 */   /* 🗺️ 2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」: 동쪽 새 땅 물가를 지역마다 차례로 (숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을) · 앞 낚시터 열 시간쯤 벌이 · index.html EZ_G와 같아요 · s.ez (보존 목록) */   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
+const EZ_G = [2e7, 3e7, 4e7, 1.5e8, 8e8, 2e9, 3e8, 4.5e9, 7e+09, 1.1e+10, 1.7e+10, 2.6e+10, 4e+10];   /* 12-14: 8~12 동쪽 깊은 호수 (하늘 다음 · index.html EZ_G · EZ_SD와 같아요) */
+/* 🔧 낚싯대 내구도 (index.html RD_MAX · RF_EZ · rfBase · rfUnit와 같아요) */
+const RD_MAX = 100, RF_EZ = { 3: 10000, 4: 16000, 5: 25000, 7: 30000, 8: 35000, 9: 50000, 10: 70000, 11: 100000, 12: 140000 };
+function rfBase(s) { let b = 8; for (const z of zonesOf(s)) if (z >= 1 && z <= 6) b = Math.max(b, ZONE_PRICE[z - 1]); for (const r of (Array.isArray(s && s.ez) ? s.ez : [])) if (RF_EZ[r]) b = Math.max(b, RF_EZ[r]); return b; }
+const rfUnit = s => Math.max(1, Math.round(rfBase(s) * 9 * .35 * (1 + (((s && s.enh && s.enh.lv) | 0) * .05))));
+const EZ_SD = { 8: [23, 15], 9: [24, 20], 10: [25, 20], 11: [26, 20], 12: [27, 20] };
+const ezSdN = (s, r) => { const q = EZ_SD[r]; if (!q) return 0; const sd = (s && s.sdex) || {}; const ids = q[0] === 23 ? Array.from({ length: SEA2_R.length }, (_, i) => SEA2_FIRST + i) : Array.from({ length: 30 }, (_, i) => E3_FIRST + (q[0] - 24) * 30 + i); return ids.filter(id => (sd[id] | 0) > 0).length; };   /* 12-08 다시 (index.html과 같아요) */   /* 12-08: 7 🌌 하늘 낚시터 (안개 섬 다녀온 뒤 · 2천만) */   /* 2026-12-02 오후: 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 · 앞 물가 15~50시간쯤 */   /* 🗺️ 2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」: 동쪽 새 땅 물가를 지역마다 차례로 (숲 · 산 · 새벽 들판 · 눈꽃 고원 · 사탕 마을) · 앞 낚시터 열 시간쯤 벌이 · index.html EZ_G와 같아요 · s.ez (보존 목록) */   /* 2026-11-30 저녁: 문이 두 시간에 다 열려서 올렸어요 */   /* 2026-11-30 돈 구조 다시: 손맛 보너스가 물고기 값에 맞춰져서 문 값도 처음 값으로 · index.html ZONES gate와 같아요 */
 const GATE_SD = { 2: 5, 3: 8, 4: 10, 5: 12, 6: 15 };   /* 2026-11-30 낚시터 순서대로 · index.html GATE_SD와 같이 */ //   // 앞 낚시터 손맛 조건 (예: { 2: 12 }). 지금은 골드만 내면 열려요 · index.html GATE_SD와 같아야 해요
 /* 이번 저장까지 '직접 낚은' 종 수: 서버가 이미 아는 손맛 + 이번에 도감이 늘어난 종만 (checkSdex와 같은 기준) */
 function sdCountZone(old, neu, z) { const os = (old && old.sdex) || {}, ns = (neu && neu.sdex) || {}, od = (old && old.dex) || {}, nd = (neu && neu.dex) || {}; let n = 0;
@@ -322,13 +332,16 @@ function navCost(o, n) {
   return c;
 }
 /* 🛡️ 이 낚시터 물고기를 낚을 수 있었나 (index.html zoneOk + startCast 동쪽 물가 규칙) · 동쪽 지역마다 그 물에 있는 낚시터 번호 (consistency EZ_ZONES) */
-const EZ_ZONES = [[3, 4, 7, 11, 13, 14], [10, 11], [5, 15, 23], [18, 19], [16, 17]];
+const EZ_ZONES = [[3, 4, 7, 11, 14, 24], [10, 11, 25], [15, 23, 26], [19, 27], [17, 28]];   /* 12-14: 호수는 24~28 (zoneCanFish가 먼저 ez 8~12로 봐요) */
 function zoneCanFish(z, nz, ez) {
   if (z === 1 || z === 7 || z === 20 || z === 21 || z === 22 || z === 0) return true;   /* 21 깊은 물은 멀리 던지는 낚싯대(치장)로 · 20 · 22는 화면도 늘 열려 있어요 */
   if (z === 8 && nz.includes(3)) return true;
   if (z >= 2 && z <= 6 && nz.includes(z)) return true;
   if (z >= 9 && z <= 15 && nz.includes(6)) return true;   /* 12-08: 달콤섬(16·17)은 🍭 사탕 마을 · 소복섬(18·19)은 ❄️ 눈꽃 고원 물가를 열어야 (EZ_ZONES 4 · 3) */
   if (z === 23) return ez.includes(5);
+  if (z >= 24 && z <= 28) return ez.includes(z - 16);   /* 🏞️ 12-14 동쪽 깊은 호수 */
+  if (z === 16 || z === 17) return ez.includes(4);   /* 🍭 달콤섬 물 */
+  if (z === 18 || z === 19) return ez.includes(3);   /* ❄️ 소복섬 물 */
   for (let r = 0; r < EZ_ZONES.length; r++) if (ez.includes(r) && EZ_ZONES[r].includes(z)) return true;
   return false;
 }
@@ -423,7 +436,7 @@ function enhFirst(me, from, to) { if (!V || me.admin || to <= from) return; let 
   V.e40f = V.e40f || {}; for (let L = Math.max(31, from + 1); L <= to; L++) if (!V.e40f[L]) { V.e40f[L] = { n: me.name, t: Date.now() }; ch = 1; broadcast({ t: 'big', g: 4, text: '🌠 서버 최초 +' + L + '! ' + me.name + ' 님' }); }
   if (ch) { vMark(); broadcast(e30Pub()); } }
 function sfAdd(ws, me, n, why) { if (!(n > 0) || !me || !me.save) return; const e = enhOf(me.save); if (S2ON()) return;   /* 💰 2026-12-02 저녁: 강화는 골드로만 · 정수 · 별의 조각 없음 */ if (S2ON()) { e.es = Math.min(ES_MAX, (e.es | 0) + n * 2); queueSave(me.key, me.save); if (ws) sendEnh(ws, me, { note: ['💠 꿈의 정수 +' + (n * 2) + (why && why.indexOf('(') > 0 ? ' ' + why.slice(why.indexOf('(')) : '')] }); return; }   /* 2026-12-02 저녁: 사냥이 없어져서 새 출발 뒤엔 별의 조각 대신 정수 ×2 (손으로 낚은 반짝 · 전설 · 신화 · 하늘 · 구름 물고기) */ e.sf = Math.min(99999, (e.sf | 0) + n); queueSave(me.key, me.save); if (ws) sendEnh(ws, me, { note: [why || ('🌠 별의 조각 +' + n)] }); }   // 안전: 이만큼 연속 실패하면 다음은 확정
-const fishRar = id => isSea2(id) ? SEA2_R[id - SEA2_FIRST] : isGdn(id) ? GDN_R[id - GDN_FIRST] : isIsy(id) ? ISY_ZR[id - ISY_FIRST][1] : isGet(id) ? GET_ZR[id - GET_FIRST][1] : isV2(id) || isIsx(id) ? rar2(id) : isBoss(id) ? 4 : isPty2(id) ? PTY2_RAR[id - PTY2_FIRST] : id < 100 ? rarOf(id % 20) : id < FISH_N ? rarOf((id - 100) % 20) : id === BOSS_ID || isMyth(id) ? 4 : id >= MK_FIRST ? MK_RAR[id - MK_FIRST] | 0 : id >= PTY_FIRST ? PTY_RAR[id - PTY_FIRST] | 0 : id >= ISLE_FIRST ? rarOf(id - ISLE_FIRST) : (SEASON_FISH[id - FISH_N] || [0])[0];
+const fishRar = id => isE3(id) ? E3_R[(id - E3_FIRST) % 30] : isSea2(id) ? SEA2_R[id - SEA2_FIRST] : isGdn(id) ? GDN_R[id - GDN_FIRST] : isIsy(id) ? ISY_ZR[id - ISY_FIRST][1] : isGet(id) ? GET_ZR[id - GET_FIRST][1] : isV2(id) || isIsx(id) ? rar2(id) : isBoss(id) ? 4 : isPty2(id) ? PTY2_RAR[id - PTY2_FIRST] : id < 100 ? rarOf(id % 20) : id < FISH_N ? rarOf((id - 100) % 20) : id === BOSS_ID || isMyth(id) ? 4 : id >= MK_FIRST ? MK_RAR[id - MK_FIRST] | 0 : id >= PTY_FIRST ? PTY_RAR[id - PTY_FIRST] | 0 : id >= ISLE_FIRST ? rarOf(id - ISLE_FIRST) : (SEASON_FISH[id - FISH_N] || [0])[0];
 /* 전설을 잡은 낚시터 (길잡이 보너스) */
 function legZones(save) { const d = (save && save.dex) || {}, out = []; for (const k in d) { const id = +k; if (!(d[k] && d[k].n > 0) || fishRar(id) !== 4) continue; const z = id < FISH_N ? (id < 100 ? Math.floor(id / 20) : Math.floor((id - 100) / 20)) + 1 : id >= ISLE_FIRST && id < PTY_FIRST ? 6 : 0; if (z && out.indexOf(z) < 0) out.push(z); } return out; }
 const enhDefault = () => ({ lv: 0, max: 0, tk: 0, star: 0, fl: 0, sure: 0, day: '', fp: 0, ft: 0, it: 0, idle: 0, pc: 0, pcd: 0, lit: 0, st: 0 });
@@ -515,7 +528,7 @@ const fetchMax = L => L >= 70 ? 3 : L >= 30 ? 2 : L >= 20 ? 1 : 0;
 const WISH_RW = [{ tk: 1, g: 200 }, { tk: 2, g: 500 }, { tk: 3, g: 1200 }, { tk: 4, g: 3000 }, { tk: 5, g: 8000 }];
 const fishZone = id => id < 100 ? Math.floor(id / 20) + 1 : Math.floor((id - 100) / 20) + 1;
 /* 물고기가 사는 낚시터 (index.html FISH의 zone과 같아요): 1~5 · 6 안개 섬 · 7 배낚시 · 8 물결 시장 */
-const placeOf = id => isSea2(id) ? 23 : isGdn(id) ? 22 : isIsy(id) ? ISY_ZR[id - ISY_FIRST][0] : isGet(id) ? GET_ZR[id - GET_FIRST][0] : isV2(id) || isIsx(id) ? zone2(id) : isBoss(id) || isPty2(id) ? 7 : isMyth(id) ? MYTH_Z[id - MYTH_FIRST] : id < FISH_N ? fishZone(id) : id < ISLE_FIRST ? (SEASON_FISH[id - FISH_N] || [0, 0])[1] : id < PTY_FIRST ? 6 : id < MK_FIRST ? 7 : 8;
+const placeOf = id => isE3(id) ? 24 + Math.floor((id - E3_FIRST) / 30) : isSea2(id) ? 23 : isGdn(id) ? 22 : isIsy(id) ? ISY_ZR[id - ISY_FIRST][0] : isGet(id) ? GET_ZR[id - GET_FIRST][0] : isV2(id) || isIsx(id) ? zone2(id) : isBoss(id) || isPty2(id) ? 7 : isMyth(id) ? MYTH_Z[id - MYTH_FIRST] : id < FISH_N ? fishZone(id) : id < ISLE_FIRST ? (SEASON_FISH[id - FISH_N] || [0, 0])[1] : id < PTY_FIRST ? 6 : id < MK_FIRST ? 7 : 8;
 /* 교환 규칙 (2026-11-04): 자유롭게. 물고기 · 아이템 · 골드를 섞어도, 한쪽만 줘도(선물) 돼요.
    안개 조각만 못 주고받아요 (섬은 모두 같이 시작). 손맛 도감 · 낚시터 문은 직접 낚아야만 올라서 주고받아도 대신 해 줄 수 없어요 */
 function tradeRule(a, b) {
@@ -869,7 +882,7 @@ wss.on('connection', (ws) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['rdur', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1283,6 +1296,7 @@ function onMsg(ws, me, m) {
       const f = m.f | 0; if (!validFish(f)) return; const c = ['small', 'mid', 'big', 'giant'].includes(m.c) ? m.c : 'mid';
       if (me.spPick && me.spPick.includes(f)) { (me.spOk || (me.spOk = new Set())).add(f); me.spPick = me.spPick.filter(x => x !== f); if (me.spOk.size > 300) me.spOk = new Set([...me.spOk].slice(-150)); }   /* 🐟 서버가 고른 물고기를 낚았어요 */
       try { trcCatch(me, f, c, !!m.sh); } catch (e) { }   // 🎣 낚시 자리의 흔적
+      if (m.fc === 1 && !me.admin && me.save) { const d = me.save.rdur == null ? RD_MAX : Math.max(0, Math.min(RD_MAX, me.save.rdur | 0)); me.save.rdur = Math.max(0, d - 1); }   /* 🔧 12-14 낚싯대 내구도 (화면 rdWear와 같아요 · 저장 보존 목록 rdur) */
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
       if (m.fc === 1) try { spotCatch(me); } catch (e) { }   /* 🪧 같은 자리 1000마리 (숨김) */
       if (m.fc === 1) try { const rr = fishRar(f), g = m.sh ? 1 : rr >= 4 ? 2 : rr >= 3 && Math.random() < .25 ? 1 : 0; if (g) sfAdd(ws, me, g, '🌠 별의 조각 +' + g + (m.sh ? ' (반짝)' : ' (전설)')); } catch (e) { }   /* 🌠 손으로 낚은 반짝 · 전설 */
@@ -1411,6 +1425,13 @@ function onMsg(ws, me, m) {
     case 'tree_shake': try { treeShake(ws, me, m); } catch (e) { console.error('tree', e.message); } break;
     case 'vl_claim': case 'vl_put': case 'vl_del': case 'vl_visit': case 'vl_gb': case 'vl_gb_get': case 'vl_leave': try { vgMsg(ws, me, m); } catch (e) { console.error('vl', e.message); } break;
     case 's1hof': return send(ws, { t: 's1hof', h: V && V.s1hof || null });
+    case 'rod_fix': withLock(me.key, async () => {   /* 🔧 12-14 낚싯대 수리 · 골드는 서버가 빼요 */
+      const s = me.save; if (!s) return; const d = s.rdur == null ? RD_MAX : Math.max(0, Math.min(RD_MAX, s.rdur | 0));
+      if (d >= RD_MAX) return send(ws, { t: 'rdur', d });
+      const cost = (RD_MAX - d) * rfUnit(s), have = Number(s.gold) || 0; if (have < cost) return send(ws, { t: 'rdur', d, note: '골드가 모자라요 (' + cost.toLocaleString() + ')' });
+      s.gold = have - cost; s.rdur = RD_MAX; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+      return send(ws, { t: 'rdur', d: RD_MAX, dgold: -cost, rev: s.rev, ok: 1 });
+    }).catch(e => console.error('rod', e.message)); break;
     case 'ez_get': case 'ez_open': withLock(me.key, async () => {   /* 🗺️ 동쪽 물가 열기 (2026-12-02) */
       const s = me.save; if (!s) return; const ez = Array.isArray(s.ez) ? s.ez.filter(r => Number.isInteger(r) && r >= 0 && r < EZ_G.length) : [];
       if (m.t === 'ez_get') return send(ws, { t: 'ez', ez });
@@ -1418,7 +1439,8 @@ function onMsg(ws, me, m) {
       const no = text => send(ws, { t: 'ez', ez, note: text });
       if ((r < 6 || r === 7) && !zonesOf(s).includes(6)) return no('🌫️ 안개 섬을 먼저 다녀와야 해요');
       if (r > 0 && r < 6 && !ez.includes(r - 1)) return no('🗺️ 앞 물가부터 차례로 열어요');
-      if (r === 7 && !ez.includes(5)) return no('🌌 하늘 낚시터는 🐚 산호 군도 다음이에요');   /* ☁️ 6(구름 문)은 골드만 · 사냥 · 농사로만 노는 사람도 (2026-12-02) */
+      if (r === 7 && !ez.includes(5)) return no('🌌 하늘 낚시터는 🐚 산호 군도 다음이에요');
+      if (r >= 8) { if (!zonesOf(s).includes(6)) return no('🌫️ 안개 섬을 먼저 다녀와야 해요'); if (!ez.includes(r === 8 ? 7 : r - 1)) return no(r === 8 ? '🏞️ 깊은 호수는 🌌 하늘 낚시터 다음이에요' : '🗺️ 앞 호수부터 차례로 열어요'); const q = EZ_SD[r]; if (q && ezSdN(s, r) < q[1]) return no('🐟 앞 낚시터 물고기를 손으로 ' + q[1] + '종 만나야 해요'); }   /* ☁️ 6(구름 문)은 골드만 · 사냥 · 농사로만 노는 사람도 (2026-12-02) */
       const g = EZ_G[r], have = Number(s.gold) || 0; if (have < g) return no('골드가 모자라요 (' + g.toLocaleString() + ')');
       s.gold = have - g; s.ez = ez.concat([r]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
       if (r === 4) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
@@ -4175,5 +4197,5 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ FPOOL, HST: HS_TILES, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));

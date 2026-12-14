@@ -26,7 +26,7 @@ def server_consts():
 
 
 CLIENT = """(()=>{const o={};o.SELL=[SELL_X,SELL_MX];o.SKY_R={};SKY.forEach(e=>o.SKY_R[e.id]=e.k==='s'?[e.rar,'s',e.cond]:[e.rar,e.k]);{const E=EAST.R.map(()=>new Set());for(let y=0;y<W.T.length;y++)for(let x=OLDW;x<W.T[0].length;x++)if(W.T[y][x]==='w'){const r=ezReg(x),z=W.Z[y][x];if(r>=0&&z)E[r].add(z)}o.EZ_ZONES=E.map(e=>[...e].sort((a,b)=>a-b))}o.PLACE=FISH.map(f=>f?(f.ult?8:f.zone):0);o.RTC=FISH.map(f=>!f?'':f.myth?'m':f.boss?'':f.rar>=4?'l':f.rar===3?'h':'').join(',');
- o.gates={};ZONES.forEach(z=>{if(z.gate>0)o.gates[z.id]=z.gate});o.gates[6]=ISLE_FARE;o.EZ_G=EZ_G;
+ o.gates={};ZONES.forEach(z=>{if(z.gate>0)o.gates[z.id]=z.gate});o.gates[6]=ISLE_FARE;o.EZ_G=EZ_G;o.RF=[RD_MAX,RF_EZ];o.EZ_SD=EZ_SD;
  o.GATE_SD=GATE_SD;o.ZONE_PRICE=ZONE_PRICE;o.MYTH_PRICE=MYTH_PRICE;o.ULT_PRICE=ULT_PRICE;o.ULT_G=ULT_G;o.GDN_R=GDN_R;o.SEA2_R=SEA2_R;o.FARM_C=FARM_C;o.VFK={w:CF_K.w,m:CF_K.m,v:CF_K.v};o.FISH_N=FISH.length;o.HF_T=HFIELDS.map(f=>f.t);
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
  o.CP_RW=CP_RW.map(r=>r[0]);o.CEL_FISH=CEL_FISH.map(f=>f[0]);
@@ -86,6 +86,8 @@ async def main():
     same('구름 물고기 CEL_FISH', C['CEL_FISH'], S['CEL_FISH'])
     same('낚시터 첫 손님 선물 ZRW', C['ZRW'], S['ZRW'])
     same('동쪽 물가 값 EZ_G', C['EZ_G'], S['EZ_G'])
+    same('낚싯대 내구도 · 수리 RD_MAX · RF_EZ', C['RF'], S['RF'])
+    same('깊은 호수 도감 조건 EZ_SD', C['EZ_SD'], S['EZ_SD'])
     for k in ['RIDES', 'RIDE_RATE', 'RIDE_PRICE']:
         same('탈것 ' + k, C[k], S[k])
     same('도장 강화권 STAMP_TK', C['STAMP_TK'], S['STAMP_TK'])

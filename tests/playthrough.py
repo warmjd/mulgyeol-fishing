@@ -49,6 +49,7 @@ ROUND = """(async()=>{window.__pause=1;const out=[];try{
   if(typeof closeSheet==='function')try{closeSheet()}catch(e){}
   let g0=S.gold;for(const id in S.inv){if(FISH[id]&&S.inv[id]>0&&!(S.lock&&S.lock[id]))sell(+id,S.inv[id])}
   if(S.gold>g0)out.push('팔기 +'+Math.round(S.gold-g0));
+  if(rdNow()<=25&&S.gold>=rfCost()){const c=rfCost();Net.flushSave(true);await new Promise(r=>setTimeout(r,300));Net.send({t:'rod_fix'});await new Promise(r=>setTimeout(r,1200));out.push('🔧 수리 -'+c)}   /* 12-14 낚싯대 내구도 */
   for(const z of [2,3,4,5]){if(hasZone(z))continue;const zz=ZONES.find(q=>q.id===z);if(S.gold>=zz.gate){openGate(z);await new Promise(r=>setTimeout(r,400));const b=document.getElementById('gOpen');if(b&&!b.disabled){b.click();await new Promise(r=>setTimeout(r,1200));if(hasZone(z)){out.push('문 '+z+' 열림');__fishZone(z)}}try{closeSheet()}catch(e){}}break}
   if(hasZone(5)&&!hasZone(6)&&typeof boardBoat==='function'){try{boardBoat(true);await new Promise(r=>setTimeout(r,1500));try{closeSheet()}catch(e){}if(hasZone(6)){out.push('안개 섬 도착');__fishZone(6)}}catch(e){out.push('배 '+e.message)}}
   if(huSeen()&&!huDisc()){const ox=P.x,oy=P.y,h=hPort();P.x=h[0]*TS+8;P.y=(h[1]+2)*TS+12;await new Promise(r=>setTimeout(r,2500));if(huDisc())out.push('꿈의 문 찾음');P.x=ox;P.y=oy}

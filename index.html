@@ -1917,7 +1917,7 @@ function sandTile(v){/* 🏖️ 모래 2.0 (12-07): 바람결 물결 줄(밝은 
   for(let i=0;i<6;i++){const x=(r()*16)|0,y=(r()*16)|0;px(b,x,y,r()<.5?[240,224,190]:[253,243,218])}
   if(v%2===0){const o=(r()*4)|0,y0=6+((r()*4)|0);for(let x=0;x<16;x++){const y=y0+Math.round(Math.sin((x+o+v*3)*.5));px(b,x,y,[252,243,220])}}   /* 바람결은 옅게 한 줄 · 두 칸에 하나 */
   if(r()<.5){const x=(3+r()*10)|0,y=(3+r()*10)|0;px(b,x,y,[255,214,214]);px(b,x+1,y,[255,236,236]);px(b,x,y+1,[226,180,180])}return b}
-const WATER_COL={23:[104,184,224],22:[176,226,214],44:[104,206,236],45:[140,190,246],46:[52,48,110],40:[150,200,255],41:[255,170,206],42:[168,140,236],43:[146,136,210],1:[170,222,226],2:[156,212,236],3:[140,198,236],4:[116,170,224],5:[200,182,240],6:[150,196,204],7:[96,146,206],8:[150,214,222],9:[176,204,206],10:[164,214,228],11:[110,214,214],13:[160,200,190],14:[150,190,220],15:[90,160,220],16:[238,146,190],17:[176,210,250],18:[146,202,240],19:[150,190,228],20:[90,190,210],21:[60,60,130]};
+const WATER_COL={24:[120,180,150],25:[120,190,230],26:[190,200,170],27:[190,225,245],28:[240,170,210],23:[104,184,224],22:[176,226,214],44:[104,206,236],45:[140,190,246],46:[52,48,110],40:[150,200,255],41:[255,170,206],42:[168,140,236],43:[146,136,210],1:[170,222,226],2:[156,212,236],3:[140,198,236],4:[116,170,224],5:[200,182,240],6:[150,196,204],7:[96,146,206],8:[150,214,222],9:[176,204,206],10:[164,214,228],11:[110,214,214],13:[160,200,190],14:[150,190,220],15:[90,160,220],16:[238,146,190],17:[176,210,250],18:[146,202,240],19:[150,190,228],20:[90,190,210],21:[60,60,130]};
 function waterTile(frame,zone){const b=Buf(16,16),c=WATER_COL[zone]||WATER_COL[1];fillR(b,0,0,16,16,c);
   const hi=lighten(c,.5),lo=mixc(c,[90,110,190],.18);
   for(let row=0;row<4;row++){const y=row*4+((row*3)%4)%3,off=(frame*3+row*5)%16;
@@ -2395,7 +2395,7 @@ const ZONES=[
  {id:8,name:'물결 시장 선착장',gate:-1},   /* 바닷가를 열면 갈 수 있어요 */
  {id:9,name:'안개 연못',gate:-1},{id:10,name:'안개 계곡',gate:-1},{id:11,name:'산호초 해안',gate:-1},
  {id:12,name:'꽃배 바다',gate:-1},{id:13,name:'물안개 숲 호수',gate:-1},{id:14,name:'반딧불 개울',gate:-1},{id:15,name:'고래 만',gate:-1},
- {id:16,name:'시럽 호수',gate:-1},{id:17,name:'사탕 바다',gate:-1},{id:18,name:'얼음 호수',gate:-1},{id:19,name:'눈꽃 바다',gate:-1},{id:20,name:'제주 바다',gate:-1},{id:21,name:'깊은 물',gate:-1},{id:22,name:'🌳 정원 연못',gate:-1},{id:23,name:'🐚 산호 석호',gate:-1}   /* 3차-3: 달콤섬 · 소복섬 */   /* 3차-2: 안개 섬 옆 「물안개 숲 섬」 */   /* 안개 섬 안의 새 낚시터 (섬에 가면 바로) */
+ {id:16,name:'시럽 호수',gate:-1},{id:17,name:'사탕 바다',gate:-1},{id:18,name:'얼음 호수',gate:-1},{id:19,name:'눈꽃 바다',gate:-1},{id:20,name:'제주 바다',gate:-1},{id:21,name:'깊은 물',gate:-1},{id:22,name:'🌳 정원 연못',gate:-1},{id:23,name:'🐚 산호 석호',gate:-1},{id:24,name:'깊은 숲 호수',gate:-1},{id:25,name:'산마루 호수',gate:-1},{id:26,name:'새벽 들판 호수',gate:-1},{id:27,name:'눈꽃 호수',gate:-1},{id:28,name:'사탕 호수',gate:-1}   /* 3차-3: 달콤섬 · 소복섬 */   /* 3차-2: 안개 섬 옆 「물안개 숲 섬」 */   /* 안개 섬 안의 새 낚시터 (섬에 가면 바로) */
 ];
 /* 2026-11-30: 손맛 보너스가 물고기 값 ×5가 되어 문 값도 처음 값으로 (혼자 모드와 같아요) */
 const RARITY=[
@@ -2405,7 +2405,7 @@ const RARITY=[
  {name:'영웅',color:'#b886ee',base:4,mult:20},
  {name:'전설',color:'#f2b238',base:1,mult:120}   // 2026-11-09: 전설 값을 크게 올렸어요 (예전 45)
 ];
-const ZONE_PRICE=[8,30,90,280,950,2000,400,100,2000,2400,2600,400,2800,3000,3200,15000,16000,9000,10000,3000,9000,2600,25000];   /* 12-08 다시 깔기 (조돌맹 「다음 낚시터 = 더 큰 벌이」): 달빛 호수 950 → 안개 섬 2~3천 → ❄️ 소복(18·19 · 눈꽃 고원 물가) 9천~1만 → 🍭 달콤(16·17 · 사탕 마을 물가) 1.5~1.6만 → 🐚 산호 석호 2.5만 */ // 9 안개 연못 · 10 안개 계곡 · 11 산호초 해안 // server.js ZONE_PRICE와 같아야 해요 (7 배낚시 · 8 시장)
+const ZONE_PRICE=[8,30,90,280,950,2000,400,100,2000,2400,2600,400,2800,3000,3200,15000,16000,9000,10000,3000,9000,2600,25000,35000,50000,70000,100000,140000];   /* 12-08 다시 깔기 (조돌맹 「다음 낚시터 = 더 큰 벌이」): 달빛 호수 950 → 안개 섬 2~3천 → ❄️ 소복(18·19 · 눈꽃 고원 물가) 9천~1만 → 🍭 달콤(16·17 · 사탕 마을 물가) 1.5~1.6만 → 🐚 산호 석호 2.5만 */ // 9 안개 연못 · 10 안개 계곡 · 11 산호초 해안 // server.js ZONE_PRICE와 같아야 해요 (7 배낚시 · 8 시장)
 
 /* [이름, 틀, 몸색, 무늬, 길이cm, 설명, {pc,belly,fin}] — 각 낚시터 20종, 순서가 희귀도 (8·6·4·1·1) */
 const RAW=[
@@ -2840,6 +2840,10 @@ const SEA2_R=[0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,3,4],SEA2_RAW=[['산호 자리
  ['푸른 산호 가오리','angel','#5aa8e0',4,60,'모래 위를 날개처럼 미끄러져요.',{pc:'#ffffff'}],['진주 품은 대합어','round','#f4f0ff',0,30,'입안에 작은 진주를 하나 품고 있대요.',{pc:'#ffe8f8'}],['별모래 장어','eel','#d8c090',4,70,'밤이면 몸에 별모래가 반짝여요.',{pc:'#fff6b0'}],
  ['고래바위 참치','long','#4a6a9a',1,90,'고래 바위 그늘을 돌며 군도를 지켜요.',{}],['산호 왕관 나폴레옹','fancy','#4ac0a8',5,110,'머리에 산호 왕관 같은 혹이 솟았어요.',{pc:'#ffd34d'}],['남쪽 바다의 등대고래','whale','#e8f4ff',0,400,'군도의 등대가 꺼지지 않게 밤새 숨을 내뿜는대요.',{pc:'#ffe28a'}]];
 const SEA2_IDS=SEA2_RAW.map((r,i)=>{const f=addFish(22,SEA2_R[i],i,r);f.sea2=true;return f.id});
+/* 🏞️ 동쪽 깊은 호수 5곳 150종 (2026-12-14 · 899~1048 · server.js E3_*와 같은 순서 · 조돌맹 「우측 넓은 땅은 더 오래 · 종류도 더」): 숲 24 · 산 25 · 들판 26 · 눈꽃 27 · 사탕 28 · 하늘 낚시터 다음 차례 (EZ_G 8~12) · 새 물고기 묶음은 이 뒤에 붙여요 */
+const E3_Z=[24,25,26,27,28],E3_R=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 4],E3_RAW={24:[["이끼 피라미", "tiny", "#8fbf6a", 1, 8, "이끼 낀 돌 사이를 쪼르르 다녀요.", {}],["도토리 붕어", "round", "#b08850", 2, 16, "호수에 떨어진 도토리를 콕콕 굴려요.", {}],["솔잎 버들치", "long", "#6aa060", 1, 10, "솔잎처럼 가늘고 뾰족해요.", {}],["고사리 송사리", "tiny", "#9ad080", 3, 5, "고사리 잎 그늘에 떼 지어 숨어요.", {}],["숲그늘 몰개", "tiny", "#7a9a7a", 0, 9, "그늘이 짙을수록 몸빛도 짙어져요.", {}],["나무껍질 꺽지", "round", "#8a6a4a", 4, 14, "비늘 무늬가 나무껍질 같아요.", {}],["버섯갓 망둑", "cat", "#c89a7a", 2, 10, "머리가 버섯 갓처럼 동그래요.", {}],["옹달샘 갈겨니", "long", "#a8d0d8", 1, 13, "샘물이 솟는 자리를 좋아해요.", {}],["풀피리 돌고기", "round", "#a0b880", 5, 11, "입을 오므리면 삐릭 소리가 난대요.", {}],["산딸기 각시붕어", "round", "#e08a8a", 2, 7, "산딸기 빛 볼이 발그레해요.", {}],["낙엽 미꾸리", "eel", "#b88a50", 0, 15, "낙엽 밑에 들어가면 찾기 힘들어요.", {}],["이슬방울 모치", "tiny", "#d8ecf0", 1, 6, "아침 이슬처럼 반짝 빛났다 사라져요.", {}],["다람쥐꼬리 메기", "cat", "#9a7050", 3, 32, "꼬리지느러미가 복슬복슬해 보여요.", {}],["부엉이눈 쏘가리", "long", "#b89a40", 4, 30, "밤에도 눈이 동그랗게 빛나요.", {"pc": "#303020"}],["그루터기 잉어", "round", "#8a7a5a", 2, 38, "쓰러진 나무 그루터기 아래 살아요.", {}],["넝쿨 장어", "eel", "#5a8a50", 1, 45, "물풀 넝쿨처럼 몸을 감아요.", {}],["숲바람 산천어", "long", "#8ab8a0", 3, 28, "바람이 불면 물결 따라 올라와요.", {}],["흰자작 은어", "long", "#e8eef0", 0, 22, "자작나무 껍질처럼 하얘요.", {}],["노루발 동사리", "cat", "#a88a6a", 5, 18, "노루 발자국 옆 얕은 물에 숨어요.", {}],["솔방울 복섬", "puff", "#a07a50", 4, 14, "부풀면 솔방울처럼 오돌토돌해요.", {}],["반딧불 열목어", "long", "#c8d070", 1, 34, "밤 호수에 반딧불처럼 떠올라요.", {"t": "night"}],["이끼등 거북복", "box", "#6a8a5a", 5, 26, "등에 이끼가 소복이 자랐어요.", {}],["숲안개 곤들매기", "long", "#b0c8c0", 3, 44, "안개 낀 날에만 얼굴을 보여요.", {"w": "fog"}],["단풍 비단잉어", "fancy", "#e07040", 2, 52, "가을 단풍잎을 몸에 두른 것 같아요.", {"pc": "#fff0d0"}],["고목 가물치", "long", "#5a5040", 4, 70, "오래된 나무 그림자처럼 묵직해요.", {}],["사슴뿔 메기", "cat", "#8a6a40", 2, 60, "수염이 사슴뿔처럼 갈라졌어요.", {"pc": "#e8d8b0"}],["밤숲 뱀장어", "eel", "#3a4a3a", 0, 80, "달이 뜨면 숲 그림자 사이를 미끄러져요.", {"t": "night"}],["숲 정령 쉬리", "fancy", "#a8f0c0", 1, 24, "새벽 햇살이 들 때만 살짝 보여요.", {"pc": "#ffffff", "t": "dawn"}],["천년 느티 잉어", "round", "#6a8a4a", 3, 95, "호숫가 느티나무만큼 오래 살았대요.", {"pc": "#ffd060"}],["숲의 왕관 철갑상어", "long", "#4a5a40", 0, 220, "숲 호수 가장 깊은 곳에서 왕관을 쓰고 잠든대요.", {"pc": "#ffd34d"}]],25:[["바위틈 버들치", "long", "#8a9aa0", 1, 9, "바위틈을 집 삼아 들락날락해요.", {}],["계곡 쉬리", "long", "#9ab8c8", 3, 11, "차가운 계곡물을 거슬러 올라요.", {}],["자갈 돌고기", "round", "#a8a090", 5, 10, "자갈 바닥과 꼭 닮은 무늬예요.", {}],["산바람 피라미", "tiny", "#b8d0e0", 1, 8, "바람 부는 날 수면을 톡톡 튀어요.", {}],["이끼바위 퉁가리", "cat", "#8a7a5a", 2, 10, "이끼 낀 바위 밑에서 꼼짝 안 해요.", {}],["물보라 갈겨니", "long", "#c8e0f0", 0, 13, "폭포 물보라 아래를 좋아해요.", {}],["운무 모치", "tiny", "#dde6ee", 1, 6, "구름이 내려앉으면 떼로 몰려와요.", {}],["조약돌 동사리", "cat", "#9a8a7a", 4, 12, "조약돌인 척 가만히 엎드려요.", {}],["산그늘 금강모치", "tiny", "#a0b0a8", 3, 7, "산 그림자가 드리운 물을 좋아해요.", {}],["너덜길 미꾸리", "eel", "#8a8070", 0, 14, "돌무더기 사이로 쏙 숨어요.", {}],["고갯길 붕어", "round", "#9a9070", 2, 17, "고개 넘어 온 나그네처럼 느긋해요.", {}],["산딸기 빙어", "tiny", "#f0d8e0", 1, 8, "몸이 반쯤 비치고 볼이 발그레해요.", {}],["폭포 열목어", "long", "#8ab0c8", 3, 36, "폭포를 거슬러 뛰어오르는 힘이 세요.", {}],["바위 메기", "cat", "#6a6a6a", 4, 40, "바위만큼 단단하고 묵직해요.", {}],["산마루 산천어", "long", "#90b8a8", 1, 30, "산마루 바람처럼 날렵해요.", {}],["은빛 어름치", "long", "#d0d8e0", 5, 32, "몸에 은빛 점이 줄지어 있어요.", {}],["구름 송어", "long", "#c8d8f0", 2, 35, "구름 그림자를 따라 헤엄쳐요.", {}],["칼바위 꺽지", "round", "#7a8a90", 4, 20, "등지느러미가 칼바위처럼 뾰족해요.", {}],["산곰 쏘가리", "long", "#a07a40", 4, 38, "산곰처럼 덩치가 커요.", {"pc": "#3a2a1a"}],["산양뿔 둑중개", "cat", "#a89878", 2, 15, "머리 무늬가 산양 뿔 같아요.", {}],["별빛 연어", "long", "#7a8ab8", 1, 48, "밤하늘 별빛을 비늘에 담아요.", {"t": "night"}],["메아리 곤들매기", "long", "#a8b8c8", 3, 46, "물 위로 뛰면 메아리가 돌아와요.", {}],["운해 무지개송어", "long", "#c8b8e0", 2, 55, "구름 바다가 낀 날 물빛이 무지개로 바뀌어요.", {"w": "fog"}],["봉우리 황쏘가리", "long", "#e0b040", 4, 50, "봉우리 햇살처럼 노랗게 빛나요.", {}],["동굴 가물치", "long", "#4a4a50", 5, 72, "산 동굴 물웅덩이에서 내려왔대요.", {}],["노을 산천어", "long", "#f0906a", 1, 44, "해 질 녘 산 그림자 속에서만 보여요.", {"t": "dusk"}],["바위굴 장어", "eel", "#5a5a60", 0, 85, "밤이면 바위굴에서 슬그머니 나와요.", {"t": "night"}],["천둥 계곡 쏘가리", "long", "#5a6a8a", 4, 70, "비가 오고 천둥이 치면 수면까지 올라와요.", {"w": "rain", "pc": "#ffe070"}],["구름바다 열목어", "long", "#e8f0ff", 3, 90, "구름 위로 솟은 봉우리를 닮은 지느러미.", {"pc": "#ffd34d"}],["만년설 대왕송어", "long", "#d8e8f8", 2, 180, "산꼭대기 만년설이 녹은 물에서 자란 호수의 주인.", {"pc": "#9ad8ff"}]],26:[["이슬 피라미", "tiny", "#d0e8e0", 1, 8, "풀잎 끝 이슬이 떨어진 자리에 모여요.", {}],["보리 붕어", "round", "#d8c080", 2, 16, "보릿빛 비늘이 보송보송해요.", {}],["갈대 송사리", "tiny", "#c8c890", 3, 5, "갈대 사이로 숨바꼭질해요.", {}],["밀밭 버들치", "long", "#e0c890", 1, 10, "밀밭 바람처럼 살랑살랑 헤엄쳐요.", {}],["들꽃 각시붕어", "round", "#e8a8c8", 2, 7, "들꽃 빛깔 띠를 둘렀어요.", {}],["허수아비 망둑", "cat", "#b89a60", 4, 10, "꼼짝 않고 서 있는 게 특기예요.", {}],["개구리밥 모치", "tiny", "#a8d070", 0, 6, "개구리밥 아래 그늘을 좋아해요.", {}],["논두렁 미꾸리", "eel", "#9a8a60", 0, 14, "진흙 속에 쏙 들어가 쉬어요.", {}],["바람결 몰개", "tiny", "#c8d8d0", 1, 9, "바람결에 맞춰 떼로 방향을 바꿔요.", {}],["해바라기 돌고기", "round", "#f0c840", 5, 11, "해를 따라 몸을 돌린대요.", {}],["들쥐꼬리 동사리", "cat", "#a89070", 3, 12, "꼬리가 가늘고 길어요.", {}],["새벽빛 빙어", "tiny", "#f0e0f0", 1, 8, "새벽빛에 몸이 분홍빛으로 비쳐요.", {}],["황금들녘 잉어", "round", "#e0b040", 2, 40, "가을 들녘처럼 금빛으로 익었어요.", {}],["종달새 은어", "long", "#e0e8f0", 1, 22, "아침 일찍 수면을 노래하듯 튀어요.", {}],["풍차 메기", "cat", "#8a7a6a", 3, 38, "수염을 풍차처럼 빙글빙글 돌려요.", {}],["노을빛 붕어", "round", "#f08060", 2, 28, "해 질 녘이면 몸이 노을빛으로 물들어요.", {"t": "dusk"}],["민들레 갈겨니", "long", "#f0e070", 1, 18, "지느러미가 민들레 홀씨처럼 하늘거려요.", {}],["풀무치 꺽지", "round", "#8ab060", 4, 20, "풀숲 그늘에서 톡 튀어나와요.", {}],["들불 쏘가리", "long", "#e07030", 4, 36, "무늬가 들불처럼 붉게 번져요.", {"pc": "#3a2010"}],["수레국화 송어", "long", "#7090e0", 2, 34, "수레국화 빛 반점이 박혀 있어요.", {}],["무지개 납자루", "round", "#c0a0e0", 3, 12, "비 갠 뒤 무지개 빛으로 반짝여요.", {"w": "rain"}],["새벽안개 산천어", "long", "#d0e0e8", 1, 42, "새벽안개가 걷히기 전에만 물어요.", {"t": "dawn"}],["금이삭 비단잉어", "fancy", "#f0d060", 2, 55, "금빛 이삭 무늬가 물결처럼 흘러요.", {"pc": "#ffffff"}],["반달 메기", "cat", "#5a5a7a", 5, 64, "반달이 뜬 밤에 수염을 내밀어요.", {"t": "night"}],["허브향 열목어", "long", "#a0c8a0", 3, 48, "들판 허브 향이 밴 물을 좋아해요.", {}],["갈대숲 가물치", "long", "#6a7040", 4, 74, "갈대숲 깊은 곳에서 기다려요.", {}],["들판 장어", "eel", "#7a6a50", 0, 88, "비 오는 밤 들판 물길을 따라 와요.", {"w": "rain"}],["해돋이 황금잉어", "round", "#ffc040", 2, 92, "해가 뜨는 순간 물빛이 황금으로 바뀌어요.", {"pc": "#fff0a0", "t": "dawn"}],["별똥별 연어", "long", "#6070c0", 1, 98, "별똥별이 떨어진 밤에 나타났대요.", {"pc": "#ffffff", "t": "night"}],["들녘 아침해 철갑상어", "long", "#c09050", 3, 210, "들판의 첫 햇살을 등에 지고 다니는 호수의 주인.", {"pc": "#ffd34d"}]],27:[["눈송이 빙어", "tiny", "#f0f8ff", 1, 8, "눈송이처럼 하얗고 투명해요.", {}],["서리 피라미", "tiny", "#d8e8f0", 0, 8, "비늘에 서리가 낀 것처럼 반짝여요.", {}],["고드름 송사리", "tiny", "#c8e0f0", 3, 5, "고드름 끝에 맺힌 물방울 같아요.", {}],["얼음장 붕어", "round", "#a8c8e0", 2, 16, "얼음장 밑에서도 느긋해요.", {}],["눈사람 망둑", "cat", "#f0f0f0", 1, 10, "동글동글 두 칸으로 나뉜 몸통이에요.", {}],["털모자 모치", "tiny", "#e07070", 5, 6, "머리에 털모자 같은 무늬가 있어요.", {}],["눈썰매 버들치", "long", "#b8d0e8", 1, 10, "얼음 위를 미끄러지듯 헤엄쳐요.", {}],["함박눈 몰개", "tiny", "#e8f0f8", 3, 9, "함박눈 오는 날 떼로 떠올라요.", {}],["성에 돌고기", "round", "#c0d0d8", 4, 11, "성에 낀 창문 같은 무늬예요.", {}],["눈발 갈겨니", "long", "#d0e0f0", 1, 13, "눈발처럼 흩어졌다 모여요.", {}],["털장갑 동사리", "cat", "#c08a6a", 2, 12, "지느러미가 털장갑처럼 도톰해요.", {}],["얼음꽃 미꾸리", "eel", "#b8d8e8", 0, 14, "얼음꽃 핀 물가를 좋아해요.", {}],["오로라 송어", "long", "#80d0c0", 2, 36, "몸에 오로라 띠가 흘러요.", {"pc": "#c0a0f0"}],["북극곰 메기", "cat", "#f0f0f0", 4, 42, "하얗고 커다란 몸집이에요.", {}],["눈토끼 쏘가리", "long", "#e8e8f0", 4, 32, "귀처럼 생긴 지느러미가 쫑긋해요.", {"pc": "#d0d0e0"}],["얼음 수정 은어", "long", "#e0f0ff", 1, 22, "얼음 수정처럼 몸이 반쯤 비쳐요.", {}],["썰매개 꺽지", "round", "#8a8a9a", 4, 20, "얼음 위 썰매를 끄는 개처럼 힘이 세요.", {}],["서릿발 열목어", "long", "#c0d8e8", 3, 34, "서릿발 같은 무늬가 등에 있어요.", {}],["순록뿔 잉어", "round", "#a08060", 2, 40, "머리 지느러미가 순록 뿔 같아요.", {}],["눈빛 연어", "long", "#d0d8f0", 1, 46, "눈 내린 밤에 은은하게 빛나요.", {"t": "night"}],["눈보라 곤들매기", "long", "#b0c0d0", 3, 44, "눈보라가 칠 때 더 힘차게 헤엄쳐요.", {}],["오로라 비단잉어", "fancy", "#90e0d0", 2, 56, "초록빛 오로라를 지느러미에 걸쳤어요.", {"pc": "#d0a0ff"}],["얼음굴 장어", "eel", "#7a90a8", 0, 82, "밤이면 얼음굴 틈에서 나와요.", {"t": "night"}],["빙하 가물치", "long", "#6a8aa0", 4, 76, "빙하처럼 푸르고 단단해요.", {}],["눈꽃 산천어", "long", "#e0e8f8", 1, 42, "새벽 눈꽃이 필 때 나타나요.", {"t": "dawn"}],["흰수염 메기", "cat", "#d8d8e0", 3, 66, "하얀 수염이 길게 늘어졌어요.", {}],["수정 쏘가리", "long", "#c8e8ff", 4, 58, "얼음 수정 같은 비늘이 겹겹이에요.", {"pc": "#ffffff"}],["북극성 송어", "long", "#3a4a8a", 1, 96, "북극성이 가장 밝은 밤에만 보여요.", {"pc": "#fff6b0", "t": "night"}],["오로라 왕관 잉어", "round", "#80e0c8", 2, 100, "머리 위에 오로라 왕관을 썼어요.", {"pc": "#ffd34d"}],["빙하의 은빛 대왕 철갑상어", "long", "#c8d8e8", 3, 240, "오래된 빙하 아래 잠든 눈꽃 호수의 주인.", {"pc": "#e8f4ff"}]],28:[["알사탕 피라미", "tiny", "#ff9ac0", 1, 8, "동글동글 알사탕처럼 반짝여요.", {}],["젤리 붕어", "round", "#ffb0d0", 2, 16, "만지면 말랑할 것 같은 비늘이에요.", {}],["솜사탕 송사리", "tiny", "#ffd0e8", 0, 5, "솜사탕 조각처럼 폭신해 보여요.", {}],["캐러멜 미꾸리", "eel", "#c88a40", 0, 14, "캐러멜처럼 반들반들해요.", {}],["마카롱 모치", "tiny", "#c8e8a0", 3, 6, "마카롱 빛깔로 알록달록해요.", {}],["쿠키 버들치", "long", "#d8a870", 5, 10, "쿠키 부스러기 같은 점무늬예요.", {}],["초코칩 돌고기", "round", "#a07050", 5, 11, "초코칩 박힌 쿠키 무늬예요.", {}],["막대사탕 갈겨니", "long", "#ff8080", 3, 13, "빙글빙글 줄무늬가 막대사탕 같아요.", {}],["슈가 몰개", "tiny", "#f8f0f8", 1, 9, "설탕 가루를 뿌린 듯 반짝여요.", {}],["푸딩 망둑", "cat", "#f0d080", 2, 10, "통통 흔들리는 푸딩 같아요.", {}],["꿀떡 동사리", "cat", "#e0b0d0", 2, 12, "꿀떡처럼 동글하고 말랑해요.", {}],["별사탕 빙어", "tiny", "#fff0a0", 3, 8, "몸에 별사탕 무늬가 콕콕 박혔어요.", {}],["딸기우유 잉어", "round", "#ffc0d0", 2, 40, "딸기우유 빛깔로 은은해요.", {}],["민트초코 메기", "cat", "#80d8c0", 5, 38, "민트 바탕에 초코 점이 박혔어요.", {"pc": "#5a3a2a"}],["레몬젤리 쏘가리", "long", "#fff080", 4, 32, "레몬젤리처럼 투명하고 노래요.", {}],["바닐라 은어", "long", "#fff8e0", 0, 22, "바닐라 향이 나는 것 같아요.", {}],["무지개 젤리 송어", "long", "#c0a0ff", 2, 34, "비 오는 날 무지개 젤리처럼 빛나요.", {"w": "rain"}],["초코 장어", "eel", "#7a4a30", 0, 46, "초콜릿 강을 따라 헤엄쳐 왔대요.", {}],["마시멜로 복섬", "puff", "#fff0f0", 1, 16, "부풀면 마시멜로처럼 폭신해요.", {}],["캔디바 꺽지", "round", "#ff8a5a", 3, 20, "줄무늬가 아이스 캔디바 같아요.", {}],["솜구름 금붕어", "fancy", "#ffd0e0", 1, 14, "꼬리가 솜사탕 구름처럼 퍼져요.", {"pc": "#ffffff"}],["롤리팝 비단잉어", "fancy", "#ff70a0", 3, 54, "몸에 롤리팝 소용돌이가 그려졌어요.", {"pc": "#fff0a0"}],["시럽 가물치", "long", "#c06060", 4, 70, "딸기 시럽처럼 붉고 끈적해 보여요.", {}],["초콜릿 폭포 열목어", "long", "#8a5a3a", 2, 46, "초콜릿 폭포 아래에서 뛰어올라요.", {}],["생크림 산천어", "long", "#fff8f0", 1, 42, "생크림처럼 하얗고 부드러워요.", {}],["꿀단지 메기", "cat", "#e0a030", 4, 64, "꿀단지에 머리를 박고 있던 메기래요.", {}],["사탕 왕관 금붕어", "fancy", "#ff9ad0", 2, 30, "머리에 알사탕 왕관을 썼어요.", {"pc": "#ffd34d"}],["무지개 케이크 잉어", "round", "#f0a0d0", 3, 94, "층층이 무지개 케이크 같은 비늘이에요.", {"pc": "#a0e0ff"}],["달빛 사탕 송어", "long", "#d0c0ff", 1, 92, "달빛 아래 사탕처럼 반짝여요.", {"pc": "#fff6d0", "t": "night"}],["사탕나라 여왕 비단잉어", "fancy", "#ff80c0", 2, 200, "사탕 호수를 다스리는 반짝이는 여왕.", {"pc": "#ffd34d"}]]};
+const E3_IDS={};E3_Z.forEach(z=>{E3_IDS[z]=E3_RAW[z].map((r,i)=>{const f=addFish(z-1,E3_R[i],i,r);f.e3=true;return f.id})});
+
 function ultRoll(force){if(F.afk||!ONLINE)return null;if(force){let r=Math.random()*(ULT_P[6]+ULT_P[7]+ULT_P[8]);for(const g of[8,7,6]){r-=ULT_P[g];if(r<=0){const L=ULT_IDS.filter(id=>FISH[id].ult===g);return FISH[L[(Math.random()*L.length)|0]]}}}const m=(ENH_LV()>=20?1.5:1)*(F.hsK==='legend'?3:1)*(F.bait==='b_ult'?3:1)*(autoOn()?.05:1);for(const g of[8,7,6])if(Math.random()<ULT_P[g]*m){const L=ULT_IDS.filter(id=>FISH[id].ult===g);return FISH[L[(Math.random()*L.length)|0]]}return null}
 
 /* 축제 기간 (한국 시간 월-일, 해를 넘겨도 됨) */
@@ -2919,6 +2923,7 @@ const GET_PAGE0=PAGE_IDS.length;[0,1,2,3].forEach(q=>{PAGE_IDS.push(GET_IDS.slic
 const ULT_PAGE=PAGE_IDS.length;PAGE_IDS.push(ULT_IDS);PAGE_TITLES.push('초월');PASSIVE_OF.push(null);PAGE_SEASON.push(null);
 const GDN_PAGE=PAGE_IDS.length;[0,1].forEach(q=>{PAGE_IDS.push(GDN_IDS.slice(q*10,q*10+10));PAGE_TITLES.push('정원 연못 '+ROMAN[q]);PASSIVE_OF.push(null);PAGE_SEASON.push(null)});
 const SEA2_PAGE=PAGE_IDS.length;[0,1].forEach(q=>{PAGE_IDS.push(SEA2_IDS.slice(q*10,q*10+10));PAGE_TITLES.push('산호 군도 '+ROMAN[q]);PASSIVE_OF.push(null);PAGE_SEASON.push(null)});
+const E3_SHORT={"24": "깊은 숲", "25": "산마루", "26": "들판 호수", "27": "눈꽃 호수", "28": "사탕 호수"},E3_P={};E3_Z.forEach(z=>{E3_P[z]=PAGE_IDS.length;[0,1,2].forEach(q=>{PAGE_IDS.push(E3_IDS[z].slice(q*10,q*10+10));PAGE_TITLES.push(E3_SHORT[z]+' '+ROMAN[q]);PASSIVE_OF.push(null);PAGE_SEASON.push(null)})});
 const PAGES=PAGE_IDS.length;
 PAGE_IDS.forEach((ids,p)=>ids.forEach(id=>FISH[id].page=p));
 
@@ -4059,7 +4064,7 @@ const TS=16,OW=34,MW=400,OLDW=194,W1=50,MH=330;   /* 2026-11-24: 동쪽으로 �
 /* 2026-11-26 정식 오픈 정리 (조돌맹 「작게 줄여 한 마을로」): 900칸 → 400칸 · 다섯 지역을 걸어서 몇 분 거리로 · 이웃 마을 땅 14곳은 큰길 남쪽 두 줄(사이 골목 76~77줄) */
 const EAST={x0:200,road:58,lane:76,coast:x=>Math.round(100+3*Math.sin(x/23)+2*Math.sin(x/9.3)),
   R:[{n:'🌲 물안개 숲',x0:194,x1:232,t:'g',sea:11},{n:'⛰️ 물결 산',x0:232,x1:268,t:'g',sea:11},{n:'🏡 새벽 들판',x0:268,x1:322,t:'g',sea:15},{n:'❄️ 눈꽃 고원',x0:322,x1:361,t:'n',sea:19},{n:'🍭 사탕 마을',x0:361,x1:400,t:'c',sea:17}],
-  LAKES:[[213,34,8,8,13],[250,22,6,5,10],[295,26,11,9,5],[341,32,9,8,18],[380,34,8,7,16]],
+  LAKES:[[213,34,8,8,24],[250,22,7,6,25],[295,26,11,9,26],[341,32,9,8,27],[380,34,8,7,28]],
   VPLOT:[0,1,2,3,4,5].map(i=>[101+16*i,34]),VPW:14,VPH:10,   /* 12-08 조돌맹 「동선이 별로」: 마을 · 별빛 광장 바로 옆 노을 바닷가 큰길(31줄) 아래로 · 14×10 */
   LINKS:[231,257,283,309,335,361],COASTR:[257,335],
   ISLES:[[300,116,14,8,'shell'],[238,112,5,4,'light'],[364,119,6,4,'rock']],
@@ -4589,7 +4594,7 @@ function recalc(){
   ST={b:b,bar:gearEff.rod(gl('rod'))*en.bar,wait:gearEff.bob(gl('bob'))*en.wait,luck:gearEff.lure(gl('lure'))*en.luck,reel:gearEff.reel(gl('reel'))*en.reel,sell:1,biteX:0};
   try{jobBadge()}catch(e){}
 }
-const POOL={};FISH.forEach(f=>{if(f.season)return;if(f.id>=MAIN_N&&!f.isl&&!f.pty&&!f.mk&&!f.v2&&!f.isx&&!f.isy&&!f.jeju&&!f.hid&&!f.gdn&&!f.sea2)return;const k=f.zone+'-'+f.rar;(POOL[k]=POOL[k]||[]).push(f)});
+const POOL={};FISH.forEach(f=>{if(f.season)return;if(f.id>=MAIN_N&&!f.isl&&!f.pty&&!f.mk&&!f.v2&&!f.isx&&!f.isy&&!f.jeju&&!f.hid&&!f.gdn&&!f.sea2&&!f.e3)return;const k=f.zone+'-'+f.rar;(POOL[k]=POOL[k]||[]).push(f)});
 
 /* ----- 4단계: 출현 조건 (시간대 · 날씨 · 장소) ----- */
 const TIME_NAME={dawn:'새벽',day:'낮',dusk:'노을',night:'밤'};
@@ -4691,7 +4696,7 @@ function bufVol(b){const W_=b.w,H_=b.h,d=b.d,O=(x,y)=>{if(x<0||y<0||x>=W_||y>=H_
 function toCan(buf){const c=document.createElement('canvas');c.width=buf.w;c.height=buf.h;const x=c.getContext('2d'),id=x.createImageData(buf.w,buf.h);id.data.set(buf.d);x.putImageData(id,0,0);return c}
 function buildSprites(){SP.crystal=toCan(crystalSprite());
   SP.grass=[0,1,2].map(v=>toCan(grassTile(v)));SP.path=[0,1].map(v=>toCan(pathTile(v)));SP.cream=[0,1].map(v=>toCan(creamTile(v)));SP.snowt=[0,1].map(v=>toCan(snowTile(v)));SP.sand=[0,1].map(v=>toCan(sandTile(v)));
-  SP.plank=toCan(plankTile());SP.hgrass=[0,1,2].map(v=>{const b=grassTile(v);for(let i=0;i<b.d.length;i+=4){b.d[i]=Math.min(255,b.d[i]+14);b.d[i+1]=Math.min(255,b.d[i+1]+10);b.d[i+2]=Math.min(255,b.d[i+2]+8)}return toCan(b)});SP.ed={face:[0,1,2].map(v=>toCan(EDA.cliff('face',v))),base:[0,1,2].map(v=>toCan(EDA.cliff('base',v))),fall:[0,1,2,3].map(f=>toCan(EDA.fall(f))),fallT:[0,1,2,3].map(f=>toCan(EDA.fall(f,1))),splash:[0,1].map(f=>toCan(EDA.splash(f))),stone:[0,1,2].map(v=>toCan(EDA.stone(v))),stair:[0,1].map(v=>toCan(EDA.stair(v)))};SP.water={};for(let z=1;z<=23;z++)SP.water[z]=[0,1,2,3].map(f=>toCan(waterTile(f,z)));for(let z=40;z<=46;z++)SP.water[z]=[0,1,2,3].map(f=>toCan(waterTile(f,z)));SP.water[12]=SP.water[3];
+  SP.plank=toCan(plankTile());SP.hgrass=[0,1,2].map(v=>{const b=grassTile(v);for(let i=0;i<b.d.length;i+=4){b.d[i]=Math.min(255,b.d[i]+14);b.d[i+1]=Math.min(255,b.d[i+1]+10);b.d[i+2]=Math.min(255,b.d[i+2]+8)}return toCan(b)});SP.ed={face:[0,1,2].map(v=>toCan(EDA.cliff('face',v))),base:[0,1,2].map(v=>toCan(EDA.cliff('base',v))),fall:[0,1,2,3].map(f=>toCan(EDA.fall(f))),fallT:[0,1,2,3].map(f=>toCan(EDA.fall(f,1))),splash:[0,1].map(f=>toCan(EDA.splash(f))),stone:[0,1,2].map(v=>toCan(EDA.stone(v))),stair:[0,1].map(v=>toCan(EDA.stair(v)))};SP.water={};for(let z=1;z<=28;z++)SP.water[z]=[0,1,2,3].map(f=>toCan(waterTile(f,z)));for(let z=40;z<=46;z++)SP.water[z]=[0,1,2,3].map(f=>toCan(waterTile(f,z)));SP.water[12]=SP.water[3];
   SP.fenceH=toCan(bufVol(fenceTile('h')));SP.fenceV=toCan(bufVol(fenceTile('v')));SP.gateC=toCan(bufVol(gateTile(false)));SP.gateO=toCan(bufVol(gateTile(true)));
   SP.treeBy={};SP.house={};
   W.buildings.forEach(b=>SP.house[b.id]=toCan(buildHouse(b.opts)));
@@ -6606,9 +6611,9 @@ function pressAct(){
     else if(a.type.indexOf('nat_')===0||a.type.indexOf('ship_')===0||a.type==='garden')natPress(a);
     else if(a.type==='player'){Snd.sfx('ui');askTrade(a.id)}
   }else if(F.mode==='wait'&&F.afk){stopAfk('자동 낚시를 멈췄어요')}
-  else if(F.mode==='wait'){F.mode='idle';Snd.sfx('back');toast('너무 일찍 당겼어요');Snd.setIntense(false)}
+  else if(F.mode==='wait'){F.mode='idle';Snd.sfx('back');toast('너무 일찍 당겼어요');Snd.setIntense(false);hotPull()}
   else if(F.mode==='bite')hook();
-  else if(F.mode==='nibble'){if(!S.nibHint||easyMode()||learnFish()){if(!S.nibHint){S.nibHint=1;saveState()}toast('아직이에요 · 찌가 깔짝이는 건 맛보기예요 · 찌가 확 움직일 때 당겨요');return}F.mode='idle';Snd.sfx('miss');toast('너무 일찍 당겨서 물고기가 눈치챘어요');Snd.setIntense(false)}   /* 12-07: 깔짝임에 당기면 놓쳐요 (처음 한 번 · 느긋하게 모드는 봐줘요) */   // 퇴근 모드: 일찍 눌러도 물고기가 도망가지 않아요
+  else if(F.mode==='nibble'){if(!S.nibHint||easyMode()||learnFish()){if(!S.nibHint){S.nibHint=1;saveState()}toast('아직이에요 · 찌가 깔짝이는 건 맛보기예요 · 찌가 확 움직일 때 당겨요');return}F.mode='idle';Snd.sfx('miss');toast('너무 일찍 당겨서 물고기가 눈치챘어요');Snd.setIntense(false);hotPull()}   /* 12-07: 깔짝임에 당기면 놓쳐요 (처음 한 번 · 느긋하게 모드는 봐줘요) */   // 퇴근 모드: 일찍 눌러도 물고기가 도망가지 않아요
   else if(F.mode==='reel')inp.hold=true;
   else if(F.mode==='result'){closeResult();const a=nearAction();if(F.mode==='idle'&&a&&a.type==='fish')startCast(a.cast)} // 확인 = 바로 다시 던지기
 }
@@ -6895,11 +6900,13 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   Net.send({t:'ride_on',id:t.dataset.ride});Snd.sfx('ui')});
 setInterval(()=>{if(ONLINE&&Net.me&&typeof sdTotal==='function'){const n=sdTotal(),g=RIDE.g||{};const cn=Object.keys((typeof CEL!=='undefined'&&CEL.celd)||{}).filter(k=>CEL.celd[k]>0).length;if([30,100,200,400].some(k=>n>=k&&!g[k])||[16,32].some(k=>cn>=k&&!g['c'+k])||(cn>=48&&!g.cw)||(S.wend&&!g.dr))Net.send({t:'ride_gift'})}},20000);
 function startCast(c){
+  if(rdNow()<=0&&!isAdmin()){toast('🔧 낚싯대가 다 닳았어요 · 물결 상점에서 고쳐야 다시 던질 수 있어요');Snd.sfx('no');return}   /* 🔧 12-14 내구도 */
   if(P.aboard!=null&&P.y<100*TS){toast('⚓ 항구의 어선 위에선 낚시 안 돼요 · 출항하면 바다에서 낚아요');Snd.sfx('no');return}
   if(rideOnNow()&&blockedAt(P.x,P.y)){toast('🐴 건물 · 나무 위에선 못 던져요 · 땅으로 내려와요');Snd.sfx('no');return}   /* 2026-12-02 탈것으로 건물에 겹친 채 던지면 꼬였어요 */
   if(W.Z[c.y][c.x]===22&&!S.wend&&!isAdmin()){toast('🌳 정원 연못은 아직 잠잠해요 · 물고기들이 누군가를 기다리고 있는 것 같아요');Snd.sfx('no');return}   /* 2026-11-30 조돌맹: 정원에선 엔딩(온 세상의 반지 · S.wend) 전까지 낚시 안 돼요 */
   {const z=W.Z[c.y][c.x];if(z&&z<=6&&!hasZone(z)&&!isAdmin()&&c.x<OLDW){toast('🔒 「'+ZONES[z-1].name+'」 낚시터 문을 열어야 여기 물고기를 낚을 수 있어요');Snd.sfx('no');return}   /* 🐾 탈것이 울타리 밖 물가까지 가도 문 연 낚시터만 */
   if(z===23&&!isAdmin()&&!ezHas(5)){ezSheet(5);Snd.sfx('no');return}
+  if(z>=24&&z<=28&&!isAdmin()&&!ezHas(z-16)){ezSheet(z-16);Snd.sfx('no');return}   /* 🏞️ 12-14 동쪽 깊은 호수 */
   if(z>=16&&z<=19&&!isAdmin()){const need=z<=17?4:3;if(!ezHas(need)){toast(z<=17?'🍭 동쪽 「사탕 마을」 물가를 열면 달콤한 물고기들을 만날 수 있어요':'❄️ 동쪽 「눈꽃 고원」 물가를 열면 눈꽃 물고기들을 만날 수 있어요');ezSheet(need);Snd.sfx('no');return}}   /* 12-08 벌이 사다리 */   /* 🐚 산호 군도도 골드로 (2026-12-02 오후) */
   if(c.x>=OLDW&&z&&z!==23&&!isAdmin()){const r=ezReg(c.x);if(r>=0&&!ezHas(r)){ezSheet(r);Snd.sfx('no');return}if(r<0&&!(hasZone(z)||(z>=7&&hasZone(6)))){toast('🔒 이 물의 물고기는 아직 만날 수 없어요');Snd.sfx('no');return}}}   /* 🗺️ 2026-12-02: 동쪽 물가는 지역마다 골드로 열어요 (ezSheet) */   /* 2026-11-30: 새 땅의 섬 물고기(7번부터)는 안개 섬을 다녀오면 열려요 (예전엔 영영 잠겨 있었어요) */
   F.slowFish=null;F.slowT0=0;
@@ -7064,6 +7071,7 @@ function startHold(){const f=F.fish,c=holdClass(f,F.len,F.giant);
   if(F.perfect)setTimeout(()=>sparkFx(P.x,P.y-34,14,['#ffffff','#fff6c8']),150);
   if(f.myth)DARK={t:2.4};
   pets.forEach(a=>{if(Math.hypot(a.x-P.x,a.y-P.y)<90){a.react=c==='small'?.5:1.2;if(c!=='small')parts.push({x:a.x-3,y:a.y-14,vx:0,vy:-14,life:1,t:0,heart:true,g:0})}});
+  rdWear();
   if(ONLINE&&Net.me)Net.send({t:'hold',fc:F.afk||autoOn()?0:1,f:HOLD.f,len:HOLD.len,c,sh:HOLD.sh,nw:HOLD.nw,pf:HOLD.pf,vr:HOLD.vr,x2:HOLD.x2,wl:HOLD.wl,ln:HOLD.ln});if(HOLD.vr){Snd.sfx('page');setTimeout(()=>sparkFx(P.x,P.y-40,30,['#ffd34d','#fff2a0','#ffffff','#ffb3c8']),200)}
   $('result').hidden=false}
 /* 붙잡고 있는 모습 그리기 (나 · 친구 같이 씀) */
@@ -7130,6 +7138,13 @@ function bobPerfOf(id){const t=bobTierOf(id),p=Object.assign({t,glow:0,ring:0},B
 /* 🤝 12-10 함께 낚기 (조돌맹 「바람의나라처럼 사람 사이 이유」 · 예전 「함께 접속」 보너스 자리를 대신해요): 7칸 안에서 다른 사람도 찌를 던져 두면
    내 찌가 한 단계쯤 또렷해요 (또렷함 +.08 · 훼이크가 더 얕게 · 큰 물결) · 숫자 · 알림 없이 찌 물결로만 느껴져요 · 0.5초마다 한 번 셈 */
 const BUD={t:0,v:false};
+/* 🔥 조급함의 열기 (2026-12-14 조돌맹 아이디어 「열기가 식을 때까지 기다리는 시간」 · 보상 없이 상태만): 2분 안에 너무 일찍 세 번 당기면 얼굴이 달아올라 20분 동안 입질 ×1.35 · 걸음 ×.85
+   달아오른 동안 또 서두르면 3분씩 늘어요 (최대 40분) · 앱을 꺼 둬도 시간은 흘러요 (S.hotU) · 식으면 한 줄로 알려요 */
+const HOT={n:0,t:0},HOT_CY=10;const hotOn=()=>(+S.hotU||0)>Date.now();
+function hotPull(){if(easyMode()||learnFish()||F.afk)return;const n=Date.now();if(hotOn()){S.hotU=Math.min(n+40*60e3,(+S.hotU)+3*60e3);return}if(n-HOT.t>120e3)HOT.n=0;HOT.t=n;if(++HOT.n<3)return;HOT.n=0;S.hotU=n+20*60e3;saveState();toast('마음이 급해져서 얼굴이 달아올랐어요 · 물이 흐려져 입질이 뜸하고 걸음도 무거워요. 천천히 식혀요')}
+setInterval(()=>{if(S&&S.hotU&&!hotOn()){S.hotU=0;saveState();toast('열기가 식었어요 · 걸음이 가벼워지고 물결이 잔잔해졌어요')}},5000);
+/* 🎣 바로 옆 찌 (같은 날 · 「남의 자리를 거칠게」): 다른 사람이 낚는 바로 옆(1.6칸)에서 던지면 물고기가 놀라 입질 ×1.3 · 함께 낚기(7칸)는 그대로 좋아요 */
+function fishCrowd(){if(!ONLINE||!P)return false;const R=TS*1.6;try{for(const o of others.values())if(o.seen&&o.b>0&&!o.cel&&Math.abs(o.x-P.x)<R&&Math.abs(o.y-P.y)<R)return true}catch(e){}return false}
 function fishBuddy(){const now=performance.now();if(now-BUD.t<500)return BUD.v;BUD.t=now;BUD.v=false;if(!ONLINE||!P)return false;const R=TS*7;
   try{for(const o of others.values()){if(o.seen&&o.b>0&&!o.cel&&Math.abs(o.x-P.x)<R&&Math.abs(o.y-P.y)<R){BUD.v=true;break}}}catch(e){}return BUD.v}
 const bobPerf=()=>{const p=bobPerfOf((S.cos&&S.cos.look&&S.cos.look.bob)||'basicbob');if(!fishBuddy())return p;return Object.assign({},p,{v:p.v+.08,f:Math.min(.75,p.f+.15),ring:1})};
@@ -7325,7 +7340,7 @@ function closeResult(){if(F.mode!=='result'||F.t<.5)return;F.mode='idle';$('resu
 function updateFishing(dt){
   F.t+=dt;
   switch(F.mode){
-    case'cast':if(F.t>=.5){F.mode='wait';F.t=0;F.wait=F.slowFish?F.slowWait:(easyMode()?1.5+Math.random()*3:2+Math.random()*4)*ST.wait*(autoOn()?1.6:1)*(F.zone===8?.6:F.zone===7?seaWait():1)*fogBite()*coldWait()*((F.hsK==='school'||F.hsK==='legend')?.35:1);F.ripT=0;const b=bobberPos();ripple(b[0],b[1]);splashFx(b[0],b[1]);if(ENH_LV()>=1)setTimeout(()=>ripple(b[0],b[1]),200);if(ENH_LV()>=4)enhDrops(b[0],b[1],7,'#a8e4ff');bobLand(S.cos.look.bob,b[0],b[1]);rodSig(S.cos.look.rod,b[0],b[1],true)}break;
+    case'cast':if(F.t>=.5){F.mode='wait';F.t=0;F.wait=F.slowFish?F.slowWait:(easyMode()?1.5+Math.random()*3:2+Math.random()*4)*ST.wait*(autoOn()?1.6:1)*(F.zone===8?.6:F.zone===7?seaWait():1)*fogBite()*coldWait()*((F.hsK==='school'||F.hsK==='legend')?.35:1)*(hotOn()?1.35:1)*(fishCrowd()?(S.crowdHint||(S.crowdHint=1,toast('바로 옆에서 던지면 물고기가 놀라요 · 한두 걸음 떨어져서 함께 낚아요')),1.3):1);F.ripT=0;const b=bobberPos();ripple(b[0],b[1]);splashFx(b[0],b[1]);if(ENH_LV()>=1)setTimeout(()=>ripple(b[0],b[1]),200);if(ENH_LV()>=4)enhDrops(b[0],b[1],7,'#a8e4ff');bobLand(S.cos.look.bob,b[0],b[1]);rodSig(S.cos.look.rod,b[0],b[1],true)}break;
     case'wait':F.wait-=dt;F.ripT-=dt;if(F.ripT<=0){F.ripT=3.5+Math.random()*2;const b=bobberPos();ripple(b[0],b[1],ENH_LV()>=29?'255,222,140':null)}
       if(F.afk){if(F.wait<=0)afkBite();break}
       if(F.wait<=0)startNibble();break;
@@ -8504,23 +8519,40 @@ function craftClick(t){const D=t.dataset;
 const BOAT_REC={knack:13,map:1,sail:1},BOAT_G=10000000; // server.js BOAT_NEED와 같아야 해요
 const ISLE_FARE=15000000;   /* ⛵ 2026-12-02: 안개 섬 첫 뱃삯 (처음 한 번 · server GATE_PRICE[6]) · 달빛 호수 손맛 GATE_SD[6]종도 */
 /* 🗺️ 동쪽 물가 열기 (2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」): 안개 섬 다음부터 EAST.R 지역마다 차례로 · server EZ_G · 'ez_open' (골드는 서버가 빼요) */
-const EZ_G=[2e7,3e7,4e7,1.5e8,8e8,2e9,3e8,4.5e9];   /* 12-08 다시: 숲 · 산 · 들판은 구경 · 도감(벌이 그대로) · 눈꽃 고원 = 소복섬 물 · 사탕 마을 = 달콤섬 물 · 산호 · 하늘 낚시터(산호 다음 · 마지막) */   /* 12-08: 7 🌌 하늘 낚시터 */   /* 0~4 EAST.R 지역 · 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 (2026-12-02 오후: 앞 물가 15~50시간쯤 벌이로 늘림) */
-const EZ_NM=i=>i<5?EAST.R[i].n:['🐚 산호 군도','☁️ 천상계 구름 문','🌌 하늘 낚시터'][i-5];
+const EZ_G=[2e7,3e7,4e7,1.5e8,8e8,2e9,3e8,4.5e9,7e+09,1.1e+10,1.7e+10,2.6e+10,4e+10];   /* 12-14: 8~12 동쪽 깊은 호수 (하늘 낚시터 다음 · 숲 → 산 → 들판 → 눈꽃 → 사탕 · 앞 호수 손맛 도감 EZ_SD) */   /* 12-08 다시: 숲 · 산 · 들판은 구경 · 도감(벌이 그대로) · 눈꽃 고원 = 소복섬 물 · 사탕 마을 = 달콤섬 물 · 산호 · 하늘 낚시터(산호 다음 · 마지막) */   /* 12-08: 7 🌌 하늘 낚시터 */   /* 0~4 EAST.R 지역 · 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 (2026-12-02 오후: 앞 물가 15~50시간쯤 벌이로 늘림) */
+const EZ_NM=i=>i<5?EAST.R[i].n:i<8?['🐚 산호 군도','☁️ 천상계 구름 문','🌌 하늘 낚시터'][i-5]:['🌲 깊은 숲 호수','⛰️ 산마루 호수','🌾 새벽 들판 호수','❄️ 눈꽃 호수','🍭 사탕 호수'][i-8];
+/* 12-14: 깊은 호수는 앞 낚시터 물고기를 손으로 만나야 열려요 (server EZ_SD와 같아요) · [낚시터, 종 수] */
+const EZ_SD={8:[23,15],9:[24,20],10:[25,20],11:[26,20],12:[27,20]};
+const ezSdN=r=>{const q=EZ_SD[r];if(!q)return 0;const L=q[0]===23?SEA2_IDS:E3_IDS[q[0]];return L.filter(sdHas0).length};
+const ezPv=r=>r===0||r===6||(r===7?ezHas(5):r===8?ezHas(7):ezHas(r-1));
 const ezS=()=>Array.isArray(S.ez)?S.ez:[];
 const ezHas=r=>ezS().indexOf(r)>=0;
 const ezReg=x=>EAST.R.findIndex(R=>x>=R.x0&&x<R.x1);
-const EZ_ZR={13:0,10:1,15:2,18:3,19:3,16:4,17:4};   /* 통발 · 그물용: 동쪽에만 있는 물 번호 → 지역 */
-function ezSheet(r){if(r<0||r>=EZ_G.length)return;const g=EZ_G[r],isl=r===6||hasZone(6),pv=r===0||r===6||(r===7?ezHas(5):ezHas(r-1)),ok=isl&&pv&&S.gold>=g;Snd.sfx('ui');
-  openSheet(EZ_NM(r)+(r<6?' 물가':''),'<div class="gate"><div class="muted">'+(r===6?'구름 문을 지나려면 통행 값을 내요':r===7?'마을 북쪽 끝에서 하늘로 낚싯대를 던지려면 하늘 낚시터를 열어요':'이 땅의 물가는 아직 잠겨 있어요')+'</div>'+
+const EZ_ZR={13:0,10:1,15:2,18:3,19:3,16:4,17:4,24:8,25:9,26:10,27:11,28:12};   /* 통발 · 그물용: 동쪽에만 있는 물 번호 → 지역 */
+function ezSheet(r){if(r<0||r>=EZ_G.length)return;const g=EZ_G[r],isl=r===6||hasZone(6),pv=ezPv(r),sq=EZ_SD[r],sdOk=!sq||ezSdN(r)>=sq[1],ok=isl&&pv&&sdOk&&S.gold>=g;Snd.sfx('ui');
+  openSheet(EZ_NM(r)+(r<6?' 물가':''),'<div class="gate"><div class="muted">'+(r===6?'구름 문을 지나려면 통행 값을 내요':r===7?'마을 북쪽 끝에서 하늘로 낚싯대를 던지려면 하늘 낚시터를 열어요':r>=8?'넓은 동쪽 땅 깊은 곳의 호수예요. 처음 보는 물고기 서른 가지가 살아요':'이 땅의 물가는 아직 잠겨 있어요')+'</div>'+
     (isl?'':'<div class="req"><span>🌫️ 안개 섬 다녀오기</span><b>🔒</b></div>')+
-    (pv?'':'<div class="req"><span>🗺️ 「'+esc(EZ_NM(r===7?5:r-1))+'」 먼저</span><b>🔒</b></div>')+
+    (pv?'':'<div class="req"><span>🗺️ 「'+esc(EZ_NM(r===7?5:r===8?7:r-1))+'」 먼저</span><b>🔒</b></div>')+(sq?'<div class="req'+(sdOk?' ok':'')+'"><span>🐟 「'+esc(ZONES[sq[0]-1].name)+'」 물고기 손으로 만나기</span><b>'+ezSdN(r)+' / '+sq[1]+'</b></div>':'')+
     '<div class="req'+(S.gold>=g?' ok':'')+'"><span><span class="coin"></span> 골드</span><b>'+fmt(g)+'</b></div>'+
-    '<button class="btn pink big" data-ezo="'+r+'"'+(ok?'':' disabled')+'>'+(!isl?'안개 섬부터 다녀와요':!pv?'앞에서부터 차례로 열어요':S.gold<g?'골드를 더 모아 주세요':r===6?'구름 문 통행 값 내기':r===7?'하늘 낚시터 열기':'물가 열기')+'</button>'+
-    '<p class="note">'+(r===6?'한 번 내면 구름 문을 언제든 지나요.':r===7?'한 번 열면 밤낮 언제든 하늘 손님을 낚아요. 별자리 · 별똥별 소원도 여기서.':'한 번 열면 이곳 물에서 언제든 낚을 수 있어요. 차례: 숲 → 산 → 새벽 들판 → 눈꽃 고원(소복섬 물도) → 사탕 마을(달콤섬 물도) → 산호 군도 → 하늘 낚시터')+'</p></div>')}
+    '<button class="btn pink big" data-ezo="'+r+'"'+(ok?'':' disabled')+'>'+(!isl?'안개 섬부터 다녀와요':!pv?'앞에서부터 차례로 열어요':!sdOk?'앞 낚시터 물고기를 더 만나요':S.gold<g?'골드를 더 모아 주세요':r>=8?'호수 열기':r===6?'구름 문 통행 값 내기':r===7?'하늘 낚시터 열기':'물가 열기')+'</button>'+
+    '<p class="note">'+(r===6?'한 번 내면 구름 문을 언제든 지나요.':r===7?'한 번 열면 밤낮 언제든 하늘 손님을 낚아요. 별자리 · 별똥별 소원도 여기서.':'한 번 열면 이곳 물에서 언제든 낚을 수 있어요. 차례: 숲 → 산 → 새벽 들판 → 눈꽃 고원(소복섬 물도) → 사탕 마을(달콤섬 물도) → 산호 군도 → 하늘 낚시터 → 깊은 숲 호수 → 산마루 호수 → 새벽 들판 호수 → 눈꽃 호수 → 사탕 호수')+'</p></div>')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ezo]');if(!t)return;const r=+t.dataset.ezo;Snd.sfx('tap');
   if(!ONLINE||!Net.me){if(S.gold<EZ_G[r])return;S.gold-=EZ_G[r];S.ez=ezS().concat([r]);saveState(true);ezDone(r);return}
   Net.flushSave(true);setTimeout(()=>Net.send({t:'ez_open',r}),300)});
 function ezDone(r){closeSheet();Snd.sfx('gate');if(P)sparkFx(P.x,P.y-12,22,['#bfe8ff','#ffffff','#ffd46a']);showBanner(r===6?'☁️ 구름 문 통행 값을 냈어요 · 이제 구름 문을 지날 수 있어요':'🗺️ 「'+EZ_NM(r)+'」 물가가 열렸어요!',3600);refreshMe&&refreshMe()}
+/* 🔧 낚싯대 내구도 (2026-12-14 조돌맹 「낚시 하나뿐이니 내구도 · 상점에서 돈 내고 수리 · 수리비도 점진적으로」): 손으로 한 마리 낚을 때마다 1씩 닳고 0이면 못 던져요 · 물결 상점에서 고쳐요
+   수리비 = 닳은 만큼 × rfUnit (가장 멀리 연 낚시터 흔함 값 × 9 × .35 × (1 + 강화 ×5%)) · server.js RD_MAX · rfBase · rfUnit과 같아요 · 골드는 서버가 빼요 ('rod_fix') */
+const RD_MAX=100,RF_EZ={3:10000,4:16000,5:25000,7:30000,8:35000,9:50000,10:70000,11:100000,12:140000};
+const rdNow=()=>S.rdur==null?RD_MAX:Math.max(0,Math.min(RD_MAX,S.rdur|0));
+function rfBase(){let b=8;(S.zones||[1]).forEach(z=>{if(z>=1&&z<=6)b=Math.max(b,ZONE_PRICE[z-1])});ezS().forEach(r=>{if(RF_EZ[r])b=Math.max(b,RF_EZ[r])});return b}
+const rfUnit=()=>Math.max(1,Math.round(rfBase()*9*.35*(1+ENH_LV()*.05)));
+const rfCost=()=>(RD_MAX-rdNow())*rfUnit();
+function rdWear(){if(F.afk||autoOn()||isAdmin())return;const a=rdNow(),b=Math.max(0,a-1);S.rdur=b;if(a>20&&b<=20)toast('🔧 낚싯대가 많이 닳았어요 ('+b+'/'+RD_MAX+') · 물결 상점에서 고칠 수 있어요');else if(a>0&&b===0)toast('🔧 낚싯대가 다 닳았어요 · 물결 상점에서 고쳐요')}
+function rdCard(){const d=rdNow(),c=rfCost(),pc=Math.round(d/RD_MAX*100);return'<div class="wishc" style="background:linear-gradient(#f4fbfc,#fff);border-color:#cfe8ee;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>🔧 내 낚싯대</b> <span class="muted" style="font-size:12px">내구도 '+d+' / '+RD_MAX+'</span><div style="height:7px;border-radius:4px;background:#e6f0f2;margin-top:5px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(d<=20?'#f08a8a':'#7ccfda')+'"></div></div></div>'+(d<RD_MAX?'<button class="btn xs pink" data-rfix="1"'+(S.gold>=c?'':' disabled')+'>고치기 · '+fmt(c)+'</button>':'<span class="muted" style="font-size:12px">튼튼해요</span>')+'</div>'}
+function rdGot(m){if(m.d!=null)S.rdur=m.d|0;if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;if(m.note)toast(m.note);if(m.ok){Snd.sfx('gate');if(P)sparkFx(P.x,P.y-20,14,['#bfe8ff','#ffffff']);toast('🔧 낚싯대를 고쳤어요 · 내구도 '+RD_MAX)}if(typeof refreshMe==='function')refreshMe();try{if(PLACE_K==='shop'&&document.querySelector('[data-rfix],.wishc'))renderShop()}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfix]');if(!t)return;Snd.sfx('tap');const c=rfCost();if(c<=0||S.gold<c)return;
+  if(!ONLINE||!Net.me){S.gold-=c;S.rdur=RD_MAX;saveState(true);rdGot({ok:1});return}
+  Net.flushSave(true);setTimeout(()=>Net.send({t:'rod_fix'}),300)});
 function ezGot(m){if(Array.isArray(m.ez))S.ez=m.ez;if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;if(m.note)toast(m.note);if(m.open!=null)ezDone(m.open)}
 const ISLE_DOCK=[17*TS+8,66*TS+12],HOME_DOCK=[17*TS+8,57*TS+12];
 let VBOAT=null,VPATHS=[];
@@ -8842,7 +8874,7 @@ setInterval(()=>{if(SAIL&&!SAIL.me&&performance.now()-SAIL.t0>SAIL_MS)SAIL=null}
 const DECK=[[13,111],[21,111],[13,117],[21,117],[17,119]],DOCK_BACK=[17*TS+8,46*TS+12],PT_MIN=3;let PT_DAY=12;setInterval(()=>{PT_DAY=12+(arkSt()>=4?4:0)},3000);   // 2026-11-05: 한 주에 (월요일에 다시) // server.js와 같아요
 let PTY=null,bossTaps=0;
 const inSea=()=>!!(PTY&&PTY.state==='sea'&&PTY.me);
-const zoneOk=z=>z===22||z===23?true:z>=40?inRealm():z===21?farCast():z===20?true:z===7?inSea():z===8?hasZone(3):z>=9?hasZone(6):hasZone(z);
+const zoneOk=z=>z===22||z===23||(z>=24&&z<=28)?true:z>=40?inRealm():z===21?farCast():z===20?true:z===7?inSea():z===8?hasZone(3):z>=9?hasZone(6):hasZone(z);
 /* 바다 이벤트 (server.js PT_EV와 같은 이름) · 배 위 기본 혜택: 입질 20% 빨리 · 희귀 확률 15% 더 */
 const SEA_EV={
  dolphin:{i:'🐬',n:'돌고래 떼',t:'돌고래 떼가 배를 따라와요! 30초 동안 입질이 아주 빨라져요',wait:.55},
@@ -9385,6 +9417,7 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
   if(P.sit){const s0=SP.pl[d][0],X=Math.round(P.x-8),Y=Math.round(P.y-20);cx.drawImage(s0,0,0,16,19,X,Y,16,19);cx.drawImage(s0,0,20,16,2,X,Y+19,16,2)}   /* 🪑 2026-12-02 저녁: 벤치에 앉으면 엉덩이가 앉는 판에 · 다리는 짧게 앞으로 (예전엔 벤치 위에 서 있는 것처럼 보였어요) */
   else if(rh)rideSit(spr,P.x,P.y,rh,P.moving,d);
   else cx.drawImage(P.onBoat?SP.pl[d][0]:spr,Math.round(P.x-8),Math.round(P.y-21+bob-rh));
+  if(hotOn()&&d!=='up'&&!P.sit){const X=Math.round(P.x-8),Y=Math.round(P.y-21+(rh?0:bob)-rh);cx.fillStyle='rgba(236,70,70,.75)';if(d==='down'){cx.fillRect(X+4,Y+HOT_CY,2,1);cx.fillRect(X+10,Y+HOT_CY,2,1)}else cx.fillRect(X+(d==='left'?5:9),Y+HOT_CY,2,1)}   /* 🔥 달아오른 볼 (가만히) */
   if(!fishing&&d==='up')carryRod(P.x,P.y-(P.sit?-1:0),d,S.cos.look.rod);
   auraOver(ME,P.x,P.y-(P.sit?-1:0),S.enh.lv);bigCosDraw(cx,S.cos.look,P.x,P.y-(P.sit?-1:0),P.dir,P.moving);if(ONLINE&&Net.me)xkFx(Net.me.name,P.x,P.y-(P.sit?-1:0));
   if(amKing())kingFx(P.x,P.y);
@@ -10109,7 +10142,7 @@ function update(dt){
     const m=Math.hypot(mx,my);P.moving=false;
     if(m>.12){
       P.boatK=(P.boatK==null?1:P.boatK)+((P.onBoat?.85:1)-(P.boatK==null?1:P.boatK))*Math.min(1,dt*3);   /* 2026-11-18 ⛵ 꽃배는 물 위에서 천천히 (땅의 절반 · 부드럽게 바뀌어요) */
-      const sp=62*walkSpeed()*enhSpeed(S.enh.lv)*rideSpd()*Math.min(1,m)*P.boatK;
+      const sp=62*walkSpeed()*enhSpeed(S.enh.lv)*rideSpd()*Math.min(1,m)*P.boatK*(hotOn()?.85:1);
       if(Math.abs(mx)>Math.abs(my))P.dir=mx>0?'right':'left';else P.dir=my>0?'down':'up';
       const nx=P.x+mx/m*sp*dt,ny=P.y+my/m*sp*dt;
       if(passAt(nx,P.y)){P.x=nx;P.moving=true}if(passAt(P.x,ny)){P.y=ny;P.moving=true}
@@ -11267,6 +11300,7 @@ function renderShop(){
     BAIT_SHOP.forEach(([k,pr])=>{const I=ITEMS[k],n=itN(k);h+='<div class="row" style="align-items:flex-start;flex-wrap:wrap"><span style="font-size:24px;width:32px;text-align:center">'+I.ic+'</span><div class="nm"><div><b>'+esc(I.n)+'</b> <span class="muted" style="font-size:12px">가진 것 '+n+'</span></div><div class="muted" style="font-size:12px">'+esc(I.d)+'</div></div>'+
       '<div class="bbrow">'+(n?'<button class="btn xs '+(S.bait===k?'pink':'ghost')+'" data-use="'+k+'">'+(S.bait===k?'끼움 ✓':'끼우기')+'</button>':'')+[1,5,10].map(q=>'<button class="btn xs '+(q===1?'pink':'mint')+'" data-bbuy="'+k+':'+q+'"'+(S.gold>=pr*q?'':' disabled')+'>×'+q+' · '+fmtK(pr*q)+'</button>').join('')+'</div></div>'})}
   else if(shopTab==='sell'){
+    h+=rdCard();
     const res=reservedMats();let all=0,cnt=0;Object.keys(S.inv).forEach(k=>{const n=S.inv[k]-(res[k]||0);if(n>0){all+=n*sellPrice(FISH[k]);cnt+=n}});
     h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="muted" style="flex:1">'+(ENH_LV()?'🎣 낚싯대 <b style="color:#d0800a">+'+ENH_LV()+'</b> · 판매가 <b style="color:#d0800a">×'+enhSell(ENH_LV()).toFixed(2).replace(/0$/,'')+'</b>':'낚싯대를 강화하면 판매가가 단계마다 +25%')+'</div><button class="btn pink sm" data-sellall="1"'+(cnt?'':' disabled')+'>'+(cnt?cnt+'마리 다 팔기':'팔 것이 없어요')+'</button></div>'+invHtml(true);
   }else{
@@ -13476,6 +13510,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='ride')rideGot(m);
     else if(m.t==='ride_show')rideShowMsg(m);
     else if(m.t==='ez')ezGot(m);
+    else if(m.t==='rdur')rdGot(m);
     else if(m.t==='drop'){const k=m.src+':'+(m.id||''),p=dropSrc[k]||[P.x,P.y];delete dropSrc[k];spawnDrop(p[0],p[1],m.n|0||1,m.did)}
     else if(m.t==='prof')onProf(m);
     else if(m.t==='s1hof')s1HofShow(m.h);
@@ -14212,7 +14247,7 @@ function startGame(){setTimeout(vpHeal,200);setTimeout(vpHeal,800);
   setTimeout(()=>{if(ONLINE&&Net.me&&RQ.list===null)Net.send({t:'rq_list'})},6000);
   setTimeout(()=>{trapHud()},2500);
   Snd.init();Snd.resume();Snd.setVol('bgm',S.set.bgm);Snd.setVol('sfx',S.set.sfx);Snd.setVol('amb',S.set.amb!=null?S.set.amb:.7);Snd.setMute(S.set.mute);
-  $('title').hidden=true;document.documentElement.style.backgroundColor=document.body.style.backgroundColor='';Snd.sfx('ui');
+  $('title').hidden=true;document.body.style.backgroundColor='';Snd.sfx('ui');
   $('hint').hidden=!!S.hinted;
   if(!S.trap)S.trap=Date.now(); // 통발은 처음부터 놓여 있어요
   refreshMe();updateTrapDot();pm();petTitles();petClock=0;
@@ -14844,7 +14879,10 @@ function pxSkin(){const t=$('title');if(!t||t.hidden)return;const Wt=t.getBoundi
     g.clearRect(0,0,W,H);g.putImageData(o,0,0);lg.width=W;lg.height=H;lg.getContext('2d').drawImage(c,0,0);pxSkin.lgW=W;pxSkin.lgH=H}
   if(lg&&pxSkin.lgW){const k=Math.max(1,U*1.15);lg.style.width=Math.round(pxSkin.lgW*k)+'px';lg.style.height=Math.round(pxSkin.lgH*k)+'px'}}
 document.addEventListener('focusin',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('tpx'))pxSkin()});document.addEventListener('focusout',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('tpx'))setTimeout(pxSkin,0)});
-function titleBg(){const c=$('tbg'),t=$('title');if(!c||t.hidden)return;try{const ph=titlePhase(),r=t.getBoundingClientRect();titleScene(c,ph,160,(r.height||innerHeight||800)/(r.width||innerWidth||400));t.classList.toggle('tday',ph==='day');const d=c.getContext('2d').getImageData(80,c.height-1,1,1).data;t.style.backgroundColor='rgb('+d[0]+','+d[1]+','+d[2]+')';document.documentElement.style.backgroundColor=document.body.style.backgroundColor=t.style.backgroundColor;pxSkin()}catch(e){console.error(e)}}
+/* 12-11: 맨 위 상태 표시줄(불투명)이 화면과 이어 보이게 — 아이폰은 페이지 바탕색 · theme-color로 그 띠를 칠해요 */
+function topTint(r,g,b){const c='rgb('+r+','+g+','+b+')';if(topTint.c===c)return;topTint.c=c;document.documentElement.style.backgroundColor=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}
+setInterval(()=>{try{if(document.hidden||!$('title').hidden||!cv||!cv.width)return;const d=cx.getImageData(0,0,cv.width,1).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}if(n)topTint(Math.round(r/n),Math.round(g/n),Math.round(b/n))}catch(e){}},1500);
+function titleBg(){const c=$('tbg'),t=$('title');if(!c||t.hidden)return;try{const ph=titlePhase(),r=t.getBoundingClientRect();titleScene(c,ph,160,(r.height||innerHeight||800)/(r.width||innerWidth||400));t.classList.toggle('tday',ph==='day');const d=c.getContext('2d').getImageData(80,c.height-1,1,1).data,u=c.getContext('2d').getImageData(80,0,1,1).data;t.style.backgroundColor='rgb('+d[0]+','+d[1]+','+d[2]+')';document.body.style.backgroundColor=t.style.backgroundColor;topTint(u[0],u[1],u[2]);pxSkin()}catch(e){console.error(e)}}
 addEventListener('resize',()=>{clearTimeout(titleBg.t);titleBg.t=setTimeout(titleBg,200)});
 (function boot(){
   grantRewards();recalc();buildSprites();resize();newPlayer();initAmbient();setupTalk();
