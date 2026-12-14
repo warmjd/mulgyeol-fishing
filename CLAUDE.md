@@ -451,3 +451,9 @@
 - ✨ 12-14 물빛 포인트는 설 수 있는 물가 앞에만: hsTileMap의 거리 재기를 stand(물 아님 · SOL 아님 · 건물 아님) 칸으로 → 건물 · 울타리 · 나무 뒤에 생겨 못 낚던 것 없어요 · hs_tiles.json 283곳 (tables.py --write).
 - 🗺️ **12-14 운영자 마을 고치기** (조돌맹 「땅 꾸미기 하듯 실시간으로 구조 바꾸기」): 🏠 운영 「🗺️ 마을 고치기」 → 위 막대(#medBar) 치우기 · 울타리 · 나무(가까운 나무 종류) · 꽃 · 원래대로 · 끝 · 바라보는 칸(vgFront) 점선(빨강 = 건물 · 문 · 천상계라 안 돼요). client MEDT {orig 처음 모습, cur} · medApply/medLoad/medDo/medGround (MED는 도토리 이름이라 MEDT) · server op 'medit' {x,y,k} → V.med {"x,y": k} (최대 4천 칸 · 새 출발 때도 안 지워요 · S2_RESET_V에 넣지 않기) · broadcast 'medit' · login_ok mapm. 물 칸 · 땅 모양(타일)은 안 바꿔요. 점검 tests/map_check.py (Actions에서도 · 운영자 조돌맹으로 로그인). 고친 뒤 물빛 포인트 자리표는 그대로(서버 hs_tiles.json)라 크게 바꿨으면 tables.py --write.
 - 🌊 12-14 물가는 빛 효과와 상관없이 (조돌맹 폰 스크린샷 · 네모 물가): 느린 폰에서 빛 · 그림자 효과가 저절로 꺼지면(S.hdAuto) 물가 2.0 · 땅 경계도 같이 꺼져 예전 네모 물가였어요 → coastOn()(천상계 · 배낚시 바다 보기만 빼고 늘) 으로 hdCoast · hdEdges2 · drawTile 흰 테두리 · iceEdge를 나눴어요. 미리 그려 둔 캐시 그림이라 가벼워요.
+- 💞 **12-14 데이트 감성** (조돌맹 동숲 데이트 릴스 「이런 감성 · 알아서」 · 보상 · 숫자 · 알림 없음):
+  - 🤝 같이 걷기: 친구 1.3칸 곁에서 행동 버튼 「같이 걷기」(duoNear · nearAction0 벤치 다음) → server duoMsg duo_ask/duo_ok/duo_no/duo_end (4초 간격 · 64px 안 · 60초 안에 받기) → broadcast 'duo' {a 앞장, b 따라감} · 접속 때 'duos' · 끊기면 duoEnd. client DUO.p · onDuoMsg · duoFollow(따라가는 사람이 손을 안 대면 앞장 곁 12px로 · 8칸 넘게 멀어지면 끝 · 창이 열려 있으면 멈춰요) · duoDraws(나란히 서면 손잡은 2px 줄 · 둘 다 1.5초 가만히면 이름표 위 하트 heartAt) · 곁에 서 있으면 「혼자 걷기」.
+  - 🪑 나란히 앉기: 'pos' m 비트 +8 = 벤치에 앉음 (server &15 · client o.sit · 친구도 앉은 그림) · 같은 벤치면 번호 작은 사람이 왼쪽 −5 · 오른쪽 +5 (benchTick · P.sit.x0 가운데) · 머리 위 하트 · 2초 뒤 body.benchview(흔들의자 swingview와 같은 목록 · 조이스틱 · 일어나기는 그대로).
+  - 🐠 수족관: 건물은 다시 안 짓고 도감관 PLACES lib 칩 「수족관」 → openAqua (예전 서버 aq_* 그대로).
+  - 예전 「함께 낚시 · 행운 +n%」 고리 · 흔들리는 줄 · 글(drawGroupAura · groupTick 알림)은 없앴어요 (보너스는 이미 꺼져 있어 틀린 안내였어요).
+  - 점검 tests/duo_check.py (Actions에서도 · 로그인 뒤 테스트 안내 창을 닫아요).

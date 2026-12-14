@@ -123,6 +123,18 @@ const players = new Map();   // ws -> {id,key,name,color,x,y,d,m,dirty}
 let nextId = 1;
 const send = (ws, o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const broadcast = (o, except) => { const s = JSON.stringify(o); for (const ws of players.keys()) if (ws !== except && ws.readyState === 1) ws.send(s); };
+
+/* 🤝 12-14 같이 걷기 (조돌맹 「동숲 데이트 감성」): 친구에게 청하고 받아 주면 둘이 짝 · 모두에게 'duo' (손잡은 그림) · 끝나면 'duo_end' · 위치는 원래 보내는 그대로라 데이터가 거의 안 늘어요 */
+const pById = id => { for (const [w, p] of players) if (p.id === id) return [w, p]; return [null, null]; };
+function duoEnd(p) { if (!p || !p.duo) return; const [, o] = pById(p.duo); if (o && o.duo === p.id) { o.duo = null; o.duoLead = 0; } p.duoLead = 0; broadcast({ t: 'duo_end', a: p.id, b: p.duo }); p.duo = null; }
+function duoMsg(ws, me, m) {
+  const now = Date.now();
+  if (m.t === 'duo_ask') { if (me.duo || now - (me.duoT || 0) < 4000) return; me.duoT = now; const [w, o] = pById(m.to | 0); if (!o || o === me || o.duo || !w) return send(ws, { t: 'duo_no', msg: '지금은 같이 걸을 수 없어요' }); if (Math.abs(o.x - me.x) > 64 || Math.abs(o.y - me.y) > 64) return send(ws, { t: 'duo_no', msg: '조금 더 가까이 가서 청해요' }); o.duoReq = { from: me.id, t: now }; return send(w, { t: 'duo_ask', from: me.id, n: me.name }); }
+  if (m.t === 'duo_ok') { const r = me.duoReq; me.duoReq = null; if (!r || r.from !== (m.to | 0) || now - r.t > 60000 || me.duo) return; const [w, o] = pById(r.from); if (!o || o.duo) return; o.duo = me.id; me.duo = o.id; o.duoLead = 1; me.duoLead = 0; broadcast({ t: 'duo', a: o.id, b: me.id }); return; }
+  if (m.t === 'duo_no') { const r = me.duoReq; me.duoReq = null; if (!r) return; const [w] = pById(r.from); if (w) send(w, { t: 'duo_no', msg: me.name + ' 님은 지금은 혼자 걷고 싶대요' }); return; }
+  if (m.t === 'duo_end') return duoEnd(me);
+}
+const duoList = () => { const out = []; for (const p of players.values()) if (p.duo && p.duoLead) out.push([p.id, p.duo]); return out; };
 const colorOf = name => { let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 6; };
 
 /* ---------- 3·4단계: 외형 · 가방 검증 · 교환 ---------- */
@@ -820,7 +832,7 @@ wss.on('connection', (ws) => {
         rosterSet(key, p.name, p.save); rosterSend(true);
         if (p.save) withLock(key, async () => { stampMigrate(ws, p.save); queueSave(key, p.save); await welcomeBack(ws, p); cmpOffer(ws, p.save); { const k0 = kingPub(); if (k0 && k0.name === p.name && V && Date.now() - (V.kgA || 0) > 10 * 60e3) { V.kgA = Date.now(); setTimeout(() => broadcast({ t: 'news', text: '👑 손맛 왕 ' + p.name + ' 님이 마을에 왔어요! (손맛 ' + k0.n + '종)' }), 1500); } } }).catch(e => console.error('welcome', e.message));
         send(ws, { t: 'pt', p: ptPub(), today: ptToday(p.save) }); if (p.save) send(ws, { t: 'vday', b: vdayOf(p.save).b });
-        send(ws, { t: 'ev', list: evList() }); send(ws, vPub()); send(ws, { t: 'traps', list: trapPub() }); send(ws, dkPub()); if (V && V.snowmen) send(ws, { t: 'snowmen', list: Object.values(V.snowmen) }); if (V && Array.isArray(V.lan)) send(ws, { t: 'lans', list: V.lan.filter(l => Date.now() - l.at < 864e5) }); if (p.save) send(ws, { t: 'med', med: medPub(p.save), wkc: p.save.wkc || null, medw: p.save.medw || null }); togCheck();
+        { const dl = duoList(); if (dl.length) send(ws, { t: 'duos', p: dl }); } send(ws, { t: 'ev', list: evList() }); send(ws, vPub()); send(ws, { t: 'traps', list: trapPub() }); send(ws, dkPub()); if (V && V.snowmen) send(ws, { t: 'snowmen', list: Object.values(V.snowmen) }); if (V && Array.isArray(V.lan)) send(ws, { t: 'lans', list: V.lan.filter(l => Date.now() - l.at < 864e5) }); if (p.save) send(ws, { t: 'med', med: medPub(p.save), wkc: p.save.wkc || null, medw: p.save.medw || null }); togCheck();
         if (p.save && Array.isArray(p.save.auh) && p.save.auh.length) withLock(key, () => holdRefund(key)).catch(e => console.error('hold', e.message));
         console.log('접속', p.name, '현재', players.size, '명');
       } catch (e) {
@@ -835,7 +847,7 @@ wss.on('connection', (ws) => {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       me.x = Math.round(x); me.y = Math.round(y);
       me.d = ['up', 'down', 'left', 'right'].includes(m.d) ? m.d : 'down';
-      me.m = (m.m | 0) & 7; me.here = true; me.dirty = true;   // 1 걷는 중 · +2 꽃배 위 (2026-11-16) · +4 구름 위 나라 (2026-11-17)   ⚠️ 11-16에 이 두 줄이 주석에 묻혀서 친구 위치가 안 갔어요 (서로 안 보이던 원인)
+      me.m = (m.m | 0) & 15; me.here = true; me.dirty = true;   // 1 걷는 중 · +2 꽃배 위 (2026-11-16) · +4 구름 위 나라 (2026-11-17)   ⚠️ 11-16에 이 두 줄이 주석에 묻혀서 친구 위치가 안 갔어요 (서로 안 보이던 원인)
       me.b = Number.isInteger(m.b) && m.b >= 0 && m.b < 100000 ? m.b : 0; me.f = (m.f | 0) >= 0 && (m.f | 0) <= 4 ? m.f | 0 : 0;   // 낚시 단계 (친구 화면에 입질 · 줄다리기 · 낚아채기) // 낚시 중인 찌 위치 (친구 화면에 낚싯대 · 찌 스킨)
     } else if (m.t === 'save' && m.data && typeof m.data === 'object') {
       if (V && (V.season | 0) >= 2 && me.save && (me.save.season | 0) !== V.season) return;   /* 🎉 오픈 전에 접속한 화면의 옛 저장은 받지 않아요 (다시 접속하면 새로 시작) */
@@ -927,7 +939,7 @@ wss.on('connection', (ws) => {
     if (p.save && p.save.cpx && p.save.cpx.on) { const x = p.save.cpx; x.got = (x.got | 0) + Math.max(0, Date.now() - x.on); x.on = 0; queueSave(p.key, p.save); }   /* 🎒 펫 탐험: 끄면 멈춰요 */   /* 🌸 오래 떠났다 돌아오면 (숨김) */
     endTrade(p, p.name + ' 님이 마을을 떠났어요');
     try { cfLeave(p); } catch (e) { } p.hf = null;
-    try { swLeave(p); } catch (e) { }
+    try { swLeave(p); } catch (e) { } try { duoEnd(p); } catch (e) { }
     players.delete(ws);
     if (LOUNGE.delete(p.key)) broadcast({ t: 'lounge', list: [...LOUNGE.values()] });
     // 배낚시 중에 껐다 켜도 배에서 내리지 않아요 (다시 들어오면 갑판으로). 출항 전 대기 중이면 내려요
@@ -1637,6 +1649,7 @@ function onMsg(ws, me, m) {
       for (const r of CP_RWS) if (L >= r[0] && !got.includes(r[0])) { got.push(r[0]); nw.push(r); }
       if (nw.length) { queueSave(me.key, s); const nm = String(s.cp.name || '반려동물').slice(0, 8); let gs = 0; for (const r of nw) { enhPack(me.key, r[1], '🐾 ' + nm + ' Lv' + r[0] + ' 선물'); gs += prizeG(s, r[2]); } if (gs > 0) changeBag(me.key, { g: gs }, '🐾 ' + nm + ' 레벨 선물 · 골드 ' + gs.toLocaleString()).catch(() => { }); }
       send(ws, { t: 'cprw', l: got }); break; }
+    case 'duo_ask': case 'duo_ok': case 'duo_no': case 'duo_end': duoMsg(ws, me, m); break;
     case 'sw_sit': { const i = m.i | 0, k = m.k ? 1 : 0, w = SW[i]; if (!w) break; if (w.s[k] && w.s[k] !== me.id) { const o = w.s[1 - k]; if (!o) { swLeave(me); w.s[1 - k] = me.id; broadcast(swPub(i)); } else send(ws, { t: 'sw_no' }); break; } swLeave(me); w.s[k] = me.id; broadcast(swPub(i)); break; }
     case 'sw_up': swLeave(me); break;
     case 'sw_push': { const now = Date.now(), w = SW[m.i | 0]; if (!w || w.s.indexOf(me.id) < 0) break; if (now - (me.swT || 0) < 300) break; me.swT = now;
