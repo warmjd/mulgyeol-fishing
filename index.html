@@ -121,6 +121,7 @@ body.hunting #bTalk{display:none!important}
 .rvst{position:absolute;top:4px;right:4px;color:#f0a020;font-size:10px;font-weight:700}
 .rvc.t3{box-shadow:0 0 12px 2px #a35ee0}.rvc.t4{box-shadow:0 0 18px 5px #f0a020;background:#fff6d8}.rvc.t5{box-shadow:0 0 22px 6px #ff5fa8}
 .rvbtns{display:flex;gap:8px;justify-content:center;margin-top:12px}
+#medBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:40;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;max-width:94vw;background:rgba(255,255,255,.94);border:2px solid var(--aqua-d);border-radius:14px;padding:6px 8px;font-size:12px}#medBar b{width:100%;text-align:center;color:var(--aqua-ink)}#medBar button{border:0;border-radius:10px;background:var(--aqua);color:var(--aqua-ink);padding:6px 10px;font-size:12.5px}
 </style></head><body>
 <title>물결마을</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -4489,6 +4490,8 @@ function genWorld(){
    for(let x=94;x<=194;x++){const B=bot(x);for(let y=32;y<=B;y++){if(T[y][x]==='p'||T[y][x]==='k')continue;T[y][x]=y>B-3?'s':y<35&&T[y][x]==='s'?'s':'g';Z[y][x]=0;SOL[y][x]=false}}
    EAST.VPLOT.forEach(([a,b])=>{for(let y=b-1;y<b+EAST.VPH+1;y++)for(let x=a-1;x<a+EAST.VPW+1;x++){T[y][x]='g';Z[y][x]=0;SOL[y][x]=false;un(x,y)}const m=a+(EAST.VPW>>1);for(let y=32;y<b;y++)for(const x of[m-1,m]){T[y][x]='p';SOL[y][x]=false;un(x,y)}});
    for(let i=props.length-1;i>=0;i--){const q=props[i];if(q.x>=94&&q.x<=194&&q.y>=32&&q.y<=48){if(SOL[q.y])SOL[q.y][q.x]=false;props.splice(i,1)}}}
+  /* 🚧 12-14 울타리 정리 (조돌맹 「쓸데없는 울타리가 너무 많아 · 낚시가 우선」): 15 · 31줄 울타리가 맵 끝(400칸)까지 깔려 있었어요 → 처음 마을 우리(34칸까지 · 달빛 호수 · 시냇가 · 바닷가 문 줄)만 남겨요 · 34칸 세로줄은 29줄 아래(이미 열린 바닷가 쪽)는 뺌 */
+  {const keep=f=>f.x<=34&&!(f.x===34&&f.y>=29);for(let i=fences.length-1;i>=0;i--){const f=fences[i];if(keep(f))continue;fences.splice(i,1);const busy=trees.some(t=>t.x===f.x&&t.y===f.y)||props.some(q=>q.x===f.x&&q.y===f.y)||buildings.some(b=>f.x>=b.x&&f.x<b.x+b.w&&f.y>=b.y-1&&f.y<b.y+b.h);if(!busy)SOL[f.y][f.x]=false}}
   const doors={};buildings.forEach(b=>{if(b.id.indexOf('e_')===0&&!b.t)return;doors[b.id]={x0:b.x,x1:b.x+b.w-1,y:b.y+1,t:b.t,lab:b.lab}});
   return{T:T,Z:Z,SOL:SOL,MASK:MASK,fences:fences,gates:gates,buildings:buildings,props:props,deco:deco,trees:trees,doors:doors,inb:inb,
     spawn:{x:17*TS+8,y:23*TS+12}};
@@ -6796,6 +6799,25 @@ function vfDown(){const q=EAST.VF[VFX.f]||[P.x/TS,EAST.road];VFX.f='';CEL.fieldF
 const rideOnNow=()=>!!(rideMine()&&P&&!P.swing&&P.aboard==null&&!inRealm()&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL)&&!P.onBoat&&!(typeof WK!=='undefined'&&WK)&&!VFX.f);
 const rideSpd=()=>{if(!rideOnNow())return 1;const d=rideDef(rideMine());return RIDE_SPD[d[3]]*(1+.04*Math.max(0,(RIDE.own[RIDE.on]|0)-1))*(ENH_LV()>=35?1.1:1)};
 let FENCE_SET=null;
+function fenceNb(x,y){if(!FENCE_SET)FENCE_SET=new Set((W.fences||[]).map(f=>f.x+','+f.y));const g=(a,b)=>FENCE_SET.has(a+','+b)||(W.gates||[]).some(q=>q.x===a&&q.y===b);return(g(x-1,y)?1:0)|(g(x+1,y)?2:0)|(g(x,y-1)?4:0)|(g(x,y+1)?8:0)}
+/* 🗺️ 12-14 운영자 마을 고치기 (조돌맹 「땅 꾸미기 하듯 실시간으로 구조를 바꾸게」): 바라보는 칸에 치우기 · 울타리 · 나무 · 꽃 · 원래대로 → server V.med {"x,y": k} · 모두에게 'medit' · 들어올 때 login_ok med · 건물 · 문 칸은 안 돼요 */
+const MEDT={on:false,orig:{},cur:{}},MED_K={x:'치우기',f:'울타리',t:'나무',fl:'꽃','':'원래대로'};
+function medBlocked(x,y){return!W.inb(x,y)||y>=RY0||(W.gates||[]).some(g=>g.x===x&&g.y===y)||(W.buildings||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)}
+function medApply(x,y,k){if(medBlocked(x,y))return false;const key=x+','+y;if(!MEDT.orig[key])MEDT.orig[key]={f:W.fences.filter(f=>f.x===x&&f.y===y),t:W.trees.filter(t=>t.x===x&&t.y===y),d:W.deco.filter(d=>d.x===x&&d.y===y&&d.k!=='lily'),p:W.props.filter(q=>q.x===x&&q.y===y),s:W.SOL[y][x]};
+  const o=MEDT.orig[key],rm=a=>{for(let i=a.length-1;i>=0;i--)if(a[i].x===x&&a[i].y===y&&a[i].k!=='lily')a.splice(i,1)};rm(W.fences);rm(W.trees);rm(W.deco);rm(W.props);
+  const wet=W.T[y][x]==='w';
+  if(!k){W.fences.push(...o.f);W.trees.push(...o.t);W.deco.push(...o.d);W.props.push(...o.p);W.SOL[y][x]=o.s;delete MEDT.cur[key]}
+  else{MEDT.cur[key]=k;if(k==='x'||wet)W.SOL[y][x]=wet?o.s:false;
+    else if(k==='f'){W.fences.push({x,y,k:'h'});W.SOL[y][x]=true}
+    else if(k==='t'){let kind='teal',bd=99;for(const t of W.trees){const d=Math.abs(t.x-x)+Math.abs(t.y-y);if(d<bd&&t.kind.indexOf('ed_')!==0){bd=d;kind=t.kind}}W.trees.push({x,y,kind:bd<10?kind:'teal',seed:x*131+y*7});W.SOL[y][x]=true}
+    else if(k==='fl'){W.deco.push({k:'flower',x,y,v:(x*7+y*3)%6,c:(x+y)&1});W.SOL[y][x]=false}}
+  FENCE_SET=null;return true}
+function medLoad(m){if(!m||typeof m!=='object')return;for(const key in MEDT.cur)if(!(key in m)){const[a,b]=key.split(',').map(Number);medApply(a,b,'')}for(const key in m){const[a,b]=key.split(',').map(Number);if(MEDT.cur[key]!==m[key])medApply(a,b,m[key])}}
+function medDo(k){const[x,y]=vgFront();if(medBlocked(x,y)){toast('건물 · 문 칸은 못 바꿔요');return}if(ONLINE&&Net.me)Net.send({t:'adm',op:'medit',x,y,k});else medApply(x,y,k)}
+function medToggle(on){MEDT.on=on;let b=$('medBar');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='medBar';document.body.appendChild(b)}
+  b.innerHTML='<b>🗺️ 마을 고치기</b>'+['x','f','t','fl',''].map(k=>'<button data-medk="'+k+'">'+MED_K[k]+'</button>').join('')+'<button data-medk="end">끝</button>';
+  b.onclick=e=>{const t=e.target.closest('[data-medk]');if(!t)return;e.stopPropagation();const k=t.dataset.medk;if(k==='end')return medToggle(false);medDo(k)}}
+function medGround(){if(!MEDT.on||!P)return;const[x,y]=vgFront();cx.save();cx.strokeStyle=medBlocked(x,y)?'rgba(230,70,90,.9)':'rgba(255,255,255,.95)';cx.lineWidth=1;cx.setLineDash([3,2]);cx.strokeRect(x*TS+.5,y*TS+.5,TS-1,TS-1);cx.restore()}
 function ridePass(x,y){if(!rideOnNow())return false;const d=rideDef(rideMine()),t=d[3],wet=t>=5||d[0]==='whale'||d[0]==='turtle';if(!FENCE_SET){FENCE_SET=new Set((W.fences||[]).map(f=>f.x+','+f.y))}
   if(y>=(VMH-1)*TS||(x<OLDW*TS&&y>=99*TS))return false;const hw=4;   /* 예전 마을 남쪽 먼바다(배낚시 배)는 못 가요 · 동쪽 남쪽 바다는 🐚 산호 군도까지 */
   for(const[a,b]of[[x-hw,y],[x+hw,y],[x-hw,y-4],[x+hw,y-4]]){const tx=Math.floor(a/TS),ty=Math.floor(b/TS);if(!W.inb(tx,ty))return false;if(!isSolid(tx,ty))continue;
@@ -9713,7 +9735,7 @@ function render(dt){
   cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);medGround();
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -9722,7 +9744,7 @@ function render(dt){
     cx.strokeStyle='rgba('+(r.c||'255,255,255')+','+(r.life/1.4*.8)+')';cx.lineWidth=1;cx.beginPath();cx.ellipse(r.x,r.y,r.r,r.r*.5,0,0,6.28);cx.stroke()}
   // 문 · 울타리
   const drawables=[];
-  W.fences.forEach(f=>{if(f.x>=x0-1&&f.x<=x1+1&&f.y>=y0-1&&f.y<=y1+1)drawables.push({y:f.y*TS+14,fn:()=>cx.drawImage(f.k==='h'?SP.fenceH:SP.fenceV,f.x*TS,f.y*TS)})});
+  W.fences.forEach(f=>{if(f.x>=x0-1&&f.x<=x1+1&&f.y>=y0-1&&f.y<=y1+1){const n=fenceNb(f.x,f.y),H=n&3||!(n&12)&&f.k==='h',V=n&12||!(n&3)&&f.k!=='h';drawables.push({y:f.y*TS+14,fn:()=>{if(V)cx.drawImage(SP.fenceV,f.x*TS,f.y*TS);if(H)cx.drawImage(SP.fenceH,f.x*TS,f.y*TS)}})}});   /* 12-14 울타리는 옆 · 위아래 울타리(문 포함)를 따라 이어져요 */
   W.gates.forEach(g=>{if(g.x<x0-1||g.x>x1+1||g.y<y0-1||g.y>y1+2)return;const open=hasZone(g.zone);drawables.push({y:g.y*TS+14,fn:()=>{if(g.zone===4){if(!open)cx.drawImage(SP.gateC,g.x*TS,g.y*TS)}else cx.drawImage(open?SP.gateO:SP.gateC,g.x*TS,g.y*TS)}})});
   W.deco.forEach(d=>{if(d.k==='lily')return;if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)return;
     if(d.k==='flower')drawables.push({y:d.y*TS+1,fn:()=>{const im=SP.flower[d.c][d.v],o=windAt(d.x,d.y);if(!o){cx.drawImage(im,d.x*TS,d.y*TS);return}cx.drawImage(im,0,9,16,7,d.x*TS,d.y*TS+9,16,7);cx.drawImage(im,0,4,16,5,d.x*TS+Math.round(o*.5),d.y*TS+4,16,5);cx.drawImage(im,0,0,16,4,d.x*TS+o,d.y*TS,16,4)}});
@@ -11186,9 +11208,9 @@ const COS_RESELL=.5;
 /* 🐟 12-09 서버가 고르는 물고기 표 (tests/tables.py → fish_pool.json): 낚시터-등급마다 a 모두 · w 언제나 무는 것(때 · 날씨 · 자리 · 낚싯대 조건 없음) · ev 계절 물고기 [낚시터, 등급] */
 /* ✨ 12-10 물빛 포인트 자리표 (조돌맹 「땅에서도 생겨요」): 서버 HS_TILES가 예전 지도에서 뽑은 거라 시냇가를 메우고 바닷가를 넓힌 뒤 땅에 생겼어요 →
    지금 지도에서 다시 뽑아요 (tests/tables.py → hs_tiles.json · consistency가 봐요) · 낚시터 1~20 물 칸 중 물가에서 2~3칸(던져서 닿는 곳) · 둘레 한 칸도 모두 물 · 낚시터마다 16곳 고르게 */
-function hsTileMap(){const T=W.T,Z=W.Z,out=[];const land=(x,y)=>{const R=T[y];return!R||R[x]!=='w'};
+function hsTileMap(){const T=W.T,Z=W.Z,out=[];const land=(x,y)=>{const R=T[y];return!R||R[x]!=='w'},stand=(x,y)=>{const R=T[y];return!!R&&R[x]!==undefined&&R[x]!=='w'&&!W.SOL[y][x]&&!(W.buildings||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y-1&&y<b.y+b.h)};
   for(let z=1;z<=20;z++){const C=[];for(let y=1;y<VMH-1;y++)for(let x=1;x<OLDW-1;x++){if(T[y][x]!=='w'||Z[y][x]!==z)continue;let ok=true;for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++)if(land(x+dx,y+dy)||Z[y+dy][x+dx]!==z){ok=false;break}if(!ok)continue;
-    let d=9;for(let r=2;r<=3&&d===9;r++)for(let dy=-r;dy<=r&&d===9;dy++)for(let dx=-r;dx<=r;dx++)if(land(x+dx,y+dy)){d=r;break}if(d<=3)C.push([x,y,z])}
+    let d=9;for(let r=2;r<=3&&d===9;r++)for(let dy=-r;dy<=r&&d===9;dy++)for(let dx=-r;dx<=r;dx++)if(stand(x+dx,y+dy)){d=r;break}if(d<=3)C.push([x,y,z])}   /* 12-14 설 수 있는 물가(건물 · 울타리 · 나무 아님)에서 2~3칸만 */
     if(!C.length)for(let y=1;y<VMH-1;y++)for(let x=1;x<OLDW-1;x++)if(T[y][x]==='w'&&Z[y][x]===z)C.push([x,y,z]);   /* 좁은 개울(안개 계곡 · 반딧불 개울)은 물 칸 그대로 */
     const n=Math.min(16,C.length);for(let i=0;i<n;i++)out.push(C[Math.floor(i*C.length/n)])}return out}
 function fishPoolMap(){const o={p:{},ev:{}};for(const k in POOL){const L=POOL[k].filter(f=>f&&!f.myth&&!f.boss);if(L.length)o.p[k]={a:L.map(f=>f.id),w:L.filter(f=>!f.when&&!f.need).map(f=>f.id)}}SEASONS.forEach(x=>x.ids.forEach(id=>{const f=FISH[id];if(f&&!f.myth)o.ev[id]=[f.zone,f.rar]}));return o}
@@ -11450,7 +11472,7 @@ function openAdmin(){
   if(T==='op'){
     if(!(ONLINE&&Net.me))h+='<div class="muted" style="font-size:12px">운영 도구는 서버에 운영자 계정으로 로그인하면 써요.</div>';
     else{
-     h+='<div class="sec">🌅 새 출발 <span class="cnt">'+(SEASON>=4?'했어요 · 이제 버그만 고쳐요':'누르는 순간 모두 처음부터')+'</span></div>'+(SEASON>=4?'<div class="warps" style="margin-bottom:8px"><button data-adm="rsall">🧹 모두 다시 처음부터</button><button data-adm="tntog">🧪 테스트 중 안내 · '+(TESTN?'켜짐 → 끄기':'꺼짐 → 켜기')+'</button></div>':'<div class="warps" style="margin-bottom:8px"><button data-adm="lnnow">🌅 지금 새 출발 (모두 처음부터)</button></div>');
+     h+='<div class="sec">🌅 새 출발 <span class="cnt">'+(SEASON>=4?'했어요 · 이제 버그만 고쳐요':'누르는 순간 모두 처음부터')+'</span></div>'+(SEASON>=4?'<div class="warps" style="margin-bottom:8px"><button data-adm="rsall">🧹 모두 다시 처음부터</button><button data-adm="medon">🗺️ 마을 고치기 (바라보는 칸)</button><button data-adm="tntog">🧪 테스트 중 안내 · '+(TESTN?'켜짐 → 끄기':'꺼짐 → 켜기')+'</button></div>':'<div class="warps" style="margin-bottom:8px"><button data-adm="lnnow">🌅 지금 새 출발 (모두 처음부터)</button></div>');
      h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">새 이웃은 이 코드가 있어야 가입 · 한 번만 · 45일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
      h+='<div class="sec">💾 백업 <span class="cnt">일주일에 한 번</span></div><div class="warps"><button data-adm="bk">💾 모든 저장 내려받기 (JSON)</button></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">안전한 곳에 보관해요 · 코드(비밀번호)는 빠져 있어요</div>';
      h+='<div class="sec">🚑 자주 쓰는 도움 <span class="cnt">👥 유저 탭에서 친구를 골라요</span></div><div class="warps"><button data-adm="tab" data-v="users">🏠 갇힌 친구 빼내기 · 위치 보기</button><button data-adm="tab" data-v="gift">🎁 선물 · 고장 보상</button><button data-adm="tab" data-v="vil">📣 마을 공지</button></div>';
@@ -11535,6 +11557,7 @@ function admClick(t){
   if(a==='e30'){Net.send({t:'adm',op:'e30',v});return true}
   if(a==='bk'){Net.send({t:'adm',op:'bk_tok'});toast('💾 백업 파일을 만들고 있어요…');return true}
   /* 12-07 고침: 아래 두 버튼이 「ln」 묶음 안에 들어가 있어서 눌리지 않았어요 */
+  if(a==='medon'){try{closeSheet()}catch(e){}medToggle(true);return true}
   if(a==='tntog'){Net.send({t:'adm',op:'tn'});setTimeout(()=>{try{openAdmin()}catch(e){}},700);return true}
   if(a==='rsall'){askConfirm('🧹 모두 다시 처음부터?','모든 이웃의 도감 · 골드 · 가방 · 강화 · 탈것 · 쉼터 · 마을 기록이 지워져요 · 되돌릴 수 없어요 · 「💾 모든 저장 내려받기」로 백업을 먼저','다음',()=>askConfirm('🧹 마지막 확인','지금 바로 모두 다시 접속돼요','처음부터',()=>Net.send({t:'adm',op:'reset_all'})));return true}
   if(/^ln/.test(a)){const D=864e5,send=at=>Net.send({t:'adm',op:'launch',at});if(a==='ln-'||a==='ln+'){send(Math.max(Date.now()+6e4,(LAUNCH||Date.now())+(a==='ln+'?D:-D)));return true}if(a==='lndef'){send('def');return true}if(a==='lnoff'){send(0);return true}
@@ -13469,7 +13492,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
   posKey:'',
   onMsg(m){
     if(onEvMsg(m)||onEbMsg(m)||onVilMsg(m)||celOnMsg(m))return;
-    if(m.t==='login_ok'){const first=!this.me;TESTN=!!m.tn;if(TESTN&&first)setTimeout(testNotice,2200);setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
+    if(m.t==='login_ok'){const first=!this.me;TESTN=!!m.tn;if(TESTN&&first)setTimeout(testNotice,2200);setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};try{medLoad(m.mapm||{})}catch(e){}this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
       try{localStorage.setItem(LOGIN_KEY,JSON.stringify(this.creds))}catch(e){}
       this.lastPos='';netBanner();if(first&&this.onLogin)this.onLogin(m);else this.flushSave(true);
       if(typeof cpLookStr==='function')S.cos.look.cp=cpLookStr();this.send({t:'look',look:S.cos.look});refreshMe()}
@@ -13494,6 +13517,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     /* 3단계: 친구의 외형 · 말 · 감정표현 */
     else if(m.t==='look'){const o=others.get(m.id);if(o){o.look=cleanLook(m.look,o.color);setTag(o,o.name,o.look.ti,o.look.e)}}
     else if(m.t==='tn'){TESTN=!!m.on}
+    else if(m.t==='medit'){const ok=medApply(m.x|0,m.y|0,m.k||'');if(MEDT.on&&Net.me&&Net.me.admin&&ok)toast('🗺️ '+(MED_K[m.k||'']||'')+' · '+m.x+','+m.y)}
     else if(m.t==='hide'){HIDE=new Set(m.n||[]);for(const [id,o] of [...others])if(HIDE.has(o.name)){if(o.tag)o.tag.remove();others.delete(id)}}
     else if(m.t==='say'){const o=others.get(m.id);if(o)showSay(o,cleanText(m.text))}
     else if(m.t==='emo'){const o=others.get(m.id);if(o&&SP.emo[m.k])o.emo={k:m.k,at:performance.now()}}
