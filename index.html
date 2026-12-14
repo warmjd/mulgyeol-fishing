@@ -9553,6 +9553,13 @@ function cleanLitter(){
 /* 벤치에 앉기: 앉아 있으면 고양이들이 모이고, 15분마다 반짝 조각 */
 function sitBench(b){const cx0=b.x*TS+8,cy0=b.y*TS+12;let mate=null;try{for(const o of others.values())if(o.seen&&o.sit&&!o.cel&&Math.abs(o.tx-cx0)<10&&Math.abs(o.ty-cy0)<6){mate=o;break}}catch(e){}
   const dx=mate?(mate.tx<=cx0?5:-5):0;P.sit={x:cx0+dx,x0:cx0,y:cy0,t:0,two:!!mate};P.x=P.sit.x;P.y=P.sit.y;P.dir='down';Snd.sfx('tap');if(!mate)toast('벤치에 앉았어요. 가만히 있어도 고양이들이 놀러 와요')}   /* 🪑 12-14 친구가 앉아 있으면 옆자리로 (나란히 앉기) */
+/* 🎣 12-14 옛 찌 낚기: 서버가 'oldbob' {id, tier}를 보내면 낚은 결과를 닫은 뒤 카드 한 장 (바로 끼기) · 비싼 구간은 카드 테두리가 금빛 */
+const OLDB={q:[]};
+const OLDB_TX=['작은 옛 찌','손때 묻은 옛 찌','반짝이는 옛 찌','귀한 옛 찌','아주 귀한 옛 찌','전해 오던 옛 찌'];
+setInterval(()=>{try{if(!OLDB.q.length||uiOpen||!P||F.mode!=='idle')return;const m=OLDB.q.shift(),c=COS_BY[m.id];if(!c)return;const t=m.tier|0,gold=t>=4;
+  openSheet('🎣 물속에서 옛 찌가 함께 걸려 올라왔어요','<div style="text-align:center;padding:6px 0"><div style="display:inline-block;padding:14px 18px;border-radius:16px;border:2px solid '+(gold?'#e8b84a':'var(--line)')+';background:'+(gold?'#fff8e6':'var(--paper-2)')+'"><img src="'+cosIcon(m.id)+'" style="width:64px;height:64px;image-rendering:pixelated"></div><div style="margin-top:10px;font-weight:700">「'+esc(c.name)+'」</div><div class="muted" style="font-size:12.5px;margin-top:2px">'+OLDB_TX[t]+' · 누군가 오래전에 잃어버렸던 찌예요</div><button class="btn" data-obwear="'+m.id+'" style="margin-top:14px">바로 끼기</button></div>');
+  if(t>=3)try{Snd.sfx('legend')}catch(e){}}catch(e){}},700);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-obwear]');if(!b)return;const c=COS_BY[b.dataset.obwear];if(c){try{wearCos(c)}catch(_){}}closeSheet()});
 /* 🔥 12-14 모닥불 (조돌맹 「곳곳에 모닥불 · 직접 켜고 모여서 · 호감도는 안 보이다가 불이 꺼지면 자연스럽게」): 자리 CAMP0 (spotNear로 빈 땅 · 돌 화덕은 SOL) · 꺼진 화덕 곁(1.3칸)에서 「모닥불 켜기」 → server fireMsg · FIRES {i:{by,end}} · 불꽃은 천천히 3장 · 둘레 빛은 가만히 (깜빡이지 않아요) · 꺼지면 'fire_end' → 고마움 한 장 (숫자 없이 말로만) */
 const CAMP0=[[9,20],[50,22],[100,33],[214,44],[296,44],[58,70]];let CAMP=null,FIRES={};
 function campPos(){if(CAMP)return CAMP;if(!W||!W.SOL)return[];CAMP=CAMP0.map(([x,y])=>spotNear(x,y));CAMP.forEach(([x,y])=>{W.SOL[y][x]=true});return CAMP}
@@ -13641,6 +13648,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(onAqMsg(m)){}
     else if(onDuoMsg(m)){}
     else if(onFireMsg(m)){}
+    else if(m.t==='oldbob'){if(COS_BY[m.id]&&!owns(m.id))S.cos.own.push(m.id);if(Number.isInteger(m.rev))S.rev=m.rev;OLDB.q.push(m);saveState(true)}
     else if(onHoldMsg(m)){}
     else if(onHomeMsg(m)){}
     else if(onIslMsg(m)){}

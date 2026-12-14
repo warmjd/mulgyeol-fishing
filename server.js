@@ -1183,6 +1183,19 @@ const bdGoldCap = give => !give ? 0 : give[0] === 'c' ? Math.floor(Number(COS_PR
 function bdCosTake(key, s, id, why) { const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = (Array.isArray(c.own) ? c.own : []).filter(x => x !== id); s.cosg = (Array.isArray(s.cosg) ? s.cosg : []).filter(x => x !== id);
   const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
   s.rev = (s.rev | 0) + 1; queueSave(key, s); const l = liveByKey(key); if (l) send(l[0], { t: 'cosr', id, gone: why, rev: s.rev }); }
+/* 🎣 12-14 옛 찌 낚기 (조돌맹 「부지런히 하다 갑자기 세지는 감성 · 옛 찌 낚기 좋네」): 서버가 고른 물고기를 손으로 낚을 때마다 OLD_BOB_P 확률로 물속에 가라앉아 있던 찌가 같이 걸려 올라와요 · 안 가진 찌만 · 값 구간마다 무게 OLD_BOB_W (3천~10만 · ~150만 · ~1,100만 · ~1억 · ~10억 · 그 위) · 운영자 길잡이 찌는 빼요 · 비싼 구간(5 · 6)은 마을 소식 · 시험 서버 TEST_OLDBOB=1이면 「옛찌」로 시작하는 이름만 늘 */
+const OLD_BOB_P = 1 / 220, OLD_BOB_CUT = [1e5, 1.5e6, 1.1e7, 1e8, 1e9, Infinity], OLD_BOB_W = [45, 30, 15, 7.5, 2.2, .3];
+function oldBob(ws, me) {
+  const s = me.save; if (!s || Math.random() >= (process.env.TEST_OLDBOB && String(me.name).startsWith('옛찌') ? 1 : OLD_BOB_P)) return;   /* 시험 서버는 「옛찌」 이름만 늘 */
+  const all = [...new Set(LOOK_IDS.bob.flat())].filter(id => id !== 'b_compass' && Number(COS_PRICE[id]) > 0 && !ownsCos(s, id));
+  if (!all.length) return;
+  const tierOf = id => OLD_BOB_CUT.findIndex(c => Number(COS_PRICE[id]) <= c), tiers = OLD_BOB_W.map((w, i) => all.some(id => tierOf(id) === i) ? w : 0), sum = tiers.reduce((a, b) => a + b, 0);
+  let r = Math.random() * sum, t = 0; for (; t < tiers.length - 1; t++) { r -= tiers[t]; if (r < 0) break; }
+  const pool = all.filter(id => tierOf(id) === t); const id = pool[Math.floor(Math.random() * pool.length)]; if (!id) return;
+  const got = giveCos(s, [id]); if (!got.length) return; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
+  send(ws, { t: 'oldbob', id, tier: t, rev: s.rev });
+  if (t >= 4) broadcast({ t: 'big', g: 3, text: '🎣 ' + me.name + ' 님이 물속에 오래 가라앉아 있던 찌를 건져 올렸어요' });
+}
 function bdCosGive(key, s, id, why) { const got = giveCos(s, [id]); s.rev = (s.rev | 0) + 1; queueSave(key, s); const l = liveByKey(key); if (l) send(l[0], { t: 'cos_got', ids: got, quiet: 1, why, rev: s.rev }); }
 async function bdBack(p, why) { if (!p.give) return; if (p.give[0] === 'c') { const s = await loadSave(p.by_key); if (s) bdCosGive(p.by_key, s, p.give[1], why); } else await changeBag(p.by_key, { [p.give[0]]: p.give[1] }, why); }
 const fishSpec = a => a ? [a[0], a[1]] : null;
@@ -1334,11 +1347,13 @@ function onMsg(ws, me, m) {
       const now = Date.now(); if (now - (me.holdT || 0) < 700) return; me.holdT = now;
       if (m.miss) { if ((me.rtLast | 0) >= 2) me.pity = { r: me.rtLast, n: 2 }; broadcast({ t: 'hold', id: me.id, miss: 1 }, ws); break; }   /* 놓친 등급은 다음 두 번 1.6배 (화면 F.mpity와 같아요) */
       const f = m.f | 0; if (!validFish(f)) return; const c = ['small', 'mid', 'big', 'giant'].includes(m.c) ? m.c : 'mid';
+      const picked = !!(me.spPick && me.spPick.includes(f));
       if (me.spPick && me.spPick.includes(f)) { (me.spOk || (me.spOk = new Set())).add(f); me.spPick = me.spPick.filter(x => x !== f); if (me.spOk.size > 300) me.spOk = new Set([...me.spOk].slice(-150)); }   /* 🐟 서버가 고른 물고기를 낚았어요 */
       try { trcCatch(me, f, c, !!m.sh); } catch (e) { }   // 🎣 낚시 자리의 흔적
       if (m.fc === 1 && !me.admin && me.save) { const d = me.save.rdur == null ? RD_MAX : Math.max(0, Math.min(RD_MAX, me.save.rdur | 0)); me.save.rdur = Math.max(0, d - 1); }   /* 🔧 12-14 낚싯대 내구도 (화면 rdWear와 같아요 · 저장 보존 목록 rdur) */
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
       if (m.fc === 1) try { spotCatch(me); } catch (e) { }   /* 🪧 같은 자리 1000마리 (숨김) */
+      if (m.fc === 1 && picked) try { oldBob(ws, me); } catch (e) { }   /* 🎣 12-14 옛 찌 낚기 */
       if (m.fc === 1) try { const rr = fishRar(f), g = m.sh ? 1 : rr >= 4 ? 2 : rr >= 3 && Math.random() < .25 ? 1 : 0; if (g) sfAdd(ws, me, g, '🌠 별의 조각 +' + g + (m.sh ? ' (반짝)' : ' (전설)')); } catch (e) { }   /* 🌠 손으로 낚은 반짝 · 전설 */
       broadcast({ t: 'hold', id: me.id, f, len: Math.max(1, Math.min(9999, m.len | 0)), c, sh: !!m.sh, nw: !!m.nw, pf: !!m.pf, bt: !!m.bt, x2: Math.min(3, m.x2 | 0), wl: !!m.wl, vr: Array.isArray(m.vr) ? [m.vr[0] | 0, String(m.vr[1] || '').slice(0, 12)] : null, ln: String(m.ln || '').replace(/[<>]/g, '').slice(0, 40) }, ws); break;
     }
