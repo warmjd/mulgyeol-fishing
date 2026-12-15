@@ -114,6 +114,13 @@ async def online(b):
         bad('겨울 눈 쌓기(snowCap)가 안 돼요')
     if not await pg.evaluate("[30,31,32,33].every(x=>W.T[28][x]!=='w'&&W.T[29][x]!=='w')"):
         bad('시냇가 아래쪽이 울타리 밖으로 열려 있어요')
+    # 🌊 12-15 정원의 물줄기: 모든 물로 이어지고 · 물길 때문에 막힌 땅이 없어요 (처음 마을 우리 안은 문이 닫혀 있어 빼요)
+    gs = await pg.evaluate("""(()=>{const w=400,h=130,sp=[Math.floor(W.spawn.x/TS),Math.floor(W.spawn.y/TS)],R=new Uint8Array(w*h),q=[sp];R[sp[1]*w+sp[0]]=1;
+      while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=w||b>=h||R[b*w+a]||isSolid(a,b))continue;R[b*w+a]=1;q.push([a,b])}}
+      let bad=0;for(const[x,y]of GSTREAM)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=w||b>=h)continue;if(!isSolid(a,b)&&!R[b*w+a]&&!(a<=34&&b<=31))bad++}
+      return[GSTREAM.length,bad,GSTREAM.every(([x,y])=>W.Z[y][x]===0)]})()""")
+    if gs[0] < 600 or gs[1] or not gs[2]:
+        bad('정원의 물줄기가 이상해요 (칸 %s · 막힌 땅 %s · 낚시 금지 물 %s)' % tuple(gs))
     if not await pg.evaluate("['quick','lift','drag','sink'].every(k=>BOB_TXT[k])"):
         bad('도감 찌 버릇 글이 비었어요')
     if not await pg.evaluate("TACK_TABS.some(t=>t[0]==='bob'&&t[2][0]==='bob')&&!BTQ_TABS.some(t=>t[2].includes('bob'))"):

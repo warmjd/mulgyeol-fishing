@@ -3976,6 +3976,7 @@ const HIVE_AT=[];   /* 벌집 없앰 (12-02 밤) */
    배 갑판은 꽃밭 언덕 동쪽 바다 위 「꽃배 선단」에 떠 있고, 부두에 묶인 배를 누르면 올라타요 */
 /* 2026-11-13: 정원 마당 8곳 → 「내 정원」 한 곳 (누구나 자기 정원이 보여요 · 자리 다툼 없음 · 심은 꽃 · 나무 · 꾸밈 그대로)
    나머지 자리는 🌳 물결 정원 */
+let GSTREAM=[];   /* 🌊 12-15 정원의 물줄기 칸 (점검용) */
 const WELL=[44,26],SPRING=[6,17];   /* 🪣 12-11 조돌맹 「1칸짜리 우물 · 거기서도 낚시」: 축제 광장 한가운데 물 한 칸 (연못 zone 1 물고기) */
 const EDEN={x0:101,x1:191,y0:1,y1:30,cx:146,cy:15,rx:36,ry:11,px:25,py:8.4,hx0:122,hx1:171,hy0:6,hy1:21,trees:[[138,11],[154,11]]};   // 🌳 물결 정원 · trees: 금빛 열매 나무 · 생명의 나무
 const inHill=(x,y)=>x>=EDEN.hx0&&x<=EDEN.hx1&&y>=EDEN.hy0&&y<=EDEN.hy1;
@@ -4505,6 +4506,27 @@ function genWorld(){
   {const [sx,sy]=SPRING;for(let y=sy-1;y<=sy+3;y++)for(let x=sx-2;x<=sx+3;x++){if(!T[y]||T[y][x]==='w'||fences.some(f=>f.x===x&&f.y===y))continue;   /* 울타리 칸은 그대로 (달빛 호수 우리) */for(const a of [trees,deco,props])for(let i=a.length-1;i>=0;i--)if(a[i].x===x&&a[i].y===y)a.splice(i,1);SOL[y][x]=false}
    for(let y=sy;y<=sy+1;y++)for(let x=sx;x<=sx+1;x++){T[y][x]='w';Z[y][x]=29;SOL[y][x]=false}
    for(let y=sy-1;y<=sy+2;y++)for(let x=sx-1;x<=sx+2;x++){if(T[y][x]!=='w')continue;let m=0;if(T[y-1][x]!=='w')m|=1;if(T[y][x+1]!=='w')m|=2;if(T[y+1][x]!=='w')m|=4;if(T[y][x-1]!=='w')m|=8;MASK[y][x]=m}}
+  /* 🌊 12-15 정원의 물줄기 (조돌맹 「정원이 처음의 샘이라 모든 물로 이어지게」): 정원 네 줄기 강 끝에서 물길(Z=0 · 낚시는 안 돼요 · 정원 물)을 이어요
+     북 · 동쪽 물길 → 숲 · 산 개울 → 들판 · 눈꽃 · 사탕 호수 / 서쪽 물길 → 달빛 호수 → 처음 샘 → 잔잔한 연못 · 시냇가 / 남쪽 두 물길 → 바다 / 정원 연못 → 동남 강
+     길과 만나는 칸은 나무다리(k) · 긴 물길은 몇 칸마다 다리 · 울타리 칸은 울타리 그대로 물만 아래로(물막이 · 사람 · 탈것 모두 못 지나가요) · 건물 · 문 · 큰 소품 칸은 비켜요 */
+  {const FS=new Set(fences.map(f=>f.x+','+f.y)),GS=new Set(gates.map(g=>g.x+','+g.y)),inBd=(x,y)=>buildings.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y-1&&y<b.y+b.h+1),
+    un=(x,y)=>{for(const a of[trees,deco])for(let i=a.length-1;i>=0;i--)if(a[i].x===x&&a[i].y===y)a.splice(i,1)},CH=[];
+   const cell=(x,y,br)=>{if(!inb(x,y)||T[y][x]==='w'||inBd(x,y)||GS.has(x+','+y)||props.some(q=>q.x===x&&q.y===y))return;const k=x+','+y,fk=FS.has(k),tr=trees.some(t=>t.x===x&&t.y===y);
+     if(SOL[y][x]&&!fk&&!tr)return;un(x,y);if(!fk&&(br||T[y][x]==='p'||T[y][x]==='k')){T[y][x]='k';Z[y][x]=0;SOL[y][x]=false;return}T[y][x]='w';Z[y][x]=0;SOL[y][x]=fk;CH.push([x,y])};
+   /* 물길: (xa,ya) → (xb,yb) · w칸 너비 · amp 굽이 · br칸마다 다리 */
+   const run=(xa,ya,xb,yb,w,amp,br)=>{const hz=Math.abs(xb-xa)>=Math.abs(yb-ya),n=Math.max(1,Math.ceil(Math.hypot(xb-xa,yb-ya)*3));
+     for(let i=0;i<=n;i++){const t=i/n,o=Math.round(Math.sin(t*Math.PI*Math.max(1,Math.round(Math.hypot(xb-xa,yb-ya)/18)))*amp),x=Math.round(xa+(xb-xa)*t)+(hz?0:o),y=Math.round(ya+(yb-ya)*t)+(hz?o:0),b=br&&((hz?x:y)%br===0);
+       for(let j=0;j<w;j++)hz?cell(x,y+j,b):cell(x+j,y,b)}};
+   run(103,4,27,4,2,.8,12);                       /* 서쪽: 정원 → 달빛 호수 (34칸 울타리는 물막이) */
+   run(8,8,8,16,1,0,0);run(8,16,7,16,1,0,0);run(7,19,7,20,1,0,0);   /* 달빛 호수 → 처음 샘 → 잔잔한 연못 */
+   run(31,15,31,6,1,0,0);                         /* 시냇가 → 위로 달빛 호수 물길 (15줄 울타리는 물막이 · 시냇가 아래 28줄은 그대로 닫혀요) */
+   run(103,25,97,25,2,0,0);run(97,27,97,43,2,.6,6);   /* 남서: 정원 → 노을 바닷가 */
+   run(190,25,198,25,2,0,0);run(198,27,198,38,2,.6,6);   /* 남동: 정원 → 바다 */
+   run(154,28,161,28,1,0,0);run(161,27,161,27,1,0,0);   /* 정원 연못 → 동남 강 */
+   run(190,6,207,6,2,.6,12);run(210,6,249,6,2,.8,12);run(252,6,379,6,2,.8,12);   /* 북동: 정원 → 숲 개울 → 산 개울 → 동쪽 끝 */
+   run(294,8,294,16,2,.6,6);run(342,8,342,23,2,.6,6);run(377,8,377,26,2,.6,6);   /* 들판 · 눈꽃 · 사탕 호수로 */
+   for(const[x0,y0]of CH)for(let y=y0-1;y<=y0+1;y++)for(let x=x0-1;x<=x0+1;x++){if(!inb(x,y)||T[y][x]!=='w')continue;let m=0;if(!inb(x,y-1)||T[y-1][x]!=='w')m|=1;if(!inb(x+1,y)||T[y][x+1]!=='w')m|=2;if(!inb(x,y+1)||T[y+1][x]!=='w')m|=4;if(!inb(x-1,y)||T[y][x-1]!=='w')m|=8;MASK[y][x]=m}
+   GSTREAM=CH}
   const doors={};buildings.forEach(b=>{if(b.id.indexOf('e_')===0&&!b.t)return;doors[b.id]={x0:b.x,x1:b.x+b.w-1,y:b.y+1,t:b.t,lab:b.lab}});
   return{T:T,Z:Z,SOL:SOL,MASK:MASK,fences:fences,gates:gates,buildings:buildings,props:props,deco:deco,trees:trees,doors:doors,inb:inb,
     spawn:{x:17*TS+8,y:23*TS+12}};
