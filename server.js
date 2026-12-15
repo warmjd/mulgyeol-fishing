@@ -836,7 +836,7 @@ wss.on('connection', (ws) => {
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
-        send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && !V.tnOff ? 1 : 0, mapm: V && V.med || 0 });
+        send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0 });
         if (admBob.length) setTimeout(() => send(ws, { t: 'cos_got', ids: admBob, quiet: 1 }), 3000);
         if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
@@ -1848,7 +1848,7 @@ function onMsg(ws, me, m) {
       if (m.op === 'reset_all') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.rsN = (V.season | 0) + 1; vMark(); setTimeout(() => { try { seasonGo(null); } catch (e) { } }, 300); return ok('🧹 모두 처음부터 · 곧 모두 다시 접속돼요'); }
       if (m.op === 'medit') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); const x = m.x | 0, y = m.y | 0, k = ['x', 'f', 't', 'fl', ''].includes(m.k) ? m.k : null; if (k === null || x < 0 || x >= 400 || y < 0 || y >= 130) return;   /* 🗺️ 12-14 운영자 마을 고치기 · 새 출발 때도 안 지워요 */
         V.med = V.med || {}; const key = x + ',' + y; if (k) { if (!(key in V.med) && Object.keys(V.med).length >= 4000) return ok('고친 칸이 너무 많아요 (4천 칸)'); V.med[key] = k; } else delete V.med[key]; vMark(); broadcast({ t: 'medit', x, y, k }); return; }
-      if (m.op === 'tn') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tnOff = !V.tnOff; vMark(); broadcast({ t: 'tn', on: V.tnOff ? 0 : 1 }); return ok(V.tnOff ? '🧪 테스트 중 안내를 껐어요' : '🧪 테스트 중 안내를 켰어요'); }   /* 2026-12-02 · 들어올 때 「테스트 중 · 기록이 지워질 수 있어요」 */
+      if (m.op === 'tn') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tnOn = !V.tnOn; vMark(); broadcast({ t: 'tn', on: V.tnOn ? 1 : 0 }); return ok(V.tnOn ? '🧪 테스트 중 안내를 켰어요' : '🧪 테스트 중 안내를 껐어요'); }   /* 2026-12-15 · 기본은 꺼짐 (친구 초대 시작) */   /* 2026-12-02 · 들어올 때 「테스트 중 · 기록이 지워질 수 있어요」 */
       if (m.op === 'launch') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); if ((V.season | 0) >= 4) return ok('이미 새 출발했어요'); if (m.at === 'def') delete V.lnAt; else V.lnAt = Math.max(0, +m.at || 0); vMark(); broadcast({ t: 'ln', at: launchAt() }); const t = launchAt(); return ok(t ? '🌅 새 출발: ' + new Date(t + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + ' (한국 시각)' : '🌅 새 출발 꺼짐'); }
       if (m.op === 'tst') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.tsl = Array.isArray(V.tsl) ? V.tsl : []; const nm = String(m.n || '').trim();
         const names = () => V.tsl.map(k => (rosterCache.get(k) || {}).name || k).join(' · ') || '아직 없어요';
