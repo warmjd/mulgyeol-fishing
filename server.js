@@ -948,7 +948,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['rdur', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['rdur', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1131,7 +1131,7 @@ const CP_STG_S = [[1, '🍼 아기'], [10, '🐾 꼬마'], [20, '💛 단짝'], 
 const CP_RWS = [[10, 'C', 1e6], [20, 'C', 3e6], [30, 'B', 5e6], [40, 'B', 1e7], [50, 'A', 2e7], [60, 'B', 3e7], [70, 'A', 5e7], [80, 'A', 7e7], [90, 'A', 1e8], [99, 'S', 3e8]];   /* 2026-11-30: 골드 1/10 */   /* 🐾 반려동물 레벨 선물 */
 /* 🪑 하늘 보는 흔들의자 (2026-11-18): 마을 북쪽 끝 둘 · 둘이 나란히 앉아 박자 맞춰 밀면 그네처럼 높이 · 메모리에만 (저장 안 해요)
    흔들림 = A · sin(ω(t - t0)) · A는 tA부터 천천히 줄어요 (SW_TAU) · index.html SW_와 같아요 */
-const SW_N = 2, SW_W = 2 * Math.PI / 3.2, SW_TAU = 20000, SW_MAX = 1.15, SW = [];
+const SW_N = 6, SW_W = 2 * Math.PI / 3.2, SW_TAU = 20000, SW_MAX = 1.15, SW = [];
 for (let i = 0; i < SW_N; i++) SW.push({ s: [0, 0], A0: 0, tA: 0, t0: Date.now() });
 const swA = (w, t) => w.A0 * Math.exp(-(t - w.tA) / SW_TAU);
 const swPub = i => ({ t: 'sw', i, s: SW[i].s, A0: SW[i].A0, tA: SW[i].tA, t0: SW[i].t0, now: Date.now() });
@@ -1211,6 +1211,20 @@ function bdCosTake(key, s, id, why) { const c = s.cos && typeof s.cos === 'objec
   s.rev = (s.rev | 0) + 1; queueSave(key, s); const l = liveByKey(key); if (l) send(l[0], { t: 'cosr', id, gone: why, rev: s.rev }); }
 /* 🎣 12-14 옛 찌 낚기 (조돌맹 「부지런히 하다 갑자기 세지는 감성 · 옛 찌 낚기 좋네」): 서버가 고른 물고기를 손으로 낚을 때마다 OLD_BOB_P 확률로 물속에 가라앉아 있던 찌가 같이 걸려 올라와요 · 안 가진 찌만 · 값 구간마다 무게 OLD_BOB_W (3천~10만 · ~150만 · ~1,100만 · ~1억 · ~10억 · 그 위) · 운영자 길잡이 찌는 빼요 · 비싼 구간(5 · 6)은 마을 소식 · 시험 서버 TEST_OLDBOB=1이면 「옛찌」로 시작하는 이름만 늘 */
 const OLD_BOB_P = 1 / 220, OLD_BOB_CUT = [1e5, 1.5e6, 1.1e7, 1e8, 1e9, Infinity], OLD_BOB_W = [45, 30, 15, 7.5, 2.2, .3];
+/* ❄️ 12-16 눈결정 수집: 겨울(12~2월 · 한국 시간) 손으로 낚을 때 SNF_P로 'snow' {sd} → 화면이 모자 위에 내려앉는 걸 보여 주고 「기록장에 담기」 → 'snow_keep' (10분 안 · 그 sd만) → s.snf [[sd, 때]] (최대 SNF_MAX · 보존 목록) · 골드 · 효과 없음 · 시험 서버 TEST_SNOW=1이면 「눈결정」 이름은 늘 */
+const SNF_P = 1 / 45, SNF_MAX = 500;
+function snowRoll(ws, me) {
+  if (!me.save) return; const test = process.env.TEST_SNOW && String(me.name).startsWith('눈결정');
+  if (!test && (!rideWinter() || Math.random() >= SNF_P)) return; if (me.snq && Date.now() - me.snq.at < 60e3) return;
+  const sd = (Math.floor(Math.random() * 4294967296) ^ (Date.now() & 0xffffffff)) >>> 0; me.snq = { sd, at: Date.now() }; send(ws, { t: 'snow', sd });
+}
+function snowMsg(ws, me, m) {
+  const s = me.save; if (!s) return; if (!Array.isArray(s.snf)) s.snf = [];
+  if (m.t === 'snow_get') { send(ws, { t: 'snowk', l: s.snf }); return; }
+  const sd = Number(m.sd) >>> 0; if (!me.snq || me.snq.sd !== sd || Date.now() - me.snq.at > 10 * 60e3) { send(ws, { t: 'snowk', l: s.snf }); return; }
+  me.snq = null; if (!s.snf.some(q => q[0] === sd)) { s.snf.push([sd, Date.now()]); if (s.snf.length > SNF_MAX) s.snf = s.snf.slice(-SNF_MAX); }
+  s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'snowk', l: s.snf, add: 1, rev: s.rev });
+}
 function oldBob(ws, me) {
   const s = me.save; if (!s || Math.random() >= (process.env.TEST_OLDBOB && String(me.name).startsWith('옛찌') ? 1 : OLD_BOB_P)) return;   /* 시험 서버는 「옛찌」 이름만 늘 */
   const all = [...new Set(LOOK_IDS.bob.flat())].filter(id => id !== 'b_compass' && Number(COS_PRICE[id]) > 0 && !ownsCos(s, id));
@@ -1380,6 +1394,7 @@ function onMsg(ws, me, m) {
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
       if (m.fc === 1) try { spotCatch(me); } catch (e) { }   /* 🪧 같은 자리 1000마리 (숨김) */
       if (m.fc === 1 && picked) try { oldBob(ws, me); } catch (e) { }   /* 🎣 12-14 옛 찌 낚기 */
+      if (m.fc === 1) try { snowRoll(ws, me); } catch (e) { }   /* ❄️ 12-16 눈결정 */
       if (m.fc === 1) try { const rr = fishRar(f), g = m.sh ? 1 : rr >= 4 ? 2 : rr >= 3 && Math.random() < .25 ? 1 : 0; if (g) sfAdd(ws, me, g, '🌠 별의 조각 +' + g + (m.sh ? ' (반짝)' : ' (전설)')); } catch (e) { }   /* 🌠 손으로 낚은 반짝 · 전설 */
       broadcast({ t: 'hold', id: me.id, f, len: Math.max(1, Math.min(9999, m.len | 0)), c, sh: !!m.sh, nw: !!m.nw, pf: !!m.pf, bt: !!m.bt, x2: Math.min(3, m.x2 | 0), wl: !!m.wl, vr: Array.isArray(m.vr) ? [m.vr[0] | 0, String(m.vr[1] || '').slice(0, 12)] : null, ln: String(m.ln || '').replace(/[<>]/g, '').slice(0, 40) }, ws); break;
     }
@@ -1719,6 +1734,7 @@ function onMsg(ws, me, m) {
       if (nw.length) { queueSave(me.key, s); const nm = String(s.cp.name || '반려동물').slice(0, 8); let gs = 0; for (const r of nw) { enhPack(me.key, r[1], '🐾 ' + nm + ' Lv' + r[0] + ' 선물'); gs += prizeG(s, r[2]); } if (gs > 0) changeBag(me.key, { g: gs }, '🐾 ' + nm + ' 레벨 선물 · 골드 ' + gs.toLocaleString()).catch(() => { }); }
       send(ws, { t: 'cprw', l: got }); break; }
     case 'fire_on': fireMsg(ws, me, m); break;
+    case 'snow_get': case 'snow_keep': snowMsg(ws, me, m); break;
     case 'duo_ask': case 'duo_ok': case 'duo_no': case 'duo_end': duoMsg(ws, me, m); break;
     case 'sw_sit': { const i = m.i | 0, k = m.k ? 1 : 0, w = SW[i]; if (!w) break; if (w.s[k] && w.s[k] !== me.id) { const o = w.s[1 - k]; if (!o) { swLeave(me); w.s[1 - k] = me.id; broadcast(swPub(i)); } else send(ws, { t: 'sw_no' }); break; } swLeave(me); w.s[k] = me.id; broadcast(swPub(i)); break; }
     case 'sw_up': swLeave(me); break;

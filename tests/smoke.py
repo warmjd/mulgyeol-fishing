@@ -179,6 +179,9 @@ async def online(b):
         for v in n:
             await pg.evaluate("(()=>{try{closeSheet()}catch(e){};PLACE_K=%s;openMenu();PLACE_K=%s;placeBarFill();const el=document.querySelector('#sheetplace [data-mn=\"%s\"]');if(el)el.click()})()" % (repr(pk), repr(pk), v))
             await pg.wait_for_timeout(300)
+            if await pg.evaluate("!!document.getElementById('aqRoom')"):   # 🐠 12-16 수족관은 걸어 들어가는 화면
+                await pg.evaluate("aqRoomOut()")
+                continue
             if not await pg.evaluate("!document.getElementById('sheetwrap').hidden&&!document.getElementById('sheetplace').hidden"):
                 bad('장소 칩 %s → %s 가 안 열리거나 칩 줄이 사라져요' % (pk, v))
     if dups:   # 같은 id가 두 개면 버튼이 엉뚱한 걸 눌러요 (askNo 사고)

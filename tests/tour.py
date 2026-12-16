@@ -17,7 +17,7 @@ LIST_BTNS = """(()=>{const w=document.getElementById('sheetwrap');if(!w||w.hidde
  const bs=[...w.querySelectorAll('button,[data-mn],[data-soc],.btn,[role=button]')].filter(b=>b.offsetParent&&!b.disabled);
  return bs.map((b,i)=>{b.dataset.__t=i;return [i,(b.innerText||b.title||'').replace(/\\s+/g,' ').trim().slice(0,30),[...b.attributes].filter(a=>a.name.startsWith('data-')&&a.name!=='data-__t').map(a=>a.name+'='+a.value).join(' ').slice(0,60)]})})()"""
 CLICK = """(i=>{const b=document.querySelector('#sheetwrap [data-__t="'+i+'"]');if(!b)return 0;b.click();return 1})"""
-CLOSE = """(()=>{try{const n=document.getElementById('cfNo');if(n&&n.offsetParent)n.click()}catch(e){}try{closeSheet()}catch(e){}try{if(F.mode==='result')closeResult()}catch(e){}})()"""
+CLOSE = """(()=>{try{const n=document.getElementById('cfNo');if(n&&n.offsetParent)n.click()}catch(e){}try{closeSheet()}catch(e){}try{aqRoomOut()}catch(e){}try{if(F.mode==='result')closeResult()}catch(e){}})()"""
 TITLE = """(()=>{const t=document.querySelector('#sheet h2,#sheet .shh,#sheet .ttl');return t?t.innerText.slice(0,24):''})()"""
 
 
