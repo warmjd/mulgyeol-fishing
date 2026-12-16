@@ -14547,10 +14547,12 @@ function placeTags(cX,cY){
     let top=sy;const hd=a===ME?(F.mode==='result'&&HOLD?HOLD:null):(a.hold&&!a.hold.miss&&now-a.hold.at<4200?a.hold:null);
     if(hd){if(a.tag&&!a.tag.hidden)a.tag.hidden=true;top=sy-((hd.dh||18)-4)*SC}
     else if(a.tag){const on=vis&&a.tagOn;if(a.tag.hidden===on)a.tag.hidden=!on;
-      if(on){a.tag.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)';if(!a.tagH)a.tagH=a.tag.offsetHeight;top=sy-a.tagH-2}}
+      if(on){a.tag.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)';if(!a.tagH)a.tagH=a.tag.offsetHeight;top=sy-a.tagH-2;
+        /* 🏷️ 12-17 위로 던지면 내 이름표가 찌를 가렸어요 → 낚시하는 동안 내 찌와 겹치는 이름표(나 · 친구)는 아주 옅게 */let fade=false;if(BS){const w=(a.tagW||(a.tagW=a.tag.offsetWidth))/2+14;fade=Math.abs(BS[0]-sx)<w&&BS[1]>sy-a.tagH-14&&BS[1]<sy+10}const op=fade?'.12':'';if(a.tag.style.opacity!==op)a.tag.style.opacity=op}}
     if(a.say&&now>a.say.until){a.say=null;if(a.bub){a.bub.remove();a.bub=null}}
     if(a.bub){a.bub.hidden=!vis;if(vis)a.bub.style.transform='translate('+Math.round(sx)+'px,'+Math.round(top-8)+'px) translate(-50%,-100%)'}
   };
+  const BS=P&&F.bobW&&/^(cast|wait|nibble|bite|reel)$/.test(F.mode)?[ox+(F.bobW[0]-cX)*SC,oy+(F.bobW[1]-cY)*SC]:null;
   if(P)put(ME,P.x,P.y);
   {const c=null,near=false;/* 동상은 철거했어요 (명예의 전당은 강화소에서) */if(!STAG.el){STAG.el=document.createElement('div');STAG.el.className='ntag stag';$('tags').appendChild(STAG.el)}
    const show=!!(c&&near);if(STAG.el.hidden===show)STAG.el.hidden=!show;
