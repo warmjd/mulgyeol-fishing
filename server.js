@@ -948,7 +948,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['rdur', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['rdur', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1205,6 +1205,9 @@ const bdCos = a => Array.isArray(a) && a.length === 2 && a[0] === 'c' && typeof 
 const bdGold = a => Array.isArray(a) && a.length === 2 && a[0] === 'g' && Number.isInteger(a[1]) && a[1] >= 1 && a[1] <= 1e12;
 const bdGive = a => a === null || a === undefined || okPair(a) || bdCos(a);
 const bdWant = a => a === null || a === undefined || okPair(a) || bdGold(a);
+/* 🛡️ 12-17 (조돌맹 「교환소 어뷰징?」): ① 게시판에서 받은 치장(s.cbd)은 게시판에 다시 못 올려요 (두 계정이 치장을 주고받으며 골드를 옮기는 고리를 막아요 · 입거나 상점에 반값 되팔기는 돼요 · 상점에서 다시 사면 풀려요) ② 골드를 받는 거래는 한 사람 하루 BD_GDAY번까지 (s.bdg {d, n}) */
+const BD_GDAY = 3;
+const bdgLeft = s => { const t = kstDay(), g = s && s.bdg && s.bdg.d === t ? s.bdg.n | 0 : 0; return BD_GDAY - g; };
 const bdGoldCap = give => !give ? 0 : give[0] === 'c' ? Math.floor(Number(COS_PRICE[give[1]]) || 0) : Math.max(3000, fishPrice(give[0]) * give[1] * 3);
 function bdCosTake(key, s, id, why) { const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = (Array.isArray(c.own) ? c.own : []).filter(x => x !== id); s.cosg = (Array.isArray(s.cosg) ? s.cosg : []).filter(x => x !== id);
   const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
@@ -1334,7 +1337,7 @@ function onMsg(ws, me, m) {
       if (m.t === 'cos_buy') {
         if (c.own.includes(id)) return no('이미 가지고 있어요');
         const have = Number(s.gold) || 0; if (have < p) return no('골드가 부족해요');
-        s.gold = have - p; giveCos(s, [id]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+        s.gold = have - p; giveCos(s, [id]); if (Array.isArray(s.cbd)) s.cbd = s.cbd.filter(x => x !== id); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
         return send(ws, { t: 'cosr', id, buy: 1, dgold: -p, rev: s.rev });
       }
       const g = Array.isArray(s.cosg) ? s.cosg : [];
@@ -1414,7 +1417,9 @@ function onMsg(ws, me, m) {
       if (!give && !want) return send(ws, { t: 'bd_err', msg: '줄 것이나 받을 것을 골라 주세요' });
       if (want && want[0] === 'g') { if (!give) return send(ws, { t: 'bd_err', msg: '골드는 물고기나 치장과 바꿔요' }); const cap = bdGoldCap(give); if (want[1] > cap) return send(ws, { t: 'bd_err', msg: '골드는 ' + cap.toLocaleString() + '까지 받을 수 있어요' }); }
       const isCos = give && give[0] === 'c';
-      if (isCos) { const s = me.save || {}; if (!ownsCos(s, give[1]) || !(Array.isArray(s.cosg) && s.cosg.includes(give[1]))) return send(ws, { t: 'bd_err', msg: '올릴 수 없는 치장이에요 (상점에서 산 것 · 받은 것만)' }); }
+      if (isCos) { const s = me.save || {}; if (!ownsCos(s, give[1]) || !(Array.isArray(s.cosg) && s.cosg.includes(give[1]))) return send(ws, { t: 'bd_err', msg: '올릴 수 없는 치장이에요 (상점에서 산 것 · 받은 것만)' });
+        if (Array.isArray(s.cbd) && s.cbd.includes(give[1])) return send(ws, { t: 'bd_err', msg: '게시판에서 받은 치장은 다시 올릴 수 없어요' }); }
+      if (want && want[0] === 'g' && bdgLeft(me.save) <= 0) return send(ws, { t: 'bd_err', msg: '골드를 받는 거래는 하루 ' + BD_GDAY + '번까지예요' });
       const myMax = POST_MAX_EACH + jobRank(me.save, 'mer', 'slot');
       if (posts.filter(p => p.by_key === me.key).length >= myMax) return send(ws, { t: 'bd_err', msg: '글은 ' + myMax + '개까지 올릴 수 있어요' });
       if (posts.length >= POST_MAX_ALL) return send(ws, { t: 'bd_err', msg: '게시판이 꽉 찼어요. 조금 뒤에 올려 주세요' });
@@ -1447,13 +1452,14 @@ function onMsg(ws, me, m) {
         if (wg && (Number(me.save && me.save.gold) || 0) < p.want[1]) return send(ws, { t: 'bd_err', msg: '골드가 부족해요' });
         if (p.want && !wg && !has(me.save, p.want[0], p.want[1])) return send(ws, { t: 'bd_err', msg: '가방에 그 물고기가 부족해요' });
         if (gc && ownsCos(me.save, p.give[1])) return send(ws, { t: 'bd_err', msg: '이미 가지고 있는 치장이에요' });
+        if (wg) { const ps = await loadSave(p.by_key); if (ps && bdgLeft(ps) <= 0) return send(ws, { t: 'bd_err', msg: '글쓴이가 오늘 골드 거래를 다 했어요 · 내일 다시 와 주세요' }); }
         posts.splice(i, 1); await db.delPost(p.id);
         const d = {};
         if (p.want) d[wg ? 'g' : p.want[0]] = -p.want[1];
         if (p.give && !gc) d[p.give[0]] = (d[p.give[0]] | 0) + p.give[1];
         if (Object.keys(d).length) await changeBag(me.key, d, '거래 완료!');
-        if (gc) bdCosGive(me.key, me.save, p.give[1], '거래 완료!');
-        if (p.want) await changeBag(p.by_key, { [wg ? 'g' : p.want[0]]: p.want[1] }, false);
+        if (gc) { const s2 = me.save; s2.cbd = (Array.isArray(s2.cbd) ? s2.cbd : []).filter(x => x !== p.give[1]).concat([p.give[1]]).slice(-300); bdCosGive(me.key, s2, p.give[1], '거래 완료!'); }
+        if (p.want) await changeBag(p.by_key, sv => { if (wg) { const t = kstDay(); sv.bdg = sv.bdg && sv.bdg.d === t ? { d: t, n: (sv.bdg.n | 0) + 1 } : { d: t, n: 1 }; } return [{ [wg ? 'g' : p.want[0]]: p.want[1] }, false]; });
         addMail(p.by_key, me.name + ' 님이 「' + (p.kind === 'give' ? '드려요' : '구해요') + '」 글에 응했어요!' + (p.want ? (wg ? ' 골드가' : ' 물고기가') + ' 가방에 들어왔어요.' : ''));
         boardTo(ws, me.key);
       }).catch(e => { console.error('bd_take', e.message); send(ws, { t: 'bd_err', msg: '처리하지 못했어요' }); });

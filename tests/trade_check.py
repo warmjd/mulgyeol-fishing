@@ -79,6 +79,11 @@ async def main():
                 bad('판 사람에게 골드가 안 들어왔어요: %s → %s (값 %s)' % (ag0, ag1, price))
             else:
                 print('✅ 골드 %s로 치장을 사고 · 판 사람에게 골드가 들어왔어요' % price)
+            r = await nb.evaluate("(async()=>{window.__bd=[];Net.send({t:'bd_post',kind:'give',give:['c','b2_cork'],want:null});%sreturn window.__bd.join('|')})()" % W)
+            if '다시 올릴 수 없어요' not in r:
+                bad('게시판에서 받은 치장을 다시 올릴 수 있어요 (골드 옮기기 고리): %s' % r)
+            else:
+                print('✅ 게시판에서 받은 치장은 다시 못 올려요')
         await nb.evaluate("Net.flushSave&&Net.flushSave(true)")
         # 운영자에게 찌를 돌려줘요 (다른 점검이 써요)
         await ad.evaluate("(async()=>{Net.send({t:'cos_buy',id:'b2_cork'})})()")
