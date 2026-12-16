@@ -2,6 +2,9 @@
 // - 게임 화면(index.html)을 그대로 보내 줍니다.
 // - 웹소켓(/ws)으로 로그인 · 저장 · 친구 위치를 주고받습니다.
 'use strict';
+/* 🏘️ 2026-12-16 여러 마을: 그냥 켜면 gateway.js가 바깥 문을 맡고 마을마다 이 파일을 따로 켜요 (MG_CHILD=1).
+   SINGLE=1 · DUMP_CONSTS면 예전처럼 이 파일 하나만 (마을 하나) */
+if (!process.env.MG_CHILD && !process.env.SINGLE && !process.env.DUMP_CONSTS) { require('./gateway.js'); return; }
 const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
@@ -86,6 +89,23 @@ if (SB_URL && SB_KEY) {
   console.warn('⚠ SUPABASE_URL / SUPABASE_SECRET_KEY가 없어 메모리에만 저장합니다 (서버가 꺼지면 사라져요).');
 }
 
+/* 🏘️ 마을마다 따로 (2026-12-16): 2번 마을부터는 DB 키 앞에 'v2:' 처럼 붙여 같은 표를 나눠 써요 · 1번 마을은 예전 키 그대로 (다른 마을 줄은 안 봐요) */
+const VILLAGE = Math.max(1, parseInt(process.env.MG_VILLAGE || '1', 10) || 1), IS_CHILD = !!process.env.MG_CHILD;
+db = (function (d) {
+  const P = VILLAGE > 1 ? 'v' + VILLAGE + ':' : '', OTHER = /^v\d+:/;
+  const mine = k => P ? String(k || '').startsWith(P) : !OTHER.test(String(k || ''));
+  const strip = k => P ? String(k).slice(P.length) : String(k);
+  const rows = l => (l || []).filter(r => mine(r.key)).map(r => Object.assign({}, r, { key: strip(r.key) }));
+  return {
+    get: k => d.get(P + k), create: (k, n, h) => d.create(P + k, n, h), save: (k, sv) => d.save(P + k, sv), setCode: (k, h) => d.setCode(P + k, h), ping: () => d.ping(),
+    all: async () => rows(await d.all()), ranks: async () => rows(await d.ranks()), roster: async () => rows(await d.roster()),
+    posts: async () => (await d.posts() || []).filter(p => mine(p.id)).map(p => Object.assign({}, p, { id: strip(p.id) })),
+    addPost: p => d.addPost(Object.assign({}, p, { id: P + p.id })), delPost: id => d.delPost(P + id),
+    mails: async () => (await d.mails() || []).filter(m => mine(m.to_key)).map(m => Object.assign({}, m, { to_key: strip(m.to_key) })),
+    addMail: m => d.addMail(Object.assign({}, m, { to_key: P + m.to_key }))
+  };
+})(db);
+
 /* ---------- 코드(비밀번호) 해시 ---------- */
 function hashCode(code) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -118,7 +138,7 @@ app.get('/health', (req, res) => res.json({ ok: true, online: players.size }));
 const server = http.createServer(app);
 
 /* ---------- 웹소켓 ---------- */
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 512 * 1024, perMessageDeflate: { threshold: 600, zlibDeflateOptions: { level: 6 }, serverNoContextTakeover: false, clientNoContextTakeover: true } });   // 📦 큰 메시지(도감 · 순위 · 저장)는 압축해서
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 512 * 1024, perMessageDeflate: IS_CHILD ? false : { threshold: 600, zlibDeflateOptions: { level: 6 }, serverNoContextTakeover: false, clientNoContextTakeover: true } });   // 📦 큰 메시지(도감 · 순위 · 저장)는 압축해서
 const players = new Map();   // ws -> {id,key,name,color,x,y,d,m,dirty}
 let nextId = 1;
 const send = (ws, o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
@@ -800,8 +820,8 @@ async function flushSave(key) {
   try { await db.save(key, p.save); if (sig) savedSig.set(key, sig); } catch (e) { console.error('저장 실패', key, e.message); }
 }
 
-wss.on('connection', (ws) => {
-  ws.alive = true; ws.fails = 0;
+wss.on('connection', (ws, req) => {
+  ws.alive = true; ws.fails = 0; ws.admOk = VILLAGE === 1 || !!(req && req.headers && req.headers['x-mg-adm'] === '1');   /* 🏘️ 2번 마을부터 운영자 이름은 문(gateway)이 1번 마을 비밀번호를 확인했을 때만 */
   ws.on('pong', () => { ws.alive = true; });
   ws.on('message', async (raw) => {
     ws.alive = true;
@@ -814,12 +834,13 @@ wss.on('connection', (ws) => {
         const name = String(m.name || '').trim().replace(/\s+/g, ' ');
         const code = String(m.code || '').trim();
         if (name.length < 2 || name.length > 10) return send(ws, { t: 'login_fail', msg: '아이디는 2~10글자로 해 주세요.' });
+        if (/:/.test(name)) return send(ws, { t: 'login_fail', msg: '아이디에 : 는 쓸 수 없어요.' });
         if (!/^\d{4,8}$/.test(code)) return send(ws, { t: 'login_fail', msg: '비밀번호는 숫자 4~8자리예요.' });
         if (players.size >= MAX_PLAYERS) return send(ws, { t: 'login_fail', msg: '마을이 꽉 찼어요. 잠시 뒤에 다시 와 주세요.' });
         if (ws.fails >= 5) return send(ws, { t: 'login_fail', msg: '잠시 뒤에 다시 시도해 주세요.' });
         const key = name.toLowerCase();
         let row = await db.get(key), isNew = false;
-        if (!row) { if (!ADMINS.has(key) && !invOk(m.inv)) { ws.fails++; return send(ws, { t: 'login_fail', msg: m.inv ? '초대 코드가 맞지 않거나 이미 쓰였어요.' : '처음 오는 이웃은 초대 코드가 필요해요 · 운영자에게 받아 주세요.', inv: 1 }); }
+        if (!row) { if (!(ADMINS.has(key) && ws.admOk) && !invOk(m.inv)) { ws.fails++; return send(ws, { t: 'login_fail', msg: m.inv ? '초대 코드가 맞지 않거나 이미 쓰였어요.' : '처음 오는 이웃은 초대 코드가 필요해요 · 운영자에게 받아 주세요.', inv: 1 }); }
           await db.create(key, name, hashCode(code)); invMark(m.inv, name); row = { name, save: null }; isNew = true; }
         else if (!row.code_hash) { await db.setCode(key, hashCode(code)); }   /* 💾 백업에서 되살린 줄(code_hash 없음)은 처음 들어온 코드로 다시 정해요 */
         else if (LOGIN_LOCK.has(key) && LOGIN_LOCK.get(key).until > Date.now()) return send(ws, { t: 'login_fail', msg: '비밀번호를 여러 번 틀렸어요. 15분 뒤에 다시 시도해 주세요.' });
@@ -841,7 +862,7 @@ wss.on('connection', (ws) => {
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
-        send(ws, { t: 'login_ok', id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0 });
+        send(ws, { t: 'login_ok', vn: VILLAGE, id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0 });
         if (admBob.length) setTimeout(() => send(ws, { t: 'cos_got', ids: admBob, quiet: 1 }), 3000);
         if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
@@ -1846,6 +1867,10 @@ function onMsg(ws, me, m) {
       if (m.op === 'pk_set') { const p = pkOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.v === 'open') { p.l = p.d = PK_GOAL; p.op = 1; } else { V.pk = null; pkOf(); } vMark(); celCast({ t: 'pk', pk: pkPub() }); return ok(m.v === 'open' ? '⛰️ 가장 높은 곳 문을 열었어요 (이번 주)' : '⛰️ 이번 주 가장 높은 곳을 처음 상태로 돌렸어요'); }   // 🧪 2026-11-17 시험용
       if (m.op === 'season_go') return seasonGo(ws);
       if (m.op === 'bk_tok') { const t = require('crypto').randomBytes(16).toString('hex'); BK_TOK.set(t, { until: Date.now() + 60e3, by: me.name }); return send(ws, { t: 'bk_tok', tok: t, last: V && V.bkAt || 0 }); }
+      /* 🏘️ 2026-12-16 여러 마을: 목록 · 새 마을 · 그 마을 초대 코드 (목록은 1번 마을 V.vlist · 마을 서버는 문(gateway)이 켜요) */
+      if (m.op === 'vlist') { const go = on => { const l = [{ n: 1, nm: '1번 마을 (처음 마을)' }].concat(VILLAGE === 1 && V && Array.isArray(V.vlist) ? V.vlist : []); send(ws, { t: 'vlist', cur: VILLAGE, multi: IS_CHILD ? 1 : 0, l: l.map(v => ({ n: v.n, nm: v.nm || v.n + '번 마을', on: (on || {})[v.n] | 0 })) }); }; if (global.gwAsk) global.gwAsk('stats').then(go); else go({}); return; }
+      if (m.op === 'vnew') { if (VILLAGE !== 1 || !IS_CHILD) return ok('새 마을은 1번 마을에서 만들어요'); if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.vlist = Array.isArray(V.vlist) ? V.vlist : []; { const MX = Math.max(2, +process.env.MG_MAX || 4); if (V.vlist.length + 1 >= MX) return ok('마을은 ' + MX + '개까지예요 (서버 메모리 · Render 환경 변수 MG_MAX로 늘릴 수 있어요 · 유료로 올린 뒤에)'); } const n = 2 + V.vlist.reduce((a, v) => Math.max(a, (v.n | 0) - 1), 0), nm = String(m.nm || '').trim().slice(0, 12) || n + '번 마을'; V.vlist.push({ n, nm, at: Date.now() }); vMark(); try { process.send({ op: 'spawn', n }); } catch (e) { } return ok('🏘️ ' + nm + ' (' + n + '번)을 만들었어요 · 몇 초 뒤 열려요 · 그 마을 초대 코드를 만들어 보내 주세요'); }
+      if (m.op === 'vinv') { const n = m.n | 0; if (n === VILLAGE || !IS_CHILD) { m.op = 'inv'; m.n = 5; } else { global.gwAsk('mkinv', { n, k: 5, by: me.name, f: m.f }).then(c => ok(c && c.length ? '🎟️ ' + n + '번 마을 초대 코드 (45일 · 한 번만)\n' + c.join('\n') : n + '번 마을이 아직 안 열렸어요 · 잠시 뒤 다시')); return; } }
       if (m.op === 'inv') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); const n = Math.max(0, Math.min(10, m.n | 0)), f = String(m.f || '').trim().slice(0, 10);
         if (n) { const c = invNew(n, me.name, f); return ok('🎟️ 새 초대 코드 (45일 · 한 번만)' + (f ? ' · ' + f : '') + '\n' + c.join('\n')); }
         const L = Object.entries(V.inv || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 20).map(([k, r]) => k + ' · ' + (r.u ? '✅ ' + r.u : Date.now() - r.at > INV_MS ? '⌛ 지남' : '⏳ 안 씀') + (r.f ? ' (' + r.f + ')' : ''));
@@ -4216,7 +4241,7 @@ const invKey = c => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '
 function invOk(c) { if (INVITE_OFF) return true; if (!V || !V.inv) return false; const r = V.inv[invKey(c)]; return !!(r && !r.u && Date.now() - r.at < INV_MS); }
 function invMark(c, name) { if (INVITE_OFF || !V || !V.inv) return; const r = V.inv[invKey(c)]; if (!r) return; r.u = name; r.ut = Date.now(); vMark(); }
 function invNew(n, by, f) { V.inv = V.inv && typeof V.inv === 'object' ? V.inv : {}; const now = Date.now(); for (const k of Object.keys(V.inv)) if (!V.inv[k].u && now - V.inv[k].at > INV_MS) delete V.inv[k];
-  const out = []; for (let i = 0; i < n; i++) { let k; do { k = ''; for (let j = 0; j < 6; j++) k += INV_CH[require('crypto').randomInt(INV_CH.length)]; } while (V.inv[k]); V.inv[k] = { at: now, by, f: f || '' }; out.push(k); } vMark(); return out; }
+  const out = []; for (let i = 0; i < n; i++) { let k; do { k = VILLAGE > 1 ? 'V' + VILLAGE : ''; for (let j = 0; j < (VILLAGE > 1 ? 5 : 6); j++) k += INV_CH[require('crypto').randomInt(INV_CH.length)]; } while (V.inv[k]);   /* 🏘️ 2번 마을부터 코드 앞에 V2 · 문이 이걸 보고 마을을 골라요 */ V.inv[k] = { at: now, by, f: f || '' }; out.push(k); } vMark(); return out; }
 setInterval(() => { const n = Date.now(); for (const [k, L] of LOGIN_LOCK) if (L.until < n && n - L.t0 > 30 * 60e3) LOGIN_LOCK.delete(k); }, 10 * 60e3);
 /* 💤 Supabase 무료는 한동안 조용하면 멈춰요 → 6시간마다 가볍게 한 번 읽어요 */
 setInterval(() => { db.ping().catch(e => console.warn('Supabase 깨우기 실패', e.message)); }, 6 * 3600e3);
@@ -4262,4 +4287,21 @@ process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
 if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
-server.listen(PORT, () => console.log('물결마을 서버 시작: 포트 ' + PORT));
+server.listen(PORT, IS_CHILD ? '127.0.0.1' : undefined, () => { console.log('물결마을 서버 시작: ' + VILLAGE + '번 마을 · 포트 ' + PORT); if (IS_CHILD && process.send) { const go = () => V ? process.send({ op: 'ready' }) : setTimeout(go, 200); go(); } });
+/* 🏘️ 문(gateway)과 이야기 (IPC): 이 아이디 있어요? · 1번 마을 비밀번호 확인 · 마을 목록 · 초대 코드 */
+if (IS_CHILD && process.send) {
+  const GW = new Map(); let gq = 1;
+  global.gwAsk = (op, o) => new Promise(res => { const id = 'c' + (gq++); const t = setTimeout(() => { GW.delete(id); res(null); }, 8000); GW.set(id, v => { clearTimeout(t); res(v); }); try { process.send(Object.assign({ op, id }, o || {})); } catch (e) { clearTimeout(t); res(null); } });
+  process.on('message', async q => {
+    if (!q) return;
+    if (q.op === 'reply') { const f = GW.get(q.id); if (f) { GW.delete(q.id); f(q.v); } return; }
+    const R = v => { try { process.send({ op: 'reply', id: q.id, v }); } catch (e) { } };
+    try {
+      if (q.op === 'has') { const r = await db.get(String(q.key || '')); return R(!!r); }
+      if (q.op === 'auth') { const r = await db.get(String(q.key || '')); return R(!!(r && r.code_hash && checkCode(String(q.code || ''), r.code_hash))); }
+      if (q.op === 'vlist') { for (let i = 0; i < 150 && !V; i++) await new Promise(r => setTimeout(r, 200)); return R(V && Array.isArray(V.vlist) ? V.vlist : []); }
+      if (q.op === 'mkinv') { if (!V) return R(null); return R(invNew(Math.max(1, Math.min(10, q.k | 0)), String(q.by || '운영자'), String(q.f || '').slice(0, 10))); }
+    } catch (e) { R(null); }
+  });
+  process.on('disconnect', () => shutdown());
+}

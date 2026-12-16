@@ -24,6 +24,9 @@ async def login(b, name, errs):
     await pg.fill('#tCode', '1234')
     await pg.evaluate("document.getElementById('tStart').click()")
     await pg.wait_for_timeout(6000)
+    if name == '조돌맹':   # 운영자 찌 선물은 저장이 있는 두 번째 로그인부터 (서버를 막 켰을 땐 저장이 없어요) → 한 번 다시 이어요
+        await pg.evaluate("(()=>{try{Net.flushSave(true)}catch(e){}setTimeout(()=>{try{Net.ws.close()}catch(e){}},1500)})()")
+        await pg.wait_for_timeout(9000)
     await pg.evaluate("(()=>{window.__bd=[];const o=toast;toast=(t,...a)=>{window.__bd.push(String(t));return o(t,...a)};return 1})()")
     return pg
 

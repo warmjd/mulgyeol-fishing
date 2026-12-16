@@ -11622,7 +11622,8 @@ function openAdmin(){
     if(!(ONLINE&&Net.me))h+='<div class="muted" style="font-size:12px">운영 도구는 서버에 운영자 계정으로 로그인하면 써요.</div>';
     else{
      h+='<div class="sec">🌅 새 출발 <span class="cnt">'+(SEASON>=4?'했어요 · 이제 버그만 고쳐요':'누르는 순간 모두 처음부터')+'</span></div>'+(SEASON>=4?'<div class="warps" style="margin-bottom:8px"><button data-adm="rsall">🧹 모두 다시 처음부터</button><button data-adm="medon">🗺️ 마을 고치기 (바라보는 칸)</button><button data-adm="tntog">🧪 테스트 중 안내 · '+(TESTN?'켜짐 → 끄기':'꺼짐 → 켜기')+'</button></div>':'<div class="warps" style="margin-bottom:8px"><button data-adm="lnnow">🌅 지금 새 출발 (모두 처음부터)</button></div>');
-     h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">새 이웃은 이 코드가 있어야 가입 · 한 번만 · 45일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
+     h+='<div class="sec">🏘️ 마을 <span class="cnt">지금 '+VN+'번 마을 · 마을끼리는 모든 게 따로예요</span></div><div class="warps"><button data-adm="vlist">🏘️ 마을 목록 · 들어가기 · 초대 코드</button>'+(VN>1?'<button data-adm="vgo" data-v="1">🏠 1번 마을로 돌아가기</button>':'')+'</div>';
+     h+='<div class="sec">🎟️ 초대 코드 <span class="cnt">'+VN+'번 마을 코드 · 새 이웃은 이 코드가 있어야 가입 · 한 번만 · 45일</span></div><div style="display:flex;gap:5px;margin-bottom:8px"><input id="admInvF" maxlength="10" placeholder="누구 몫 (메모)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button data-adm="inv1">1장</button><button data-adm="inv5">5장</button><button data-adm="invl">목록</button></div>';
      h+='<div class="sec">💾 백업 <span class="cnt">일주일에 한 번</span></div><div class="warps"><button data-adm="bk">💾 모든 저장 내려받기 (JSON)</button></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">안전한 곳에 보관해요 · 코드(비밀번호)는 빠져 있어요</div>';
      h+='<div class="sec">🚑 자주 쓰는 도움 <span class="cnt">👥 유저 탭에서 친구를 골라요</span></div><div class="warps"><button data-adm="tab" data-v="users">🏠 갇힌 친구 빼내기 · 위치 보기</button><button data-adm="tab" data-v="gift">🎁 선물 · 고장 보상</button><button data-adm="tab" data-v="vil">📣 마을 공지</button></div>';
      h+=G('people','🏷️ 테스트 개척 주민 · 실명',
@@ -11681,10 +11682,20 @@ function openAdmin(){
   ['admTo','admK','admN'].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{if($('admTo'))ADM.to=$('admTo').value;if($('admK'))ADM.k=$('admK').value;if($('admN'))ADM.n=+$('admN').value|0}});
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.admg){ADM.open=ADM.open||{};ADM.open[d.dataset.admg]=d.open}},true);
+/* 🏘️ 2026-12-16 여러 마을: 운영자만 마을을 골라 들어가요 (mg_vg · 새로고침해서 그 마을 저장으로 처음부터 · 다른 마을 저장이 섞이지 않게) */
+var VN=1;
+function vgWant(){try{return +localStorage.getItem('mg_vg')||0}catch(e){return 0}}
+function vgGo(n){try{if(n>1)localStorage.setItem('mg_vg',String(n));else localStorage.removeItem('mg_vg')}catch(e){}try{Net.flushSave&&Net.flushSave(true)}catch(e){}toast('🏘️ '+n+'번 마을로 가요…');setTimeout(()=>location.reload(),900)}
+function vlistSheet(m){const rows=(m.l||[]).map(v=>'<div class="row" style="padding:8px"><div class="nm"><b>'+esc(v.nm)+'</b><div class="muted" style="font-size:11.5px">'+v.n+'번 · 지금 '+v.on+'명'+(v.n===m.cur?' · 여기 있어요':'')+'</div></div>'+(v.n===m.cur?'':'<button class="btn sm" data-adm="vgo" data-v="'+v.n+'">들어가기</button>')+'<button class="btn sm ghost" data-adm="vinv" data-v="'+v.n+'">코드 5장</button></div>').join('');
+  openSheet('🏘️ 마을 목록',(m.multi?'':'<div class="muted" style="margin-bottom:8px">지금 서버는 마을 하나로 켜져 있어요 (SINGLE)</div>')+rows+(m.cur===1&&m.multi?'<div class="sec">새 마을</div><div style="display:flex;gap:5px"><input id="admVnm" maxlength="12" placeholder="마을 이름 (운영자만 봐요)" style="flex:1;min-width:0;padding:7px;border-radius:10px;border:1px solid #ccc"><button class="btn sm pink" data-adm="vnew">만들기</button></div><div class="muted" style="font-size:11px;margin-top:6px">새 마을은 처음부터예요 · 계정 · 도감 · 순위 · 깃발 · 땅 · 게시판이 다른 마을과 섞이지 않아요 · 그 마을 초대 코드를 받은 사람만 들어가요</div>':''))}
 function admClick(t){
   const a=t.dataset.adm,v=t.dataset.v;if(!a)return false;Snd.sfx('tap');
   if(a==='tog'){S.set.adm=!S.set.adm;saveState();recalc();openAdmin();return true}
   if(a==='tab'){ADM.tab=v;openAdmin();return true}
+  if(a==='vlist'){Net.send({t:'adm',op:'vlist'});return true}
+  if(a==='vgo'){vgGo(+v||1);return true}
+  if(a==='vinv'){Net.send({t:'adm',op:'vinv',n:+v||1});return true}
+  if(a==='vnew'){const nm=($('admVnm')||{}).value||'';askConfirm('🏘️ 새 마을을 만들까요?','계정 · 순위 · 모든 게 따로인 마을이 하나 더 생겨요.','만들기',()=>Net.send({t:'adm',op:'vnew',nm}));return true}
   /* 🧪 2026-11-17 시험 도구: 어디든 가서 바로 시험해 보기 */
   if(a==='warp2'){if(CEL.on)celLeave('');if(HUNT.on)huExit('');let p=null;if(v==='plaza')p=[PLAZA.cx*TS+8,(PLAZA.cy+4)*TS+12];else if(v==='eden')p=[EDEN.cx*TS+8,(EDEN.cy+12)*TS+12];else if(v==='east'||v==='hport'||v==='sgate'||v==='coral'){const q=v==='east'?spotNear(295,EAST.road+1):v==='hport'?spotNear(hPort()[0],hPort()[1]+2):v==='sgate'?spotNear(sgPos()[0],sgPos()[1]+2):spotNear(EAST.ISLES[0][0],EAST.ISLES[0][1]-5);p=[q[0]*TS+8,q[1]*TS+12]}else if(v==='farm'||v==='vfw'||v==='vfm'||v==='vfv'){const c=v==='farm'?EAST.FARM:EAST.VF[v[2]],q=spotNear(c[0],c[1]+(v==='farm'?3:0));p=[q[0]*TS+8,q[1]*TS+12]}else if(v==='sky'){for(let x=(MW/2)|0;x<MW-2&&!p;x++)for(let y=1;y<6&&!p;y++)if(!blockedAt(x*TS+8,y*TS+12))p=[x*TS+8,y*TS+12]}if(p){closeSheet();forceTp(p[0],p[1],'📍 이동했어요')}return true}
   if(a==='celgo'){closeSheet();if(HUNT.on)huExit('');if(CEL.on){celGoTo(v);return true}ADM.celTo=v;celAsk();return true}
@@ -13629,7 +13640,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){clearTimeout(wakeT);this.later();return}
     this.ws=ws;
     ws.onopen=()=>{clearTimeout(wakeT);this.waking=false;this.retry=0;this.state='open';netBanner();
-      if(this.creds)this.send({t:'login',name:this.creds.name,code:this.creds.code,inv:this.creds.inv})};
+      if(this.creds)this.send({t:'login',name:this.creds.name,code:this.creds.code,inv:this.creds.inv,vg:vgWant()})};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}this.onMsg(m)};
     ws.onclose=()=>{clearTimeout(wakeT);if(this.ws!==ws)return;this.ws=null;
       others.forEach(o=>{o.tag.remove();if(o.bub)o.bub.remove()});others.clear();
@@ -13638,11 +13649,11 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
   },
   later(){this.state='retry';netBanner();const d=Math.min(10000,1000*Math.pow(2,this.retry++));setTimeout(()=>this.connect(),d)},
   send(o){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(o))},
-  login(name,code,inv){this.creds={name:name,code:code,inv:inv||undefined};if(this.state==='open')this.send({t:'login',name:name,code:code,inv:inv||undefined})},
+  login(name,code,inv){this.creds={name:name,code:code,inv:inv||undefined};if(this.state==='open')this.send({t:'login',name:name,code:code,inv:inv||undefined,vg:vgWant()})},
   posKey:'',
   onMsg(m){
     if(onEvMsg(m)||onEbMsg(m)||onVilMsg(m)||celOnMsg(m))return;
-    if(m.t==='login_ok'){const first=!this.me;TESTN=!!m.tn;if(TESTN&&first)setTimeout(testNotice,2200);setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};try{medLoad(m.mapm||{})}catch(e){}this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
+    if(m.t==='login_ok'){const first=!this.me;TESTN=!!m.tn;if(TESTN&&first)setTimeout(testNotice,2200);setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};VN=m.vn|0||1;if(!m.admin&&vgWant())try{localStorage.removeItem('mg_vg')}catch(e){}try{medLoad(m.mapm||{})}catch(e){}this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
       try{localStorage.setItem(LOGIN_KEY,JSON.stringify(this.creds))}catch(e){}
       this.lastPos='';netBanner();if(first&&this.onLogin)this.onLogin(m);else this.flushSave(true);
       if(typeof cpLookStr==='function')S.cos.look.cp=cpLookStr();this.send({t:'look',look:S.cos.look});refreshMe()}
@@ -13691,7 +13702,8 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='bless'){if(m.mine)jdS().bless=1;blessGot(m.by,m.job)}
     else if(m.t==='job_free'){const j=jS();j.t=0;j.ch=0;recalc();saveState(true);toast('운영자가 직업 바꾸기 대기를 풀어 줬어요. 지금 바로 바꿀 수 있어요!')}
     else if(m.t==='cmp'){CMP_BIG=!!m.big;setTimeout(openCmp,1800)}
-    else if(m.t==='bk_tok'){if(m.tok){const a=document.createElement('a');a.href='/backup?t='+m.tok;a.download='';document.body.appendChild(a);a.click();a.remove()}}
+    else if(m.t==='vlist'){vlistSheet(m)}
+    else if(m.t==='bk_tok'){if(m.tok){const a=document.createElement('a');a.href='/backup?t='+m.tok+'&v='+VN;a.download='';document.body.appendChild(a);a.click();a.remove()}}
     else if(m.t==='hb'){S.gold=Math.max(0,S.gold+(m.g|0));if(Number.isInteger(m.rev))S.rev=m.rev;if(m.enh)S.enh=Object.assign(S.enh,m.enh);hbFx(m.g|0,m.tk|0)}
     else if(m.t==='sdex'){S.sdex=m.sdex&&typeof m.sdex==='object'?m.sdex:{};if(dexOpen())renderDex();setTimeout(checkSzRw,0)}
     else if(m.t==='sz_got'){(m.ids||[]).forEach(id=>{if(COS_BY[id]&&!owns(id))S.cos.own.push(id)});if(Array.isArray(m.szrw))S.szrw=m.szrw;if(m.z)szMsg(m.z,m.tk|0,!!m.all,m.ids);recalc();saveState(true);if(dexOpen())renderDex()}
