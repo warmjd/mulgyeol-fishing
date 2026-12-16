@@ -3925,6 +3925,7 @@ const Snd=(()=>{
     meow(){const t=ctx.currentTime,b=680+Math.random()*160;glide(sfxBus,b,b*1.35,t,.12,.07,'triangle');glide(sfxBus,b*1.35,b*.8,t+.12,.22,.06,'triangle');glide(sfxBus,b*2.7,b*1.6,t+.05,.2,.015,'sine')},
     jelly(){const t=ctx.currentTime;glide(sfxBus,200,85,t,.28,.17,'sine');glide(sfxBus,300,130,t+.06,.24,.08,'triangle');glide(sfxBus,140,260,t+.2,.12,.05,'sine')},
     drip(){const t=ctx.currentTime;glide(sfxBus,800,1600,t,.08,.1,'sine');glide(sfxBus,650,1300,t+.15,.08,.08,'sine');glide(sfxBus,900,1800,t+.32,.07,.05,'sine');nz(sfxBus,t,.4,'lowpass',700,250,.05,.7)},
+    bplip(){const t=ctx.currentTime;glide(sfxBus,460,250,t,.08,.05,'sine');nz(sfxBus,t,.06,'lowpass',900,300,.025,1)},   /* 12-16 찌가 움직일 때 작은 「퐁」 (깔짝임 · 진짜 입질 같은 소리) */
     crunch(){const t=ctx.currentTime;for(let i=0;i<4;i++)nz(sfxBus,t+i*.035,.04,'bandpass',2600-i*200,1500,.08,2)},
     boing(){const t=ctx.currentTime;glide(sfxBus,180,480,t,.16,.14,'triangle');glide(sfxBus,480,300,t+.16,.12,.06,'sine')},
     sparkle(){const t=ctx.currentTime;[96,100,103,108].forEach((m,i)=>bell(sfxBus,mtof(m),t+i*.05,.5,.05))},
@@ -7283,8 +7284,16 @@ function stepNibble(dt){F.nibT-=dt;F.dip=Math.max(0,F.dip-dt*4);
   if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=2&&!learnFish()&&Math.random()<.55*(1-.6*learnK()))?(2.2+Math.random()*.8)*(1-.55*bobPerf().f):.6+Math.random()*.6)*bobVis();   /* 12-08: 훼이크는 늘 같은 만큼 · 좋은 찌일수록 훼이크가 진짜 입질보다 얕게 보여 눈으로 구분돼요 */bobTick();const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
     else{F.mode='bite';F.t=0;bobTick();biteFx(F.fish)}}}
 /* 📳 12-16 찌가 움직일 때마다 짧게 톡 (조돌맹 「진동 넣어 달래」): 깔짝임이든 진짜 입질이든 같은 세기 · 눈을 찌로 부르기만 해요 (진짜인지는 찌를 보고) · 설정 「진동」 · 아이폰 사파리는 진동이 없어요 */
-function bobTick(){if(S.vibOff)return;try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+function bobTick(){try{Snd.sfx('bplip')}catch(e){}if(S.vibOff)return;try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
 try{if(navigator.vibrate){const o=navigator.vibrate.bind(navigator);navigator.vibrate=p=>(typeof S!=='undefined'&&S&&S.vibOff)?false:o(p)}}catch(e){}   /* 설정 「진동」을 끄면 모든 진동(걸림 · 줄다리기)도 꺼요 */
+/* 🔍 12-16 찌 크게 보기 (조돌맹 「작은 찌를 계속 봐야 하는 피로 · 다들 편하게」): 기다릴 때(던짐 · 깔짝임 · 입질) 낚시 버튼 위에 찌 둘레를 4배로 키운 작은 창 · 보이는 화면을 그대로 옮겨 그려요(밤빛 · 찌 모양 그대로) · 찌가 움직일 땐 작은 「퐁」 소리 + 진동 · 설정 「찌 크게 보기」 */
+const BZ={el:null,c:null,on:false,W:34,H:22};
+function bobZoom(){const want=!S.bzOff&&F&&F.bobW&&(F.mode==='wait'||F.mode==='nibble'||F.mode==='bite')&&!uiOpen&&!SWV&&$('title').hidden&&!document.body.classList.contains('photo');
+  if(!BZ.el){if(!want)return;const d=document.createElement('div');d.id='bobZoom';d.style.cssText='position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(146px + env(safe-area-inset-bottom,0px));width:136px;height:88px;border-radius:16px;overflow:hidden;border:3px solid rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(30,40,80,.28);pointer-events:none;z-index:6;transition:opacity .25s;opacity:0;background:#3a6aa8';
+    const c=document.createElement('canvas');c.width=BZ.W;c.height=BZ.H;c.style.cssText='width:100%;height:100%;image-rendering:pixelated;display:block';d.appendChild(c);document.body.appendChild(d);BZ.el=d;BZ.c=c.getContext('2d');BZ.c.imageSmoothingEnabled=false}
+  if(want!==BZ.on){BZ.on=want;BZ.el.style.opacity=want?'1':'0'}if(!want)return;
+  const sx=Math.round(F.bobW[0]-render.cX-BZ.W/2),sy=Math.round(F.bobW[1]-render.cY-BZ.H/2+2);BZ.c.fillStyle='#3a6aa8';BZ.c.fillRect(0,0,BZ.W,BZ.H);
+  const x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(cv.width,sx+BZ.W),y1=Math.min(cv.height,sy+BZ.H);if(x1>x0&&y1>y0)BZ.c.drawImage(cv,x0,y0,x1-x0,y1-y0,x0-sx,y0-sy,x1-x0,y1-y0)}
 /* 섬 숙련 (2026-11-09): 섬에서는 낚싯대 +17부터 단계마다 4%씩 쉬워져요 (최대 30%) */
 const isleEase=()=>onIsle()&&ENH_LV()>=17?Math.max(.7,1-.04*(ENH_LV()-16)):1;
 const fogBite=()=>onIsle()&&weatherNow()==='fog'?.65:1;   // 안개에 가려 물고기가 덜 경계해요
@@ -9560,7 +9569,7 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
       if(F.mode==='reel'&&F.reel){const r=F.reel,X=bp[0]+dx,Y=bp[1]+dy+5,dir=(r.ft||50)>(r.fp||50)?1:-1,sz=3+Math.min(4,(F.fish&&F.fish.rar)|0),wg=Math.sin(wt*(r.dash>0?30:14))*1.5;   /* 🐟 물속 물고기 그림자 · 꼬리 흔들기 */
         cx.save();cx.globalAlpha=r.jmp>0?.15:.32;cx.fillStyle='#12305a';cx.beginPath();cx.ellipse(X+dir*3,Y,sz+2,sz*.55,0,0,6.283);cx.fill();cx.beginPath();cx.moveTo(X-dir*(sz-1),Y);cx.lineTo(X-dir*(sz+4),Y-2.5+wg);cx.lineTo(X-dir*(sz+4),Y+2.5+wg);cx.closePath();cx.fill();cx.restore()}
       lineBetween(tip,[bp[0]+dx,bp[1]+dy],F.mode==='reel'?0:5);
-      bobFx(cx,L.bob,bp[0]+dx,bp[1]+dy,parts,FXDT);if(bA<1)cx.globalAlpha=bA;drawBob(bc,bp[0]+dx,bp[1]+dy);cx.globalAlpha=1;
+      bobFx(cx,L.bob,bp[0]+dx,bp[1]+dy,parts,FXDT);if(bA<1)cx.globalAlpha=bA;drawBob(bc,bp[0]+dx,bp[1]+dy);cx.globalAlpha=1;F.bobW=[bp[0],bp[1]];
 
     }
   }
@@ -9984,7 +9993,7 @@ function render(dt){
   cx.fillStyle='#d6ecd0';cx.fillRect(0,0,VW,VH);if(RLM)realmSky(cX,cY);else try{drawSkyBack(cX,cY)}catch(e){SKF.on=false}
   {const sv=-cY>VH*.28;if(sv!==!!render.sv){render.sv=sv;document.body.classList.toggle('skyview',sv)}}   // 하늘 보기: 화면 위 알림 · 미니맵을 살짝 숨겨요
   if(SHK.t>0){SHK.t-=dt;cX+=Math.round((Math.random()-.5)*SHK.a*2);cY+=Math.round((Math.random()-.5)*SHK.a*2)}
-  cx.save();cx.translate(-cX,-cY);
+  render.cX=cX;render.cY=cY;cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
   if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);springGround(x0,x1,y0,y1);medGround();
@@ -10481,7 +10490,7 @@ function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
   requestAnimationFrame(frame);   // 2026-11-17: 먼저 다음 장면을 예약해요 (한 번 오류가 나도 게임이 멈추지 않게)
   if(P){try{update(dt)}catch(e){cerr(e,'update');try{if(ONLINE)Net.tick(dt)}catch(_){}}
-    TXQ.length=0;TXON=true;try{render(dt)}catch(e){cerr(e,'render')}finally{TXON=false;flushText()}try{updateHud()}catch(e){cerr(e,'hud')}}
+    TXQ.length=0;TXON=true;try{render(dt)}catch(e){cerr(e,'render')}finally{TXON=false;flushText()}try{bobZoom()}catch(e){}try{updateHud()}catch(e){cerr(e,'hud')}}
 }
 /* 🐞 오류 알림 (2026-11-17): 누군가의 화면에서 오류가 나면 운영자 도구에서 볼 수 있게 서버로 짧게 보내요 (같은 오류는 1분에 한 번) */
 const CERR={};function cerr(e,where){try{const msg=String(e&&e.message||e).slice(0,140),st=String(e&&e.stack||'').split('\n').slice(1,3).join(' | ').replace(/https?:[^ )]*\//g,'').slice(0,200),k=where+msg,now=Date.now();if(CERR[k]&&now-CERR[k]<60000)return;CERR[k]=now;console.error('[물결]',where,e);if(ONLINE&&Net.me)Net.send({t:'cerr',w:where,m:msg,s:st,v:UPD_VER})}catch(_){}}
@@ -11886,7 +11895,7 @@ function openSettings(){
   openSheet('설정','<div style="margin-bottom:10px"><div class="muted">배경음악</div><input type="range" id="sBgm" min="0" max="100" value="'+Math.round(S.set.bgm*100)+'"></div>'+
     '<div style="margin-bottom:10px"><div class="muted">효과음</div><input type="range" id="sSfx" min="0" max="100" value="'+Math.round(S.set.sfx*100)+'"></div>'+
     '<div style="margin-bottom:10px"><div class="muted">주변 소리 (물결 · 새 · 비)</div><input type="range" id="sAmb" min="0" max="100" value="'+Math.round((S.set.amb!=null?S.set.amb:.7)*100)+'"></div>'+
-    '<div class="muted">화면</div><div class="mtog" style="margin:6px 0 12px">'+[['mmap','미니맵',mmOn()],['qoff','길 안내',!S.qOff],['dkoff2','낚시왕 순위판',!S.dkOff],['hdoff','빛 · 그림자 효과',!S.hdOff],['tickon','마을 소식 띠',!!S.tickOn],['viboff','진동',!S.vibOff]].map(x=>'<button class="mtg'+(x[2]?' on':'')+'" data-mn="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div>'+
+    '<div class="muted">화면</div><div class="mtog" style="margin:6px 0 12px">'+[['mmap','미니맵',mmOn()],['qoff','길 안내',!S.qOff],['dkoff2','낚시왕 순위판',!S.dkOff],['hdoff','빛 · 그림자 효과',!S.hdOff],['tickon','마을 소식 띠',!!S.tickOn],['viboff','진동',!S.vibOff],['bzoff','찌 크게 보기',!S.bzOff]].map(x=>'<button class="mtg'+(x[2]?' on':'')+'" data-mn="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div>'+
     '<div class="muted">낚시 방식</div><div class="tabs" style="margin:6px 0 4px"><button class="tab'+(easyMode()?'':' on')+'" data-mode="hard">손맛 있게</button><button class="tab'+(easyMode()?' on':'')+'" data-mode="easy">느긋하게</button></div>'+
     '<div class="muted" style="font-size:12px;margin-bottom:14px">'+(easyMode()?'흔한 물고기는 바로 올라오고 줄다리기가 쉬워요. 대신 희귀 이상이 조금 덜 나와요.':'모든 물고기와 줄다리기해요. 도감 ★1을 단 흔한 · 보통 물고기는 익숙해져서 바로 올라와요.')+'</div>'+
     '<label style="display:flex;gap:10px;align-items:center;margin-bottom:16px;min-height:44px"><input type="checkbox" id="sMute"'+(S.set.mute?' checked':'')+' style="width:22px;height:22px;accent-color:#b9a6ee"> 모든 소리 끄기</label>'+
@@ -12023,6 +12032,7 @@ $('sheetbody').addEventListener('click',e=>{
     if(k==='dkoff'){S.dkOff=S.dkOff?0:1;saveState();dkTick();openDayK();return}
     if(k==='mmap'){S.mmOff=mmOn()?1:0;saveState();mmTick();openSettings();return}
     if(k==='tickon'){S.tickOn=S.tickOn?0:1;saveState();openSettings();return}
+    if(k==='bzoff'){S.bzOff=S.bzOff?0:1;saveState();openSettings();return}
     if(k==='viboff'){S.vibOff=S.vibOff?0:1;saveState();openSettings();if(!S.vibOff)bobTick();return}
     if(k==='trapset'){S.trap=Date.now();saveState(true);Snd.sfx('buy');toast('통발을 놓았어요. 다음에 들어오면 걷어 올려요!');openMenu();return}
     openSheet.onClose=null;$('sheetwrap').hidden=true;uiOpen=false;
