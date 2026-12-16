@@ -3879,7 +3879,7 @@ const Snd=(()=>{
     const g=ctx.createGain();g.gain.value=0;src.connect(fl);fl.connect(mod);mod.connect(g);g.connect(ambBus);src.start();lfo.start();return AL[k]=g}
   let ambC=0;
   function amb(st){if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime,set=(k,v,ty,f,q,lf,ld)=>{if(!v&&!AL[k])return;ambLoop(k,ty,f,q,lf,ld).gain.setTargetAtTime(v,t,1.2)};
-    set('sea',st.sea*.055,'lowpass',420,.6,.11,.6);set('brook',st.brook*.05,'bandpass',1700,.9,.9,.35);set('rain',st.rain?.08:0,'bandpass',3200,.45,.3,.2);
+    set('sea',st.sea*.02,'lowpass',300,.5,.09,.5);set('brook',st.brook*.018,'bandpass',900,.6,.6,.3);set('rain',st.rain?.045:0,'bandpass',2600,.4,.3,.2);   /* 12-16 조돌맹 「물소리가 시끄러워」: 바다 .055→.02 · 개울 .05→.018 (쉬익 소리를 낮은 쪽으로) · 비 .08→.045 */
     ambC+=1;if(st.bird&&Math.random()<.09){let tt=t+.05;const f=2300+Math.random()*1400,n=2+(Math.random()*3|0);for(let i=0;i<n;i++){glide(ambBus,f*(1+i*.06),f*(1.25+i*.05),tt,.09,.035);tt+=.11+Math.random()*.06}}
     if(st.night&&!st.rain&&Math.random()<.45){let tt=t+Math.random()*.3;for(let i=0;i<3;i++){glide(ambBus,4300,4250,tt,.035,.012);tt+=.06}}
     if(st.frog&&Math.random()<.05){glide(ambBus,210,130,t+.05,.16,.05,'triangle');glide(ambBus,200,125,t+.3,.16,.04,'triangle')}
@@ -6543,18 +6543,19 @@ setInterval(hsTickC,700);
    종류마다 가만히 있는 그림 한 장(HS_CAN 캐시) · 물 위 두 겹 옅은 고리 + 종류 빛깔 + 작은 표시 · 마지막 20초는 천천히 옅어지기만 (깜빡임 없음) */
 const HS_COL={shiny:[255,236,150],giant:[120,150,210],loot:[255,210,90],myth:[190,140,255],school:[150,215,245],legend:[255,190,230]},HS_CAN={};
 function hsCan(k){if(HS_CAN[k])return HS_CAN[k];const c=document.createElement('canvas');c.width=64;c.height=112;const g=c.getContext('2d'),X=32,Y=96,col=HS_COL[k]||HS_COL.school,rgb=a=>'rgba('+col[0]+','+col[1]+','+col[2]+','+a+')';
-  const rg=g.createRadialGradient(X,Y,1,X,Y,26);rg.addColorStop(0,rgb(.55));rg.addColorStop(.6,rgb(.22));rg.addColorStop(1,rgb(0));g.fillStyle=rg;g.beginPath();g.ellipse(X,Y,27,13,0,0,6.29);g.fill();
-  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1;g.beginPath();g.ellipse(X,Y,11,5,0,0,6.29);g.stroke();g.strokeStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(X,Y,20,9.5,0,0,6.29);g.stroke();
-  const px=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),w,h)},star=(x,y,f)=>{px(x,y-2,1,5,f);px(x-2,y,5,1,f);px(x,y,1,1,'#fff')};
-  if(k==='shiny'||k==='legend'){star(X-9,Y-5,'#fff6c8');star(X+8,Y-3,'#ffe68a');star(X+1,Y+5,'#fffbe6');star(X-15,Y+3,'#ffe68a')}
-  if(k==='giant'||k==='legend'){g.fillStyle='rgba(20,30,60,.38)';g.beginPath();g.ellipse(X-2,Y,13,4,0,0,6.29);g.fill();g.beginPath();g.moveTo(X+10,Y);g.lineTo(X+16,Y-3);g.lineTo(X+16,Y+3);g.fill()}
-  if(k==='loot'||k==='legend'){[[-6,-4,1.6],[3,-9,1.2],[7,-2,1.8],[-1,-14,1],[-9,-11,1.3]].forEach(([dx,dy,r],i)=>{g.fillStyle=i%2?'#ffd84a':'#fff3a0';g.beginPath();g.arc(X+dx,Y+dy,r,0,6.29);g.fill()})}
-  if(k==='myth'||k==='legend'){g.strokeStyle='rgba(170,110,255,.75)';g.lineWidth=1.3;for(let j=0;j<2;j++){g.beginPath();for(let q=0;q<22;q++){const a=q*.38+j*3.14,r=q*.6,x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r*.5;q?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
-  if(k==='school'){[[-10,-3],[-2,-6],[6,-2],[0,3]].forEach(([dx,dy])=>{px(X+dx-2,Y+dy-1,4,2,'#f4fbff');px(X+dx-3,Y+dy-2,1,1,'#f4fbff');px(X+dx-3,Y+dy+1,1,1,'#f4fbff');px(X+dx+1,Y+dy-1,1,1,'#3a5a78')})}
+  const rg=g.createRadialGradient(X,Y,1,X,Y,26);rg.addColorStop(0,rgb(.5));rg.addColorStop(.6,rgb(.2));rg.addColorStop(1,rgb(0));g.fillStyle=rg;g.beginPath();g.ellipse(X,Y,27,13,0,0,6.29);g.fill();
   if(k==='legend'){const lg=g.createLinearGradient(X,Y-92,X,Y);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.35,'rgba(255,190,230,.18)');lg.addColorStop(.7,'rgba(190,220,255,.28)');lg.addColorStop(1,'rgba(255,240,180,.42)');g.fillStyle=lg;g.fillRect(X-5,Y-92,10,92)}
   return HS_CAN[k]=c}
+/* ✨ 12-16 물빛 포인트 다시 움직여요 (조돌맹 「전엔 움직였는데 멈춰 있으니 고장 난 듯」): 깜빡임 없이 물처럼 천천히 — 고리 둘이 퍼져 나가며 옅어지고 · 물고기 떼는 빙글 돌고 · 큰 그림자는 오가고 · 보물 거품은 올라가고 · 반짝 별은 둘레를 천천히 돌고 · 소용돌이는 돌아요 (시각은 Date.now라 모든 화면이 같아요) */
+function hsLive(k,X,Y,t){const c=cx,col=HS_COL[k]||HS_COL.school,px=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),w,h)};
+  for(let j=0;j<2;j++){const q=((t/2.8)+j*.5)%1,a=(1-q)*.75;c.strokeStyle='rgba(255,255,255,'+a.toFixed(3)+')';c.lineWidth=1;c.beginPath();c.ellipse(X,Y,6+q*20,3+q*9,0,0,6.29);c.stroke()}
+  if(k==='shiny'||k==='legend'){for(let i=0;i<4;i++){const a=t*.5+i*1.571,x=X+Math.cos(a)*13,y=Y+Math.sin(a)*5.5-3;px(x,y-2,1,5,i%2?'#ffe68a':'#fff6c8');px(x-2,y,5,1,i%2?'#ffe68a':'#fff6c8');px(x,y,1,1,'#fff')}}
+  if(k==='giant'||k==='legend'){const sx=X+Math.sin(t*.35)*7,d=Math.cos(t*.35)>0?1:-1;c.fillStyle='rgba(20,30,60,.38)';c.beginPath();c.ellipse(sx-2*d,Y,13,4,0,0,6.29);c.fill();c.beginPath();c.moveTo(sx+10*d,Y);c.lineTo(sx+16*d,Y-3);c.lineTo(sx+16*d,Y+3);c.fill()}
+  if(k==='loot'||k==='legend'){for(let i=0;i<5;i++){const q=((t*.45)+i*.2)%1,x=X+Math.sin(i*2.3+q*3)*7,y=Y-2-q*16,r=1+(i%3)*.4;c.globalAlpha*=1;c.fillStyle=i%2?'rgba(255,216,74,'+(1-q).toFixed(3)+')':'rgba(255,243,160,'+(1-q).toFixed(3)+')';c.beginPath();c.arc(x,y,r,0,6.29);c.fill()}}
+  if(k==='myth'||k==='legend'){c.strokeStyle='rgba(170,110,255,.75)';c.lineWidth=1.3;for(let j=0;j<2;j++){c.beginPath();for(let q=0;q<22;q++){const a=q*.38+j*3.14+t*.9,r=q*.6,x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r*.5;q?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+  if(k==='school'){for(let i=0;i<4;i++){const a=t*.8+i*1.571,dx=Math.cos(a)*10,dy=Math.sin(a)*4,d=-Math.sin(a)>0?1:-1;px(X+dx-2,Y+dy-1,4,2,'#f4fbff');px(X+dx-2-d,Y+dy-2,1,1,'#f4fbff');px(X+dx-2-d,Y+dy+1,1,1,'#f4fbff');px(X+dx+(d>0?1:-2),Y+dy-1,1,1,'#3a5a78')}}}
 function hsDraw(){const now=Date.now();HSL.forEach(h=>{if(h.until<now)return;if(!W.T[h.y]||W.T[h.y][h.x]!=='w')return;const X=h.x*TS+8,Y=h.y*TS+8;if(Math.abs(X-P.x)>VW||Math.abs(Y-P.y)>VH)return;
-  const left=(h.until-now)/1000,al=left<20?Math.max(.25,left/20):1;cx.save();cx.globalAlpha=al;cx.drawImage(hsCan(h.k),Math.round(X-32),Math.round(Y-96));cx.restore()})}
+  const left=(h.until-now)/1000,al=left<20?Math.max(.25,left/20):1;cx.save();cx.globalAlpha=al;cx.drawImage(hsCan(h.k),Math.round(X-32),Math.round(Y-96));try{hsLive(h.k,X,Y,now/1000)}catch(e){}cx.restore()})}
 
 /* ===================== 🍾 유리병 편지 · 🎨 떠돌이 화가 (2026-11-11) ===================== */
 function openBottle(){const box=S.btBox||[];let h='<div class="wishc" style="background:#f3f8ff;border-color:#c8dcf4">바다에 편지를 띄우면 며칠 안에 누군가의 낚싯줄에 걸려요. 이름은 보이지 않아요 · 하루 3개</div>'+
@@ -10154,18 +10155,34 @@ function skyWater(x0,x1,y0,y1){if(atSeaView&&atSeaView())return;const A=skyAsset
   const [,hor]=skyCol(K.sa),gl=Math.max(0,1-Math.abs(K.sa-1)/10);if(gl>0&&w!=='rain'){cx.fillStyle='rgba(255,160,140,'+.16*gl+')';cx.fillRect(x0*TS,y0*TS,(x1-x0+1)*TS,(y1-y0+1)*TS)}
   {const hc=Array.isArray(hor)?'rgb('+hor.map(v=>v|0).join(',')+')':'#a0c0e0';cx.globalAlpha=.07;cx.fillStyle=hc;cx.fillRect(x0*TS,y0*TS,(x1-x0+1)*TS,(y1-y0+1)*TS);cx.globalAlpha=1}   // 하늘빛이 물에 살짝
   if(!SKYA.wcp)SKYA.wcp=cx.createPattern(A.wc,'repeat');const night=K.sa<-6;cx.globalAlpha=w==='rain'?.2:night?.07:.17;cx.fillStyle=SKYA.wcp;const ox=(wt*6)%256,oy=(wt*2)%256;cx.translate(ox,oy);cx.fillRect(x0*TS-ox-2,y0*TS-oy-2,(x1-x0+1)*TS+4,(y1-y0+1)*TS+4);cx.restore()}
+/* 🌙 12-16 물에 비친 달 2.0 (조돌맹 「더 퀄리티 높게」): 한 번 그려 둔 그림(moonReflCan · 달 모양 · 밝기마다) = 위아래 뒤집혀 눌린 달 + 그 아래로 길게 부서지는 빛 줄(위는 길고 진하게 · 아래로 갈수록 짧고 성기게 · 흰 심 · 크림 · 옅은 물빛 3단) + 은은한 물빛 번짐 · 줄마다 아주 천천히 좌우로만 일렁여요 (깜빡이거나 반짝이지 않아요) */
+function moonReflCan(p,il){const k=Math.round(p*48)+'_'+Math.round(il*10);moonReflCan.m=moonReflCan.m||{};if(moonReflCan.m[k])return moonReflCan.m[k];
+  const R=12,mc=moonCan(p,R),Wc=64,H=150,c=document.createElement('canvas');c.width=Wc;c.height=H;const g=c.getContext('2d'),C=Wc/2,rn=snfRng(7331+Math.round(p*48));
+  /* 뒤집혀 눌린 달 (0.62배 높이) */const mh=Math.round(mc.height*.62);g.save();g.globalAlpha=.6;g.translate(0,mh+2);g.scale(1,-.62);g.drawImage(mc,Math.round(C-mc.width/2),-2);g.restore();for(let y=2;y<mh;y+=3){const w=Math.round(mc.width*(.3+rn()*.5));g.clearRect(Math.round(C-mc.width/2+rn()*(mc.width-w)),y,w,1)}   /* 물결 틈 */
+  /* 달 아래로 부서지는 빛 줄 */const top=mh+1,L=H-top-2;for(let r=0;r<L;r+=1){const t=r/L;if(r%2&&t>.25)continue;if(rn()<t*.55)continue;
+    const full=(R*2.1)*(1-t*.62)*(.65+rn()*.5),n=t<.15?1:1+((rn()*(t<.5?2:3))|0);let x=C-full/2;
+    for(let j=0;j<n;j++){const w=Math.max(1,Math.round(full/n*(.55+rn()*.45))),gap=Math.round(rn()*3*t+ (j?1:0));x+=gap;const a=(1-t)*(.55+rn()*.35);
+      g.fillStyle='rgba(176,206,240,'+(a*.6).toFixed(3)+')';g.fillRect(Math.round(x)-1,top+r,w+2,1);
+      g.fillStyle='rgba(255,246,214,'+a.toFixed(3)+')';g.fillRect(Math.round(x),top+r,w,1);
+      if(w>3&&t<.7){g.fillStyle='rgba(255,255,250,'+Math.min(1,a*1.2).toFixed(3)+')';g.fillRect(Math.round(x+w*.3),top+r,Math.max(1,Math.round(w*.4)),1)}
+      x+=w}}
+  return moonReflCan.m[k]=c}
+function moonReflGlow(){if(moonReflGlow.c)return moonReflGlow.c;const c=document.createElement('canvas');c.width=120;c.height=220;const g=c.getContext('2d');g.save();g.translate(60,70);g.scale(.5,1);const gr=g.createRadialGradient(0,0,2,0,0,110);gr.addColorStop(0,'rgba(255,244,210,.32)');gr.addColorStop(.3,'rgba(210,225,255,.12)');gr.addColorStop(.7,'rgba(200,220,255,.03)');gr.addColorStop(1,'rgba(200,220,255,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,110,0,6.283);g.fill();g.restore();return moonReflGlow.c=c}
+function moonRefl(gx,K,cX,cY){const il=Math.max(.15,K.illum),c=moonReflCan(K.p,il),x0=Math.round(gx-c.width/2);let fy=Math.round(VH*.45);{const tx=Math.floor((cX+gx)/TS);for(let ty=Math.floor(cY/TS);ty*TS-cY<VH*.7;ty++){if(W.T[ty]&&W.T[ty][tx]==='w'){fy=Math.max(Math.round(VH*.12),Math.round(ty*TS-cY+5));break}}}
+  cx.globalAlpha=.35+.45*il;cx.drawImage(moonReflGlow(),Math.round(gx-60),fy-60);
+  cx.globalAlpha=.5+.45*il;for(let r=0;r<c.height;r++){const t=r/c.height,o=Math.round(Math.sin(wt*.55+r*.31)*(.4+t*1.8)+Math.sin(wt*.23+r*.07)*t*1.2);cx.drawImage(c,0,r,c.width,1,x0+o,fy+r,c.width,1)}cx.globalAlpha=1}
 function skyGlint(cX,cY,x0,x1,y0,y1){if(atSeaView&&atSeaView())return;const K=skyNow(),w=weatherNow();if(w==='rain'||w==='fog')return;
   const moon=K.sa<-4&&K.ma>0&&K.illum>.08,sun=K.sa>-1&&K.sa<14;if(!moon&&!sun)return;
   /* 2026-11-16 물빛 다듬기: 먼 해 · 달의 비침은 보는 사람과 같이 움직여요 (예전엔 화면보다 느리게 미끄러져서 어색했어요) · 위치가 바뀔 땐 천천히 따라가요 */
   const tgx=VW*(1-((moon?K.maz:K.saz)-60)/240);SKYA.gx=SKYA.gx==null?tgx:SKYA.gx+(tgx-SKYA.gx)*Math.min(1,(FXDT||.016)*.8);const gx=SKYA.gx;if(gx<-40||gx>VW+40)return;
   cx.save();if(!waterClip(x0,x1,y0,y1,cX,cY)){cx.restore();return}cx.clip();cx.globalCompositeOperation='lighter';
   const rgb=moon?'255,248,214':'255,196,130',str=moon?.22+.5*K.illum:.65*(1-K.sa/14);
-  {const g=cx.createLinearGradient(gx-26,0,gx+26,0);g.addColorStop(0,'rgba('+rgb+',0)');g.addColorStop(.5,'rgba('+rgb+','+(str*.16).toFixed(3)+')');g.addColorStop(1,'rgba('+rgb+',0)');cx.fillStyle=g;cx.fillRect(gx-26,0,52,VH)}   // 은은한 빛 기둥
-  for(let y=0;y<VH;y+=2){const d=y/VH,sp=5+Math.sin(y*.11+wt*1.6)*3+d*16,j=.5+.5*Math.sin(y*.53+wt*2.4+Math.sin(y*.07+wt*.7)*2);if(j<.42)continue;
+  if(!moon){const g=cx.createLinearGradient(gx-26,0,gx+26,0);g.addColorStop(0,'rgba('+rgb+',0)');g.addColorStop(.5,'rgba('+rgb+','+(str*.16).toFixed(3)+')');g.addColorStop(1,'rgba('+rgb+',0)');cx.fillStyle=g;cx.fillRect(gx-26,0,52,VH)}   // 은은한 빛 기둥
+  if(!moon)for(let y=0;y<VH;y+=2){const d=y/VH,sp=5+Math.sin(y*.11+wt*1.6)*3+d*16,j=.5+.5*Math.sin(y*.53+wt*2.4+Math.sin(y*.07+wt*.7)*2);if(j<.42)continue;
     const wd=Math.max(1,sp*(.5+j*.7)),xo=Math.sin(y*.23+wt*1.9)*2.5+Math.sin(y*.05+wt*.6)*3;cx.fillStyle='rgba('+rgb+','+(str*(j-.3)*.6*(.6+d*.6)).toFixed(3)+')';cx.fillRect(Math.round(gx-wd/2+xo),y,Math.round(wd),1)}   // 잔물결에 부서지는 빛
-  for(let i=0;i<5;i++){const t=(wt*.9+i*1.37)%2,a=Math.sin(t/2*Math.PI);if(a<.2)continue;const yy=((i*97+Math.floor(wt*.45+i)*53)%Math.max(1,VH))|0,xx=gx+Math.sin(i*2.1+yy)*10;cx.fillStyle='rgba(255,255,255,'+(a*str*.9).toFixed(3)+')';cx.fillRect(Math.round(xx),yy,1,1);if(a>.7){cx.fillRect(Math.round(xx)-1,yy,3,1)}}   // 반짝 점
+  if(!moon)for(let i=0;i<5;i++){const t=(wt*.9+i*1.37)%2,a=Math.sin(t/2*Math.PI);if(a<.2)continue;const yy=((i*97+Math.floor(wt*.45+i)*53)%Math.max(1,VH))|0,xx=gx+Math.sin(i*2.1+yy)*10;cx.fillStyle='rgba(255,255,255,'+(a*str*.9).toFixed(3)+')';cx.fillRect(Math.round(xx),yy,1,1);if(a>.7){cx.fillRect(Math.round(xx)-1,yy,3,1)}}   // 반짝 점
   /* 물에 비친 달: 화면에 고정된 자리 (물이 있는 곳에만 보여요) · 일렁이며 늘어진 모양 */
-  if(moon){const R=12,mc=moonCan(K.p,R),fy=Math.round(VH*.6);cx.globalAlpha=.18+.2*K.illum;for(let r=0;r<mc.height;r++){const o=Math.round(Math.sin(wt*2.2+r*.8)*1.6+Math.sin(wt*.9+r*.3));cx.drawImage(mc,0,mc.height-1-r,mc.width,1,Math.round(gx-R-1+o),fy+Math.round(r*.7),mc.width,1)}cx.globalAlpha=1}
+  if(moon)moonRefl(gx,K,cX,cY);
   cx.restore()}
 /* ---------- ☁️ 하늘낚시 (2026-11-16): 마을 북쪽 끝 지평선에서 하늘에 줄을 던져요 ----------
    하늘 도감 59종 (물고기 42 · 별자리 12 · 특별 5) · 시간대 · 진짜 달 · 날씨 · 계절 별자리 · 직접 낚기만 (자동 없음)
