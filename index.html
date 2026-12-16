@@ -7280,8 +7280,11 @@ function startNibble(){if(F.zone>=40){const ct=ONLINE&&Net.me&&!isAdmin()?(RT.t?
   F.bp=bobPat(f);F.bdir=Math.random()<.5?-1:1;if(F.bp==='quick'&&Math.random()<.5)F.nib++;if(Math.random()<.5)F.nib++;F.mode=F.nib?'nibble':'bite';F.t=0;F.nibT=.5+Math.random()*.6;F.dip=0;F.dipK=1;if(!F.nib){biteFx(f)}
   if(!F.afk&&ONLINE&&Net.me&&!F.fish.boss&&!F.fish.get){F.shq=null;Net.send({t:'shq',f:F.fish.id,bx:F.bait==='b_shx'?1:0})}}
 function stepNibble(dt){F.nibT-=dt;F.dip=Math.max(0,F.dip-dt*4);
-  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=1&&!learnFish()&&Math.random()<.55*(1-.6*learnK()))?(2.2+Math.random()*.8)*(1-.55*bobPerf().f):.6+Math.random()*.6)*bobVis();   /* 12-08: 훼이크는 늘 같은 만큼 · 좋은 찌일수록 훼이크가 진짜 입질보다 얕게 보여 눈으로 구분돼요 */const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
-    else{F.mode='bite';F.t=0;biteFx(F.fish)}}}
+  if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=2&&!learnFish()&&Math.random()<.55*(1-.6*learnK()))?(2.2+Math.random()*.8)*(1-.55*bobPerf().f):.6+Math.random()*.6)*bobVis();   /* 12-08: 훼이크는 늘 같은 만큼 · 좋은 찌일수록 훼이크가 진짜 입질보다 얕게 보여 눈으로 구분돼요 */bobTick();const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
+    else{F.mode='bite';F.t=0;bobTick();biteFx(F.fish)}}}
+/* 📳 12-16 찌가 움직일 때마다 짧게 톡 (조돌맹 「진동 넣어 달래」): 깔짝임이든 진짜 입질이든 같은 세기 · 눈을 찌로 부르기만 해요 (진짜인지는 찌를 보고) · 설정 「진동」 · 아이폰 사파리는 진동이 없어요 */
+function bobTick(){if(S.vibOff)return;try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+try{if(navigator.vibrate){const o=navigator.vibrate.bind(navigator);navigator.vibrate=p=>(typeof S!=='undefined'&&S&&S.vibOff)?false:o(p)}}catch(e){}   /* 설정 「진동」을 끄면 모든 진동(걸림 · 줄다리기)도 꺼요 */
 /* 섬 숙련 (2026-11-09): 섬에서는 낚싯대 +17부터 단계마다 4%씩 쉬워져요 (최대 30%) */
 const isleEase=()=>onIsle()&&ENH_LV()>=17?Math.max(.7,1-.04*(ENH_LV()-16)):1;
 const fogBite=()=>onIsle()&&weatherNow()==='fog'?.65:1;   // 안개에 가려 물고기가 덜 경계해요
@@ -11883,7 +11886,7 @@ function openSettings(){
   openSheet('설정','<div style="margin-bottom:10px"><div class="muted">배경음악</div><input type="range" id="sBgm" min="0" max="100" value="'+Math.round(S.set.bgm*100)+'"></div>'+
     '<div style="margin-bottom:10px"><div class="muted">효과음</div><input type="range" id="sSfx" min="0" max="100" value="'+Math.round(S.set.sfx*100)+'"></div>'+
     '<div style="margin-bottom:10px"><div class="muted">주변 소리 (물결 · 새 · 비)</div><input type="range" id="sAmb" min="0" max="100" value="'+Math.round((S.set.amb!=null?S.set.amb:.7)*100)+'"></div>'+
-    '<div class="muted">화면</div><div class="mtog" style="margin:6px 0 12px">'+[['mmap','미니맵',mmOn()],['qoff','길 안내',!S.qOff],['dkoff2','낚시왕 순위판',!S.dkOff],['hdoff','빛 · 그림자 효과',!S.hdOff],['tickon','마을 소식 띠',!!S.tickOn]].map(x=>'<button class="mtg'+(x[2]?' on':'')+'" data-mn="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div>'+
+    '<div class="muted">화면</div><div class="mtog" style="margin:6px 0 12px">'+[['mmap','미니맵',mmOn()],['qoff','길 안내',!S.qOff],['dkoff2','낚시왕 순위판',!S.dkOff],['hdoff','빛 · 그림자 효과',!S.hdOff],['tickon','마을 소식 띠',!!S.tickOn],['viboff','진동',!S.vibOff]].map(x=>'<button class="mtg'+(x[2]?' on':'')+'" data-mn="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div>'+
     '<div class="muted">낚시 방식</div><div class="tabs" style="margin:6px 0 4px"><button class="tab'+(easyMode()?'':' on')+'" data-mode="hard">손맛 있게</button><button class="tab'+(easyMode()?' on':'')+'" data-mode="easy">느긋하게</button></div>'+
     '<div class="muted" style="font-size:12px;margin-bottom:14px">'+(easyMode()?'흔한 물고기는 바로 올라오고 줄다리기가 쉬워요. 대신 희귀 이상이 조금 덜 나와요.':'모든 물고기와 줄다리기해요. 도감 ★1을 단 흔한 · 보통 물고기는 익숙해져서 바로 올라와요.')+'</div>'+
     '<label style="display:flex;gap:10px;align-items:center;margin-bottom:16px;min-height:44px"><input type="checkbox" id="sMute"'+(S.set.mute?' checked':'')+' style="width:22px;height:22px;accent-color:#b9a6ee"> 모든 소리 끄기</label>'+
@@ -12020,6 +12023,7 @@ $('sheetbody').addEventListener('click',e=>{
     if(k==='dkoff'){S.dkOff=S.dkOff?0:1;saveState();dkTick();openDayK();return}
     if(k==='mmap'){S.mmOff=mmOn()?1:0;saveState();mmTick();openSettings();return}
     if(k==='tickon'){S.tickOn=S.tickOn?0:1;saveState();openSettings();return}
+    if(k==='viboff'){S.vibOff=S.vibOff?0:1;saveState();openSettings();if(!S.vibOff)bobTick();return}
     if(k==='trapset'){S.trap=Date.now();saveState(true);Snd.sfx('buy');toast('통발을 놓았어요. 다음에 들어오면 걷어 올려요!');openMenu();return}
     openSheet.onClose=null;$('sheetwrap').hidden=true;uiOpen=false;
     if(k==='forge'){openForge();return}
