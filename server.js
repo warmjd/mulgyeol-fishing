@@ -857,6 +857,7 @@ wss.on('connection', (ws, req) => {
         if (V && (V.season | 0) >= 2) { if (row.save && (row.save.season | 0) !== V.season) { row.save = seasonReset(row.save, key); queueSave(key, row.save); sreset = true; } V.s2 = Array.isArray(V.s2) ? V.s2 : []; if (!V.s2.includes(key)) { V.s2.push(key); vMark(); }
           /* 🏷️ 테스트 개척 주민: 지명 명단(V.tsl)에 없는데 칭호가 있으면 빼요 (자동으로 받았던 것 정리) */ const tsl = Array.isArray(V.tsl) ? V.tsl : [], rs = row.save; if (rs && rs.cos && Array.isArray(rs.cos.own) && rs.cos.own.includes('t_tester') && !tsl.includes(key)) { rs.cos.own = rs.cos.own.filter(x => x !== 't_tester'); if (rs.cos.look && rs.cos.look.ti === 't_tester') rs.cos.look.ti = ''; rs.tst = 0; rs.rev = (rs.rev | 0) + 1; queueSave(key, rs); } }
         try { if (vgRet(key, row.save)) queueSave(key, row.save); } catch (e) { }
+        try { ultNote(row, key); } catch (e) { console.error('ultNote', e.message); }   /* 💌 12-17 리치맨 님 무한 반짝 · 한 번만 */
         let admBob = [];   /* 🎣 운영자는 찌를 모두 가져요 (시험용 · 2026-12-08) */ if (ADMINS.has(key) && row.save) { const ab = Array.isArray(row.save.admb) ? row.save.admb : (row.save.admb = []), nw = [...new Set(LOOK_IDS.bob.flat())].filter(id => !ab.includes(id)); admBob = giveCos(row.save, nw); ab.push(...nw); if (nw.length) queueSave(key, row.save); }   /* 12-08 밤: 한 번씩만 (되판 찌가 다시 안 생겨요 · 새 찌만 와요 · admb 보존 목록) */
         const color = colorOf(key);
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
@@ -3120,6 +3121,15 @@ function stampMigrate(ws, s) {
 const SHX_PRICE = 1e6, BAIT_SHOP = {};   /* 2026-12-02: 확률을 사는 미끼는 없앴어요 (index.html BAIT_SHOP와 같아요) */   // 🪱 물결 상점 미끼 (index.html BAIT_SHOP와 같아요)
 const baitUsed = (o, nw, k) => Math.max(0, (((o && o.items) || {})[k] | 0) - (((nw && nw.items) || {})[k] | 0));   // 💎 반짝 3배 미끼 (2026-11-11): 상점 1개 100만 · 던질 때 1개 · 그 판에 낚은 물고기 반짝 확률 3배
 /* ✨ 반짝 (2026-11-12): 입질 순간 서버가 반짝을 정하고, 반짝이면 무조건 어려운 줄다리기 · 끝까지 감아야 반짝으로 남아요 */
+/* 💌 12-17 조돌맹 「리치맨이 가진 무한 물고기 · 합리적으로 처리하고 운영자 편지」: 아무것도 빼앗지 않아요 (압수 금지 · 이미 판 골드 · 강화도 그대로).
+   반짝 값이 25배 → 2배로 바뀐 만큼 미안함을 탈것 뽑기권으로 · 우편함에 운영자 편지 · s.cmp 'c1217ult'로 한 번만 */
+function ultNote(row, key) { const s = row && row.save; if (!s || row.name !== '리치맨' || !V) return; const cm = Array.isArray(s.cmp) ? s.cmp : (s.cmp = []); if (cm.includes('c1217ult')) return; cm.push('c1217ult');
+  const b = s.shb && typeof s.shb === 'object' ? s.shb : {}, keep = Object.keys(b).some(k => (b[k] | 0) > 0 && (isUlt(+k) || isMyth(+k))), tk = keep ? 5 : 2;
+  rideOf(s).tk += tk; s.rev = (s.rev | 0) + 1; queueSave(key, s);
+  { const d = s.dex || {}; V.myth = V.myth || {}; for (let i = 0; i < ULT_G.length; i++) { const id = ULT_FIRST + i; if (!V.myth[id] && (((d[id] && d[id].n) | 0) > 0 || (b[id] | 0) > 0 || ((s.shiny || {})[id] | 0) > 0)) V.myth[id] = row.name; } }   /* 🌌 초월 기념비에 이름 */
+  const note = keep ? '리치맨 님, 운영자 조돌맹이에요. 반짝 물고기에서 버그가 발견돼 고쳤어요. 신화 · 초월 반짝은 이제 보통 값의 2배예요. 가방의 반짝 무한 물고기는 그대로 리치맨 님 것이에요. 값이 바뀐 미안함을 담아 탈것 뽑기권 ' + tk + '장 보내요. 첫날부터 열심히 해 줘서 고마워요!'
+    : '리치맨 님, 운영자 조돌맹이에요. 반짝 물고기에서 버그가 발견돼 고쳤어요. 이미 얻은 건 모두 그대로예요. 누구보다 먼저 마을 끝까지 달려가 줘서 고마워요. 작은 선물로 탈것 뽑기권 ' + tk + '장 보내요!';
+  V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {}; const box = V.gifts[row.name] = V.gifts[row.name] || []; box.push({ id: Date.now().toString(36) + 'ult', from: '운영자 조돌맹', g: 0, sc: '', n: 0, note, at: Date.now() }); vMark(); }
 const SH_MY = 2;   /* 💰 12-17 신화 · 초월 반짝은 보통 파는 값 × 2 (index.html shSell과 같아요) */
 const SH_X = +process.env.SH_X || 1;   // 시험용 배율 (평소 1)
 const shinyP = (me, s, id, bx) => SH_X * ((s && s.enh && s.enh.lv | 0) >= 36 ? 1.2 : 1) * ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id))) * (((s.enh && s.enh.lv) | 0) >= 18 ? 2 : 1) * (((s.enh && s.enh.lv) | 0) >= 28 ? 1.5 : 1);   /* 🎣 2026-12-03 조돌맹 「기능은 낚싯대 강화 하나」: 반짝 확률도 강화 단계로만 (왕 · 축복 · 챕터 · 미끼 · 축제 · 따라잡기 없음) */

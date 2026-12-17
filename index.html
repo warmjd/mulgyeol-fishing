@@ -4853,7 +4853,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   if(EAST.SCOPE&&Math.abs(tx-EAST.SCOPE[0])<=1&&Math.abs(ty-EAST.SCOPE[1])<=1)return{type:'x',fn:openWorldMap,label:'🔭 전망대'};
   if(Math.abs(tx-295)<=2&&ty>=EAST.road-3&&ty<=EAST.road)return{type:'x',fn:fountWish,label:'⛲ 소원<br>동전'};
   {const sw=swNear();if(sw)return sw}
-  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const dn=doorNear();if(dn)return dn}
+  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const um=ultmNear();if(um)return um}{const dn=doorNear();if(dn)return dn}
   if(WK){const w=walkAct();if(w)return w;const pt=nearPet();if(pt&&pt.p.id==='ruby'&&wishReady())return{type:'wish',label:'냄새<br>맡게 하기'};if(pt)return{type:'pet',pet:pt,label:'쓰다듬기'};return null}
   if(P.aboard!=null){if(SAIL&&SAIL.me)return null;if(PTY&&PTY.isLeader&&PTY.state==='lobby'&&PTY.members.length>=PT_MIN)return{type:'sail',label:'출항!'};/* 12-07 조돌맹: 항구에 떠 있는 어선 위에선 낚시 안 돼요 (출항한 뒤 바다에서만) */return{type:'unboard',label:'내리기'}}
   if(P.y>=100*TS&&P.y<RY0*TS){const c=findCast();if(c)return{type:'fish',label:'낚시',cast:c}}   // 배 위에선 낚시가 먼저 (펫 산책 버튼이 낚시를 가리지 않게)
@@ -7113,6 +7113,7 @@ function onAqMsg(m){if(m.t==='aq'){AQ.view=m;if(m.note)toast(m.note);if(aqOpenNo
   if(m.t==='npc_ok'){(m.cos||[]).forEach(id=>{if(!owns(id))S.cos.own.push(id)});if(m.gpa)setTimeout(()=>openSheet('💝 동쪽 주민들의 선물','<p style="line-height:1.9">동쪽 주민 다섯 명의 부탁을 모두 들어줬어요.<br>고맙다며 <b>해먹</b>과 <b>피크닉 매트</b>를 건네줬어요.</p><div class="muted" style="font-size:12px">「내 땅」 꾸밈 가방에 들어 있어요</div>'),1500);if(m.cos&&m.cos.length)showBanner('🎁 숨은 선물: 칭호 「'+COS_BY[m.cos[0]].name+'」');return true}
   if(m.t==='egg_ok'){S.egg=Object.assign({},S.egg||{},{[m.k]:Date.now()});(m.cos||[]).forEach(id=>{if(!owns(id))S.cos.own.push(id)});saveState(true);showBanner(m.k==='ruby30'?'🐕💎 루비가 숨겨 둔 보물을 찾았어요! 500만 골드 · 칭호 「루비의 영원한 산책 친구」':'🐈✨ 고양이들의 감사 선물! 200만 골드 · 솜씨 재료 30 · 칭호 「고양이 화장실의 수호자」');if(P)sparkFx(P.x,P.y-20,40,['#ff6a8a','#ffd34d','#ffffff']);Snd.sfx('gate');return true}
   if(m.t==='dayk'){DAYK=m;dkTick();if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='오늘의 낚시왕')openDayK();return true}
+  if(m.t==='myth_news'&&m.first){VREC=VREC||{rec:{},myth:{}};VREC.myth=VREC.myth||{};VREC.myth[m.id]=m.who}
   if(m.t==='myth_news'){const f=FISH[m.id],pr=m.price||(f&&f.price)||0;showBanner((f&&f.ult?'🌌🌌 ':'🌌 ')+m.who+' 님이 '+(f&&f.ult?ULT_GN[f.ult]:'신화')+' 「'+fishName(m.id)+'」을(를) 낚았어요! 💰 '+fmtK(pr)+' 골드'+(m.first?' · 마을 최초!':''));Snd.sfx('page');return true}
   if(m.t==='big'){const t_=fixJosa(String(m.text||''));if(/ 님/.test(t_)&&!isMineNews(t_)){vilNews(t_);return true}showBanner(m.text);Snd.sfx('page');return true}   /* 12-08: 다른 사람 소식은 배너 말고 소식함으로 */
   return false}
@@ -12847,7 +12848,7 @@ function natDrawables(list,x0,x1,y0,y1){
   HIVE_AT.forEach(([x,y])=>{if(!inV(x,y))return;for(let k=0;k<2;k++){const a=wt*3+k*3.1+x,bx=x*TS+8+Math.cos(a)*7,by=y*TS+2+Math.sin(a*1.3)*4;list.push({y:y*TS+16,fn:()=>{cx.fillStyle='#ffc020';cx.fillRect(Math.round(bx),Math.round(by),2,1);cx.fillStyle='#302010';cx.fillRect(Math.round(bx)+1,Math.round(by),1,1)}})}});
   BUGS.forEach(b=>list.push({y:b.y+30,fn:()=>drawBug(b)}));
   if(GLEAF.length)list.push({y:-1e9,fn:()=>GLEAF.forEach(q=>{if(q[0]>x0*TS-20&&q[0]<(x1+1)*TS+20&&q[1]>y0*TS-20&&q[1]<(y1+1)*TS+20)gLeaf(q[0],q[1],q[2])})});
-  drawArkShip(list);edenDraw(list,x0,x1,y0,y1);plazaDraw(list,x0,x1,y0,y1);goSignDraw(list,x0,x1,y0,y1);mmDraw(list,x0,x1,y0,y1);doorDraw(list,x0,x1,y0,y1);swDraw(list,x0,x1,y0,y1);ruinsDraw(list,x0,x1,y0,y1);alofSignDraw(list,x0,x1,y0,y1);drawIce(list,x0,x1,y0,y1);drawTrc(list,x0,x1,y0,y1);drawFlags(list,x0,x1,y0,y1);edDraw(list,x0,x1,y0,y1);
+  drawArkShip(list);edenDraw(list,x0,x1,y0,y1);plazaDraw(list,x0,x1,y0,y1);goSignDraw(list,x0,x1,y0,y1);mmDraw(list,x0,x1,y0,y1);ultmDraw(list,x0,x1,y0,y1);doorDraw(list,x0,x1,y0,y1);swDraw(list,x0,x1,y0,y1);ruinsDraw(list,x0,x1,y0,y1);alofSignDraw(list,x0,x1,y0,y1);drawIce(list,x0,x1,y0,y1);drawTrc(list,x0,x1,y0,y1);drawFlags(list,x0,x1,y0,y1);edDraw(list,x0,x1,y0,y1);
 }
 /* ===== 🌳 물결 정원 그리기 (2026-11-13): 두 나무 · 정원 문 · 샘의 물고기 · 평화의 들판 동물들 ===== */
 const ED_ANI=[{k:'rabbit',x:112,y:20},{k:'rabbit',x:118,y:8},{k:'deer',x:128,y:24},{k:'sheep',x:176,y:26},{k:'deer',x:166,y:6},{k:'rabbit',x:181,y:9},{k:'sheep',x:120,y:26},{k:'sheep',x:170,y:22},{k:'lion',x:172,y:22,lie:1},{k:'lamb',x:174,y:22.4,lie:1},{k:'deer',x:160,y:24},{k:'sheep',x:180,y:19},{k:'rabbit',x:150,y:25},{k:'rabbit',x:124,y:8},{k:'deer',x:182,y:25},{k:'sheep',x:164,y:19}];
@@ -14387,6 +14388,24 @@ function drawFlags(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const 
     if(!own){c.fillStyle='#b8b0a0';c.fillRect(X+5,Y-23,2,3)}
     if(gold||(P&&Math.hypot(X-P.x,Y-P.y)<TS*7))worldTag([[gold?'🌟 황금 깃발 ':fs>=7?'👑 ':fs>=4?'🏰 ':'🚩 ',gold?'#b07a00':'#4a3d6b'],[own||'비어 있어요',own?col:'#9a90a0',true]].concat(fd>=1?[[' · '+Math.floor(fd)+'일째','#8a7a60']]:[]),X+4,Y-(gold?36:fs>=4?40:30))}})}}
 /* 🪨 명예의 비석 (숨김 · 동상 옆): 지난 주 깃발 왕 · 주간 챔피언 이름이 쌓여요 · 3주 넘게 이어지면 금빛 */
+/* 🌌 12-17 초월 기념비 (조돌맹 「저 물고기로 동상 · 누가 언젠가 잡았다 · 요즘 시세 · 확률을 작게」): 비석 곁 · 마을에서 처음 낚은 초월 물고기가 받침 위에 (가만히) ·
+   누르면 초월 6종: 처음 낚은 사람(V.myth) · 요즘 파는 값(값 × SELL_MX × 내 강화 · 반짝은 × SH_MY) · 한 번 던질 때 확률(server rtRoll과 같은 식 · 연못~달빛 호수에선 신화가 나와요) */
+const ULT_RT=1/15000*3+1/60000*2+1/250000;let ULTM=null;
+const ultmPos=()=>ULTM||(ULTM=spotNear(18,22));
+const ultmFirst=()=>{const my=(VREC&&VREC.myth)||{};return ULT_IDS.filter(id=>my[id])};
+const ultOdds=id=>{const g=FISH[id].ult,sp=ULT_P[6]+ULT_P[7]+ULT_P[8],n=ULT_IDS.filter(x=>FISH[x].ult===g).length;return Math.round(1/(ULT_RT*ULT_P[g]/sp/n)/100)*100};
+function ultmDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const[tx,ty]=ultmPos();if(tx<x0-2||tx>x1+2||ty<y0-3||ty>y1+2)return;const X=tx*TS+8,Y=ty*TS+14,got=ultmFirst(),id=got.length?got[got.length-1]:-1;
+  list.push({y:Y,fn:()=>{const c=cx,R=(a,b,w,h,cl)=>{c.fillStyle=cl;c.fillRect(Math.round(a),Math.round(b),w,h)};c.fillStyle='rgba(40,40,60,.22)';c.beginPath();c.ellipse(X,Y,12,3,0,0,6.283);c.fill();
+    R(X-11,Y-4,22,4,'#8f8aa6');R(X-11,Y-4,22,1,'#b4afc8');R(X-8,Y-12,16,8,'#a6a1bc');R(X-8,Y-12,16,1,'#c9c4dc');R(X+5,Y-12,3,8,'#8f8aa6');R(X-4,Y-9,8,2,'#d8c27a');
+    if(id>=0){const im=fishCan(id),sc=Math.min(1,30/Math.max(im.width,im.height)),w=im.width*sc,h=im.height*sc;c.drawImage(im,Math.round(X-w/2),Math.round(Y-13-h),Math.round(w),Math.round(h))}
+    else{R(X-1,Y-16,2,4,'#b4afc8')}
+    if(Math.hypot(X-P.x,Y-P.y)<TS*3)worldTag([['🌌 초월 기념비','#4a3d6b']],X,Y-(id>=0?50:26))}})}
+function ultmNear(){if(HUNT.on||CEL.on||inRealm()||!P)return null;const[tx,ty]=ultmPos();if(Math.hypot(tx*TS+8-P.x,ty*TS+14-P.y)<22)return{type:'x',label:'🌌<br>기념비',fn:ultmSheet};return null}
+function ultmSheet(){Snd.sfx('ui');if(ONLINE&&Net.me&&!VREC)Net.send({t:'rec_list'});const my=(VREC&&VREC.myth)||{},k=enhSell(ENH_LV());
+  let h='<div class="muted" style="font-size:12px;margin-bottom:8px;line-height:1.6">마을에서 처음 낚은 사람의 이름이 새겨져요. 시세는 내 낚싯대로 팔 때 값이에요.</div>';
+  h+=ULT_IDS.map(id=>{const f=FISH[id],who=my[id],v=Math.round(f.price*SELL_MX*k);return'<div class="rank" style="align-items:center"><span class="r">'+(who?'<img src="'+fishCan(id).toDataURL()+'" style="width:40px;image-rendering:pixelated">':'<span style="font-size:22px;opacity:.35">?</span>')+'</span><span class="n"><b>'+(who?esc(f.name):'???')+'</b> <small>'+ULT_GN[f.ult]+'</small><br>'+
+    '<small class="muted">'+(who?esc(who)+' 님이 처음 낚았어요':'아직 아무도 낚지 못했어요')+'<br>요즘 시세 '+fmt(v)+' 골드 · 반짝은 '+fmt(v*2)+'<br>한 번 던질 때 약 '+fmt(ultOdds(id))+'번에 한 번 (바다 · 섬 · 동쪽 물가 · 낚싯대 +20부터 1.5배)</small></span></div>'}).join('');
+  openSheet('🌌 초월 기념비',h)}
 const MM_P=[13,21];let MMH=null;
 function mmDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const[tx,ty]=MM_P;if(tx<x0-1||tx>x1+1||ty<y0-2||ty>y1+1)return;const X=tx*TS+8,Y=ty*TS+14;
   list.push({y:Y,fn:()=>{const c=cx,R=(a,b,w,h,cl)=>{c.fillStyle=cl;c.fillRect(Math.round(a),Math.round(b),w,h)};c.fillStyle='rgba(40,40,60,.2)';c.beginPath();c.ellipse(X,Y,8,2.4,0,0,6.283);c.fill();

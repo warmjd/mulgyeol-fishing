@@ -136,6 +136,8 @@ async def online(b):
         bad('우물 앞에서 낚시 버튼이 안 떠요 %s' % wl)
     if any(t != 'fish' for t in dr):
         bad('문 앞에서 물을 바라봐도 낚시 버튼이 안 떠요 %s' % dr)
+    if not await pg.evaluate("(()=>{try{const q=ultmPos();return typeof ultmSheet==='function'&&ultOdds(ULT_IDS[0])>1000&&!W.SOL[q[1]][q[0]]}catch(e){return false}})()"):
+        bad('초월 기념비가 이상해요')
     encl = await pg.evaluate("(()=>{const ox=P.x,oy=P.y;ENCL.k='';const a=enclosedHere();let b=false;for(let y=0;y<40&&!b;y++)for(let x=0;x<60&&!b;x++){if(blockedAt((x+.5)*TS,(y+.75)*TS))continue;P.x=(x+.5)*TS;P.y=(y+.75)*TS;ENCL.k='';if(enclosedHere()&&stuckHere())b=true}P.x=ox;P.y=oy;ENCL.k='';return [a,b]})()")
     if encl[0] or not encl[1]:
         bad('갇힘 판정이 이상해요 (마을에서 갇힘 ' + str(encl[0]) + ' · 작은 곳에서 못 알아챔 ' + str(not encl[1]) + ')')
