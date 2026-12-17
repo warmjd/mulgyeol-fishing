@@ -1119,7 +1119,7 @@ const launchAt = () => V && V.lnAt != null ? +V.lnAt : LAUNCH_DEF;
 const RESET_V = 5;
 const openV = () => { const t = launchAt(); return Math.max(t > 0 && Date.now() >= t ? 4 : 3, RESET_V, (V && V.rsN) | 0); };
 function seasonGo(ws) { const OV = openV(); if ((V.season | 0) >= OV) return send(ws, { t: 'news', text: '이미 새 출발했어요' });
-  V.season = OV; V.s2 = []; { const D0 = vDefault(); for (const k of S2_RESET_V) { if (k in D0) V[k] = D0[k]; else delete V[k]; } }   /* 처음 값이 있는 건 처음 값으로 (없애면 안 지켜진 곳에서 멈출 수 있어요) */ rosterCache.clear(); rankCache.clear(); champ = null; vMark();
+  V.season = OV; V.s2 = []; { const D0 = vDefault(); for (const k of S2_RESET_V) { if (k in D0) V[k] = D0[k]; else delete V[k]; } }   /* 처음 값이 있는 건 처음 값으로 (없애면 안 지켜진 곳에서 멈출 수 있어요) */ rosterCache.clear(); rankCache.clear(); champ = null; vMark(); vFlush().catch(() => { });   /* 12-17: 바로 써요 (배포가 겹치면 1분 기다리는 동안 처음부터가 사라졌어요) */
   broadcast({ t: 'champ', c: null }); broadcast({ t: 'big', text: OV >= 4 ? '🌅 물결마을 새 출발! 모두 처음부터 새로 시작해요 · 나그네가 마을 어귀에서 기다려요' : '🌅 물결마을 새 출발! 모두 처음부터 시작해요' });
   setTimeout(() => { for (const w of [...players.keys()]) { try { w.close(); } catch (e) { } } }, 4000); }
 /* 🎉 2026-11-25 조돌맹 「버튼 누를 필요 없이 그냥 오픈」: 서버가 켜지고 V를 읽으면 저절로 한 번 정식 오픈 */
@@ -1914,8 +1914,8 @@ function onMsg(ws, me, m) {
       /* ----- 갇힘 · 이동 도구 (2026-11-05) ----- */
       if (m.op === 'users') {   // 👥 유저 현황 (운영자만): 밸런스 볼 때
         return (async () => { const list = []; for (const [key, r] of rosterCache) { const sv = await loadSave(key).catch(() => null); if (!sv) continue; const e = sv.enh || {}, eb = sv.eb || {};
-          list.push({ n: r.name, on: !!liveByKey(key), hl: (sv.hu && sv.hu.lv) | 0, cp: cpOf(sv), e: e.lv | 0, em: e.max | 0, tk: e.tk | 0, g: Math.floor(Number(sv.gold) || 0), c: eb.c | 0, sh: shN(sv), sd: sdN(sv), ct: (sv.stats && sv.stats.catches) | 0, job: jobOf(sv) || '', ls: sv.lsd || '', nc: Object.keys((sv.hunt && sv.hunt.nclr) || {}).length, rw: sv.hunt && sv.hunt.rw === wfWeek() ? 1 : 0 }); }
-          list.forEach(u => u.idle = !u.hl && !u.ct && !u.e); list.sort((a, b) => (a.idle - b.idle) || b.hl - a.hl || b.cp - a.cp); send(ws, { t: 'adm_users', list }); })().catch(e => console.error('adm users', e.message));
+          list.push({ n: r.name, on: !!liveByKey(key), hl: (sv.hu && sv.hu.lv) | 0, cp: cpOf(sv), e: e.lv | 0, em: e.max | 0, tk: e.tk | 0, g: Math.floor(Number(sv.gold) || 0), c: eb.c | 0, sh: shN(sv), sd: sdN(sv), ct: (sv.stats && sv.stats.catches) | 0, job: jobOf(sv) || '', ls: sv.lsd || '', pm: (sv.stats && sv.stats.pm) | 0, ss: sv.season | 0, nc: Object.keys((sv.hunt && sv.hunt.nclr) || {}).length, rw: sv.hunt && sv.hunt.rw === wfWeek() ? 1 : 0 }); }
+          list.forEach(u => u.idle = !u.hl && !u.ct && !u.e); list.sort((a, b) => (a.idle - b.idle) || b.hl - a.hl || b.cp - a.cp); send(ws, { t: 'adm_users', list, ss: V ? V.season | 0 : 0 }); })().catch(e => console.error('adm users', e.message));
       }
       if (m.op === 'who') {   // 접속자 위치 · 배낚시 여부
         const list = [...players.values()].map(p => { const tx = Math.floor(p.x / 16), ty = Math.floor(p.y / 16); return { name: p.name, tx, ty, where: ty >= 100 ? '배낚시 바다' : ty >= 60 ? '안개 섬' : '물결마을', pt: !!(party && party.members.includes(p.key)) }; });
@@ -2915,6 +2915,10 @@ async function vLoad() {
   wkEnsure(); vSend(); console.log('마을 기록 · 시설 ' + vSt() + '단계 · 기금 ' + V.fund.g);
 }
 let vSig = null;
+/* 12-17 조돌맹 「분명히 눌렀는데」: Render 배포는 새 서버가 먼저 켜져 마을 기록을 읽고, 그 뒤에 옛 서버가 꺼지며 저장해요.
+   그 사이 「모두 처음부터」가 눌리면 새 서버가 옛 기록(예전 시즌)으로 덮어써 처음부터가 사라져요 → 켜진 뒤 몇 번 다시 읽어 시즌이 더 높으면 그걸 따라요 */
+for (const ms of [20000, 60000, 150000]) setTimeout(async () => { try { if (!V) return; const r = await db.get(VKEY); const d = r && r.save; if (!d) return;
+  if ((d.season | 0) > (V.season | 0) || (d.rsN | 0) > (V.rsN | 0)) { console.log('🧹 마을 기록이 더 새로워요 · 시즌', V.season, '→', d.season); V = Object.assign(vDefault(), d); vSig = null; rosterCache.clear(); rankCache.clear(); champ = null; for (const w of [...players.keys()]) { try { w.close(); } catch (e) { } } } } catch (e) { } }, ms);
 async function vFlush() { if (!V) return; vDirty = false; V.jp = Math.floor(ebJP); let sig = null; try { sig = crypto.createHash('md5').update(JSON.stringify(V)).digest('base64'); } catch (e) { } if (sig && sig === vSig) return; try { await db.save(VKEY, V); vSig = sig; } catch (e) { console.error('마을 저장', e.message); } }
 setInterval(() => { if (vDirty) vFlush(); }, 60000);   // 2026-11-16 데이터 절약: 10초 → 1분
 const kstHM = ms => new Date(ms + 9 * 3600e3).toISOString().slice(11, 16);

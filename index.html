@@ -13852,7 +13852,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='vls'||m.t==='vlu'||m.t==='vl_gbl')vgOn(m);
     else if(m.t==='prof_ok'){S.rn=m.rn;S.vg=m.vg;if(m.rev)S.rev=m.rev;(m.note||[]).forEach(t=>toast(t));if(PF.mine&&!$('sheetwrap').hidden)body().innerHTML=profileHtml(myProfile(),true);else if(rnAsk.open){rnAsk.open=0;closeSheet()}}
     else if(m.t==='prof_x')onProfX(m);
-    else if(m.t==='adm_users')openAdmUsers(m.list||[]);
+    else if(m.t==='adm_users')openAdmUsers(m.list||[],m.ss|0);
     else if(m.t==='pop_ok'){if(PF.id===m.id&&PF.data){PF.data.pop=m.pop;body().innerHTML=profileHtml(PF.data,false)}toast(m.v>0?'하트를 줬어요 ♥':'인기도를 내렸어요');Snd.sfx(m.v>0?'coin':'tap')}
     else if(m.t==='pop_got'){S.pop=Object.assign({n:0,up:0,dn:0},m.pop||{});socNote('♥ '+m.name+' 님이 하트를 줬어요 (받은 하트 '+(S.pop.up|0)+')',m.name)}
     else if(m.t==='enh_rank'){forgeRank=m.list||[];if(forgeOpen()&&!FG.busy)renderForge();if(hallOpen())openHall(true)}
@@ -14656,9 +14656,9 @@ function fxGuideHtml(L,name,e,gs){const rows=[],row=(ic,src,what)=>rows.push('<d
   {const own=name===(ONLINE&&Net.me?Net.me.name:'');const hn=HON_SD.filter(h=>own?owns(h[1]):false).pop();if(hn)row('❦','손맛 명예 칭호 「'+hn[2]+'」','손맛 도감 '+hn[0]+'종 · 돈으로 못 사요')}
   return'<div class="sec" style="margin-top:10px">✨ 보이는 효과는 어디서?</div>'+(rows.length?rows.join(''):'<div class="muted" style="font-size:12px;padding:6px">아직 특별한 효과가 없어요</div>')}
 function myProfile(){const j=jobId();return{rn:S.rn||'',vg:S.vg||'',name:ONLINE&&Net.me?Net.me.name:'나',ti:S.cos.look.ti,e:S.enh.lv,max:S.enh.max,pop:S.pop,pets:S.pets,catches:S.stats.catches,dex:Object.keys(S.dex).filter(k=>S.dex[k].n>0).length,job:j?{id:j,r:jRank(j)}:null,help:S.help||{n:0},evn:S.evn|0}}
-function openAdmUsers(L){const th=['이름','용사','전투력','강화','골드','칩','반짝','손맛','물고기','마지막'];
-  openSheet('유저 현황','<div class="muted" style="font-size:12px;margin-bottom:6px">운영자에게만 보여요 · 용사 레벨 순 · 악몽 정화 / 이번 주 레이드는 이름 아래</div><div class="aut"><table><tr>'+th.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+
-    L.map(u=>'<tr'+(u.idle?' style="opacity:.45"':'')+'><td><b>'+(u.on?'🟢 ':'')+esc(u.n)+'</b><small>'+(u.job&&JOBS[u.job]?JOBS[u.job].name:'')+(u.nc?' · 악몽 '+u.nc+'/10':'')+(u.rw?' · 레이드 ✓':'')+'</small></td><td>Lv'+u.hl+'</td><td>'+fmt(u.cp)+'</td><td>+'+u.e+'<small>최고 +'+u.em+' · 권 '+u.tk+'</small></td><td>'+fmtK(u.g)+'</td><td>'+fmtK(u.c)+'</td><td>'+u.sh+'</td><td>'+u.sd+'</td><td>'+fmt(u.ct)+'</td><td><small>'+esc(u.ls||'-')+'</small></td></tr>').join('')+'</table></div>')}
+function openAdmUsers(L,SS){const th=['이름','켜 둔 시간','강화','골드','반짝','손맛','물고기','마지막'];const hm=m=>m>=60?Math.floor(m/60)+'시간 '+(m%60)+'분':m+'분';
+  openSheet('유저 현황','<div class="muted" style="font-size:12px;margin-bottom:6px">운영자에게만 보여요 · 켜 둔 시간은 게임 화면을 켜 둔 시간 · 빨간 글은 처음부터 전 기록</div><div class="aut"><table><tr>'+th.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+
+    L.map(u=>'<tr'+(u.idle?' style="opacity:.45"':'')+'><td><b>'+(u.on?'🟢 ':'')+esc(u.n)+'</b><small>'+(u.job&&JOBS[u.job]?JOBS[u.job].name:'')+(u.nc?' · 악몽 '+u.nc+'/10':'')+(u.rw?' · 레이드 ✓':'')+'</small></td><td>'+hm(u.pm|0)+((SS&&u.ss!==SS)?'<small style="color:#c0392b">처음부터 전 기록</small>':'')+'</td><td>+'+u.e+'<small>최고 +'+u.em+'</small></td><td>'+fmtK(u.g)+'</td><td>'+u.sh+'</td><td>'+u.sd+'</td><td>'+fmt(u.ct)+'</td><td><small>'+esc(u.ls||'-')+'</small></td></tr>').join('')+'</table></div>')}
 function openProfile(o){
   if(F.mode!=='idle')return;Snd.sfx('ui');
   if(!o){PF.mine=true;PF.x=null;PF.id=ONLINE&&Net.me?Net.me.id:null;openSheet('내 정보',profileHtml(myProfile(),true),()=>{PF.id=null;PF.mine=false});if(PF.id!=null)Net.send({t:'prof',id:PF.id});return}
