@@ -32,6 +32,12 @@ async def main():
         await pg.wait_for_timeout(2500)
         if not await pg.evaluate("!!(S.dex[%d]&&S.dex[%d].n>0)" % (ok_id, ok_id)):
             bad('연못 물고기 저장이 거절됐어요')
+        # 1-1) 12-17 반짝 지킴: 서버가 정해 준 판이 아닌 초월 물고기로 반짝을 물어보면 늘 「아니요」 (예전엔 1/60로 반짝 · 무한 반짝 하나 325억)
+        shq = await pg.evaluate("""(async()=>{const id=ULT_IDS[3];let n=0,yes=0;const h=e=>{try{const m=JSON.parse(e.data);if(m.t==='shq'&&m.f===id){n++;if(m.sh)yes++}}catch(_){}};Net.ws.addEventListener('message',h);
+          for(let i=0;i<40;i++){Net.send({t:'shq',f:id});await new Promise(r=>setTimeout(r,1250))}Net.ws.removeEventListener('message',h);return [n,yes]})()""")
+        print('꾸며 낸 초월 반짝 물음 (대답 수, 반짝):', shq)
+        if shq[0] < 30 or shq[1] > 0:
+            bad('꾸며 낸 초월 반짝 물음에 반짝이 나왔거나 대답이 없어요 %s' % shq)
         # 2) 안 연 낚시터(3) 물고기: 거절하고 되돌려야 해요
         await pg.evaluate("(id=>{S.dex[id]={n:1};S.inv[id]=1;Net.flushSave(true)})(%d)" % bad_id)
         await pg.wait_for_timeout(3500)

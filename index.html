@@ -10737,7 +10737,7 @@ function gearBagHtml(){huS();const hh=S.hunt||{},inv=hh.inv||[];RPG_FROM='bag';c
 let RPG_FROM='';
 function openBag(){Snd.sfx('ui');openSheet('가방','');renderBag()}
 function shBagHtml(){const b=shbS(),ids=Object.keys(b).map(Number).filter(id=>FISH[id]&&b[id]>0).sort((a,c)=>(FISH[c].myth?9:FISH[c].rar)-(FISH[a].myth?9:FISH[a].rar));
-  let h='<div class="shb-top">✨ 반짝 물고기는 여기 따로 모여요. <b>팔면 보통의 25배</b> (낚싯대 판매가도 같이), 남겨 두면 수족관에서 반짝반짝 자랑할 수 있어요.</div>';
+  let h='<div class="shb-top">✨ 반짝 물고기는 여기 따로 모여요. <b>팔면 보통의 25배</b> (신화 · 초월은 2배) (낚싯대 판매가도 같이), 남겨 두면 수족관에서 반짝반짝 자랑할 수 있어요.</div>';
   const nb=SHB_BOBS.find(x=>shTotal()<x[0]);if(nb)h+='<div class="muted" style="font-size:12px;margin-bottom:6px">반짝 '+nb[0]+'종을 모으면 「'+esc(COS_BY[nb[1]].name)+'」 (지금 '+shTotal()+'종)</div>';
   if(!ids.length)return h+'<div class="muted" style="padding:18px;text-align:center">아직 반짝 물고기가 없어요.<br>직접 낚을 때 300마리에 1마리쯤 반짝 개체가 나와요.</div>';
   return h+ids.map(id=>{const f=FISH[id];return'<div class="row shrow"><img src="'+shinyURL(id)+'" alt=""><div class="nm"><div>✨ '+esc(f.name)+' ×'+b[id]+' '+rarTagF(f)+'</div><div class="muted">'+fmt(shSell(id))+' 골드</div></div><div class="go"><button class="btn sm pink" data-shsell="'+id+'">팔기</button></div></div>'}).join('')}
@@ -11686,7 +11686,7 @@ const STAMP_TK={sd:[0,0,1,2,4],sh:[2,4,8,15,20]},STAMP_MYTH={sd:5,sh:30};
 const stampTk=(id,k)=>{const f=FISH[id];return f.myth?STAMP_MYTH[k]:STAMP_TK[k][f.rar]};
 const SHB_BOBS=[[5,'sb_pearl'],[10,'sb_prism'],[20,'sb_rainbow'],[30,'sb_star']];
 const shbS=()=>{if(!S.shb||typeof S.shb!=='object')S.shb={};return S.shb};
-const SH_X=25;const shSell=id=>Math.round(FISH[id].price*SH_X*enhSell(ENH_LV()));   // 반짝: 보통의 25배 (예전 10배) · server.js와 같아요
+const SH_X=25,SH_MY=2;const shSell=id=>Math.round((FISH[id].myth?FISH[id].price*SELL_MX*SH_MY:FISH[id].price*SH_X)*enhSell(ENH_LV()));   /* 12-17 신화 · 초월 반짝은 보통 파는 값의 2배 */   // 반짝: 보통의 25배 (예전 10배) · server.js와 같아요
 function stampsHtml(id,big){const a=!!S.dex[id],b=sdHas(id),c=shHas(id);
   return'<span class="stp'+(big?' big':'')+'"><i class="s2'+(b?' on':'')+'">🎣</i><i class="s3'+(c?' on':'')+'">✨</i></span>'}
 /* 🔎 도감 모아 보기 (2026-11-12): 안 만난 · 손맛 아직 · 반짝 아직 · 지금 낚을 수 있는 — 모든 쪽을 한 번에, 낚시터별로 */

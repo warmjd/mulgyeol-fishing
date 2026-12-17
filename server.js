@@ -1363,7 +1363,7 @@ function onMsg(ws, me, m) {
     case 'isl_get': case 'isl_list': case 'isl_like': case 'isl_gb': case 'isl_buy': case 'isl_set': case 'isl_gbdel': case 'isl_koi': case 'isl_pics': case 'isl_cast': case 'isl_reel': islMsg(ws, me, m); break;
     case 'sh_sell': withLock(me.key, async () => {   // 가방 반짝 칸의 반짝 물고기 팔기: 보통의 10배 × 낚싯대 판매가
       const s = me.save, id = m.id | 0; if (!s || !validFish(id)) return; const b = objOf(s, 'shb'); if (!((b[id] | 0) > 0)) return send(ws, { t: 'news', text: '가방에 그 반짝 물고기가 없어요' });
-      b[id]--; const g = Math.round(fishPrice(id) * 25 * enhSell(s.enh && s.enh.lv));   // 반짝은 25배
+      b[id]--; const g = Math.round(((isMyth(id) || isUlt(id)) ? fishSell(id) * SH_MY : fishPrice(id) * 25) * enhSell(s.enh && s.enh.lv));   // 반짝은 25배 · 신화 · 초월 반짝은 보통 파는 값의 2배 (12-17 · 25배면 무한 하나가 325억이었어요)
       await changeBag(me.key, { g }, null); send(ws, { t: 'shb', shb: b, sold: id, g });
     }).catch(e => console.error('sh_sell', e.message)); break;
     case 'flag_get': { const now = Date.now(); if (now - (me.fgT || 0) < 1500) return; me.fgT = now; send(ws, Object.assign(flagsMsg(), { t: 'flagc', b: flagBoard() })); break; }
@@ -1383,7 +1383,7 @@ function onMsg(ws, me, m) {
         me.ctk = me.ctk || [0, 0, 0, 0, 0]; if (t >= 2) me.ctk[t] = Math.min(2, (me.ctk[t] | 0) + 1); send(ws, { t: 'rt', q: m.q | 0, r: t, m: 0 }); break; }
       const r = rtRoll(me, me.save, m), tk = me.save.rtk && typeof me.save.rtk === 'object' ? me.save.rtk : (me.save.rtk = {});
       if (r.r === 3) tk.h = Math.min(RT_CAP.h, (tk.h | 0) + 1); if (r.r === 4) tk.l = Math.min(RT_CAP.l, (tk.l | 0) + 1); if (r.m) tk.m = Math.min(RT_CAP.m, (tk.m | 0) + 1);
-      me.rtLast = r.r; let f = -1; if (Array.isArray(m.p)) { me.rtp = 1; f = spPick(m.z | 0, r.r, m); if (f >= 0) me.spPick = [f, ...(me.spPick || [])].slice(0, 2); }
+      me.rtLast = r.r; me.rtT = Date.now(); me.rtMy = r.m ? 1 : 0; let f = -1; if (Array.isArray(m.p)) { me.rtp = 1; f = spPick(m.z | 0, r.r, m); if (f >= 0) me.spPick = [f, ...(me.spPick || [])].slice(0, 2); }
       send(ws, { t: 'rt', q: m.q | 0, r: r.r, m: r.m, f }); break;
     }
     case 'hold': {   // 잡은 물고기를 머리 위로 번쩍 (친구들 화면에도) · 놓치면 털썩
@@ -3120,9 +3120,15 @@ function stampMigrate(ws, s) {
 const SHX_PRICE = 1e6, BAIT_SHOP = {};   /* 2026-12-02: 확률을 사는 미끼는 없앴어요 (index.html BAIT_SHOP와 같아요) */   // 🪱 물결 상점 미끼 (index.html BAIT_SHOP와 같아요)
 const baitUsed = (o, nw, k) => Math.max(0, (((o && o.items) || {})[k] | 0) - (((nw && nw.items) || {})[k] | 0));   // 💎 반짝 3배 미끼 (2026-11-11): 상점 1개 100만 · 던질 때 1개 · 그 판에 낚은 물고기 반짝 확률 3배
 /* ✨ 반짝 (2026-11-12): 입질 순간 서버가 반짝을 정하고, 반짝이면 무조건 어려운 줄다리기 · 끝까지 감아야 반짝으로 남아요 */
+const SH_MY = 2;   /* 💰 12-17 신화 · 초월 반짝은 보통 파는 값 × 2 (index.html shSell과 같아요) */
 const SH_X = +process.env.SH_X || 1;   // 시험용 배율 (평소 1)
 const shinyP = (me, s, id, bx) => SH_X * ((s && s.enh && s.enh.lv | 0) >= 36 ? 1.2 : 1) * ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id))) * (((s.enh && s.enh.lv) | 0) >= 18 ? 2 : 1) * (((s.enh && s.enh.lv) | 0) >= 28 ? 1.5 : 1);   /* 🎣 2026-12-03 조돌맹 「기능은 낚싯대 강화 하나」: 반짝 확률도 강화 단계로만 (왕 · 축복 · 챕터 · 미끼 · 축제 · 따라잡기 없음) */
 function shinyAsk(ws, me, m) { const s = me.save, id = m.f | 0; if (!s || !validFish(id) || isGet(id)) return; const now = Date.now(); if (now - (me.shqT || 0) < 1200) return send(ws, { t: 'shq', f: id, sh: false }); me.shqT = now;
+  /* 🛡️ 12-17 조돌맹 「하루 만에 무한의 무지개 용어 반짝」: 예전엔 아무 물고기 id나 보내면 반짝을 굴려 줘서 화면을 고치면 비싼 반짝을 마음대로 뽑을 수 있었어요.
+     이제 서버가 방금 던질 때 정해 준 것만: 서버가 고른 물고기(spPick) · 신화/초월은 서버가 신화를 준 판 · 그 밖엔 서버가 준 등급 이하 · 던진 뒤 5분 안 · 한 번 던지면 한 번 */
+  { const fresh = me.rtT && now - me.rtT < 300000, my = isMyth(id) || isUlt(id), pk = !!(me.spPick && me.spPick.includes(id));
+    const ok = !me.admin ? fresh && (my ? !!me.rtMy : (pk || (fishRar(id) | 0) <= (me.rtLast | 0))) : true; me.rtT = 0; me.rtMy = 0;
+    if (!ok) return send(ws, { t: 'shq', f: id, sh: false }); }
   const bx = m.bx && (((s.items || {}).b_shx) | 0) > 0, sh = Math.random() < shinyP(me, s, id, bx); me.shP = { f: id, t: now, sh }; send(ws, { t: 'shq', f: id, sh }); }
 /* ✨ 반짝 챕터 완성 (2026-11-18 · 조돌맹): 반짝 도감 한 페이지를 다 모으면 · 마을 전체 소식 + 30분 반짝 축제 · 강화 상자(특) ×3 · 그 챕터 반짝 ×2 · 밤하늘에 내 별자리 · 최초 완성자 기록 */
 const SHCH_TI = [[1, 't_shch1'], [3, 't_shch3'], [5, 't_shch5']];
