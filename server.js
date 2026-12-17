@@ -453,7 +453,7 @@ const RT_ENF = process.env.RT_ENF_NOW ? 0 : Date.parse('2026-12-09T15:00:00Z'); 
 const H2s = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function rtFc() { const d = Math.floor((Date.now() + 9 * 3600e3) / 864e5), r = k => H2s(d, k, 977); return { rz: 1 + ((r(1) * 5) | 0), rh: 10 + ((r(2) * 12) | 0), lz: 1 + ((r(3) * 5) | 0), lh: 19 + ((r(4) * 4) | 0) }; }
 function rtRoll(me, s, m) {
-  const z = m.z | 0, lv = (s && s.enh && s.enh.lv) | 0, g = Math.min(5, 1 + Math.floor(lv / 5)), luck = (1 + .35 * (g - 1)) * (1 + .05 * lv);
+  const z = m.z | 0, lv = 0, g = Math.min(5, 1 + Math.floor(lv / 5)), luck = (1 + .35 * (g - 1)) * (1 + .05 * lv);
   const fc = rtFc(), h = new Date(Date.now() + 9 * 3600e3).getUTCHours();
   let rare = 1, leg = .12; if (fc.rz === z && fc.rh === h) rare *= 2; if (fc.lz === z && fc.lh === h) leg *= 4; if (lv >= 22) rare *= 1.1;
   if (z === 7) rare *= Math.max(1, Math.min(2.76, +m.sr || 1.15));   // 배낚시 바다 이벤트 (갈매기 · 청새치)
@@ -545,7 +545,7 @@ function enhAddPiece(e, n, out) { return;   /* 💰 반짝 조각 없음 */
   while (e.pc >= ENH.PIECE_PER) { e.pc -= ENH.PIECE_PER; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('조각 ' + ENH.PIECE_PER + '개로 강화권 +1!'); }
 }
 /* 강화 3.0: 판매가 단계마다 +25% (index.html enhSell과 같아요) · 안전 강화 골드는 가 본 가장 먼 낚시터가 가까울수록 싸게 */
-const enhSell = lv => 1 + .25 * (lv | 0);
+const enhSell = lv => 1;   /* 🌊 12-18 조돌맹: 강화는 모습만 · 파는 값 · 행운 · 반짝은 누구나 같아요 (index.html 같이) */
 /* 💰 2026-11-30 상금은 내 낚시터 차례에 맞춰 (달빛 호수까지 연 사람 = 적힌 값 · 낚시터 흔한 물고기 값 비율) · 한 번에 문이 다 뚫리지 않게 */
 const prizeK = s => { const z = Math.min(5, Math.max(1, ...zonesOf(s).filter(x => x <= 5))); return ZONE_PRICE[z - 1] / ZONE_PRICE[4]; };   /* 처음 연못이면 0.8% (어제의 낚시왕 8만 · 연못 두세 시간 벌이) */
 const prizeG = (s, g) => 0;   /* 2026-12-02 조돌맹 「돈은 다음 낚시터를 열려고 모으는 것」: 대회 · 깃발 · 낚시왕 · 성실 보상 · 반려동물 선물에서 골드를 안 줘요 (명예 · 강화권 · 상자만) · 예전: max(1000, g × prizeK) */
@@ -3132,7 +3132,7 @@ function ultNote(row, key) { const s = row && row.save; if (!s || row.name !== '
   V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {}; const box = V.gifts[row.name] = V.gifts[row.name] || []; box.push({ id: Date.now().toString(36) + 'ult', from: '운영자 조돌맹', g: 0, sc: '', n: 0, note, at: Date.now() }); vMark(); }
 const SH_MY = 2;   /* 💰 12-17 신화 · 초월 반짝은 보통 파는 값 × 2 (index.html shSell과 같아요) */
 const SH_X = +process.env.SH_X || 1;   // 시험용 배율 (평소 1)
-const shinyP = (me, s, id, bx) => SH_X * ((s && s.enh && s.enh.lv | 0) >= 36 ? 1.2 : 1) * ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id))) * (((s.enh && s.enh.lv) | 0) >= 18 ? 2 : 1) * (((s.enh && s.enh.lv) | 0) >= 28 ? 1.5 : 1);   /* 🎣 2026-12-03 조돌맹 「기능은 낚싯대 강화 하나」: 반짝 확률도 강화 단계로만 (왕 · 축복 · 챕터 · 미끼 · 축제 · 따라잡기 없음) */
+const shinyP = (me, s, id, bx) => SH_X * ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id)));   /* 12-18: 강화 단계 반짝 보너스 없앰 */   /* 🎣 2026-12-03 조돌맹 「기능은 낚싯대 강화 하나」: 반짝 확률도 강화 단계로만 (왕 · 축복 · 챕터 · 미끼 · 축제 · 따라잡기 없음) */
 function shinyAsk(ws, me, m) { const s = me.save, id = m.f | 0; if (!s || !validFish(id) || isGet(id)) return; const now = Date.now(); if (now - (me.shqT || 0) < 1200) return send(ws, { t: 'shq', f: id, sh: false }); me.shqT = now;
   /* 🛡️ 12-17 조돌맹 「하루 만에 무한의 무지개 용어 반짝」: 예전엔 아무 물고기 id나 보내면 반짝을 굴려 줘서 화면을 고치면 비싼 반짝을 마음대로 뽑을 수 있었어요.
      이제 서버가 방금 던질 때 정해 준 것만: 서버가 고른 물고기(spPick) · 신화/초월은 서버가 신화를 준 판 · 그 밖엔 서버가 준 등급 이하 · 던진 뒤 5분 안 · 한 번 던지면 한 번 */
