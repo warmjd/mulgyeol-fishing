@@ -9135,7 +9135,14 @@ function forceTp(x,y,why){if(!P)return;if(F.afk)stopAfk();if(WK)stopWalk();P.sit
   P.x=x;P.y=y;if(blockedAt(P.x,P.y)){P.x=W.spawn.x;P.y=W.spawn.y}camX=P.x-VW/2;camY=P.y-VH/2;
   if(!$('sheetwrap').hidden)closeSheet();ptBar();bossUI();evBanner();sparkFx(P.x,P.y-10,14,['#ffffff','#ffd34d']);Snd.sfx('gate');if(why)toast(why);saveState(true)}
 const lostAtSea=()=>!!(P&&P.y>=100*TS&&P.y<RY0*TS&&P.x<OLDW*TS&&!inSea()&&!(PTY&&PTY.practice)&&!(SAIL&&SAIL.me)&&!admOn());
-const stuckHere=()=>!!(P&&(lostAtSea()||(P.aboard==null&&!P.sit&&!SAIL&&!P.onBoat&&blockedAt(P.x,P.y))));
+/* 12-17 조돌맹 「운영자만 갇힌 사람을 구할 수 있는 건 모순」: 벽 속에 낀 것뿐 아니라 걸어서 나갈 수 없는 작은 곳(울타리 · 물로 둘러싸인 곳)에 서 있어도 갇힌 걸로 봐요.
+   발밑에서 걸어갈 수 있는 칸이 ENCL_N보다 적으면 (마을 큰 땅 2.5만 칸 · 안개 섬 2천 칸은 해당 없어요) · 메뉴에 「갇혔어요 · 마을로」가 떠요 · 순간 귀환이 되살아나는 건 아니에요 */
+const ENCL_N=1200;let ENCL={k:'',t:0,v:false};
+function enclosedHere(){if(!P||inRealm()||rideOnNow())return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS),k=tx+','+ty,now=Date.now();if(ENCL.k===k&&now-ENCL.t<1500)return ENCL.v;
+  const free=(x,y)=>W.inb(x,y)&&!blockedAt((x+.5)*TS,(y+.75)*TS);let v=false;
+  if(free(tx,ty)){const seen=new Set([k]),q=[[tx,ty]];while(q.length&&seen.size<ENCL_N){const [x,y]=q.pop();for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+d[0],ny=y+d[1],nk=nx+','+ny;if(seen.has(nk)||!free(nx,ny))continue;seen.add(nk);q.push([nx,ny])}}v=seen.size<ENCL_N}
+  ENCL={k,t:now,v};return v}
+const stuckHere=()=>!!(P&&(lostAtSea()||(P.aboard==null&&!P.sit&&!SAIL&&!P.onBoat&&(blockedAt(P.x,P.y)||enclosedHere()))));
 let homeAsk=0,homeLast=0;
 function goHome(){const now=Date.now();if(!stuckHere()&&!isAdmin()){toast('🏠 순간 귀환은 없어졌어요 · 🐴 탈것을 타고 다녀요 (길에 갇혔을 때만 쓸 수 있어요)');Snd.sfx('no');return}   /* 2026-12-01 조돌맹 「순간이동은 다 없애자」 */
   if(now-homeLast<180000&&!stuckHere()){Snd.sfx('no');toast('귀환은 3분에 한 번 쓸 수 있어요 ('+Math.ceil((180000-(now-homeLast))/1000)+'초 남음)');return}

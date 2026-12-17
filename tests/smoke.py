@@ -136,6 +136,9 @@ async def online(b):
         bad('우물 앞에서 낚시 버튼이 안 떠요 %s' % wl)
     if any(t != 'fish' for t in dr):
         bad('문 앞에서 물을 바라봐도 낚시 버튼이 안 떠요 %s' % dr)
+    encl = await pg.evaluate("(()=>{const ox=P.x,oy=P.y;ENCL.k='';const a=enclosedHere();let b=false;for(let y=0;y<40&&!b;y++)for(let x=0;x<60&&!b;x++){if(blockedAt((x+.5)*TS,(y+.75)*TS))continue;P.x=(x+.5)*TS;P.y=(y+.75)*TS;ENCL.k='';if(enclosedHere()&&stuckHere())b=true}P.x=ox;P.y=oy;ENCL.k='';return [a,b]})()")
+    if encl[0] or not encl[1]:
+        bad('갇힘 판정이 이상해요 (마을에서 갇힘 ' + str(encl[0]) + ' · 작은 곳에서 못 알아챔 ' + str(not encl[1]) + ')')
     if not await pg.evaluate("(()=>{const o=S.knot;S.knot={n:1,t:Date.now()};const ok=knLeft()===0;S.knot=o;return ok})()"):
         bad('등불 빛 사이에 기다림이 남아 있어요 (knLeft)')
     # 👔 직업 없음 (2026-12-01): 누구나 공방 · 직업 기술 버튼 없음
