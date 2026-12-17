@@ -7282,9 +7282,10 @@ function startNibble(){if(F.zone>=40){const ct=ONLINE&&Net.me&&!isAdmin()?(RT.t?
   if(!F.afk&&ONLINE&&Net.me&&!F.fish.boss&&!F.fish.get){F.shq=null;Net.send({t:'shq',f:F.fish.id,bx:F.bait==='b_shx'?1:0})}}
 function stepNibble(dt){F.nibT-=dt;F.dip=Math.max(0,F.dip-dt*4);
   if(F.nibT<=0){if(F.nib>0){F.nib--;F.dip=1;F.dipK=(((F.fish.myth?4:F.fish.rar)>=2&&!learnFish()&&Math.random()<.55*(1-.6*learnK()))?(2.2+Math.random()*.8)*(1-.55*bobPerf().f):.6+Math.random()*.6)*bobVis();   /* 12-08: 훼이크는 늘 같은 만큼 · 좋은 찌일수록 훼이크가 진짜 입질보다 얕게 보여 눈으로 구분돼요 */bobTick();const b=bobberPos();ripple(b[0],b[1]);F.nibT=.55+Math.random()*.75*(F.fish.rar>=3?1.4:1)}
-    else{F.mode='bite';F.t=0;bobTick();biteFx(F.fish)}}}
+    else{F.mode='bite';F.t=0;bobTick(1);biteFx(F.fish)}}}
 /* 📳 12-16 찌가 움직일 때마다 짧게 톡 (조돌맹 「진동 넣어 달래」): 깔짝임이든 진짜 입질이든 같은 세기 · 눈을 찌로 부르기만 해요 (진짜인지는 찌를 보고) · 설정 「진동」 · 아이폰 사파리는 진동이 없어요 */
-function bobTick(){try{Snd.sfx('bplip')}catch(e){}if(S.vibOff)return;try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+/* 12-17 조돌맹 「훼이크에 진동이 있으면 안 돼 · 안드로이드는 낚기 편하게」: 진동은 진짜 입질(당길 때)에만 · 툭-툭 두 번 · 깔짝임 · 훼이크는 작은 소리만 */
+function bobTick(real){try{Snd.sfx('bplip')}catch(e){}if(!real||S.vibOff)return;try{navigator.vibrate&&navigator.vibrate([45,35,70])}catch(e){}}
 try{if(navigator.vibrate){const o=navigator.vibrate.bind(navigator);navigator.vibrate=p=>(typeof S!=='undefined'&&S&&S.vibOff)?false:o(p)}}catch(e){}   /* 설정 「진동」을 끄면 모든 진동(걸림 · 줄다리기)도 꺼요 */
 /* 🔍 12-16 찌 크게 보기 (조돌맹 「작은 찌를 계속 봐야 하는 피로 · 다들 편하게」): 기다릴 때(던짐 · 깔짝임 · 입질) 낚시 버튼 위에 찌 둘레를 4배로 키운 작은 창 · 보이는 화면을 그대로 옮겨 그려요(밤빛 · 찌 모양 그대로) · 찌가 움직일 땐 작은 「퐁」 소리 + 진동 · 설정 「찌 크게 보기」 */
 const BZ={el:null,c:null,on:false,W:34,H:22};
@@ -12040,7 +12041,7 @@ $('sheetbody').addEventListener('click',e=>{
     if(k==='mmap'){S.mmOff=mmOn()?1:0;saveState();mmTick();openSettings();return}
     if(k==='tickon'){S.tickOn=S.tickOn?0:1;saveState();openSettings();return}
     if(k==='bzoff'){S.bzOff=S.bzOff?0:1;saveState();openSettings();return}
-    if(k==='viboff'){S.vibOff=S.vibOff?0:1;saveState();openSettings();if(!S.vibOff)bobTick();return}
+    if(k==='viboff'){S.vibOff=S.vibOff?0:1;saveState();openSettings();if(!S.vibOff)bobTick(1);return}
     if(k==='trapset'){S.trap=Date.now();saveState(true);Snd.sfx('buy');toast('통발을 놓았어요. 다음에 들어오면 걷어 올려요!');openMenu();return}
     openSheet.onClose=null;$('sheetwrap').hidden=true;uiOpen=false;
     if(k==='forge'){openForge();return}
