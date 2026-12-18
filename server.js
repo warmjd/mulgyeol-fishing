@@ -369,6 +369,19 @@ function cleanLook(l, save, color) {
    3) 도감 마릿수는 줄지 않고, 실제 낚시가 가능한 빠르기까지만 늘어남
    4) 골드는 판(줄어든) 물고기 값만큼만 늘어남 */
 /* 낚시터 문: 연 사람만 들어가요. 새로 연 문은 그 값만큼 골드가 줄어야 해요 (index.html ZONES의 gate와 같아야 해요) */
+/* 🛤️ 12-18 조돌맹 「따라가기 쉽게 · 먼저 된 사람이 길을 내면 뒤에 오는 사람은 덜 들게」: 길 내기 — 마을의 다른 사람이 먼저 연 문 · 물가는 싸져요.
+   먼저 연 사람 수 0 ×1 · 1 ×.6 · 2 ×.4 · 3명 넘게 ×.3 · 앞선 사람은 아무것도 안 잃어요 · 운영자는 세지 않아요 · V.pave {k: [키]} (z2~z6 낚시터 문 · e0~ 물가) */
+const PAVE_F = [1, .6, .4, .3];
+const paveN = (k, key) => { const a = V && V.pave && V.pave[k]; return Array.isArray(a) ? a.filter(x => x !== key).length : 0; };
+const paveF = (k, key) => PAVE_F[Math.min(PAVE_F.length - 1, paveN(k, key))];
+const paveCounts = () => { const o = {}; const P = (V && V.pave) || {}; for (const k in P) if (Array.isArray(P[k])) o[k] = P[k].length; return o; };
+function paveSync(key, s) {
+  if (!V || !s || ADMINS.has(key)) return; const P = V.pave || (V.pave = {}); let ch = 0;
+  const add = k => { const a = P[k] || (P[k] = []); if (!a.includes(key)) { a.push(key); ch = 1; } };
+  for (const z of zonesOf(s)) if (z >= 2 && z <= 6) add('z' + z);
+  if (Array.isArray(s.ez)) for (const r of s.ez) if (Number.isInteger(r) && r >= 0 && r < 64) add('e' + r);
+  if (ch) { vMark(); broadcast({ t: 'pave', p: paveCounts() }); }
+}
 const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000, 6: 15000000 };   /* 2026-12-02: 6 = 안개 섬 첫 뱃삯 (index.html ISLE_FARE) */
 const EZ_G = [2e7, 3e7, 4e7, 1.5e8, 8e8, 2e9, 3e8, 4.5e9, 7e+09, 1.1e+10, 1.7e+10, 2.6e+10, 4e+10, 7e+10];   /* 13 = 🫧 처음 샘 (사탕 호수 다음 · 마지막) */   /* 12-14: 8~12 동쪽 깊은 호수 (하늘 다음 · index.html EZ_G · EZ_SD와 같아요) */
 /* 🔧 낚싯대 내구도 (index.html RD_MAX · RF_EZ · rfBase · rfUnit와 같아요) */
@@ -408,7 +421,7 @@ function zoneCanFish(z, nz, ez) {
   for (let r = 0; r < EZ_ZONES.length; r++) if (ez.includes(r) && EZ_ZONES[r].includes(z)) return true;
   return false;
 }
-function checkSave(old, neu, elapsedMs, extra, gx, admin) {
+function checkSave(old, neu, elapsedMs, extra, gx, admin, key) {
   if (!neu || typeof neu !== 'object') return '저장 형식이 이상해요';
   old = old || { inv: {}, dex: {}, gold: 60, rev: 0 };
   if ((neu.rev | 0) < (old.rev | 0)) return 'stale';
@@ -430,7 +443,7 @@ function checkSave(old, neu, elapsedMs, extra, gx, admin) {
   const oz = zonesOf(old), nz = zonesOf(neu);
   if (nz.length > 6 || nz.some(z => !Number.isInteger(z) || z < 1 || z > 6) || new Set(nz).size !== nz.length) return '낚시터 기록이 이상해요';
   if (oz.some(z => nz.indexOf(z) < 0)) return '열었던 낚시터가 사라졌어요';
-  let gateCost = 0; for (const z of nz) if (oz.indexOf(z) < 0) { if (z >= 3 && z <= 5 && nz.indexOf(z - 1) < 0) return '낚시터는 앞에서부터 차례로 열어요'; gateCost += GATE_PRICE[z] || 0; if (GATE_SD[z] && sdCountZone(old, neu, z - 1) < GATE_SD[z]) return '앞 낚시터에서 직접 낚은 물고기가 모자라요'; }
+  let gateCost = 0; for (const z of nz) if (oz.indexOf(z) < 0) { if (z >= 3 && z <= 5 && nz.indexOf(z - 1) < 0) return '낚시터는 앞에서부터 차례로 열어요'; gateCost += Math.round((GATE_PRICE[z] || 0) * paveF('z' + z, key)); if (GATE_SD[z] && sdCountZone(old, neu, z - 1) < GATE_SD[z]) return '앞 낚시터에서 직접 낚은 물고기가 모자라요'; }
   if (nz.indexOf(6) >= 0 && oz.indexOf(6) < 0 && !vBoat) return '물결호가 없는데 섬에 갔어요';
   /* 🛡️ 2026-12-07 새 출발 전 점검: 안 연 낚시터(2~6)의 물고기는 새로 낚을 수 없어요 · 동쪽 들판 호수(달빛 호수 물고기)는 동쪽 물가 2번이 열려 있으면 돼요 */
   if (!admin) { const ez = Array.isArray(old.ez) ? old.ez : []; for (const k in nd) { const dn = nd[k].n | 0, da = od[k] ? od[k].n | 0 : 0; if (dn <= da) continue; const z = placeOf(+k); if (!zoneCanFish(z, nz, ez)) { console.warn('안 연 낚시터 물고기', k, z); return '아직 안 연 낚시터의 물고기가 있어요'; } } }   /* 12-07: 섬 · 동쪽 물가 · 산호 군도까지 (index.html zoneOk · startCast와 같은 규칙) */
@@ -857,13 +870,14 @@ wss.on('connection', (ws, req) => {
         if (V && (V.season | 0) >= 2) { if (row.save && (row.save.season | 0) !== V.season) { row.save = seasonReset(row.save, key); queueSave(key, row.save); sreset = true; } V.s2 = Array.isArray(V.s2) ? V.s2 : []; if (!V.s2.includes(key)) { V.s2.push(key); vMark(); }
           /* 🏷️ 테스트 개척 주민: 지명 명단(V.tsl)에 없는데 칭호가 있으면 빼요 (자동으로 받았던 것 정리) */ const tsl = Array.isArray(V.tsl) ? V.tsl : [], rs = row.save; if (rs && rs.cos && Array.isArray(rs.cos.own) && rs.cos.own.includes('t_tester') && !tsl.includes(key)) { rs.cos.own = rs.cos.own.filter(x => x !== 't_tester'); if (rs.cos.look && rs.cos.look.ti === 't_tester') rs.cos.look.ti = ''; rs.tst = 0; rs.rev = (rs.rev | 0) + 1; queueSave(key, rs); } }
         try { if (vgRet(key, row.save)) queueSave(key, row.save); } catch (e) { }
-        try { ultNote(row, key); } catch (e) { console.error('ultNote', e.message); }   /* 💌 12-17 리치맨 님 무한 반짝 · 한 번만 */
+        try { ultNote(row, key); } catch (e) { console.error('ultNote', e.message); }
+        try { paveSync(key, row.save); } catch (e) { }   /* 🛤️ 길 내기: 예전에 연 문도 접속할 때 세어요 */   /* 💌 12-17 리치맨 님 무한 반짝 · 한 번만 */
         let admBob = [];   /* 🎣 운영자는 찌를 모두 가져요 (시험용 · 2026-12-08) */ if (ADMINS.has(key) && row.save) { const ab = Array.isArray(row.save.admb) ? row.save.admb : (row.save.admb = []), nw = [...new Set(LOOK_IDS.bob.flat())].filter(id => !ab.includes(id)); admBob = giveCos(row.save, nw); ab.push(...nw); if (nw.length) queueSave(key, row.save); }   /* 12-08 밤: 한 번씩만 (되판 찌가 다시 안 생겨요 · 새 찌만 와요 · admb 보존 목록) */
         const color = colorOf(key);
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
-        send(ws, { t: 'login_ok', vn: VILLAGE, id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0 });
+        send(ws, { t: 'login_ok', vn: VILLAGE, id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0, pave: paveCounts() });
         if (admBob.length) setTimeout(() => send(ws, { t: 'cos_got', ids: admBob, quiet: 1 }), 3000);
         if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
@@ -907,7 +921,7 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'save' && m.data && typeof m.data === 'object') {
       if (V && (V.season | 0) >= 2 && me.save && (me.save.season | 0) !== V.season) return;   /* 🎉 오픈 전에 접속한 화면의 옛 저장은 받지 않아요 (다시 접속하면 새로 시작) */
       withLock(me.key, () => {
-        const now = Date.now(), tc = me.trapCred && now - me.trapCred.t < 120000 ? me.trapCred.n : 0, err = checkSave(me.save, m.data, now - (lastSaveAt.get(me.key) || 0), tc, cuTop(me.key, 'sd') ? 1 : 2, me.admin);   /* 🪤 통발로 한 번에 많이 걷은 만큼은 봐줘요 (2026-11-18 고침) */
+        const now = Date.now(), tc = me.trapCred && now - me.trapCred.t < 120000 ? me.trapCred.n : 0, err = checkSave(me.save, m.data, now - (lastSaveAt.get(me.key) || 0), tc, cuTop(me.key, 'sd') ? 1 : 2, me.admin, me.key);   /* 🪤 통발로 한 번에 많이 걷은 만큼은 봐줘요 (2026-11-18 고침) */
         if (err === 'stale') return;                    // 교환 전 옛 가방: 무시 (곧 새 가방이 다시 와요)
         if (!err) try { susCheck(me, me.save, m.data, now - (lastSaveAt.get(me.key) || 0)); } catch (e) { }
         if (err) {
@@ -964,7 +978,7 @@ wss.on('connection', (ws, req) => {
         enhDaily(e, out);
         if (!first) { let pts = 0, cnt = 0; const nsdP = m.data.sdex || {}; for (const k in newDex) { const dn = (newDex[k].n | 0) - (oldDex[k] ? oldDex[k].n | 0 : 0); if (dn > 0) cnt += dn; } for (const k in nsdP) { const dn = (nsdP[k] | 0) - (oldSd[k] | 0); if (dn > 0) pts += dn * ENH.PTS[Math.min(4, fishRar(+k) | 0)]; } if (pts) enhAddPoints(e, pts, out); if (cnt) wkAdd('fish', cnt); handBonus(ws, me, m.data, oldSd, e); honCheck(ws, me, m.data); }   // 강화 포인트 · 손맛 보너스는 직접 낚은 것만 (자동 낚시는 손맛 도감에 안 올라가요)
         { const w = wkId(), ns = m.data.sdex || {}; let nn = 0; if (!first) for (const k in ns) if ((ns[k] | 0) > 0 && !((oldSd[k] | 0) > 0)) nn++; const W0 = m.data.wsd && m.data.wsd.w === w ? m.data.wsd : { w, n: 0 }; W0.n = (W0.n | 0) + nn; m.data.wsd = W0; }   /* 👑 2026-12-02: 이번 주 손으로 처음 만난 종 (이번 주 손맛 왕) */
-        foldItems(m.data); me.save = m.data; lastSaveAt.set(me.key, now); if (tc) me.trapCred = null; rosterSet(me.key, me.name, m.data); shipSnap(me, m.data);
+        foldItems(m.data); me.save = m.data; try { paveSync(me.key, m.data); } catch (e) { } lastSaveAt.set(me.key, now); if (tc) me.trapCred = null; rosterSet(me.key, me.name, m.data); shipSnap(me, m.data);
         if (first) togCheck();
         if (sFixed) send(ws, { t: 'sdex', sdex: m.data.sdex });   // 손맛 도감을 서버 기록에 맞춰요
         if (!first) { mythCheck(me, m.data, oldSd); luxFish(ws, me, m.data, oldSd, luxUsed); dayStar(me, m.data, oldSd); mentorCheck(me, m.data, oldSd); starCatch(ws, m.data, oldSd); stampCheck(ws, m.data, oldSd); recCheck(ws, me, oldDex, m.data, oldSd); }
@@ -1110,7 +1124,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look } }; }
-const S2_RESET_V = ['flag', 'fpend', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['pave', 'flag', 'fpend', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1544,8 +1558,8 @@ function onMsg(ws, me, m) {
       if (r > 0 && r < 6 && !ez.includes(r - 1)) return no('🗺️ 앞 물가부터 차례로 열어요');
       if (r === 7 && !ez.includes(5)) return no('🌌 하늘 낚시터는 🐚 산호 군도 다음이에요');
       if (r >= 8) { if (!zonesOf(s).includes(6)) return no('🌫️ 안개 섬을 먼저 다녀와야 해요'); if (!ez.includes(r === 8 ? 7 : r - 1)) return no(r === 8 ? '🏞️ 깊은 호수는 🌌 하늘 낚시터 다음이에요' : '🗺️ 앞 호수부터 차례로 열어요'); const q = EZ_SD[r]; if (q && ezSdN(s, r) < q[1]) return no('🐟 앞 낚시터 물고기를 손으로 ' + q[1] + '종 만나야 해요'); }   /* ☁️ 6(구름 문)은 골드만 · 사냥 · 농사로만 노는 사람도 (2026-12-02) */
-      const g = EZ_G[r], have = Number(s.gold) || 0; if (have < g) return no('골드가 모자라요 (' + g.toLocaleString() + ')');
-      s.gold = have - g; s.ez = ez.concat([r]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+      const g = Math.round(EZ_G[r] * paveF('e' + r, me.key)), have = Number(s.gold) || 0; if (have < g) return no('골드가 모자라요 (' + g.toLocaleString() + ')');
+      s.gold = have - g; s.ez = ez.concat([r]); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key); try { paveSync(me.key, s); } catch (e) { }
       if (r === 4) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
       return send(ws, { t: 'ez', ez: s.ez, dgold: -g, rev: s.rev, open: r });
     }).catch(e => console.error('ez', e.message)); break;
