@@ -44,6 +44,11 @@ async def main():
             bad('길 내기 값이 이상해요: %s' % pv)
         else:
             print('✅ 길 내기:', pv)
+        pf = await pg.evaluate("(()=>{const P0=PAVE,F0=PAVEF;PAVE={z2:2};PAVEF={z2:'개척왕'};openGate(2);const t=document.getElementById('sheetbody').textContent;closeSheet();PAVE=P0;PAVEF=F0;return t.includes('개척왕 님이 처음 길을 냈어요')&&COS_BY&&!!COS.find(c=>c.id==='t_pave')})()")
+        if not pf:
+            bad('처음 길을 낸 사람 이름 · 칭호가 안 보여요')
+        else:
+            print('✅ 처음 길을 낸 사람 이름 · 칭호')
         await pg.close()
         # 혼자 모드
         pg = await b.new_page()

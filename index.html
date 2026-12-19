@@ -3303,7 +3303,7 @@ Object.assign(SET_TIER,{'달빛 요정':3,'벚꽃 리본':2,'흑기사':3,'몬�
  ['h_hunterhood','hat','사냥꾼의 두건',15000000,'몬스터 사냥꾼'],['o_hunter','outfit','사냥꾼의 가죽옷',25000000,'몬스터 사냥꾼','leaf'],['k_quiver','back','사냥꾼의 화살통',30000000,'몬스터 사냥꾼'],['t_hunter','title','몬스터 사냥꾼',15000000,'몬스터 사냥꾼']
 ].forEach(r=>COS.push({id:r[0],k:r[1],name:r[2],price:r[3],set:r[4],fx:r[5]||undefined,lim:'',nw:'2026-11-11',tier:SET_TIER[r[4]]}));
 MASKS.h_darkhelm=1;
-COS.push({id:'t_bking',k:'title',name:'👑 베푼 왕'},{id:'t_crown2',k:'title',name:'👑 두 왕관'},{id:'t_crown3',k:'title',name:'🌊 물결의 군주'},{id:'t_fall',k:'title',name:'🚩 모든 물가의 주인'});
+COS.push({id:'t_bking',k:'title',name:'👑 베푼 왕'},{id:'t_crown2',k:'title',name:'👑 두 왕관'},{id:'t_crown3',k:'title',name:'🌊 물결의 군주'},{id:'t_fall',k:'title',name:'🚩 모든 물가의 주인'},{id:'t_pave',k:'title',name:'🛤️ 길을 낸 사람'});
 COS.push({id:'t_shch1',k:'title',name:'✨ 반짝 챕터의 빛'},{id:'t_shch3',k:'title',name:'✨ 반짝 수집가'},{id:'t_shch5',k:'title',name:'🌟 반짝의 주인'});
 COS.push({id:'t_glamp',k:'title',name:'🕯️ 개척자의 등불'},{id:'t_gday',k:'title',name:'☁️ 첫날의 개척자'},{id:'t_gfoot',k:'title',name:'👣 첫 발자국'},{id:'t_gking1',k:'title',name:'👑 초대 개척왕'},{id:'t_gking2',k:'title',name:'🥈 초대 개척자'},{id:'t_gking3',k:'title',name:'🥉 초대 개척자'});
 COS.push({id:'t_raid1',k:'title',name:'악몽을 끝낸 자'});COS.push({id:'t_auc',k:'title',name:'🔨 경매의 큰손'},{id:'t_hard1',k:'title',name:'💪 성실한 낚시꾼'},{id:'t_hard2',k:'title',name:'💪 쉬지 않는 손맛'});
@@ -8642,13 +8642,13 @@ function craftClick(t){const D=t.dataset;
    기존 1~5번 낚시터 숫자는 그대로예요. 섬은 밀물 · 썰물 · 안개 · 방수 등불로 새로 막아요 */
 const BOAT_REC={knack:13,map:1,sail:1},BOAT_G=10000000; // server.js BOAT_NEED와 같아야 해요
 /* 🛤️ 12-18 길 내기 (server PAVE_F 같이): 마을의 다른 사람이 먼저 연 문 · 물가는 싸져요 — 1명 40% · 2명 60% · 3명 넘게 70% 덜 · 앞선 사람은 아무것도 안 잃어요 */
-let PAVE={};const PAVE_F=[1,.5,.35,.25];
+let PAVE={},PAVEF={};const PAVE_F=[1,.5,.35,.25];
 const paveF=k=>(ONLINE&&Net.me)?PAVE_F[Math.min(PAVE_F.length-1,PAVE[k]|0)]:1;
 const gateP=z=>Math.round((z===6?ISLE_FARE:ZONES[z-1].gate)*paveF('z'+z)),ezP=r=>Math.round(EZ_G[r]*paveF('e'+r));
 /* 🛤️ 뒤따르는 물결: 이웃이 먼저 연 문 · 물가 중 내가 아직 못 연 게 있으면 파는 값 ×1.5 (세 곳 넘게 뒤면 ×2) · 따라잡으면 저절로 ×1 */
 function behindN(){if(!(ONLINE&&Net.me)||(Net.me&&Net.me.admin))return 0;let n=0;for(const k in PAVE){if(!(PAVE[k]>0))continue;const v=+k.slice(1);if(k[0]==='z'?!hasZone(v):!ezS().includes(v))n++}return n}
 var BEH={t:0,v:1};function behindX(){try{const t=Date.now();if(t-BEH.t>3000){const n=behindN();BEH={t,v:n>=10?4:n>=6?3:n>=3?2:n>=1?1.5:1}}return BEH.v}catch(e){return 1}}   /* function: sellPrice가 위에서 먼저 불러도 돼요 */
-const paveNote=k=>{const n=(ONLINE&&Net.me)?PAVE[k]|0:0;return n?'<div class="req ok"><span>🛤️ 이웃 '+n+'명이 먼저 길을 냈어요</span><b>'+Math.round((1-paveF(k))*100)+'% 덜 들어요</b></div>':''};
+const paveNote=k=>{const n=(ONLINE&&Net.me)?PAVE[k]|0:0;return n?'<div class="req ok"><span>🛤️ '+(PAVEF[k]?esc(PAVEF[k])+' 님이 처음 길을 냈어요'+(n>1?' · 이웃 '+n+'명':''):'이웃 '+n+'명이 먼저 길을 냈어요')+'</span><b>'+Math.round((1-paveF(k))*100)+'% 덜 들어요</b></div>':''};
 const ISLE_FARE=15000000;   /* ⛵ 2026-12-02: 안개 섬 첫 뱃삯 (처음 한 번 · server GATE_PRICE[6]) · 달빛 호수 손맛 GATE_SD[6]종도 */
 /* 🗺️ 동쪽 물가 열기 (2026-12-02 조돌맹 「다음 낚시터 가려면 돈 모아야지 감성을 끝까지」): 안개 섬 다음부터 EAST.R 지역마다 차례로 · server EZ_G · 'ez_open' (골드는 서버가 빼요) */
 const EZ_G=[2e7,3e7,4e7,1.5e8,8e8,2e9,3e8,4.5e9,7e+09,1.1e+10,1.7e+10,2.6e+10,4e+10,7e+10];   /* 13 = 🫧 처음 샘 (12-14 · 사탕 호수 다음 마지막 · 처음 마을 연못 옆) */   /* 12-14: 8~12 동쪽 깊은 호수 (하늘 낚시터 다음 · 숲 → 산 → 들판 → 눈꽃 → 사탕 · 앞 호수 손맛 도감 EZ_SD) */   /* 12-08 다시: 숲 · 산 · 들판은 구경 · 도감(벌이 그대로) · 눈꽃 고원 = 소복섬 물 · 사탕 마을 = 달콤섬 물 · 산호 · 하늘 낚시터(산호 다음 · 마지막) */   /* 12-08: 7 🌌 하늘 낚시터 */   /* 0~4 EAST.R 지역 · 5 🐚 산호 군도 · 6 ☁️ 천상계 구름 문 (2026-12-02 오후: 앞 물가 15~50시간쯤 벌이로 늘림) */
@@ -13862,7 +13862,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
   posKey:'',
   onMsg(m){
     if(onEvMsg(m)||onEbMsg(m)||onVilMsg(m)||celOnMsg(m))return;
-    if(m.t==='login_ok'){const first=!this.me;PAVE=m.pave||{};LIT=m.lit?{t:+m.lit.t||0,by:m.lit.by||''}:{t:0,by:''};TESTN=!!m.tn;if(TESTN&&first)setTimeout(testNotice,2200);setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};VN=m.vn|0||1;if(!m.admin&&vgWant())try{localStorage.removeItem('mg_vg')}catch(e){}try{medLoad(m.mapm||{})}catch(e){}this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
+    if(m.t==='login_ok'){const first=!this.me;PAVE=m.pave||{};PAVEF=m.pf||{};LIT=m.lit?{t:+m.lit.t||0,by:m.lit.by||''}:{t:0,by:''};TESTN=!!m.tn;if(TESTN&&first)setTimeout(testNotice,2200);setTimeout(()=>{try{Net.send({t:'ride_get'});Net.send({t:'farm_get'});Net.send({t:'ez_get'})}catch(e){}},1500);LAUNCH=+m.ln||0;launchInfo();if(m.reset&&!first){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}setTimeout(()=>{if(Net.me){Net.send({t:'hs_get'});Net.send({t:'raid_get'});Net.send({t:'gd_q'});Net.send({t:'st_q'})}},1200);setTimeout(()=>{if(Net.me)Net.send({t:'gift_list'})},3500);setTimeout(trapMigrate,1800);this.me={id:m.id,name:m.name,color:m.color,admin:!!m.admin};VN=m.vn|0||1;if(!m.admin&&vgWant())try{localStorage.removeItem('mg_vg')}catch(e){}try{medLoad(m.mapm||{})}catch(e){}this.season=m.season|0;SEASON=this.season;setTimeout(()=>Net.send({t:'rec_list'}),1500);   // 마을 신기록 판정용
       try{localStorage.setItem(LOGIN_KEY,JSON.stringify(this.creds))}catch(e){}
       this.lastPos='';netBanner();if(first&&this.onLogin)this.onLogin(m);else this.flushSave(true);
       if(typeof cpLookStr==='function')S.cos.look.cp=cpLookStr();this.send({t:'look',look:S.cos.look});refreshMe()}
@@ -13887,7 +13887,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     /* 3단계: 친구의 외형 · 말 · 감정표현 */
     else if(m.t==='look'){const o=others.get(m.id);if(o){o.look=cleanLook(m.look,o.color);setTag(o,o.name,o.look.ti,o.look.e)}}
     else if(m.t==='tn'){TESTN=!!m.on}
-    else if(m.t==='pave'){PAVE=m.p||{}}
+    else if(m.t==='pave'){PAVE=m.p||{};if(m.f)PAVEF=m.f}
     else if(m.t==='lit'){LIT={t:+m.t0||0,by:m.by||''};if(m.mine){LIT={t:0,by:''};cleanLitter(1);LIT={t:+m.t0||0,by:m.by||''}}else if(cleanLitter.q){toast(esc(LIT.by||'이웃')+' 님이 벌써 치웠어요! 고양이들이 고마워해요')}cleanLitter.q=0}
     else if(m.t==='medit'){const ok=medApply(m.x|0,m.y|0,m.k||'');if(MEDT.on&&Net.me&&Net.me.admin&&ok)toast('🗺️ '+(MED_K[m.k||'']||'')+' · '+m.x+','+m.y)}
     else if(m.t==='hide'){HIDE=new Set(m.n||[]);for(const [id,o] of [...others])if(HIDE.has(o.name)){if(o.tag)o.tag.remove();others.delete(id)}}
