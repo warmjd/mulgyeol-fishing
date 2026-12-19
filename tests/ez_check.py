@@ -40,7 +40,7 @@ async def main():
             bad('물가가 열려 버렸어요')
         # 🛤️ 길 내기 (12-18): 이웃이 먼저 연 문 · 물가는 싸져요
         pv = await pg.evaluate("(()=>{const o={};o.ok=typeof PAVE==='object';const P0=PAVE;PAVE={z2:1,e0:2,z6:5};o.g2=gateP(2);o.g3=gateP(3);o.e0=ezP(0);o.isle=gateP(6);BEH.t=0;o.bx=behindX();openGate(2);o.note=document.getElementById('sheetbody').textContent.includes('먼저 길을');closeSheet();PAVE=P0;BEH.t=0;return o})()")
-        if not pv['ok'] or pv['g2'] != 6000 or pv['g3'] != 100000 or pv['e0'] != round(20000000*.4) or pv['isle'] != round(15000000*.3) or not pv['note'] or pv['bx'] != 2:
+        if not pv['ok'] or pv['g2'] != 5000 or pv['g3'] != 100000 or pv['e0'] != round(20000000*.35) or pv['isle'] != round(15000000*.25) or not pv['note'] or pv['bx'] != 2:
             bad('길 내기 값이 이상해요: %s' % pv)
         else:
             print('✅ 길 내기:', pv)

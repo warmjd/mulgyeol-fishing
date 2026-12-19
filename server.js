@@ -371,7 +371,7 @@ function cleanLook(l, save, color) {
 /* 낚시터 문: 연 사람만 들어가요. 새로 연 문은 그 값만큼 골드가 줄어야 해요 (index.html ZONES의 gate와 같아야 해요) */
 /* 🛤️ 12-18 조돌맹 「따라가기 쉽게 · 먼저 된 사람이 길을 내면 뒤에 오는 사람은 덜 들게」: 길 내기 — 마을의 다른 사람이 먼저 연 문 · 물가는 싸져요.
    먼저 연 사람 수 0 ×1 · 1 ×.6 · 2 ×.4 · 3명 넘게 ×.3 · 앞선 사람은 아무것도 안 잃어요 · 운영자는 세지 않아요 · V.pave {k: [키]} (z2~z6 낚시터 문 · e0~ 물가) */
-const PAVE_F = [1, .6, .4, .3];
+const PAVE_F = [1, .5, .35, .25];   /* 12-19: 조금 더 세게 */
 const paveN = (k, key) => { const a = V && V.pave && V.pave[k]; return Array.isArray(a) ? a.filter(x => x !== key).length : 0; };
 const paveF = (k, key) => PAVE_F[Math.min(PAVE_F.length - 1, paveN(k, key))];
 const paveCounts = () => { const o = {}; const P = (V && V.pave) || {}; for (const k in P) if (Array.isArray(P[k])) o[k] = P[k].length; return o; };
@@ -877,7 +877,7 @@ wss.on('connection', (ws, req) => {
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
-        send(ws, { t: 'login_ok', vn: VILLAGE, id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0, pave: paveCounts() });
+        send(ws, { t: 'login_ok', vn: VILLAGE, id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0, pave: paveCounts(), lit: V && V.lit || 0 });
         if (admBob.length) setTimeout(() => send(ws, { t: 'cos_got', ids: admBob, quiet: 1 }), 3000);
         if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
@@ -1352,8 +1352,9 @@ function onMsg(ws, me, m) {
       if (m.t === 'cos_buy') {
         if (c.own.includes(id)) return no('이미 가지고 있어요');
         const have = Number(s.gold) || 0; if (have < p) return no('골드가 부족해요');
-        s.gold = have - p; giveCos(s, [id]); if (Array.isArray(s.cbd)) s.cbd = s.cbd.filter(x => x !== id); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
-        return send(ws, { t: 'cosr', id, buy: 1, dgold: -p, rev: s.rev });
+        const isRod = LOOK_IDS.rod.flat().includes(id) || /^(r_|rx_|thr2?_)/.test(id);   /* 🔧 12-19 조돌맹 「낚싯대를 새로 샀으면 수리 안 해도 되는데」: 새 낚싯대는 새것 (내구도 가득) */
+        s.gold = have - p; giveCos(s, [id]); if (Array.isArray(s.cbd)) s.cbd = s.cbd.filter(x => x !== id); if (isRod) s.rdur = RD_MAX; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+        return send(ws, { t: 'cosr', id, buy: 1, dgold: -p, rev: s.rev, rd: isRod ? RD_MAX : undefined });
       }
       const g = Array.isArray(s.cosg) ? s.cosg : [];
       if (!c.own.includes(id)) return no('가지고 있지 않아요');
@@ -1539,6 +1540,11 @@ function onMsg(ws, me, m) {
       if (m.rn != null) { const v = cl(m.rn, 10); if (v.length < 2) return send(ws, { t: 'news', text: '실명은 두 글자 이상 적어 주세요' }); if (s.rn && !me.admin) return send(ws, { t: 'news', text: '실명은 한 번 정하면 운영자만 바꿀 수 있어요' }); s.rn = v; out.push('👤 실명을 「' + v + '」(으)로 정했어요'); }
       if (m.vg != null) { const v = cl(m.vg, 8); if (s.vgt && Date.now() - s.vgt < 3600e3 && !me.admin) return send(ws, { t: 'news', text: '🏘️ 이웃 마을은 1시간에 한 번 바꿀 수 있어요' }); s.vg = v; s.vgt = Date.now(); out.push(v ? '🏘️ 이웃 마을: ' + v : '🏘️ 이웃 마을을 비웠어요'); }
       s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'prof_ok', rn: s.rn || '', vg: s.vg || '', rev: s.rev, note: out }); break; }
+    case 'lit_clean': {   /* 🐱 12-19 고양이 화장실은 마을에 하나 (조돌맹 「각자 화면에만 · 공유가 안 돼」) · 2시간마다 더러워져요 · 치운 사람 · 때는 모두에게 */
+      if (!V) break; const L = V.lit || {}, now = Date.now();
+      if (now - (+L.t || 0) < 2 * 3600e3) { send(ws, { t: 'lit', t0: +L.t || 0, by: L.by || '' }); break; }
+      V.lit = { t: now, by: me.name }; vMark(); broadcast({ t: 'lit', t0: now, by: me.name }, ws); send(ws, { t: 'lit', t0: now, by: me.name, mine: 1 }); break;
+    }
     case 'tree_shake': try { treeShake(ws, me, m); } catch (e) { console.error('tree', e.message); } break;
     case 'vl_claim': case 'vl_put': case 'vl_del': case 'vl_visit': case 'vl_gb': case 'vl_gb_get': case 'vl_leave': try { vgMsg(ws, me, m); } catch (e) { console.error('vl', e.message); } break;
     case 's1hof': return send(ws, { t: 's1hof', h: V && V.s1hof || null });
