@@ -454,7 +454,7 @@ input.tin:focus{outline:3px solid var(--lav);outline-offset:1px}
 #pthome small{font-weight:normal;opacity:.9}
 @keyframes bosspulse2{to{transform:scale(1.06)}}
 /* 직업 · 테크트리 · 공방 */
-.hud .hbtn{flex:none}.hud .pill{min-width:0;flex-shrink:1;overflow:hidden}.hud .pill span{overflow:hidden;text-overflow:ellipsis}
+.hud .hbtn{flex:none}.hud .pill{min-width:0;flex-shrink:1;overflow:hidden}@media (max-width:440px){.hud .hbtn{width:40px;height:40px;font-size:12px;border-radius:12px}.hud{gap:5px}.hud .pill{padding:5px 9px;font-size:12.5px}#clockPill{flex-shrink:2}}.hud .pill span{overflow:hidden;text-overflow:ellipsis}
 .jrow{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-left-width:6px;border-radius:14px;padding:8px 10px;margin-bottom:6px;background:var(--paper-2)}
 .jic{font-size:22px;width:30px;text-align:center;flex:none}
 .jcard{border:2px solid var(--line);border-left-width:6px;border-radius:16px;padding:10px 12px;margin-bottom:8px;background:var(--paper-2)}
@@ -694,7 +694,7 @@ details.more summary::-webkit-details-marker{display:none}
   <div class="pill" id="clockPill"><span id="clock">06:00</span><b id="onl" hidden></b></div>
   <div class="pill vibe" id="vibe" hidden></div>
   <div class="sp"></div>
-  <button class="hbtn" id="bBag" aria-label="가방">가방</button>
+  <button class="hbtn" id="bRide" aria-label="탈것">탈것</button><button class="hbtn" id="bBag" aria-label="가방">가방</button>
   <button class="hbtn" id="bDex" aria-label="도감">도감<i id="dexDot" hidden></i></button>
   <button class="hbtn" id="bSet" aria-label="메뉴">메뉴<i id="trapDot" hidden></i><i id="updDot" hidden></i></button>
 </div>
@@ -12091,6 +12091,7 @@ $('sheetbody').addEventListener('click',e=>{
   if(t.dataset.d!==undefined){const d=+t.dataset.d;dexSel=dexSel===d&&DEXF!=='page'?-1:d;if(DEXF==='page')dexPage=FISH[d].page;renderDex.jump=1;Snd.sfx('tap');renderDex();return}
 });
 $('bBag').onclick=()=>{if(F.mode==='idle'&&!uiOpen)openBag()};
+$('bRide').onclick=()=>{if(F.mode==='idle'&&!uiOpen){bagTab='ride';renderBag.rg=0;openBag()}};   /* 🐴 12-19 조돌맹 「가방 바로 왼쪽에 탈것 · 바로바로 바꾸게」: 가방 「탈것」 칸을 바로 열어요 */
 $('bDex').onclick=()=>{if(F.mode==='idle'&&!uiOpen)openDex()};
 $('bSet').onclick=()=>{if(F.mode==='idle'&&!uiOpen)openMenu()};
 
@@ -13352,7 +13353,7 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1219',PN_L=[
+const PN_V='1219b',PN_L=[
  ['🎣','낚시가 쉬워졌어요','물고기가 물면 「당기기!」 버튼이 노랗게 켜지고 머리 위에 「!」가 떠요 · 소리도 나요 (안드로이드는 진동도). 기다릴 때 누르면 그냥 거둬요.'],
  ['🌊','하루 물때','하루에 250마리까지 제값이고, 그 뒤로는 5% 값이에요. 안 판 물때는 사흘치(750마리)까지 모여요 · 상점에 남은 수가 보여요. 모두 같은 규칙이에요.'],
  ['🛤️','길 내기','이웃이 먼저 연 문 · 물가는 싸져요 (먼저 연 사람이 1명이면 50%, 3명 넘으면 75% 덜).'],
@@ -13365,7 +13366,8 @@ const PN_V='1219',PN_L=[
  ['🐱','고양이 화장실','마을에 하나예요 · 누가 치우면 모두에게 깨끗해요.'],
  ['🌳','나무 흔들기','가끔 바닷가 「내 땅」을 꾸미는 물건이 떨어져요 (가방 · 꾸미기).'],
  ['❄️','겨울','눈은 흐린 날에만 와요 · 눈결정은 저절로 도감관 「눈결정」 기록장에 담겨요.'],
- ['📚','도감','위 「도감」 버튼이 다시 생겼어요. 「느긋하게」 설정은 없앴어요 (모두 같은 낚시).']];
+ ['📚','도감 · 탈것 버튼','위에 「도감」 · 「탈것」 버튼이 생겼어요 · 탈것은 바로 골라 탈 수 있어요. 「느긋하게」 설정은 없앴어요 (모두 같은 낚시).'],
+ ['🚤','어선 타기','배 바로 옆에서 배 쪽을 볼 때만 떠요 · 부두에서 편하게 낚시해요.']];
 function patchNotes(){Snd.sfx('ui');S.pnv=PN_V;saveState();openSheet('📜 요즘 바뀐 것','<div class="muted" style="font-size:12px;margin-bottom:8px">물결마을이 이렇게 바뀌었어요</div>'+PN_L.map(r=>'<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:20px;width:26px;text-align:center">'+r[0]+'</span><div><b style="font-size:13.5px">'+r[1]+'</b><div class="muted" style="font-size:12.5px;line-height:1.6">'+r[2]+'</div></div></div>').join(''))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pnote]'))patchNotes()});
 setInterval(()=>{try{if(!P||!$('title').hidden||S.pnv===PN_V||uiOpen||F.mode!=='idle')return;if((S.stats.catches|0)<1){S.pnv=PN_V;return}if(!patchNotes.t0){patchNotes.t0=Date.now();return}if(Date.now()-patchNotes.t0>4000)patchNotes()}catch(e){}},1000);
