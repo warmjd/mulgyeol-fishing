@@ -54,7 +54,7 @@
 #eco.g-rare{background:radial-gradient(circle at 50% 45%,#0a1a33,#000 70%)}#eco.g-hero{background:radial-gradient(circle at 50% 45%,#24103a,#000 70%)}#eco.g-leg{background:radial-gradient(circle at 50% 45%,#3a2a05,#000 70%);animation:ecog 3s infinite alternate}
 #eco.g-myth{background:radial-gradient(circle at 50% 45%,#3a1a5a,#0a0520 60%,#000);animation:ecog 1.6s infinite alternate}@keyframes ecog{to{filter:brightness(1.6)}}.ecog{color:#ffd36e}#eco.g-myth .ecog{color:#e0c0ff}
 .cpbox{font-size:13.5px}.cpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 8px}.cpc{border:2px solid var(--line);border-radius:12px;background:var(--paper-2);padding:6px 2px;font:inherit;color:var(--ink);text-align:center}.cpc.on{border-color:#ff8fb1;background:#fff0f5}.cpc img{height:30px;image-rendering:pixelated;display:block;margin:0 auto 2px}.cpc small{display:block;font-size:10.5px;color:var(--ink-soft)}.cpc b{display:block;font-size:11.5px;font-weight:600}
-#qpanel{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(150px + env(safe-area-inset-top,0px));z-index:4;max-width:min(170px,46vw);text-align:left;border:1px solid var(--line);border-radius:10px;background:rgba(255,250,242,.95);color:#6a5a7a;font:inherit;font-size:11px;line-height:1.4;padding:4px 8px}#qpanel[hidden]{display:none}#qpanel .qns{color:#2f8fa0;font-size:10.5px}#qpanel b{display:block;font-size:10px;font-weight:600;color:#a090b8}#qpanel span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#qpanel span.ok{color:#8aa890;text-decoration:line-through}#qpanel.ready{border-color:#e8b4c8;color:#b0507a}
+#qpanel{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(150px + env(safe-area-inset-top,0px));z-index:4;max-width:min(170px,46vw);text-align:left;border:1px solid var(--line);border-radius:10px;background:rgba(255,250,242,.95);color:#6a5a7a;font:inherit;font-size:11px;line-height:1.4;padding:4px 8px}#qpanel[hidden]{display:none}#qpanel .qns{display:block;color:#2f8fa0;font-size:10.5px;margin-top:2px}#qpanel b{display:block;font-size:10px;font-weight:600;color:#a090b8}#qpanel span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#qpanel span.ok{color:#8aa890;text-decoration:line-through}#qpanel.ready{border-color:#e8b4c8;color:#b0507a}
 .eqp{background:linear-gradient(#7a5434,#5a3a22);border:3px solid #3a2414;border-radius:16px;padding:8px;margin-bottom:10px;box-shadow:inset 0 0 0 2px #9a7448}
 .eqg{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px}.eqx{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .eqs{position:relative;min-height:62px;border:2px solid #9a7a48;border-radius:10px;background:#2a1c14;color:#ffe27a;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;gap:2px}
@@ -695,7 +695,7 @@ details.more summary::-webkit-details-marker{display:none}
   <div class="pill vibe" id="vibe" hidden></div>
   <div class="sp"></div>
   <button class="hbtn" id="bBag" aria-label="가방">가방</button>
-  <button class="hbtn" id="bDex" aria-label="도감" style="display:none">도감<i id="dexDot" hidden></i></button>
+  <button class="hbtn" id="bDex" aria-label="도감">도감<i id="dexDot" hidden></i></button>
   <button class="hbtn" id="bSet" aria-label="메뉴">메뉴<i id="trapDot" hidden></i><i id="updDot" hidden></i></button>
 </div>
 <div id="region"></div><div id="huhud" hidden></div><div id="huL"></div>
@@ -13345,9 +13345,13 @@ function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,ns=(!inR
     if((ok2||!s2)&&q&&n2<KN.length){GUIDE={x:q[0]*TS+8,y:(q[1]+1)*TS+8,ic:'🕯️',n:'나그네'};S.mmOff=false;toast('화살표를 따라 나그네에게 가요')}
     else if(s2){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast('화살표를 따라 '+s2.n+'(으)로 가요')}};document.body.appendChild(el)}
   el.hidden=!vis;if(!vis)return;const ok=!done&&KN[n][2]();
-  const t='<b>다음</b><span>'+(done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok?'<span class="qns">'+(done?'':'<br>')+'다음 낚시터 · '+esc(ns.n)+'</span>':'');
+  const t='<b>다음</b><span>'+(done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok?'<span class="qns">다음 낚시터 · '+esc(ns.n)+'</span>':'');
   if(el.dataset.k!==t){el.dataset.k=t;el.innerHTML=t;el.classList.toggle('ready',ok)}}
 setInterval(questTick,1000);
+/* 📐 12-19 조돌맹 「왼쪽 위 빈칸 · 빈틈없게」: 왼쪽 위 알림들(소식 띠 · 낚시왕 · 월척 · 다음 안내)을 위 줄 바로 아래부터 차곡차곡 (예전엔 칸마다 정해 둔 높이라 안 보이는 칸 자리가 비었어요) */
+function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return;let y=Math.round(hud.getBoundingClientRect().bottom)+8;
+  for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
+setInterval(leftStack,400);
 function openToday(){Snd.sfx('ui');openSheet('📋 오늘',todayHtml())}
 function todayRow(ic,name,val,sub,ck){return'<div class="row"'+(ck?' data-cur="'+ck+'" style="cursor:pointer"':'')+'><span style="font-size:20px;width:28px;text-align:center">'+ic+'</span><div class="nm"><div>'+name+' <b style="float:right">'+val+'</b></div>'+(sub?'<div class="muted" style="font-size:12px">'+sub+'</div>':'')+'</div></div>'}
 function todayHtml(){const id=jkey(),D=jdS(),dn=D.done[id]||[],b=vdayB(),e=S.enh;
