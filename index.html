@@ -11667,11 +11667,13 @@ function renderShop(){
    낚시는 얼마든지 · 벌이(다음 물가 · 이야기 진행)만 하루치가 있어요. 다 팔기는 비싼 물고기부터 제값으로 */
 /* 12-18 오전: 하루 250마리 · 그 뒤 5% · 안 쓴 물때는 사흘치(750)까지 모여요 → 가끔 오는 사람이 한 번에 따라잡아요 */
 const TIDE_N=250,TIDE_LOW=.05,TIDE_MAX=750;
-const tideLeft=()=>{const t=S.tide,d=kstDay();if(!t||!t.d)return TIDE_N;const l0=t.l!=null?+t.l||0:Math.max(0,TIDE_N-(t.n|0));if(t.d===d)return Math.max(0,l0);
-  const days=Math.max(0,Math.round((Date.parse(d)-Date.parse(t.d))/864e5));return Math.min(TIDE_MAX,Math.max(0,l0)+TIDE_N*days)};
+/* 12-19 조돌맹 「뒤늦게 시작한 사람은 못 따라가?」: 이웃보다 뒤에 있으면(뒤따르는 물결) 하루 물때도 두 배 (500마리 · 모이는 것도 두 배) */
+const tideN=()=>TIDE_N*(behindX()>1?2:1);
+const tideLeft=()=>{const t=S.tide,d=kstDay(),N=tideN();if(!t||!t.d)return N;const l0=t.l!=null?+t.l||0:Math.max(0,N-(t.n|0));if(t.d===d)return Math.max(0,l0);
+  const days=Math.max(0,Math.round((Date.parse(d)-Date.parse(t.d))/864e5));return Math.min(TIDE_MAX*N/TIDE_N,Math.max(0,l0)+N*days)};
 const tideQuote=(id,q,left)=>{const p0=sellPrice(FISH[id]),full=Math.min(q,left);return p0*full+Math.max(1,Math.round(p0*TIDE_LOW))*(q-full)};
 const tideOrder=ks=>ks.slice().sort((a,b)=>sellPrice(FISH[b])-sellPrice(FISH[a]));
-const tideCard=()=>{const l=tideLeft(),bx=behindX();return'<div class="muted" style="font-size:12px;margin:0 0 8px;line-height:1.6">'+(bx>1?'🛤️ 앞서 길을 낸 이웃이 있어서 파는 값 <b>×'+bx+'</b> · 따라잡으면 원래대로<br>':'')+'🌊 물때 · 제값에 파는 물고기 <b>'+fmt(l)+'</b>마리 남았어요'+(l?' · 하루 '+TIDE_N+'마리씩 차오르고, 안 쓰면 '+fmt(TIDE_MAX)+'마리까지 모여요':' · 지금은 '+Math.round(TIDE_LOW*100)+'% 값이에요 · 내일 다시 차올라요')+'</div>'};
+const tideCard=()=>{const l=tideLeft(),bx=behindX();return'<div class="muted" style="font-size:12px;margin:0 0 8px;line-height:1.6">'+(bx>1?'🛤️ 앞서 길을 낸 이웃이 있어서 파는 값 <b>×'+bx+'</b> · 따라잡으면 원래대로<br>':'')+'🌊 물때 · 제값에 파는 물고기 <b>'+fmt(l)+'</b>마리 남았어요'+(l?' · 하루 '+tideN()+'마리씩 차오르고, 안 쓰면 '+fmt(TIDE_MAX*tideN()/TIDE_N)+'마리까지 모여요':' · 지금은 '+Math.round(TIDE_LOW*100)+'% 값이에요 · 내일 다시 차올라요')+'</div>'};
 function sell(id,n){const q=Math.min(n,S.inv[id]||0);if(q<=0)return 0;const left=tideLeft(),p=tideQuote(id,q,left);S.tide={d:kstDay(),l:Math.max(0,left-q)};S.inv[id]-=q;S.gold+=p;S.stats.sold+=q;S.stats.earned+=p;jcount('sellg',p);if(jobId()==='mer')jxpAdd(Math.max(1,Math.round(p/400)));return p}
 function upgrade(k){
   const u=GEAR[k].up[S.gear[k]];if(!u)return;
@@ -13353,11 +13355,11 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1219b',PN_L=[
+const PN_V='1219c',PN_L=[
  ['🎣','낚시가 쉬워졌어요','물고기가 물면 「당기기!」 버튼이 노랗게 켜지고 머리 위에 「!」가 떠요 · 소리도 나요 (안드로이드는 진동도). 기다릴 때 누르면 그냥 거둬요.'],
  ['🌊','하루 물때','하루에 250마리까지 제값이고, 그 뒤로는 5% 값이에요. 안 판 물때는 사흘치(750마리)까지 모여요 · 상점에 남은 수가 보여요. 모두 같은 규칙이에요.'],
  ['🛤️','길 내기','이웃이 먼저 연 문 · 물가는 싸져요 (먼저 연 사람이 1명이면 50%, 3명 넘으면 75% 덜).'],
- ['🌊','뒤따르는 물결','이웃이 먼저 연 곳 중 내가 못 연 곳이 있으면 파는 값이 1.5배 ~ 4배예요 · 따라잡으면 원래대로.'],
+ ['🌊','뒤따르는 물결','이웃이 먼저 연 곳 중 내가 못 연 곳이 있으면 파는 값이 1.5배 ~ 4배, 하루 물때도 두 배(500마리)예요 · 따라잡으면 원래대로.'],
  ['⚒️','강화 · 찌 · 낚싯대','모습과 손맛만 달라져요 · 파는 값 · 행운은 누구나 같아요. 새 낚싯대를 사면 내구도가 가득 차요.'],
  ['🧭','다음 낚시터 안내','왼쪽 위 「다음」을 누르면 다음 낚시터까지 화살표가 생겨요.'],
  ['✨','물빛 포인트','반짝 물결 = 반짝 3배 · 보물 거품 = 옛 찌 8배 · 신비한 소용돌이 = 전설 3배 · 물고기 떼 = 입질 빨리 · 거대한 그림자 = 거대 개체.'],
