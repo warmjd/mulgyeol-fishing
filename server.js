@@ -468,7 +468,7 @@ function rtFc() { const d = Math.floor((Date.now() + 9 * 3600e3) / 864e5), r = k
 function rtRoll(me, s, m) {
   const z = m.z | 0, lv = 0, g = Math.min(5, 1 + Math.floor(lv / 5)), luck = (1 + .35 * (g - 1)) * (1 + .05 * lv);
   const fc = rtFc(), h = new Date(Date.now() + 9 * 3600e3).getUTCHours();
-  let rare = 1, leg = .12; if (fc.rz === z && fc.rh === h) rare *= 2; if (fc.lz === z && fc.lh === h) leg *= 4; if (lv >= 22) rare *= 1.1;
+  let rare = 1, leg = .3; if (fc.rz === z && fc.rh === h) rare *= 2; if (fc.lz === z && fc.lh === h) leg *= 4; { const hk = me.hsOn && me.hsOn.until > Date.now() ? me.hsOn.k : ''; if (hk === 'myth' || hk === 'legend') { leg *= 3; rare *= 1.5; } }   /* 12-19 조돌맹 「전설 · 신화가 아예 안 나와」: 전설 .12 → .3 · 소용돌이 · 전설 포인트면 전설 ×3 · 희귀 이상 ×1.5 */ if (lv >= 22) rare *= 1.1;
   if (z === 7) rare *= Math.max(1, Math.min(2.76, +m.sr || 1.15));   // 배낚시 바다 이벤트 (갈매기 · 청새치)
   const ws = RT_BASE.map((b, i) => b * (1 + (luck - 1) * i * .5) * (i >= 2 && m.e ? .8 : 1) * (i >= 2 ? rare : 1)); ws[4] *= leg;
   if (me.pity && me.pity.n > 0) { ws[me.pity.r] *= 1.6; if (--me.pity.n <= 0) me.pity = null; }
@@ -871,6 +871,7 @@ wss.on('connection', (ws, req) => {
           /* 🏷️ 테스트 개척 주민: 지명 명단(V.tsl)에 없는데 칭호가 있으면 빼요 (자동으로 받았던 것 정리) */ const tsl = Array.isArray(V.tsl) ? V.tsl : [], rs = row.save; if (rs && rs.cos && Array.isArray(rs.cos.own) && rs.cos.own.includes('t_tester') && !tsl.includes(key)) { rs.cos.own = rs.cos.own.filter(x => x !== 't_tester'); if (rs.cos.look && rs.cos.look.ti === 't_tester') rs.cos.look.ti = ''; rs.tst = 0; rs.rev = (rs.rev | 0) + 1; queueSave(key, rs); } }
         try { if (vgRet(key, row.save)) queueSave(key, row.save); } catch (e) { }
         try { ultNote(row, key); } catch (e) { console.error('ultNote', e.message); }
+        try { enhNote(row, key); } catch (e) { console.error('enhNote', e.message); }   /* 💌 12-19 강화가 파는 값을 안 바꾸게 된 것 · 한 번만 */
         try { paveSync(key, row.save); } catch (e) { }   /* 🛤️ 길 내기: 예전에 연 문도 접속할 때 세어요 */   /* 💌 12-17 리치맨 님 무한 반짝 · 한 번만 */
         let admBob = [];   /* 🎣 운영자는 찌를 모두 가져요 (시험용 · 2026-12-08) */ if (ADMINS.has(key) && row.save) { const ab = Array.isArray(row.save.admb) ? row.save.admb : (row.save.admb = []), nw = [...new Set(LOOK_IDS.bob.flat())].filter(id => !ab.includes(id)); admBob = giveCos(row.save, nw); ab.push(...nw); if (nw.length) queueSave(key, row.save); }   /* 12-08 밤: 한 번씩만 (되판 찌가 다시 안 생겨요 · 새 찌만 와요 · admb 보존 목록) */
         const color = colorOf(key);
@@ -1244,7 +1245,7 @@ function snowMsg(ws, me, m) {
   s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'snowk', l: s.snf, add: 1, rev: s.rev });
 }
 function oldBob(ws, me) {
-  const s = me.save; if (!s || Math.random() >= (process.env.TEST_OLDBOB && String(me.name).startsWith('옛찌') ? 1 : OLD_BOB_P)) return;   /* 시험 서버는 「옛찌」 이름만 늘 */
+  const s = me.save; if (!s || Math.random() >= (process.env.TEST_OLDBOB && String(me.name).startsWith('옛찌') ? 1 : OLD_BOB_P * (hsBoost(me, 'loot') ? 8 : 1))) return;   /* 12-19 🎁 보물 거품 포인트면 옛 찌 ×8 (장비가 없어져 효과가 없었어요) */   /* 시험 서버는 「옛찌」 이름만 늘 */
   const all = [...new Set(LOOK_IDS.bob.flat())].filter(id => id !== 'b_compass' && Number(COS_PRICE[id]) > 0 && !ownsCos(s, id));
   if (!all.length) return;
   const tierOf = id => OLD_BOB_CUT.findIndex(c => Number(COS_PRICE[id]) <= c), tiers = OLD_BOB_W.map((w, i) => all.some(id => tierOf(id) === i) ? w : 0), sum = tiers.reduce((a, b) => a + b, 0);
@@ -3150,9 +3151,14 @@ function ultNote(row, key) { const s = row && row.save; if (!s || row.name !== '
   const note = keep ? '리치맨 님, 운영자 조돌맹이에요. 반짝 물고기에서 버그가 발견돼 고쳤어요. 신화 · 초월 반짝은 이제 보통 값의 2배예요. 가방의 반짝 무한 물고기는 그대로 리치맨 님 것이에요. 값이 바뀐 미안함을 담아 탈것 뽑기권 ' + tk + '장 보내요. 첫날부터 열심히 해 줘서 고마워요!'
     : '리치맨 님, 운영자 조돌맹이에요. 반짝 물고기에서 버그가 발견돼 고쳤어요. 이미 얻은 건 모두 그대로예요. 누구보다 먼저 마을 끝까지 달려가 줘서 고마워요. 작은 선물로 탈것 뽑기권 ' + tk + '장 보내요!';
   V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {}; const box = V.gifts[row.name] = V.gifts[row.name] || []; box.push({ id: Date.now().toString(36) + 'ult', from: '운영자 조돌맹', g: 0, sc: '', n: 0, note, at: Date.now() }); vMark(); }
+/* 💌 12-19 조돌맹 「강화 판매 배율 되돌려야 하나 · 알아서」: 되돌리지 않아요 (먼저 앞선 사람이 계속 더 빨리 멀어지는 구조라서). 대신 그동안 강화를 올린 사람에게 한 번 편지 + 탈것 뽑기권 (강화 5단계마다 1장) · 아무것도 빼앗지 않아요 */
+function enhNote(row, key) { const s = row && row.save; if (!s || !V || ADMINS.has(key)) return; const lv = (s.enh && s.enh.lv) | 0; if (lv < 5) return; const cm = Array.isArray(s.cmp) ? s.cmp : (s.cmp = []); if (cm.includes('c1219enh')) return;
+  cm.push('c1219enh'); const tk = Math.floor(lv / 5); rideOf(s).tk = (rideOf(s).tk | 0) + tk; s.rev = (s.rev | 0) + 1; queueSave(key, s);
+  const note = row.name + ' 님, 운영자 조돌맹이에요. 이제 낚싯대 강화는 파는 값을 올리지 않고, 모습과 손맛만 바꿔요 (누구나 같은 값). 앞선 사람만 계속 멀어지지 않게, 늦게 온 이웃도 함께 걸을 수 있게 바꿨어요. 올려 둔 +' + lv + ' 강화는 그대로예요. 그동안 애쓴 마음에 고마워서 탈것 뽑기권 ' + tk + '장 보내요.';
+  V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {}; const box = V.gifts[row.name] = V.gifts[row.name] || []; box.push({ id: Date.now().toString(36) + 'enh', from: '운영자 조돌맹', g: 0, sc: '', n: 0, note, at: Date.now() }); vMark(); }
 const SH_MY = 2;   /* 💰 12-17 신화 · 초월 반짝은 보통 파는 값 × 2 (index.html shSell과 같아요) */
 const SH_X = +process.env.SH_X || 1;   // 시험용 배율 (평소 1)
-const shinyP = (me, s, id, bx) => SH_X * ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id)));   /* 12-18: 강화 단계 반짝 보너스 없앰 */   /* 🎣 2026-12-03 조돌맹 「기능은 낚싯대 강화 하나」: 반짝 확률도 강화 단계로만 (왕 · 축복 · 챕터 · 미끼 · 축제 · 따라잡기 없음) */
+const shinyP = (me, s, id, bx) => SH_X * ((isMyth(id) || isUlt(id)) ? 1 / 60 : SHINY_P(fishRar(id))) * (me && hsBoost(me, 'shiny') ? 3 : 1);   /* 12-19 반짝 물결(물빛 포인트)이면 ×3 · 예전엔 서버가 안 봤어요 */   /* 12-18: 강화 단계 반짝 보너스 없앰 */   /* 🎣 2026-12-03 조돌맹 「기능은 낚싯대 강화 하나」: 반짝 확률도 강화 단계로만 (왕 · 축복 · 챕터 · 미끼 · 축제 · 따라잡기 없음) */
 function shinyAsk(ws, me, m) { const s = me.save, id = m.f | 0; if (!s || !validFish(id) || isGet(id)) return; const now = Date.now(); if (now - (me.shqT || 0) < 1200) return send(ws, { t: 'shq', f: id, sh: false }); me.shqT = now;
   /* 🛡️ 12-17 조돌맹 「하루 만에 무한의 무지개 용어 반짝」: 예전엔 아무 물고기 id나 보내면 반짝을 굴려 줘서 화면을 고치면 비싼 반짝을 마음대로 뽑을 수 있었어요.
      이제 서버가 방금 던질 때 정해 준 것만: 서버가 고른 물고기(spPick) · 신화/초월은 서버가 신화를 준 판 · 그 밖엔 서버가 준 등급 이하 · 던진 뒤 5분 안 · 한 번 던지면 한 번 */
