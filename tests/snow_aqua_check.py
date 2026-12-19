@@ -43,24 +43,20 @@ async def main():
         await pg.evaluate("""(()=>{for(let y=18;y<30;y++)for(let x=1;x<14;x++){if(isSolid(x,y)||W.T[y][x]==='w')continue;P.x=x*TS+8;P.y=y*TS+12;for(const d of ['down','left','right','up']){P.dir=d;const a=nearAction();if(a&&a.type==='fish'&&a.cast&&W.Z[a.cast.y][a.cast.x]===1)return}}})();0""")
         await pg.evaluate("""window.__bot=setInterval(()=>{try{if(document.querySelector('[data-snkeep]'))return;if(F.mode==='result'){if(F.t>.6)closeResult();return}if(uiOpen){const sw=document.getElementById('sheetwrap');if(sw&&!sw.hidden)closeSheet();return}
           if(F.mode==='reel'&&F.reel){F.reel.prog=100;return}if(F.mode==='idle'||F.mode==='bite'){pressAct();if(CHG)setTimeout(chgEnd,60)}}catch(e){console.error('bot',e)}},250);0""")
-        sd = None
-        for _ in range(70):
+        n = 0; card = False
+        for _ in range(80):
             await pg.wait_for_timeout(1000)
-            sd = await pg.evaluate("(()=>{const b=document.querySelector('[data-snkeep]');return b?b.dataset.snkeep:null})()")
-            if sd:
+            card = card or await pg.evaluate("!!document.querySelector('[data-snkeep]')")
+            n = await pg.evaluate("(SNF.l||[]).length")
+            if n:
                 break
         await pg.evaluate("clearInterval(window.__bot);0")
-        if not sd:
-            bad('손으로 낚았는데 눈결정 카드가 안 떠요')
-        else:
-            await pg.screenshot(path='/tmp/snowcard.png')
-            await pg.evaluate("document.querySelector('[data-snkeep]').click();0")
-            await pg.wait_for_timeout(1500)
-            n = await pg.evaluate("(SNF.l||[]).length")
-            print('눈결정 기록장', n, sd)
-            if n != 1:
-                bad('눈결정이 기록장에 안 담겼어요 (%s)' % n)
-            await pg.evaluate("try{saveState(true)}catch(e){};0")
+        print('눈결정 기록장 (창 없이 저절로)', n)
+        if card:
+            bad('눈결정 창이 떴어요 (12-19부터 창 없이)')
+        if n != 1:
+            bad('눈결정이 저절로 기록장에 안 담겼어요 (%s)' % n)
+        await pg.evaluate("try{saveState(true)}catch(e){};0")
         # 수족관
         await pg.evaluate("aqRoom();0")
         await pg.wait_for_timeout(1500)
@@ -83,7 +79,7 @@ async def main():
             bad('흔들의자를 서버가 다 받지 않아요 %s' % got)
         await pg.close()
         # 다시 들어와도 남아 있어요
-        if sd:
+        if n:
             await asyncio.sleep(2)
             pg2, e2 = await login(b, name)
             await pg2.evaluate("openSnowBook();0")

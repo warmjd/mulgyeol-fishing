@@ -9694,8 +9694,8 @@ const SNF_FLK=[['..x..','x.x.x','.xxx.','x.x.x','..x..'],['...x...','x..x..x','.
 function snfDate(ms){const d=new Date(+ms+9*3600e3);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일'}
 function snfDraw(){const q=SNF.q;if(!q||!P)return;const t=(performance.now()-q.t0)/1000,k=Math.min(1,t/4.5),e=1-Math.pow(1-k,2),c=snowCan(q.sd,15),hx=P.x,hy=P.y-29-(ME._rh||0);
   const x=hx+Math.sin(t*1.3)*10*(1-k)-7,y=hy-90*(1-e)-7;cx.drawImage(c,Math.round(x),Math.round(y))}
-setInterval(()=>{try{const q=SNF.q;if(!q||q.shown||uiOpen||!P||F.mode!=='idle'||performance.now()-q.t0<4600)return;q.shown=1;
-  openSheet('❄️ 모자 위에 눈결정이 내려앉았어요','<div style="text-align:center;padding:4px 0"><div style="display:inline-block;padding:16px;border-radius:18px;background:linear-gradient(#3e4f8a,#27305e)"><img src="'+snowCan(q.sd,41).toDataURL()+'" style="width:123px;height:123px;image-rendering:pixelated"></div><div style="margin-top:10px;font-weight:700">'+SNF_K[snfKind(q.sd)]+'</div><div class="muted" style="font-size:12.5px;margin-top:2px;line-height:1.6">'+snfDate(Date.now())+' · 똑같은 모양은 세상에 하나도 없어요<br>그냥 두면 금방 녹아요</div><button class="btn" data-snkeep="'+q.sd+'" style="margin-top:14px">기록장에 담기</button></div>',()=>{if(SNF.q===q)SNF.q=null})}catch(e){}},700);
+/* 12-19 조돌맹 「눈결정 창이 갑자기 떠서 거슬려 · 왜 모으는지도 모르겠대」: 창 없이 모자 위에 내려앉으면 저절로 기록장에 담겨요 (도감관 「❄️ 눈결정」에서 볼 수 있어요) */
+setInterval(()=>{try{const q=SNF.q;if(!q||q.shown||!P||performance.now()-q.t0<4600)return;q.shown=1;if(ONLINE&&Net.me)Net.send({t:'snow_keep',sd:q.sd});setTimeout(()=>{SNF.q=null},400)}catch(e){}},700);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-snkeep]');if(!b)return;const sd=+b.dataset.snkeep;if(ONLINE&&Net.me)Net.send({t:'snow_keep',sd});SNF.q=null;closeSheet()});
 const snfOpen=()=>!$('sheetwrap').hidden&&$('sheettitle').textContent==='❄️ 눈결정 기록장';
 function openSnowBook(){if(!ONLINE||!Net.me){toast('눈결정 기록장은 온라인에서 열려요');return}if(!SNF.l)Net.send({t:'snow_get'});renderSnowBook()}
@@ -9708,7 +9708,7 @@ function renderSnowBook(sel){const L=(SNF.l||[]).slice().reverse();let h='';
   if(snfOpen()){const b=$('sheetbody'),st=b.scrollTop;b.innerHTML=h;b.scrollTop=sel!=null?0:st}else openSheet('❄️ 눈결정 기록장',h)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-snv]');if(!b)return;renderSnowBook(+b.dataset.snv)});
 function onSnowMsg(m){if(m.t==='snow'){if(!SNF.q)SNF.q={sd:m.sd>>>0,t0:performance.now()};return true}
-  if(m.t==='snowk'){SNF.l=Array.isArray(m.l)?m.l:[];if(Number.isInteger(m.rev))S.rev=m.rev;if(m.add)toast('❄️ 기록장에 담았어요 · '+SNF.l.length+'송이');if(snfOpen())renderSnowBook();return true}return false}
+  if(m.t==='snowk'){SNF.l=Array.isArray(m.l)?m.l:[];if(Number.isInteger(m.rev))S.rev=m.rev;if(snfOpen())renderSnowBook();return true}return false}
 
 /* 🐠 12-16 걸어 들어가는 수족관 (조돌맹 「동숲 데이트처럼」): 도감관 「수족관」 → 큰 유리창 앞 · 내가 손으로 만난 물고기들이 헤엄쳐요 · 곁(3칸)에 있던 친구 · 같이 걷는 친구는 옆에 나란히 · 둘이 3초 가만히면 하트 · 꾸미기는 예전 수족관 창 */
 const AQR={on:false,raf:0};
