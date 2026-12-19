@@ -561,7 +561,7 @@ function enhAddPiece(e, n, out) { return;   /* 💰 반짝 조각 없음 */
   while (e.pc >= ENH.PIECE_PER) { e.pc -= ENH.PIECE_PER; e.tk = Math.min(ENH.TK_MAX, e.tk + 1); out.push('조각 ' + ENH.PIECE_PER + '개로 강화권 +1!'); }
 }
 /* 강화 3.0: 판매가 단계마다 +25% (index.html enhSell과 같아요) · 안전 강화 골드는 가 본 가장 먼 낚시터가 가까울수록 싸게 */
-const enhSell = lv => 1;   /* 🌊 12-18 조돌맹: 강화는 모습만 · 파는 값 · 행운 · 반짝은 누구나 같아요 (index.html 같이) */
+const enhSell = lv => 1 + .25 * (lv | 0);   /* 12-19 조돌맹 「다시 돌려줘」: 예전 그대로 +25% (index.html 같이) */ const enhSell0 = lv => 1;   /* 🌊 12-18 조돌맹: 강화는 모습만 · 파는 값 · 행운 · 반짝은 누구나 같아요 (index.html 같이) */
 /* 💰 2026-11-30 상금은 내 낚시터 차례에 맞춰 (달빛 호수까지 연 사람 = 적힌 값 · 낚시터 흔한 물고기 값 비율) · 한 번에 문이 다 뚫리지 않게 */
 const prizeK = s => { const z = Math.min(5, Math.max(1, ...zonesOf(s).filter(x => x <= 5))); return ZONE_PRICE[z - 1] / ZONE_PRICE[4]; };   /* 처음 연못이면 0.8% (어제의 낚시왕 8만 · 연못 두세 시간 벌이) */
 const prizeG = (s, g) => 0;   /* 2026-12-02 조돌맹 「돈은 다음 낚시터를 열려고 모으는 것」: 대회 · 깃발 · 낚시왕 · 성실 보상 · 반려동물 선물에서 골드를 안 줘요 (명예 · 강화권 · 상자만) · 예전: max(1000, g × prizeK) */

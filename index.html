@@ -2972,7 +2972,7 @@ const enhDrops=(x,y,n,c,up)=>{for(let i=0;i<n;i++)parts.push({x:x+(Math.random()
 const enhLead=lv=>lv>=19?10:lv>=9?6:lv>=2?3:0,enhReach=lv=>(lv>=6?1:0)+(lv>=16?1:0);
 const LINE_STEP=[[33,'#fff6c0'],[20,'#ffd34d'],[15,'#d4c4ff'],[10,'#aee6ff'],[8,'#c9f2d8'],[3,'#e3f3ff'],[0,'rgba(255,255,255,.9)']];   // 강화 3.0: 행운 단계마다 +5% · 입질 3% 빨라짐
 /* 강화 3.0: 낚싯대가 곧 수입. 단계마다 판매가 +25% (+20이면 6배). server.js enhSell과 같아요 */
-const enhSell=lv=>1;   /* 🌊 12-18 조돌맹 「올릴수록 판매가가 곱해지는 건 우리 가치관과 안 맞아」: 강화는 모습만 · 파는 값 · 행운 · 반짝은 모두 같아요 (server enhSell 같이) */
+const enhSell=lv=>1+.25*(lv|0);   /* 12-19 조돌맹 「있던 거 다시 돌려줘」: 강화 판매 배율 예전 그대로 단계마다 +25% (+20 6배) · 하루 물때가 하루 벌이를 막아요 */ const enhSell0=lv=>1;   /* 🌊 12-18 조돌맹 「올릴수록 판매가가 곱해지는 건 우리 가치관과 안 맞아」: 강화는 모습만 · 파는 값 · 행운 · 반짝은 모두 같아요 (server enhSell 같이) */
 const ENH_LV=()=>(S.enh&&S.enh.lv)|0;
 /* 안전 강화 골드: 가 본 가장 먼 낚시터가 가까울수록 싸게 (저렙에게도 기회). server.js zoneDisc와 같아요 */
 const zoneDiscOf=zs=>{const z=Math.max(1,...(zs||[1]).filter(x=>x<=5));return{1:.2,2:.35,3:.5,4:.7}[z]||1};
@@ -11666,14 +11666,17 @@ function renderShop(){
 /* 🌊 12-18 조돌맹 「하루 10시간 헤비 유저와 격차 · 힐링이 일처럼 · 1년 동안」: 오늘의 물때 — 하루(한국 시간)에 TIDE_N마리까지는 제값, 그 뒤엔 TIDE_LOW만큼.
    낚시는 얼마든지 · 벌이(다음 물가 · 이야기 진행)만 하루치가 있어요. 다 팔기는 비싼 물고기부터 제값으로 */
 /* 12-18 오전: 하루 250마리 · 그 뒤 5% · 안 쓴 물때는 사흘치(750)까지 모여요 → 가끔 오는 사람이 한 번에 따라잡아요 */
-const TIDE_N=250,TIDE_LOW=.05,TIDE_MAX=750;
+const TIDE_N=500,TIDE_LOW=.05,TIDE_MAX=1500;   /* 12-19: 250 → 500 (사람 4시간쯤) */
 /* 12-19 조돌맹 「뒤늦게 시작한 사람은 못 따라가?」: 이웃보다 뒤에 있으면(뒤따르는 물결) 하루 물때도 두 배 (500마리 · 모이는 것도 두 배) */
 const tideN=()=>TIDE_N*(behindX()>1?2:1);
-const tideLeft=()=>{const t=S.tide,d=kstDay(),N=tideN();if(!t||!t.d)return N;const l0=t.l!=null?+t.l||0:Math.max(0,N-(t.n|0));if(t.d===d)return Math.max(0,l0);
+/* 12-19 조돌맹 「판매 제한 있으니 유저들이 게임을 안 해」: 물때 없앰 · 늘 제값 (예전 식은 tideLeft0) */
+const tideLeft=()=>Infinity;
+const tideLeft0=()=>{const t=S.tide,d=kstDay(),N=tideN();if(!t||!t.d)return N;const l0=t.l!=null?+t.l||0:Math.max(0,N-(t.n|0));if(t.d===d)return Math.max(0,l0);
   const days=Math.max(0,Math.round((Date.parse(d)-Date.parse(t.d))/864e5));return Math.min(TIDE_MAX*N/TIDE_N,Math.max(0,l0)+N*days)};
 const tideQuote=(id,q,left)=>{const p0=sellPrice(FISH[id]),full=Math.min(q,left);return p0*full+Math.max(1,Math.round(p0*TIDE_LOW))*(q-full)};
 const tideOrder=ks=>ks.slice().sort((a,b)=>sellPrice(FISH[b])-sellPrice(FISH[a]));
-const tideCard=()=>{const l=tideLeft(),bx=behindX();return'<div class="muted" style="font-size:12px;margin:0 0 8px;line-height:1.6">'+(bx>1?'🛤️ 앞서 길을 낸 이웃이 있어서 파는 값 <b>×'+bx+'</b> · 따라잡으면 원래대로<br>':'')+'🌊 물때 · 제값에 파는 물고기 <b>'+fmt(l)+'</b>마리 남았어요'+(l?' · 하루 '+tideN()+'마리씩 차오르고, 안 쓰면 '+fmt(TIDE_MAX*tideN()/TIDE_N)+'마리까지 모여요':' · 지금은 '+Math.round(TIDE_LOW*100)+'% 값이에요 · 내일 다시 차올라요')+'</div>'};
+const tideCard=()=>{const bx=behindX();return bx>1?'<div class="muted" style="font-size:12px;margin:0 0 8px;line-height:1.6">🛤️ 앞서 길을 낸 이웃이 있어서 파는 값 <b>×'+bx+'</b> · 따라잡으면 원래대로</div>':''};
+const tideCard0=()=>{const l=tideLeft(),bx=behindX();return'<div class="muted" style="font-size:12px;margin:0 0 8px;line-height:1.6">'+(bx>1?'🛤️ 앞서 길을 낸 이웃이 있어서 파는 값 <b>×'+bx+'</b> · 따라잡으면 원래대로<br>':'')+'🌊 물때 · 제값에 파는 물고기 <b>'+fmt(l)+'</b>마리 남았어요'+(l?' · 하루 '+tideN()+'마리씩 차오르고, 안 쓰면 '+fmt(TIDE_MAX*tideN()/TIDE_N)+'마리까지 모여요':' · 지금은 '+Math.round(TIDE_LOW*100)+'% 값이에요 · 내일 다시 차올라요')+'</div>'};
 function sell(id,n){const q=Math.min(n,S.inv[id]||0);if(q<=0)return 0;const left=tideLeft(),p=tideQuote(id,q,left);S.tide={d:kstDay(),l:Math.max(0,left-q)};S.inv[id]-=q;S.gold+=p;S.stats.sold+=q;S.stats.earned+=p;jcount('sellg',p);if(jobId()==='mer')jxpAdd(Math.max(1,Math.round(p/400)));return p}
 function upgrade(k){
   const u=GEAR[k].up[S.gear[k]];if(!u)return;
@@ -11956,7 +11959,7 @@ function openSettings(){
 
 /* ----- 깔끔하게: 시트를 그릴 때마다 긴 설명은 머리글 ? 안으로 옮겨요 (숫자 · 상태는 그대로) ----- */
 const HELP={items:[]};
-const TIDY_SKIP='.luxi,.luxh,.luxc,.row,.rank,.ccard,.srcs,button,.eb-res,.detail,.pf-top,.rw,.trap,.mats,.chip,.cell,.fg-card,.ebslot,.hilo,#helpbox,.jrow,.pet-row,.btq-cap,.gear h3,details.more,.wishc>div:first-child';
+const TIDY_SKIP='.luxi,.luxh,.luxc,.row,.rank,.ccard,.srcs,button,.eb-res,.detail,.pf-top,.rw,.trap,.mats,.chip,.cell,.fg-card,.ebslot,.hilo,#helpbox,.jrow,.pet-row,.btq-cap,.gear h3,details.more,.wishc>div:first-child,.pnrow';
 function tidySheet(){
   const b=$('sheetbody');if(!b)return;const out=[];
   b.querySelectorAll('.muted,.note').forEach(el=>{if(el.closest(TIDY_SKIP))return;const t=el.textContent.trim();if(t.length<36||el.querySelector('b,button,input,.bar'))return;out.push(el.innerHTML.trim());el.remove()});
@@ -12201,7 +12204,7 @@ function renderForge(){
   const e=S.enh,L=e.lv,max=L>=ENH.MAX,p=ENH.P[L]||0,cost=max?0:ENH_GOLD(L),sl=sureLeft(e),nx=ENH_MILE.find(a=>a[0]>L),can=!max&&S.gold>=cost&&!FG.busy;
   let h=rankStrip('enh','🔨 강화 순위')+'<div class="fg-top"><div class="gd"><small>골드</small><b>'+fmtK(S.gold)+'</b></div></div>';
   h+='<div class="fg-card"><div class="fg-lv"><span>+'+L+'</span>'+(max?'':'<em>→ +'+(L+1)+'</em>')+'</div>'+(max?'<div class="fg-max">'+(L>=30&&!E30?'🚪 +30… 그다음이 있어요<br><small>강화소 옆 봉인된 문을 보세요</small>':'최고 단계 달성!')+'</div>':'')+'<div class="fg-res" id="fgres">'+(FG.last||'')+'</div></div>';
-  h+='<div class="muted" style="font-size:12px;text-align:center;margin:4px 0 8px">강화는 낚싯대의 모습 · 손맛만 바꿔요 · 파는 값과 행운은 모두 같아요</div><div class="fg-pow"><div><small>거대 개체</small><b>'+Math.round(giantP(L)*100)+'%</b>'+(max?'':'<em>→ '+Math.round(giantP(L+1)*100)+'%</em>')+'</div></div>';
+  h+='<div class="muted" style="font-size:12px;text-align:center;margin:4px 0 8px">강화 한 단계마다 파는 값 +25% <b>(지금 ×'+enhSell(L).toFixed(1)+')</b> · 행운은 모두 같아요</div><div class="fg-pow"><div><small>거대 개체</small><b>'+Math.round(giantP(L)*100)+'%</b>'+(max?'':'<em>→ '+Math.round(giantP(L+1)*100)+'%</em>')+'</div></div>';
   if(!max){
     h+='<div class="fg-odds"><div><small>한 번에</small><b>'+fmtK(cost)+'</b></div><div><small>성공 확률</small><b class="pc">'+Math.round(p*100)+'%</b></div></div>';
     h+='<div class="muted" style="font-size:12px;text-align:center;margin:-2px 0 8px">골드만 들어요 · 성공하면 바로 +'+(L+1)+' · 실패해도 단계는 안 떨어져요</div>';
@@ -13355,12 +13358,12 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1219c',PN_L=[
+const PN_V='1219e',PN_L=[
  ['🎣','낚시가 쉬워졌어요','물고기가 물면 「당기기!」 버튼이 노랗게 켜지고 머리 위에 「!」가 떠요 · 소리도 나요 (안드로이드는 진동도). 기다릴 때 누르면 그냥 거둬요.'],
- ['🌊','하루 물때','하루에 250마리까지 제값이고, 그 뒤로는 5% 값이에요. 안 판 물때는 사흘치(750마리)까지 모여요 · 상점에 남은 수가 보여요. 모두 같은 규칙이에요.'],
+ ['🌊','팔기 제한 없음','하루 제값 제한(물때)을 없앴어요 · 몇 마리든 늘 제값이에요.'],
  ['🛤️','길 내기','이웃이 먼저 연 문 · 물가는 싸져요 (먼저 연 사람이 1명이면 50%, 3명 넘으면 75% 덜).'],
- ['🌊','뒤따르는 물결','이웃이 먼저 연 곳 중 내가 못 연 곳이 있으면 파는 값이 1.5배 ~ 4배, 하루 물때도 두 배(500마리)예요 · 따라잡으면 원래대로.'],
- ['⚒️','강화 · 찌 · 낚싯대','모습과 손맛만 달라져요 · 파는 값 · 행운은 누구나 같아요. 새 낚싯대를 사면 내구도가 가득 차요.'],
+ ['🌊','뒤따르는 물결','이웃이 먼저 연 곳 중 내가 못 연 곳이 있으면 파는 값이 1.5배 ~ 4배예요 · 따라잡으면 원래대로.'],
+ ['⚒️','강화 · 찌 · 낚싯대','강화 한 단계마다 파는 값 +25%가 예전처럼 다시 붙어요 (+20이면 6배). 행운은 누구나 같아요 · 찌는 모습만. 새 낚싯대를 사면 내구도가 가득 차요.'],
  ['🧭','다음 낚시터 안내','왼쪽 위 「다음」을 누르면 다음 낚시터까지 화살표가 생겨요.'],
  ['✨','물빛 포인트','반짝 물결 = 반짝 3배 · 보물 거품 = 옛 찌 8배 · 신비한 소용돌이 = 전설 3배 · 물고기 떼 = 입질 빨리 · 거대한 그림자 = 거대 개체.'],
  ['🌈','전설 · 신화','전설이 전보다 잘 나와요. 신화가 물었는데 다른 물고기로 바뀌던 문제를 고쳤어요.'],
@@ -13370,7 +13373,7 @@ const PN_V='1219c',PN_L=[
  ['❄️','겨울','눈은 흐린 날에만 와요 · 눈결정은 저절로 도감관 「눈결정」 기록장에 담겨요.'],
  ['📚','도감 · 탈것 버튼','위에 「도감」 · 「탈것」 버튼이 생겼어요 · 탈것은 바로 골라 탈 수 있어요. 「느긋하게」 설정은 없앴어요 (모두 같은 낚시).'],
  ['🚤','어선 타기','배 바로 옆에서 배 쪽을 볼 때만 떠요 · 부두에서 편하게 낚시해요.']];
-function patchNotes(){Snd.sfx('ui');S.pnv=PN_V;saveState();openSheet('📜 요즘 바뀐 것','<div class="muted" style="font-size:12px;margin-bottom:8px">물결마을이 이렇게 바뀌었어요</div>'+PN_L.map(r=>'<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:20px;width:26px;text-align:center">'+r[0]+'</span><div><b style="font-size:13.5px">'+r[1]+'</b><div class="muted" style="font-size:12.5px;line-height:1.6">'+r[2]+'</div></div></div>').join(''))}
+function patchNotes(){Snd.sfx('ui');S.pnv=PN_V;saveState();openSheet('📜 요즘 바뀐 것','<div class="muted" style="font-size:12px;margin-bottom:8px">물결마을이 이렇게 바뀌었어요</div>'+PN_L.map(r=>'<div class="pnrow" style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:20px;width:26px;text-align:center">'+r[0]+'</span><div><b style="font-size:13.5px">'+r[1]+'</b><div class="muted" style="font-size:12.5px;line-height:1.6">'+r[2]+'</div></div></div>').join(''))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pnote]'))patchNotes()});
 setInterval(()=>{try{if(!P||!$('title').hidden||S.pnv===PN_V||uiOpen||F.mode!=='idle')return;if((S.stats.catches|0)<1){S.pnv=PN_V;return}if(!patchNotes.t0){patchNotes.t0=Date.now();return}if(Date.now()-patchNotes.t0>4000)patchNotes()}catch(e){}},1000);
 function openToday(){Snd.sfx('ui');openSheet('📋 오늘',todayHtml())}
