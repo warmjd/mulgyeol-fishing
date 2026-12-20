@@ -388,6 +388,9 @@ function paveSync(key, s) {
 const GATE_PRICE = { 2: 10000, 3: 100000, 4: 500000, 5: 3000000, 6: 15000000 };   /* 2026-12-02: 6 = 안개 섬 첫 뱃삯 (index.html ISLE_FARE) */
 const EZ_G = [2e7, 3e7, 4e7, 1.5e8, 8e8, 2e9, 3e8, 4.5e9, 7e+09, 1.1e+10, 1.7e+10, 2.6e+10, 4e+10, 7e+10];   /* 13 = 🫧 처음 샘 (사탕 호수 다음 · 마지막) */   /* 12-14: 8~12 동쪽 깊은 호수 (하늘 다음 · index.html EZ_G · EZ_SD와 같아요) */
 /* 🔧 낚싯대 내구도 (index.html RD_MAX · RF_EZ · rfBase · rfUnit와 같아요) */
+/* 🔧 12-20 조돌맹 「낚싯대를 살수록 최대 내구도가 올라갔으면」: 가진 낚싯대 하나마다 +15 (20자루까지 · 최대 400) · index.html rdMax와 같아요 */
+const isRodId = id => LOOK_IDS.rod.flat().includes(id) || /^(r_|rx_|thr2?_)/.test(id);
+const rdMaxOf = s => { const o = (s && s.cos && Array.isArray(s.cos.own)) ? s.cos.own : []; let n = 0; for (const id of o) if (typeof id === 'string' && id !== 'bamboo' && isRodId(id)) n++; return 100 + 15 * Math.min(20, n); };
 const RD_MAX = 100, RF_EZ = { 3: 10000, 4: 16000, 5: 25000, 7: 30000, 8: 35000, 9: 50000, 10: 70000, 11: 100000, 12: 140000, 13: 400000 };
 function rfBase(s) { let b = 8; for (const z of zonesOf(s)) if (z >= 1 && z <= 6) b = Math.max(b, ZONE_PRICE[z - 1]); for (const r of (Array.isArray(s && s.ez) ? s.ez : [])) if (RF_EZ[r]) b = Math.max(b, RF_EZ[r]); return b; }
 const rfUnit = s => Math.max(1, Math.round(rfBase(s) * 9 * .35 * (1 + (((s && s.enh && s.enh.lv) | 0) * .05))));
@@ -1356,17 +1359,18 @@ function onMsg(ws, me, m) {
       if (m.t === 'cos_buy') {
         if (c.own.includes(id)) return no('이미 가지고 있어요');
         const have = Number(s.gold) || 0; if (have < p) return no('골드가 부족해요');
-        const isRod = LOOK_IDS.rod.flat().includes(id) || /^(r_|rx_|thr2?_)/.test(id);   /* 🔧 12-19 조돌맹 「낚싯대를 새로 샀으면 수리 안 해도 되는데」: 새 낚싯대는 새것 (내구도 가득) */
-        s.gold = have - p; giveCos(s, [id]); if (Array.isArray(s.cbd)) s.cbd = s.cbd.filter(x => x !== id); if (isRod) s.rdur = RD_MAX; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
-        return send(ws, { t: 'cosr', id, buy: 1, dgold: -p, rev: s.rev, rd: isRod ? RD_MAX : undefined });
+        const isRod = isRodId(id);   /* 🔧 12-19 조돌맹 「낚싯대를 새로 샀으면 수리 안 해도 되는데」: 새 낚싯대는 새것 (내구도 가득) */
+        s.gold = have - p; giveCos(s, [id]); if (Array.isArray(s.cbd)) s.cbd = s.cbd.filter(x => x !== id); if (isRod) s.rdur = rdMaxOf(s); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+        return send(ws, { t: 'cosr', id, buy: 1, dgold: -p, rev: s.rev, rd: isRod ? s.rdur : undefined });
       }
       const g = Array.isArray(s.cosg) ? s.cosg : [];
       if (!c.own.includes(id)) return no('가지고 있지 않아요');
       if (!g.includes(id)) return no('예전에 산 치장은 되팔 수 없어요');
       const back = Math.floor(p * COS_RESELL); c.own = c.own.filter(x => x !== id); s.cosg = g.filter(x => x !== id);
       const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
+      if (isRodId(id) && s.rdur != null) s.rdur = Math.min(Number(s.rdur) || 0, rdMaxOf(s));
       s.gold = (Number(s.gold) || 0) + back; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
-      return send(ws, { t: 'cosr', id, sell: 1, dgold: back, rev: s.rev });
+      return send(ws, { t: 'cosr', id, sell: 1, dgold: back, rev: s.rev, rd: isRodId(id) ? s.rdur : undefined });
     }).catch(e => console.error('cos', e.message)); break;
     case 'brag': {   // 유니크 이상 치장을 사면 마을에 자랑 (가진 것만 · 같은 건 한 번만)
       const id = String(m.id || ''), own = (me.save && me.save.cos && me.save.cos.own) || [], c = BRAG[id]; if (!c || !own.includes(id)) return;
@@ -1413,7 +1417,7 @@ function onMsg(ws, me, m) {
       const picked = !!(me.spPick && me.spPick.includes(f));
       if (me.spPick && me.spPick.includes(f)) { (me.spOk || (me.spOk = new Set())).add(f); me.spPick = me.spPick.filter(x => x !== f); if (me.spOk.size > 300) me.spOk = new Set([...me.spOk].slice(-150)); }   /* 🐟 서버가 고른 물고기를 낚았어요 */
       try { trcCatch(me, f, c, !!m.sh); } catch (e) { }   // 🎣 낚시 자리의 흔적
-      if (m.fc === 1 && !me.admin && me.save) { const d = me.save.rdur == null ? RD_MAX : Math.max(0, Math.min(RD_MAX, me.save.rdur | 0)); me.save.rdur = Math.max(0, d - 1); }   /* 🔧 12-14 낚싯대 내구도 (화면 rdWear와 같아요 · 저장 보존 목록 rdur) */
+      if (m.fc === 1 && !me.admin && me.save) { const RM = rdMaxOf(me.save), d = me.save.rdur == null ? RM : Math.max(0, Math.min(RM, me.save.rdur | 0)); me.save.rdur = Math.max(0, d - 1); }   /* 🔧 12-14 낚싯대 내구도 (화면 rdWear와 같아요 · 저장 보존 목록 rdur) */
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
       if (m.fc === 1) try { spotCatch(me); } catch (e) { }   /* 🪧 같은 자리 1000마리 (숨김) */
       if (m.fc === 1 && picked) try { oldBob(ws, me); } catch (e) { }   /* 🎣 12-14 옛 찌 낚기 */
@@ -1553,11 +1557,11 @@ function onMsg(ws, me, m) {
     case 'vl_claim': case 'vl_put': case 'vl_del': case 'vl_visit': case 'vl_gb': case 'vl_gb_get': case 'vl_leave': try { vgMsg(ws, me, m); } catch (e) { console.error('vl', e.message); } break;
     case 's1hof': return send(ws, { t: 's1hof', h: V && V.s1hof || null });
     case 'rod_fix': withLock(me.key, async () => {   /* 🔧 12-14 낚싯대 수리 · 골드는 서버가 빼요 */
-      const s = me.save; if (!s) return; const d = s.rdur == null ? RD_MAX : Math.max(0, Math.min(RD_MAX, s.rdur | 0));
-      if (d >= RD_MAX) return send(ws, { t: 'rdur', d });
-      const cost = (RD_MAX - d) * rfUnit(s), have = Number(s.gold) || 0; if (have < cost) return send(ws, { t: 'rdur', d, note: '골드가 모자라요 (' + cost.toLocaleString() + ')' });
-      s.gold = have - cost; s.rdur = RD_MAX; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
-      return send(ws, { t: 'rdur', d: RD_MAX, dgold: -cost, rev: s.rev, ok: 1 });
+      const s = me.save; if (!s) return; const RM = rdMaxOf(s), d = s.rdur == null ? RM : Math.max(0, Math.min(RM, s.rdur | 0));
+      if (d >= RM) return send(ws, { t: 'rdur', d });
+      const cost = (RM - d) * rfUnit(s), have = Number(s.gold) || 0; if (have < cost) return send(ws, { t: 'rdur', d, note: '골드가 모자라요 (' + cost.toLocaleString() + ')' });
+      s.gold = have - cost; s.rdur = RM; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+      return send(ws, { t: 'rdur', d: RM, dgold: -cost, rev: s.rev, ok: 1 });
     }).catch(e => console.error('rod', e.message)); break;
     case 'ez_get': case 'ez_open': withLock(me.key, async () => {   /* 🗺️ 동쪽 물가 열기 (2026-12-02) */
       const s = me.save; if (!s) return; const ez = Array.isArray(s.ez) ? s.ez.filter(r => Number.isInteger(r) && r >= 0 && r < EZ_G.length) : [];
