@@ -8682,14 +8682,22 @@ function ezDone(r){closeSheet();Snd.sfx('gate');if(P)sparkFx(P.x,P.y-12,22,['#bf
 /* 🔧 낚싯대 내구도 (2026-12-14 조돌맹 「낚시 하나뿐이니 내구도 · 상점에서 돈 내고 수리 · 수리비도 점진적으로」): 손으로 한 마리 낚을 때마다 1씩 닳고 0이면 못 던져요 · 물결 상점에서 고쳐요
    수리비 = 닳은 만큼 × rfUnit (가장 멀리 연 낚시터 흔함 값 × 9 × .35 × (1 + 강화 ×5%)) · server.js RD_MAX · rfBase · rfUnit과 같아요 · 골드는 서버가 빼요 ('rod_fix') */
 /* 🔧 12-20 가진 낚싯대 하나마다 최대 내구도 +15 (20자루 · 400까지 · server rdMaxOf) */
-const rdMax=()=>{let n=0;try{for(const id of (S.cos&&S.cos.own)||[]){const c=COS_BY[id];if(c&&c.k==='rod'&&id!=='bamboo'&&!/^jr/.test(id))n++}}catch(e){}return 100+15*Math.min(20,n)};
+const rdPts=p=>p<1e5?1:p<1e7?5:p<1e8?10:p<1e9?20:40;   /* 12-20 값만큼 (싼 낚싯대 여러 개 편법 막기 · server rdPts) */
+const rdMax=()=>{let n=0;try{const pm=cosPriceMap.m||(cosPriceMap.m=cosPriceMap());for(const id of (S.cos&&S.cos.own)||[]){const c=COS_BY[id];if(c&&c.k==='rod'&&id!=='bamboo'&&!/^jr/.test(id))n+=rdPts(pm[id]||0)}}catch(e){}return 100+Math.min(300,n)};
 const RD_MAX=100,RF_EZ={3:10000,4:16000,5:25000,7:30000,8:35000,9:50000,10:70000,11:100000,12:140000,13:400000};
 const rdNow=()=>{const M=rdMax();return S.rdur==null?M:Math.max(0,Math.min(M,S.rdur|0))};
 function rfBase(){let b=8;(S.zones||[1]).forEach(z=>{if(z>=1&&z<=6)b=Math.max(b,ZONE_PRICE[z-1])});ezS().forEach(r=>{if(RF_EZ[r])b=Math.max(b,RF_EZ[r])});return b}
 const rfUnit=()=>Math.max(1,Math.round(rfBase()*9*.35*(1+ENH_LV()*.05)));
 const rfCost=()=>(rdMax()-rdNow())*rfUnit();
-function rdWear(){if(F.afk||autoOn()||isAdmin())return;const a=rdNow(),b=Math.max(0,a-1);S.rdur=b;if(a>20&&b<=20)toast('🔧 낚싯대가 많이 닳았어요 ('+b+'/'+rdMax()+') · 물결 상점에서 고칠 수 있어요');else if(a>0&&b===0)toast('🔧 낚싯대가 다 닳았어요 · 물결 상점에서 고쳐요')}
-function rdCard(){const d=rdNow(),c=rfCost(),pc=Math.round(d/rdMax()*100);return'<div class="wishc" style="background:linear-gradient(#f4fbfc,#fff);border-color:#cfe8ee;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>🔧 내 낚싯대</b> <span class="muted" style="font-size:12px">내구도 '+d+' / '+rdMax()+'</span><div class="muted" style="font-size:11px">새 낚싯대 한 자루마다 최대 +15</div><div style="height:7px;border-radius:4px;background:#e6f0f2;margin-top:5px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(d<=20?'#f08a8a':'#7ccfda')+'"></div></div></div>'+(d<rdMax()?'<button class="btn xs pink" data-rfix="1"'+(S.gold>=c?'':' disabled')+'>고치기 · '+fmt(c)+'</button>':'<span class="muted" style="font-size:12px">튼튼해요</span>')+'</div>'}
+/* 🪵 12-20 손때 묻은 낚싯대 (조돌맹 「손때 감성 좋네」): 낚싯대마다 손으로 낚은 수 S.rdc (서버가 세요 · 'hold') · 300 손에 익은 · 1천 손때 묻은 · 3천 오래 함께한 · 1만 물결을 아는 · 손잡이가 점점 짙어지고 반질반질 · 모습만 */
+const RDC_T=[[300,'손에 익은'],[1000,'손때 묻은'],[3000,'오래 함께한'],[10000,'물결을 아는']];
+const rdcN=id=>(S&&S.rdc&&S.rdc[id||'bamboo'])|0;
+const rdcLv=n=>{let l=0;RDC_T.forEach((t,i)=>{if(n>=t[0])l=i+1});return l};
+const rdcName=id=>{const l=rdcLv(rdcN(id));return l?RDC_T[l-1][1]+' ':''};
+function rdcGrip(g,x0,y0,x1,y1,l){if(!l)return;const C=[null,['#8a5a3a','#a8784e'],['#5e3c26','#8a5a3a'],['#4a2e1c','#c09040'],['#3a2414','#ffd870']][l],L=Math.max(1,Math.round(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))),n=Math.max(2,Math.round(L*.2));for(let i=0;i<=n;i++){const t=i/L;g.fillStyle=i%3===1&&l>=2?C[1]:C[0];g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),1,1)}if(l>=3){const t=n/L;g.fillStyle=C[1];g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),1,1)}}
+function rdcTick(){if(!S)return;const id=(S.cos&&S.cos.look&&S.cos.look.rod)||'bamboo',r=S.rdc||(S.rdc={}),a=r[id]|0,b=a+1;r[id]=b;const l0=rdcLv(a),l1=rdcLv(b);if(l1>l0)toast('🪵 「'+RDC_T[l1-1][1]+'」 낚싯대가 됐어요 · 이 낚싯대로 '+fmt(b)+'마리')}
+function rdWear(){try{if(!F.afk&&!autoOn())rdcTick()}catch(e){}if(F.afk||autoOn()||isAdmin())return;const a=rdNow(),b=Math.max(0,a-1);S.rdur=b;if(a>20&&b<=20)toast('🔧 낚싯대가 많이 닳았어요 ('+b+'/'+rdMax()+') · 물결 상점에서 고칠 수 있어요');else if(a>0&&b===0)toast('🔧 낚싯대가 다 닳았어요 · 물결 상점에서 고쳐요')}
+function rdCard(){const d=rdNow(),c=rfCost(),pc=Math.round(d/rdMax()*100);return'<div class="wishc" style="background:linear-gradient(#f4fbfc,#fff);border-color:#cfe8ee;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>🔧 내 낚싯대</b>'+(()=>{const id=(S.cos.look&&S.cos.look.rod)||'bamboo',n=rdcN(id),c=COS_BY[id];return' <span style="font-size:12px">'+esc(rdcName(id)+((c&&c.name)||'대나무 낚싯대'))+(n?' · 함께 '+fmt(n)+'마리':'')+'</span>'})()+' <span class="muted" style="font-size:12px">내구도 '+d+' / '+rdMax()+'</span><div class="muted" style="font-size:11px">좋은 낚싯대를 살수록 최대 내구도가 늘어요</div><div style="height:7px;border-radius:4px;background:#e6f0f2;margin-top:5px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(d<=20?'#f08a8a':'#7ccfda')+'"></div></div></div>'+(d<rdMax()?'<button class="btn xs pink" data-rfix="1"'+(S.gold>=c?'':' disabled')+'>고치기 · '+fmt(c)+'</button>':'<span class="muted" style="font-size:12px">튼튼해요</span>')+'</div>'}
 function rdGot(m){if(m.d!=null)S.rdur=m.d|0;if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;if(m.note)toast(m.note);if(m.ok){Snd.sfx('gate');if(P)sparkFx(P.x,P.y-20,14,['#bfe8ff','#ffffff']);toast('🔧 낚싯대를 고쳤어요 · 내구도 '+rdMax())}if(typeof refreshMe==='function')refreshMe();try{if(PLACE_K==='shop'&&document.querySelector('[data-rfix],.wishc'))renderShop()}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfix]');if(!t)return;Snd.sfx('tap');const c=rfCost();if(c<=0||S.gold<c)return;
   if(!ONLINE||!Net.me){S.gold-=c;S.rdur=rdMax();saveState(true);rdGot({ok:1});return}
@@ -9574,7 +9582,7 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
     /* 🎣 낚싯대 휨: 줄다리기 동안 물고기 쪽으로 끝이 끌려 내려가요 (당기는 힘 · 팽팽함만큼) */
     let tip=tip0;if(F.mode==='reel'&&F.reel){const r=F.reel,rb=reelBob()||bp,vx=rb[0]-tip0[0],vy=rb[1]-tip0[1],L_=Math.hypot(vx,vy)||1,bend=1.5+((r.tenOn&&r.ph==='pull')?3:0)+(r.dash>0?2:0)+(r.ten||0)/40+Math.sin(wt*14)*.6;tip=[tip0[0]+vx/L_*bend,tip0[1]+vy/L_*bend+bend*.6]}
     // 낚싯대 (스킨 색)
-    drawRod(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],L.rod);rodGlow(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip,S.enh.lv);rodFx(cx,L.rod,P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],parts,FXDT);
+    drawRod(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],L.rod);rdcGrip(cx,P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],rdcLv(rdcN(L.rod)));rodGlow(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip,S.enh.lv);rodFx(cx,L.rod,P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],parts,FXDT);
     if(F.mode==='cast'){const k0=Math.min(1,F.t/.5),k=k0<.3?0:(k0-.3)/.7,x=tip[0]+(bp[0]-tip[0])*k,y=tip[1]+(bp[1]-tip[1])*k-Math.sin(k*Math.PI)*32;
       lineBetween(tip,[x,y],2);drawBob(bc,x,y);bobFx(cx,L.bob,x,y,parts,FXDT);if(k>0&&Math.random()<.8)parts.push({x,y,vx:0,vy:0,life:.35,t:0,c:'rgba(255,255,255,.85)',g:0,s:1});if(k0>=.3&&!F.whoosh){F.whoosh=1}}
     else if(F.mode==='pull'){const k=Math.min(1,F.t/.55),fr_=F.from;const x=fr_[0]+(P.x-fr_[0])*k,y=fr_[1]+(P.y-14-fr_[1])*k-Math.sin(k*Math.PI)*26;
@@ -11541,7 +11549,7 @@ function lzIcons(){const run=()=>{const els=document.querySelectorAll('img[data-
   requestAnimationFrame(run)};requestAnimationFrame(run)}
 function cardHtml(c,btn){const have=owns(c.id),lz=LZ_K[c.k]&&!lookURL[c.id]&&lzN++>=12,ic=lz?'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-lzc="'+c.id:cosIcon(c.id),t=tierOfCos(c);
   return'<div class="ccard'+(btqTry===c.id?' sel':'')+(have?' have':'')+(t>=2?' glowc':'')+'" data-btry="'+c.id+'"'+(t>=0?' style="border-color:'+TIERS[t].c+'"':'')+'>'+(isNew(c)&&!have?'<span class="nwb">NEW</span>':'')+
-    (ic?'<img class="ci" src="'+ic+'" alt="">':c.k==='title'?'<span class="tcard">'+titleHtml(Object.assign({},c,{name:TG_NAME[c.tg|0]}),'tcn')+'</span>':'<span class="ttl sm">「」</span>')+tierTag(c)+'<div class="cn">'+(c.k==='title'?'「'+esc(c.name)+'」':esc(c.name))+'</div>'+(c.k==='rod'&&ROD_PERK[c.id]?'<div class="rpk">'+rodPerkTxt(c.id)+'</div>':'')+((c.k==='rod'||c.k==='bob')?sigDescHtml(c):'')+(c.lim?'<div class="limb">'+LIMS[c.lim].n+(limOn(c)?'':' · 쉬는 중')+'</div>':'')+btn+'</div>'}
+    (ic?'<img class="ci" src="'+ic+'" alt="">':c.k==='title'?'<span class="tcard">'+titleHtml(Object.assign({},c,{name:TG_NAME[c.tg|0]}),'tcn')+'</span>':'<span class="ttl sm">「」</span>')+tierTag(c)+'<div class="cn">'+(c.k==='title'?'「'+esc(c.name)+'」':esc((c.k==='rod'&&have?rdcName(c.id):'')+c.name))+'</div>'+(c.k==='rod'&&have&&rdcN(c.id)?'<div class="muted" style="font-size:11px">함께 '+fmt(rdcN(c.id))+'마리</div>':'')+(c.k==='rod'&&ROD_PERK[c.id]?'<div class="rpk">'+rodPerkTxt(c.id)+'</div>':'')+((c.k==='rod'||c.k==='bob')?sigDescHtml(c):'')+(c.lim?'<div class="limb">'+LIMS[c.lim].n+(limOn(c)?'':' · 쉬는 중')+'</div>':'')+btn+'</div>'}
 function renderBoutique(){lzN=0;
   if(btqIsle&&btqTab!=='isle')btqTab='isle';
   const TABS=btqTack?TACK_TABS:BTQ_TABS;if(!btqIsle&&!TABS.some(t=>t[0]===btqTab))btqTab=TABS[0][0];
@@ -11600,7 +11608,7 @@ function buyCos(id,sure){
   if(S.gold<c.price){Snd.sfx('no');toast('골드가 부족해요');return}
   if(c.price>=ASK_MIN&&!sure){askConfirm('「'+esc(c.name)+'」 살까요?',askPrice(c.price),'살게요',()=>buyCos(id,true));return}
   if(ONLINE&&Net.me){btqAsk='';if(buyCos.w&&Date.now()-buyCos.w<4000)return;buyCos.w=Date.now();Net.send({t:'cos_buy',id});return}   /* 🎀 12-08 밤: 온라인은 서버가 골드를 빼요 (되팔기를 하려면 서버가 산 걸 알아야 해요) */
-  btqAsk='';S.gold-=c.price;payTax(c.price);S.cos.own.push(id);if(c.k==='rod')S.rdur=rdMax();Snd.sfx(tierOfCos(c)>=2?'page':'buy');toast('「'+c.name+'」 구매!');btqTry=null;
+  btqAsk='';S.gold-=c.price;payTax(c.price);const rd0=rdNow(),rc0=rfCost();S.cos.own.push(id);if(c.k==='rod'){S.rdb=S.rdb||[];const first=!S.rdb.includes(id);if(first)S.rdb.push(id);S.rdur=(first&&c.price>=rc0)?rdMax():rd0}Snd.sfx(tierOfCos(c)>=2?'page':'buy');toast('「'+c.name+'」 구매!');btqTry=null;
   if(tierOfCos(c)>=2){if(P)sparkFx(P.x,P.y-14,30,[TIERS[c.tier].c,'#ffffff','#ffd34d']);saveState(true);if(ONLINE)setTimeout(()=>Net.send({t:'brag',id}),600)}
   wearCos(c);renderBoutique();
 }
@@ -13370,9 +13378,10 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1220',PN_L=[
+const PN_V='1220c',PN_L=[
  ['🌧️','비 오는 날','비가 오면 마을이 촉촉하고 어둑해져요 · 창문 · 가로등에 불이 켜지고 모닥불은 낮게 타요.'],
- ['🔧','낚싯대 내구도','낚싯대를 한 자루 살 때마다 최대 내구도가 15씩 늘어요 (20자루 · 400까지).'],
+ ['🪵','손때 묻은 낚싯대','낚싯대마다 손으로 낚은 수가 쌓여요. 300 · 1천 · 3천 · 1만 마리가 되면 이름 앞에 「손에 익은 · 손때 묻은 · 오래 함께한 · 물결을 아는」이 붙고 손잡이가 반질반질해져요.'],
+ ['🔧','낚싯대 내구도','좋은 낚싯대를 살수록 최대 내구도가 늘어요 (비쌀수록 많이 · 400까지). 처음 사는 낚싯대가 수리비보다 비싸면 새것으로 가득 차요.'],
  ['🎣','낚시가 쉬워졌어요','물고기가 물면 「당기기!」 버튼이 노랗게 켜지고 머리 위에 「!」가 떠요 · 소리도 나요 (안드로이드는 진동도). 기다릴 때 누르면 그냥 거둬요.'],
  ['🌊','팔기 제한 없음','하루 제값 제한(물때)을 없앴어요 · 몇 마리든 늘 제값이에요.'],
  ['🛤️','길 내기','이웃이 먼저 연 문 · 물가는 싸져요 (먼저 연 사람이 1명이면 50%, 3명 넘으면 75% 덜).'],

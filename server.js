@@ -390,7 +390,9 @@ const EZ_G = [2e7, 3e7, 4e7, 1.5e8, 8e8, 2e9, 3e8, 4.5e9, 7e+09, 1.1e+10, 1.7e+1
 /* 🔧 낚싯대 내구도 (index.html RD_MAX · RF_EZ · rfBase · rfUnit와 같아요) */
 /* 🔧 12-20 조돌맹 「낚싯대를 살수록 최대 내구도가 올라갔으면」: 가진 낚싯대 하나마다 +15 (20자루까지 · 최대 400) · index.html rdMax와 같아요 */
 const isRodId = id => LOOK_IDS.rod.flat().includes(id) || /^(r_|rx_|thr2?_)/.test(id);
-const rdMaxOf = s => { const o = (s && s.cos && Array.isArray(s.cos.own)) ? s.cos.own : []; let n = 0; for (const id of o) if (typeof id === 'string' && id !== 'bamboo' && isRodId(id)) n++; return 100 + 15 * Math.min(20, n); };
+/* 12-20 조돌맹 「싼 낚싯대를 여러 개 사 두는 편법?」: 한 자루마다 같은 +15가 아니라 값만큼 (10만 아래 +1 · 1천만 아래 +5 · 1억 아래 +10 · 10억 아래 +20 · 그 위 +40 · 모두 합쳐 +300까지) */
+const rdPts = p => p < 1e5 ? 1 : p < 1e7 ? 5 : p < 1e8 ? 10 : p < 1e9 ? 20 : 40;
+const rdMaxOf = s => { const o = (s && s.cos && Array.isArray(s.cos.own)) ? s.cos.own : []; let n = 0; for (const id of o) if (typeof id === 'string' && id !== 'bamboo' && isRodId(id)) n += rdPts(Number(COS_PRICE[id]) || 0); return 100 + Math.min(300, n); };
 const RD_MAX = 100, RF_EZ = { 3: 10000, 4: 16000, 5: 25000, 7: 30000, 8: 35000, 9: 50000, 10: 70000, 11: 100000, 12: 140000, 13: 400000 };
 function rfBase(s) { let b = 8; for (const z of zonesOf(s)) if (z >= 1 && z <= 6) b = Math.max(b, ZONE_PRICE[z - 1]); for (const r of (Array.isArray(s && s.ez) ? s.ez : [])) if (RF_EZ[r]) b = Math.max(b, RF_EZ[r]); return b; }
 const rfUnit = s => Math.max(1, Math.round(rfBase(s) * 9 * .35 * (1 + (((s && s.enh && s.enh.lv) | 0) * .05))));
@@ -970,7 +972,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['rdur', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1360,7 +1362,7 @@ function onMsg(ws, me, m) {
         if (c.own.includes(id)) return no('이미 가지고 있어요');
         const have = Number(s.gold) || 0; if (have < p) return no('골드가 부족해요');
         const isRod = isRodId(id);   /* 🔧 12-19 조돌맹 「낚싯대를 새로 샀으면 수리 안 해도 되는데」: 새 낚싯대는 새것 (내구도 가득) */
-        s.gold = have - p; giveCos(s, [id]); if (Array.isArray(s.cbd)) s.cbd = s.cbd.filter(x => x !== id); if (isRod) s.rdur = rdMaxOf(s); s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+        s.gold = have - p; giveCos(s, [id]); if (Array.isArray(s.cbd)) s.cbd = s.cbd.filter(x => x !== id); if (isRod) { /* 새 낚싯대는 새것 — 다만 처음 사는 낚싯대만 · 지금 수리비보다 비싼 낚싯대일 때만 (싼 걸 사고팔아 수리비를 아끼는 편법 막기) */ const rb = Array.isArray(s.rdb) ? s.rdb : (s.rdb = []), first = !rb.includes(id); if (first) rb.push(id); const RM = rdMaxOf(s), d0 = s.rdur == null ? RM : Math.max(0, Math.min(RM, Number(s.rdur) || 0)); s.rdur = (first && p >= (RM - d0) * rfUnit(s)) ? RM : d0; } s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
         return send(ws, { t: 'cosr', id, buy: 1, dgold: -p, rev: s.rev, rd: isRod ? s.rdur : undefined });
       }
       const g = Array.isArray(s.cosg) ? s.cosg : [];
@@ -1417,7 +1419,8 @@ function onMsg(ws, me, m) {
       const picked = !!(me.spPick && me.spPick.includes(f));
       if (me.spPick && me.spPick.includes(f)) { (me.spOk || (me.spOk = new Set())).add(f); me.spPick = me.spPick.filter(x => x !== f); if (me.spOk.size > 300) me.spOk = new Set([...me.spOk].slice(-150)); }   /* 🐟 서버가 고른 물고기를 낚았어요 */
       try { trcCatch(me, f, c, !!m.sh); } catch (e) { }   // 🎣 낚시 자리의 흔적
-      if (m.fc === 1 && !me.admin && me.save) { const RM = rdMaxOf(me.save), d = me.save.rdur == null ? RM : Math.max(0, Math.min(RM, me.save.rdur | 0)); me.save.rdur = Math.max(0, d - 1); }   /* 🔧 12-14 낚싯대 내구도 (화면 rdWear와 같아요 · 저장 보존 목록 rdur) */
+      if (m.fc === 1 && !me.admin && me.save) { const RM = rdMaxOf(me.save), d = me.save.rdur == null ? RM : Math.max(0, Math.min(RM, me.save.rdur | 0)); me.save.rdur = Math.max(0, d - 1); }
+      if (m.fc === 1 && me.save) { const sv = me.save, L = (sv.cos && sv.cos.look) || {}, rid = typeof L.rod === 'string' && L.rod ? L.rod : 'bamboo'; const rc = sv.rdc && typeof sv.rdc === 'object' ? sv.rdc : (sv.rdc = {}); if (rid.length < 40 && (rc[rid] || Object.keys(rc).length < 200)) rc[rid] = Math.min(1e7, (rc[rid] | 0) + 1); }   /* 🪵 12-20 손때 묻은 낚싯대: 낚싯대마다 손으로 낚은 수 (보존 목록 rdc · 화면 rdcN) */   /* 🔧 12-14 낚싯대 내구도 (화면 rdWear와 같아요 · 저장 보존 목록 rdur) */
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
       if (m.fc === 1) try { spotCatch(me); } catch (e) { }   /* 🪧 같은 자리 1000마리 (숨김) */
       if (m.fc === 1 && picked) try { oldBob(ws, me); } catch (e) { }   /* 🎣 12-14 옛 찌 낚기 */

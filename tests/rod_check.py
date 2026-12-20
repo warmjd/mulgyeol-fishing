@@ -44,11 +44,16 @@ async def main():
         if not m.get('ok') or m.get('dgold') != -2 * r0['u'] or got['d'] != 100:
             bad('서버가 닳은 만큼(2) 수리비를 받고 100으로 고치지 않았어요: %s' % got)
         # 0이면 못 던져요
-        mx = await pg.evaluate("(()=>{const o=S.cos.own.slice();const ids=COS.filter(c=>c.k==='rod'&&c.id!=='bamboo'&&!/^jr/.test(c.id)).slice(0,2).map(c=>c.id);S.cos.own.push(...ids);const a=rdMax();S.cos.own=o;return [a,rdMax()]})()")
-        if mx != [130, 100]:
-            bad('낚싯대 두 자루면 최대 내구도 130이어야 해요: %s' % mx)
+        mx = await pg.evaluate("(()=>{const o=S.cos.own.slice();const pm=cosPriceMap();const rods=COS.filter(c=>c.k==='rod'&&c.id!=='bamboo'&&!/^jr/.test(c.id));const cheap=rods.filter(c=>(pm[c.id]||0)<1e5).map(c=>c.id),big=rods.filter(c=>(pm[c.id]||0)>=1e9).slice(0,1).map(c=>c.id);S.cos.own.push(...cheap);const a=rdMax();S.cos.own=o.concat(big);const b=rdMax();S.cos.own=o;return [a-100<=cheap.length,b,rdMax()]})()")
+        if mx != [True, 140, 100]:
+            bad('싼 낚싯대는 하나에 +1 · 10억 넘는 낚싯대는 +40이어야 해요: %s' % mx)
         else:
             print('✅ 낚싯대를 살수록 최대 내구도', mx)
+        rc = await pg.evaluate("(()=>{const o=S.rdc;S.rdc={bamboo:1000};const a=rdcName('bamboo');S.rdc={bamboo:299};const b=rdcName('bamboo');S.rdc=o;return [a,b]})()")
+        if rc != ['손때 묻은 ', '']:
+            bad('손때 이름이 이상해요: %s' % rc)
+        else:
+            print('✅ 손때 묻은 낚싯대', rc)
         blk = await pg.evaluate("""(()=>{P.x=WELL[0]*TS+8;P.y=(WELL[1]+1)*TS+8;P.dir='up';S.rdur=0;const c=findCast();if(!c)return 'nocast';const m0=F.mode;startCast(c);const r=F.mode;S.rdur=100;startCast(c);const r2=F.mode;return r===m0&&r2!==m0?'blocked':'bad:'+r+'/'+r2})()""")
         print('0일 때', blk)
         if blk != 'blocked':
