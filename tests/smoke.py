@@ -131,6 +131,9 @@ async def online(b):
     if not await pg.evaluate("Object.keys(cosPriceMap()).filter(id=>id.startsWith('b2_')).length>=27&&COS.filter(c=>c.k==='bob'&&c.price>0&&c.price<1e5).length>=15"):
         bad('싼 찌가 모자라요')
     dr = await pg.evaluate("(()=>{const z=S.zones,x=P.x,y=P.y,dd=P.dir;S.zones=[1,2,3,4,5,6];const out=[];for(const id in W.doors){const d=W.doors[id];for(let tx=d.x0;tx<=d.x1;tx++){P.x=tx*TS+8;P.y=d.y*TS+12;for(const dir of ['right','left','down']){P.dir=dir;const c=findCast();if(c&&c.dir===dir){const a=nearAction0();out.push(a&&a.type)}}}}S.zones=z;P.x=x;P.y=y;P.dir=dd;return out})()")
+    kp = await pg.evaluate("(()=>{openPlace('shop',openShop);const k=!!document.querySelector('#sheetplace .keep span');closeSheet();bagTab='fish';openBag();const sb=!!document.querySelector('[data-sellbag],[data-shsell]');closeSheet();return [k,sb,keepSpots().length>=4]})()")
+    if kp != [True, False, True]:
+        bad('가게 주인 · 가방 팔기가 이상해요 %s' % kp)
     wl = await pg.evaluate("(()=>{const x=P.x,y=P.y,dd=P.dir;P.x=WELL[0]*TS+8;P.y=(WELL[1]+1)*TS+12;P.dir='up';const a=nearAction0();P.x=x;P.y=y;P.dir=dd;return a&&a.type})()")
     if wl != 'fish':
         bad('우물 앞에서 낚시 버튼이 안 떠요 %s' % wl)

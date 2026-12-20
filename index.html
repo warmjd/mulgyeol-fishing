@@ -328,7 +328,7 @@ input[type=range]{width:100%;accent-color:var(--lav);height:32px}
 .ntag{position:absolute;left:0;top:0;background:rgba(255,250,242,.88);border:1.5px solid var(--line);border-radius:999px;padding:0 6px;font-size:10px;line-height:15px;white-space:nowrap;color:var(--ink);will-change:transform}
 body.celv #tags,body.celv #mmap,body.celv #mmTog,body.celv #qpanel,body.celv #dkpill,body.celv #wfpill,body.celv #bAfk,body.celv #bSlow,body.celv #slowHud,body.celv #actSw,body.celv #autoBtn,body.celv #ticker,body.celv #guide,body.celv #guideX,body.celv #itpill,body.celv #wallet{display:none!important}
 .mwhere{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.mwh{border:2px solid #ece4f6;background:#fffaf4;border-radius:14px;padding:7px 9px;text-align:left;font-family:inherit;color:#4a3d6b}.mwh b{display:block;font-size:13px}.mwh small{display:block;font-size:10.5px;color:#8a7aa0;line-height:1.35;margin-top:2px}
-#sheetplace{flex:none;display:flex;gap:6px;overflow-x:auto;padding:0 18px 8px;margin-top:-2px;scrollbar-width:none}#sheetplace::-webkit-scrollbar{display:none}.plc{flex:none;border:2px solid #e6dcf4;background:#fbf8ff;color:#5a4a7a;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit}.plc.lock{opacity:.5}
+#sheetplace{flex:none;display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;padding:0 18px 8px;margin-top:-2px;scrollbar-width:none}#sheetplace::-webkit-scrollbar{display:none}.keep{flex:0 0 100%;box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;background:#fffaf0;border:2px solid #f0e2c4;border-radius:14px;padding:6px 10px;margin-bottom:2px}.keep img{width:32px;height:48px;image-rendering:pixelated;flex:none;object-fit:contain}.keep .kemo{font-size:26px}.keep div{display:flex;flex-direction:column;min-width:0}.keep b{font-size:12px;color:#8a6a40}.keep span{font-size:13.5px;line-height:1.45;color:#4a3a2a}.plc{flex:none;border:2px solid #e6dcf4;background:#fbf8ff;color:#5a4a7a;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit}.plc.lock{opacity:.5}
 .admg{background:#faf7ff;border:2px solid #ece4f8;border-radius:14px;margin:0 0 8px;padding:0 10px}.admg>summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:9px 2px;list-style:none}.admg>summary::-webkit-details-marker{display:none}.admg>summary:before{content:'▸ ';color:#a08ac8}.admg[open]>summary:before{content:'▾ '}.admgb{padding:0 0 8px}
 #vfHud{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;background:rgba(255,250,242,.92);border:2px solid #f0d6dc;border-radius:999px;padding:4px 14px;font-size:12.5px;color:#4a3d6b;white-space:nowrap;pointer-events:none;font-weight:700}
 #celHud{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;background:rgba(255,250,242,.92);border:2px solid #e2d6f0;border-radius:999px;padding:4px 14px;font-size:12.5px;color:#4a3d6b;white-space:nowrap;pointer-events:auto;cursor:pointer;text-align:center}#celHud i{display:block;height:5px;border-radius:3px;margin:3px 0 1px;background:linear-gradient(90deg,#ff8ab0 var(--hp),#e8dff3 var(--hp))}
@@ -7112,7 +7112,7 @@ function onAqMsg(m){if(m.t==='aq'){AQ.view=m;if(m.note)toast(m.note);if(aqOpenNo
   if(m.t==='shiny'){if(KINGS.sh&&Net.me&&KINGS.sh.name===Net.me.name)shRain();if(m.shb)S.shb=m.shb;if(m.enh)S.enh=Object.assign(enhDefault(),m.enh);shinyGot(m.id,m.n,m.cos);/* 12-08: 반짝 도장 강화권 배너 없앰 (강화권은 쓸 곳이 없어요) */if(forgeOpen())renderForge();return true}
   if(m.t==='pv'){PVL=m;if(!$('sheetwrap').hidden&&['치장 상점','🏝️ 안개 섬 상점'].indexOf($('sheettitle').textContent)>=0)renderBoutique();return true}
   if(m.t==='cup'){S.cup=m.cup||{};if(m.shb)S.shb=m.shb;refreshMe();recalc();saveState();const c=COS_BY[m.id];showBanner('✨ 「'+(c?c.name:'')+'」 ★'+(S.cup[m.id]|0)+'!');Snd.sfx('page');if(P)sparkFx(P.x,P.y-16,24,['#fff6b0','#ffffff','#ffd6e6']);if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방')renderBag();return true}
-  if(m.t==='shb'){S.shb=m.shb||{};if(m.sold!==undefined){coinRain(m.g);showBanner('✨ 반짝 '+fishName(m.sold)+' → '+fmt(m.g)+' 골드!')}if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방')renderBag();saveState();return true}
+  if(m.t==='shb'){S.shb=m.shb||{};if(m.sold!==undefined){coinRain(m.g);showBanner('✨ 반짝 '+fishName(m.sold)+' → '+fmt(m.g)+' 골드!')}if(!$('sheetwrap').hidden&&$('sheettitle').textContent==='가방')renderBag();if(m.sold!==undefined&&!$('sheetwrap').hidden&&$('sheettitle').textContent==='물결 상점'){PLACE_SAY=keepBuy(FISH[m.sold],1);renderShop();placeBarFill()}saveState();return true}
   if(m.t==='shiny_news'){if(KINGS.sh&&KINGS.sh.name===m.who)shRain();const t='✨ '+m.who+' 님이 반짝 '+fishName(m.id)+'을(를) 낚았어요!';showBanner(t);nlogAdd('vil',t);if(P)sparkFx(P.x,P.y-30,24,['#fff6b0','#ffffff','#ffd34d','#b9a6ee']);Snd.sfx('page');return true}
   if(m.t==='pt_result'){ptResult(m);return true}
   if(m.t==='snowmen'){SNOWMEN=m.list||[];return true}
@@ -10060,7 +10060,7 @@ function render(dt){
   drawables.push({y:1e8,fn:rideShowDraw});if(TDROP.length)drawables.push({y:1e7,fn:()=>treeDropDraw(1/60)});
   vgDrawables(drawables);farmDrawables(drawables,x0,x1,y0,y1);
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
-  natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);wellDrawables(drawables,x0,x1,y0,y1);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
+  natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);keepDrawables(drawables,x0,x1,y0,y1);wellDrawables(drawables,x0,x1,y0,y1);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   if(!P.sit&&!P.onBoat)try{hdCast(SP.pl[P.dir][0],P.x-8,P.y-21,P.x,P.y-1,.7)}catch(e){}
   drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});if(P.sit&&P.sit.mate){const m=P.sit.mate;drawables.push({y:P.y+6,fn:()=>heartAt((P.x+m.x)/2,P.y-34)})}try{duoDraws(drawables,dt)}catch(e){}try{campDraws(drawables,x0,x1,y0,y1)}catch(e){}drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
@@ -10746,8 +10746,35 @@ const PLACES={evboard:['📜 기록판',[['ev','📜','기록'],['dayk','🏆','
  hunthut:['🌀 꿈의 문',[['hunt','⚔️','사냥터'],['raid','🌑','레이드']]],
  statue:['🗿 광장 동상',[['hall','🗿','동상'],['kt','👑','왕의 마을']]]};
 function placeBarFill(){const el=$('sheetplace');if(!el)return;const P_=PLACE_K&&PLACES[PLACE_K];if(!P_){el.hidden=true;el.innerHTML='';return}const cc=actN();
-  el.hidden=false;el.innerHTML=P_[1].map(([k,ic,n])=>{const need=MENU_GATE[k]|0;if(need>cc)return'<button class="plc lock" data-mlock="'+need+'">'+ic+' '+n+' 🔒</button>';return'<button class="plc" data-mn="'+k+'">'+ic+' '+n+'</button>'}).join('')}
-function openPlace(k,fn){PLACE_K=k;fn()}
+  el.hidden=false;el.innerHTML=keepHtml()+P_[1].map(([k,ic,n])=>{const need=MENU_GATE[k]|0;if(need>cc)return'<button class="plc lock" data-mlock="'+need+'">'+ic+' '+n+' 🔒</button>';return'<button class="plc" data-mn="'+k+'">'+ic+' '+n+'</button>'}).join('')}
+/* 🧑‍🌾 12-20 가게마다 주인 (조돌맹 「가방에서 파는 건 별로 · 가게에 가서 사람에게 · NPC가 시시콜콜한 이야기 한마디 · 그 사람에게 산다는 감성」): 장소 창 맨 위에 주인 얼굴 + 한마디 (때 · 날씨 · 내 낚시에 따라) · 문 옆에 서 있어요 · 말만 해요 */
+const KEEP={
+ shop:{n:'상점 주인 미르',lo:{h:5,k:1,s:3,hat:'beanie',o:'tee'},say:['어서 와요! 오늘은 뭘 낚아 왔어요?','물고기는 싱싱할 때가 제일이죠. 하하.','어제 손님은 장화 한 짝을 낚아 왔더라고요. 그건 안 사요.','파는 값은 누구에게나 똑같아요. 그게 우리 가게 자랑이에요.','낚싯대 손잡이가 반질반질하네요. 오래 쓰셨나 봐요.','요즘 바다 쪽 손님이 많아요. 바닷바람 냄새가 나요.']},
+ forge:{n:'대장장이 무쇠',lo:{h:2,k:1,s:5,hat:'nohat',o:'tee'},say:['탕! 탕! …아, 왔어요? 망치 소리에 못 들었네.','낚싯대는 서두르면 안 돼요. 한 번 두드리고, 한 번 쉬고.','불은 늘 켜 둬요. 식으면 다시 데우는 게 더 오래 걸리거든.','오늘은 쇠가 말을 잘 듣는 날이에요.','실패해도 단계는 안 떨어져요. 다시 두드리면 돼요.']},
+ boutique:{n:'재봉사 달래',lo:{h:4,k:0,s:1,hat:'ribbon',o:'tee'},say:['어머, 오늘 옷 색 예쁘다!','새 천이 들어왔어요. 한번 둘러봐요.','찌도 옷처럼 고르는 거예요. 마음에 드는 걸로요.','바느질하다 보면 시간 가는 줄 몰라요.','모자 하나만 바꿔도 기분이 달라지죠.']},
+ trade:{n:'게시판지기 콩',lo:{h:6,k:0,s:2,hat:'beanie',o:'tee'},say:['게시판에 새 글이 붙었나 봐요. 한번 봐요.','물고기를 바꾸고 싶으면 글을 남겨 둬요. 누군가 봐요.','어제는 누가 고양이 그림을 붙여 놨더라고요. 떼긴 했어요.','이웃끼리 주고받는 게 제일 재밌죠.']},
+ lib:{n:'사서 책갈피',lo:{h:1,k:1,s:4,hat:'nohat',o:'tee'},say:['쉿, 도서관에선 조용히… 농담이에요. 어서 와요.','도감 한 쪽이 채워질 때 그 기분, 알죠?','오래된 낚시 책엔 이상한 그림이 많아요. 다리 달린 물고기라든가.','오늘은 몇 종이나 만났어요?','수족관 유리 닦는 것도 제 일이에요. 반짝반짝하죠?']},
+ roster:{n:'이장 느티',lo:{h:7,k:1,s:6,hat:'nohat',o:'tee'},say:['우리 마을 사람들, 다들 잘 지내나 몰라.','오늘도 누가 모닥불을 켰더구먼. 따뜻했어.','마을은 사람이 있어야 마을이지.','이 현황판 보는 게 내 낙이라오.']},
+ evboard:{n:'기록 담당 펜',lo:{h:3,k:0,s:2,hat:'beanie',o:'tee'},say:['기록은 거짓말을 안 해요. 숫자는 정직하거든요.','어제의 낚시왕이 누구였더라… 아, 여기 있다.','큰 물고기를 낚으면 꼭 알려 줘요. 적어 둘게요.']},
+ home:{n:'누릉이',lo:null,say:['냐아.','(꼬리를 살랑)','냥… 오늘은 생선 냄새가 나네.']}};
+const KEEP_T={dawn:['이른 아침부터 부지런하네요.','새벽 공기가 차죠? 따뜻하게 입어요.'],day:[],dusk:['노을이 참 예쁘죠. 이 시간이 제일 좋아요.','하루 잘 보냈어요?'],night:['늦게까지 고생 많아요.','밤바다는 조용해서 좋아요. 조심히 다녀요.']};
+const KEEP_W={rain:['비 오는 날은 손님이 적어서 오히려 좋아요. 천천히 봐요.','우산은 챙겼어요? 젖으면 감기 걸려요.'],fog:['안개가 짙네요. 길 잃지 마요.'],rainbow:['밖에 무지개 봤어요? 오늘은 좋은 일이 있을 거예요.']};
+let PLACE_SAY='';
+/* 문 옆에 서 있는 주인 (가만히 · 숨쉬듯 1px만) · 자리는 문 줄 오른쪽 · 막혀 있으면 왼쪽 */
+function keepSpots(){if(keepSpots.c)return keepSpots.c;const o=[];try{for(const id in W.doors){const d=W.doors[id],k=d.t||id;if(!KEEP[k]||!KEEP[k].lo)continue;const ok=(x,y)=>x>=0&&x<MW&&W.T[y]&&W.T[y][x]!=='w'&&!W.SOL[y][x];const x=ok(d.x1+1,d.y)?d.x1+1:ok(d.x0-1,d.y)?d.x0-1:-1;if(x>=0)o.push([x,d.y,k])}}catch(e){}return keepSpots.c=o}
+function keepDrawables(list,x0,x1,y0,y1){if(!P||inRealm())return;keepSpots().forEach(([x,y,k])=>{if(x<x0-1||x>x1+1||y<y0-1||y>y1+1)return;const K=KEEP[k];list.push({y:y*TS+12,fn:()=>{if(!K.spr)K.spr=lookSprites(Object.assign({},S.cos.look,K.lo,{ti:'',e:0,rod:'bamboo',bk:'',fa:'',tf:'',ft:''}));const X=x*TS+8,Y=y*TS+12,b=Math.sin(wt*1.6+x)>.6?-1:0;cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(X,Y-1,6,2.5,0,0,6.28);cx.fill();cx.drawImage(K.spr.down[0],X-8,Y-21+b)}})})}
+function keepBuy(f,n){if(PLACE_K!=='shop'||!f)return PLACE_SAY;const r=f.myth?9:f.rar|0,pk=a=>a[(Math.random()*a.length)|0];
+  if(r>=9)return pk(['이, 이건… 손이 떨려서 못 세겠어요.','평생 한 번 볼까 말까 한 물고기예요. 고마워요.']);
+  if(r>=4)return pk(['우와, 전설이잖아요! 가게 벽에 그림으로 걸어 둘게요.','이런 건 어디서 낚아요? 비밀이에요?']);
+  if(r>=3)return pk(['귀한 녀석이네요. 손맛 좋았겠다.','오, 이건 좋은 값을 쳐 드려야겠네요.']);
+  return pk(n>1?['많이도 낚았네요! 고마워요, 잘 쓸게요.','하나, 둘, 셋… 네, 다 셌어요. 고마워요!','덕분에 오늘 저녁은 생선구이예요.']:['고마워요! 싱싱하네요.','좋아요, 잘 받았어요.','오늘도 수고했어요.'])}
+function keepSay(k){const K=KEEP[k];if(!K)return'';let pool=K.say.slice();try{if(K.lo){pool=pool.concat(KEEP_T[timeSlot()]||[]);pool=pool.concat(KEEP_W[weatherNow()]||[])}}catch(e){}
+  if(k==='shop'){const n=Object.keys(S.inv||{}).reduce((a,i)=>a+(S.inv[i]|0),0);if(n>=50)pool.push('와, 오늘 많이 낚았네요! 천천히 세어 볼게요.');else if(!n)pool.push('오늘은 구경만 왔어요? 그것도 좋아요.')}
+  return pool[(Math.random()*pool.length)|0]}
+const keepImg=k=>{const K=KEEP[k];if(!K)return'';if(K.u)return K.u;try{if(!K.lo){K.u=cpSprites?'':''}else{const sp=lookSprites(Object.assign({},S.cos.look,K.lo,{ti:'',e:0,rod:'bamboo',bk:'',fa:'',tf:'',ft:''}));K.u=sp.down[0].toDataURL()}}catch(e){K.u=''}return K.u};
+function keepHtml(){const k=PLACE_K,K=KEEP[k];if(!K||!PLACE_SAY)return'';const u=keepImg(k);return'<div class="keep">'+(u?'<img src="'+u+'" alt="">':'<span class="kemo">🐱</span>')+'<div><b>'+esc(K.n)+'</b><span>'+esc(PLACE_SAY)+'</span></div></div>'}
+function keepLine(t){if(!KEEP[PLACE_K])return;PLACE_SAY=t;const el=document.querySelector('#sheetplace .keep span');if(el)el.textContent=t}
+function openPlace(k,fn){PLACE_K=k;PLACE_SAY=keepSay(k);fn()}
 setTimeout(()=>{const el=$('sheetplace');if(el)el.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mn]');if(!t)return;Snd.sfx('tap');const b=document.createElement('button');b.dataset.mn=t.dataset.mn;b.hidden=true;$('sheetbody').appendChild(b);b.click();b.remove()})},0);
 function openSheet(title,html,onClose){
   uiOpen=true;inp.x=inp.y=0;delete $('sheettitle').dataset.pet;
@@ -10773,11 +10800,11 @@ function gearBagHtml(){huS();const hh=S.hunt||{},inv=hh.inv||[];RPG_FROM='bag';c
   return RPG_CSS+rpgDoll(hh)+'<div class="sec">장비 <span class="cnt">'+inv.length+'/60 · 눌러서 착용 · 주문서</span></div><div class="rgrid">'+(ord.map(p=>itCard(p[0],p[1],RPG_SLOTS.some(k=>hh['eq'+k]===p[1]))).join('')||'<div class="muted" style="grid-column:1/-1;padding:10px;text-align:center;font-size:12.5px">낚시하다 보면 장비가 딸려 올라와요 🎣</div>')+'</div><div class="muted" style="font-size:11.5px;margin-top:8px">🔒 회색 장비는 용사 레벨이 모자라요 · 사냥터(꿈의 문)에서 레벨을 올려요</div>'}
 let RPG_FROM='';
 function openBag(){Snd.sfx('ui');openSheet('가방','');renderBag()}
-function shBagHtml(){const b=shbS(),ids=Object.keys(b).map(Number).filter(id=>FISH[id]&&b[id]>0).sort((a,c)=>(FISH[c].myth?9:FISH[c].rar)-(FISH[a].myth?9:FISH[a].rar));
+function shBagHtml(sell){const b=shbS(),ids=Object.keys(b).map(Number).filter(id=>FISH[id]&&b[id]>0).sort((a,c)=>(FISH[c].myth?9:FISH[c].rar)-(FISH[a].myth?9:FISH[a].rar));
   let h='<div class="shb-top">✨ 반짝 물고기는 여기 따로 모여요. <b>팔면 보통의 25배</b> (신화 · 초월은 2배), 남겨 두면 수족관에서 반짝반짝 자랑할 수 있어요.</div>';
   const nb=SHB_BOBS.find(x=>shTotal()<x[0]);if(nb)h+='<div class="muted" style="font-size:12px;margin-bottom:6px">반짝 '+nb[0]+'종을 모으면 「'+esc(COS_BY[nb[1]].name)+'」 (지금 '+shTotal()+'종)</div>';
   if(!ids.length)return h+'<div class="muted" style="padding:18px;text-align:center">아직 반짝 물고기가 없어요.<br>직접 낚을 때 300마리에 1마리쯤 반짝 개체가 나와요.</div>';
-  return h+ids.map(id=>{const f=FISH[id];return'<div class="row shrow"><img src="'+shinyURL(id)+'" alt=""><div class="nm"><div>✨ '+esc(f.name)+' ×'+b[id]+' '+rarTagF(f)+'</div><div class="muted">'+fmt(shSell(id))+' 골드</div></div><div class="go"><button class="btn sm pink" data-shsell="'+id+'">팔기</button></div></div>'}).join('')}
+  return h+ids.map(id=>{const f=FISH[id];return'<div class="row shrow"><img src="'+shinyURL(id)+'" alt=""><div class="nm"><div>✨ '+esc(f.name)+' ×'+b[id]+' '+rarTagF(f)+'</div><div class="muted">'+fmt(shSell(id))+' 골드</div></div>'+(sell?'<div class="go"><button class="btn sm pink" data-shsell="'+id+'">팔기</button></div>':'')+'</div>'}).join('')}
 
 /* ===== 🎒 가방 2.0 (2026-11-09): 위엔 장착 칸 (아스가르드 장비창처럼) · 아래엔 탭 달린 가방 칸 ===== */
 let LOOKF='',BAGSEL=-1;
@@ -10807,7 +10834,7 @@ function renderBag(){
   if(bagTab==='item'){body().innerHTML=h+itemBagHtml();return}
   if(bagTab==='gear'){body().innerHTML=h+gearBagHtml();return}
   if(bagTab==='fish'){const res=reservedMats();let all=0,cnt=0,tl=tideLeft();tideOrder(Object.keys(S.inv)).forEach(k=>{const n=S.inv[k]-(res[k]||0);if(n>0){all+=tideQuote(+k,n,tl);tl=Math.max(0,tl-n);cnt+=n}});
-    if(cnt)h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="flex:1"></div><button class="btn pink sm" data-sellbag="1">'+cnt+'마리 다 팔기</button></div>'}
+    if(cnt)h+='<div class="muted" style="font-size:12px;margin-bottom:8px">물고기는 물결 상점 주인에게 팔아요</div>'}
   if(false&&bagTab==='fish'){const e=S.enh,lying=dropPending();   /* 반짝 조각 없음 */
     h+='<div class="pcard"><img src="'+SP.crystal.toDataURL()+'" alt=""><div style="flex:1"><div>반짝 조각 <b>×'+e.pc+'</b> <span class="muted">('+ENH.PIECE_PER+'개면 강화권 1장)</span></div>'+
       '<div class="muted" style="font-size:12px">강화권 '+e.tk+'장 · 오늘 주운 조각 '+e.pcd+'/'+ENH.PIECE_CAP+(lying?' · 땅에 떨어진 조각 '+lying+'개':'')+'</div>'+
@@ -11665,7 +11692,7 @@ function renderShop(){
   else if(shopTab==='sell'){
     h+=rdCard()+tideCard();
     const res=reservedMats();let all=0,cnt=0,tl=tideLeft();tideOrder(Object.keys(S.inv)).forEach(k=>{const n=S.inv[k]-(res[k]||0);if(n>0){all+=tideQuote(+k,n,tl);tl=Math.max(0,tl-n);cnt+=n}});
-    h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="muted" style="flex:1">'+'누가 팔아도 같은 값이에요'+'</div><button class="btn pink sm" data-sellall="1"'+(cnt?'':' disabled')+'>'+(cnt?cnt+'마리 다 팔기':'팔 것이 없어요')+'</button></div>'+invHtml(true);
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="muted" style="flex:1">'+'누가 팔아도 같은 값이에요'+'</div><button class="btn pink sm" data-sellall="1"'+(cnt?'':' disabled')+'>'+(cnt?cnt+'마리 다 팔기':'팔 것이 없어요')+'</button></div>'+invHtml(true)+(Object.keys(shbS()).some(k=>shbS()[k]>0)?'<div class="sec" style="margin-top:12px">✨ 반짝 물고기</div>'+shBagHtml(1):'');
   }else{
     h+=GEAR_KEYS.map(k=>{
       const g=GEAR[k],lv=S.gear[k],u=g.up[lv];
@@ -12018,8 +12045,8 @@ $('sheetbody').addEventListener('click',e=>{
   if(t.dataset.pt2){const m=pm();m.pt2=t.dataset.pt2;saveState(true);toast(petName(m.pt2)+'가 두 번째 짝꿍이 됐어요!');openPetSheet(m.pt2);return}
   if(t.dataset.tab){shopTab=t.dataset.tab;Snd.sfx('tap');renderShop();return}
   if(t.dataset.bbuy){const [k,qs]=t.dataset.bbuy.split(':'),q=+qs,pr=(BAIT_SHOP.find(b=>b[0]===k)||[0,0])[1]*q,go=()=>{Net.flushSave&&Net.flushSave(true);Net.send({t:'bait_buy',id:k,n:q});if(!S.bait||!itN(S.bait)){S.bait=k;setTimeout(()=>toast(ITEMS[k].ic+' '+ITEMS[k].n+'를 바로 끼웠어요 · 왼쪽 위 미끼 버튼에서 바꿔요'),700)}setTimeout(()=>{if($('sheettitle').textContent==='물결 상점')renderShop()},900)};if(!ONLINE){toast('온라인에서 살 수 있어요');return}if(pr>=ASK_MIN)askConfirm(ITEMS[k].ic+' '+ITEMS[k].n+' '+q+'개 살까요?',askPrice(pr),'살게요',go);else go();return}
-  if(t.dataset.sell!==undefined){const id=+t.dataset.sell,f=FISH[id],first=!soldKnown(id),p=sell(id,1);if(p){soldMark(id);Snd.sfx('coin');saveState();renderShop();sellWow(f,p,first)}return}
-  if(t.dataset.sellall){const res=reservedMats();let p=0,nw=0,top=null;tideOrder(Object.keys(S.inv)).forEach(k=>{const q=(S.inv[k]||0)-(res[k]||0);if(q<=0)return;if(!soldKnown(+k))nw++;const f=FISH[k];if(!top||(f.myth?9:f.rar)>(top.myth?9:top.rar))top=f;p+=sell(+k,q);soldMark(+k)});if(p){Snd.sfx('buy');saveState();renderShop();coinRain(p);showBanner('💰 다 팔았어요! +'+fmt(p)+' 골드'+(nw?' · 처음 판 물고기 '+nw+'종':''))}return}
+  if(t.dataset.sell!==undefined){const id=+t.dataset.sell,f=FISH[id],first=!soldKnown(id),p=sell(id,1);if(p){soldMark(id);Snd.sfx('coin');saveState();PLACE_SAY=keepBuy(f,1);renderShop();placeBarFill();sellWow(f,p,first)}return}
+  if(t.dataset.sellall){const res=reservedMats();let p=0,nw=0,top=null;tideOrder(Object.keys(S.inv)).forEach(k=>{const q=(S.inv[k]||0)-(res[k]||0);if(q<=0)return;if(!soldKnown(+k))nw++;const f=FISH[k];if(!top||(f.myth?9:f.rar)>(top.myth?9:top.rar))top=f;p+=sell(+k,q);soldMark(+k)});if(p){Snd.sfx('buy');saveState();PLACE_SAY=keepBuy(top,2);renderShop();placeBarFill();coinRain(p);showBanner('💰 다 팔았어요! +'+fmt(p)+' 골드'+(nw?' · 처음 판 물고기 '+nw+'종':''))}return}
   if(t.dataset.up){upgrade(t.dataset.up);return}
   if(t.dataset.eqs!==undefined){LOOKF=t.dataset.eqs;bagTab='look';Snd.sfx('tap');renderBag();return}
   if(t.dataset.bsel){BAGSEL=+t.dataset.bsel;Snd.sfx('tap');renderBag();return}
@@ -12110,7 +12137,7 @@ $('sheetbody').addEventListener('click',e=>{
     if(k==='party'){openParty();return}
     if(k==='shop'){shopTab='sell';openShop()}else if(k==='boutique')openBoutique();else if(k==='trade')openTrade();else if(k==='set')openSettings();return}
   if(t.dataset.sellbag){const res=reservedMats();let p=0,nw=0;Object.keys(S.inv).forEach(k=>{const q=(S.inv[k]||0)-(res[k]||0);if(q<=0)return;if(!soldKnown(+k))nw++;p+=sell(+k,q);soldMark(+k)});if(p){Snd.sfx('buy');saveState();renderBag();coinRain(p);showBanner('💰 다 팔았어요! +'+fmt(p)+' 골드'+(nw?' · 처음 판 물고기 '+nw+'종':''))}return}
-  if(t.dataset.shsell){const id=+t.dataset.shsell;if(!(shbS()[id]>0))return;Snd.sfx('tap');if(ONLINE&&Net.me){Net.send({t:'sh_sell',id});return}const g=shSell(id);shbS()[id]--;S.gold+=g;saveState();renderBag();coinRain(g);showBanner('✨ 반짝 '+FISH[id].name+' → '+fmt(g)+' 골드!');return}
+  if(t.dataset.shsell){const id=+t.dataset.shsell;if(!(shbS()[id]>0))return;Snd.sfx('tap');if(ONLINE&&Net.me){Net.send({t:'sh_sell',id});return}const g=shSell(id);shbS()[id]--;S.gold+=g;saveState();if($('sheettitle').textContent==='물결 상점')renderShop();else renderBag();coinRain(g);showBanner('✨ 반짝 '+FISH[id].name+' → '+fmt(g)+' 골드!');return}
   if(t.dataset.pg){dexPage=Math.max(0,Math.min(PAGES-1,dexPage+ +t.dataset.pg));dexSel=-1;Snd.sfx('tap');renderDex();return}
   if(t.dataset.dxf){DEXF=t.dataset.dxf;dexSel=-1;Snd.sfx('tap');renderDex();body().scrollTop=0;return}
   if(t.dataset.d!==undefined){const d=+t.dataset.d;dexSel=dexSel===d&&DEXF!=='page'?-1:d;if(DEXF==='page')dexPage=FISH[d].page;renderDex.jump=1;Snd.sfx('tap');renderDex();return}
@@ -13378,8 +13405,9 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1220c',PN_L=[
+const PN_V='1220d',PN_L=[
  ['🌧️','비 오는 날','비가 오면 마을이 촉촉하고 어둑해져요 · 창문 · 가로등에 불이 켜지고 모닥불은 낮게 타요.'],
+ ['🧑‍🌾','가게 주인','가게마다 주인이 문 옆에 서 있고, 들어가면 한마디씩 해요. 물고기는 가방 말고 물결 상점 주인에게 팔아요 (반짝 물고기도).'],
  ['🪵','손때 묻은 낚싯대','낚싯대마다 손으로 낚은 수가 쌓여요. 300 · 1천 · 3천 · 1만 마리가 되면 이름 앞에 「손에 익은 · 손때 묻은 · 오래 함께한 · 물결을 아는」이 붙고 손잡이가 반질반질해져요.'],
  ['🔧','낚싯대 내구도','좋은 낚싯대를 살수록 최대 내구도가 늘어요 (비쌀수록 많이 · 400까지). 처음 사는 낚싯대가 수리비보다 비싸면 새것으로 가득 차요.'],
  ['🎣','낚시가 쉬워졌어요','물고기가 물면 「당기기!」 버튼이 노랗게 켜지고 머리 위에 「!」가 떠요 · 소리도 나요 (안드로이드는 진동도). 기다릴 때 누르면 그냥 거둬요.'],
