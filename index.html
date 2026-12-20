@@ -12328,7 +12328,8 @@ const cpS=()=>S.cp&&typeof S.cp==='object'&&S.cp.k?S.cp:null;
 const CPM={MAX:100,DEC:4,PAT:25,PAT_CD:20*60e3,TREAT:2};
 const CP_RW=[[10,'🎟️ 탈것 뽑기권 1'],[20,'🎟️ 탈것 뽑기권 1'],[30,'🎟️ 탈것 뽑기권 1'],[40,'🎟️ 탈것 뽑기권 1'],[50,'🎟️ 탈것 뽑기권 2'],[60,'🎟️ 탈것 뽑기권 1'],[70,'🎟️ 탈것 뽑기권 2'],[80,'🎟️ 탈것 뽑기권 2'],[90,'🎟️ 탈것 뽑기권 2'],[99,'🎟️ 탈것 뽑기권 3']];
 const cpMood=c=>{if(typeof c.md!=='number')c.md=CPM.MAX;return c.md};
-function cpRwCheck(){const c=cpS();if(!c||!ONLINE||!Net.me)return;const L=cpLvOf(c.xp|0),got=Array.isArray(S.cprw)?S.cprw:[];if(!CP_RW.some(r=>L>=r[0]&&got.indexOf(r[0])<0))return;if(Date.now()-(cpRwCheck.t||0)<20000)return;cpRwCheck.t=Date.now();Net.flushSave(true);setTimeout(()=>Net.send({t:'cp_rw'}),1500)}
+const cpLvTk=L=>Math.ceil(L/10)+(L%10===0?L:0)+(L===99?100:0);   /* 🐾 12-20 레벨마다 탈것 뽑기권 (server cpLvTk) */
+function cpRwCheck(){const c=cpS();if(!c||!ONLINE||!Net.me)return;const L=cpLvOf(c.xp|0);if(L<=(S.cpr2|0))return;if(Date.now()-(cpRwCheck.t||0)<20000)return;cpRwCheck.t=Date.now();Net.flushSave(true);setTimeout(()=>Net.send({t:'cp_rw'}),1500)}
 function cpPlay(kind){const c=cpS();if(!c)return;cpMood(c);const now=Date.now();
   if(kind==='pat'){const w=(c.patT||0)+CPM.PAT_CD-now;if(w>0){toast('🐾 '+c.name+'(이)가 아직 행복해요 · '+Math.ceil(w/60000)+'분 뒤에 또 쓰다듬어요');return}c.patT=now;c.md=Math.min(CPM.MAX,c.md+CPM.PAT)}
   else{const d=kstDay();if(!c.tr||c.tr.d!==d)c.tr={d,n:0};if(c.tr.n>=CPM.TREAT){toast('🍖 간식은 하루 '+CPM.TREAT+'번까지예요');return}c.tr.n++;c.md=CPM.MAX}
@@ -12392,7 +12393,7 @@ function cpSheet(){const c=cpS();
       '<div style="display:flex;gap:6px;margin:8px 0"><button class="btn pink" style="flex:1" data-cpplay="pat"'+(w>0?' disabled':'')+'>🐾 쓰다듬기'+(w>0?' ('+Math.ceil(w/60000)+'분)':' +25')+'</button><button class="btn mint" style="flex:1" data-cpplay="treat"'+(tn>=CPM.TREAT?' disabled':'')+'>🍖 간식 ('+(CPM.TREAT-tn)+'/'+CPM.TREAT+')</button></div>'})()+
     '<div class="muted" style="font-size:12.5px;margin:8px 0">기분이 있을 때 켜 둔 1분 = 경험치 1 (기분 80 이상이면 1.5배) · 기분은 4분마다 1씩 줄어요 · 다음 레벨까지 약 '+(L>=99?0:fmtMin(need-cur))+'</div>'+
     cpSheetMore(c,L)+
-    '<details class="more"><summary>🎁 레벨 선물</summary><div style="font-size:12.5px;line-height:1.9">'+CP_RW.map(r=>(L>=r[0]&&(S.cprw||[]).indexOf(r[0])>=0?'✅':L>=r[0]?'📦':'⬜')+' <b>Lv'+r[0]+'</b> '+r[1]).join('<br>')+'</div></details>'+
+    '<div class="wishc" style="font-size:12.5px;line-height:1.7">🎁 <b>레벨이 오를 때마다 탈것 뽑기권</b><br>'+(L<99?'다음 Lv'+(L+1)+' · 🎟️ '+cpLvTk(L+1)+'장':'Lv99 · 모든 선물을 받았어요')+'<br><span class="muted">10레벨마다 레벨만큼 더 (Lv50 · 55장) · Lv99엔 110장</span></div>'+
     /* 12-07 반려동물은 모습만 (낚시 효과 없음) · 효과 설명 접기 뺐어요 */
     '<div class="sec">함께여서 좋은 점</div><div style="font-size:13px;line-height:1.7">늘 곁에서 졸졸 · 레벨이 오를수록 모습이 자라요'+(L>=50?' · 몸에서 반짝임':'')+(L>=80?' · 은은한 빛':'')+' <span class="muted">(낚시 실력엔 영향 없어요)</span></div>'+
     ''+
@@ -13406,9 +13407,10 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1220d',PN_L=[
+const PN_V='1220e',PN_L=[
  ['🌧️','비 오는 날','비가 오면 마을이 촉촉하고 어둑해져요 · 창문 · 가로등에 불이 켜지고 모닥불은 낮게 타요.'],
  ['🧑‍🌾','가게 주인','가게마다 주인이 문 옆에 서 있고, 들어가면 한마디씩 해요. 물고기는 가방 말고 물결 상점 주인에게 팔아요 (반짝 물고기도).'],
+ ['🐾','반려동물 레벨 선물','이제 레벨이 오를 때마다 탈것 뽑기권을 받아요. 10레벨마다 레벨만큼 더 (Lv50이면 55장), Lv99엔 110장. 지금까지 올린 레벨만큼 한 번에 받아요.'],
  ['🪵','손때 묻은 낚싯대','낚싯대마다 손으로 낚은 수가 쌓여요. 300 · 1천 · 3천 · 1만 마리가 되면 이름 앞에 「손에 익은 · 손때 묻은 · 오래 함께한 · 물결을 아는」이 붙고 손잡이가 반질반질해져요.'],
  ['🔧','낚싯대 내구도','좋은 낚싯대를 살수록 최대 내구도가 늘어요 (비쌀수록 많이 · 400까지). 처음 사는 낚싯대가 수리비보다 비싸면 새것으로 가득 차요.'],
  ['🎣','낚시가 쉬워졌어요','물고기가 물면 「당기기!」 버튼이 노랗게 켜지고 머리 위에 「!」가 떠요 · 소리도 나요 (안드로이드는 진동도). 기다릴 때 누르면 그냥 거둬요.'],
@@ -13927,7 +13929,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='join')addOther(m);
     else if(m.t==='ice'||m.t==='ice_add'||m.t==='ice_off')iceMsg(m);
     else if(m.t==='cpx'){CPXS.x=m.x||null;CPXS.at=performance.now();CPXS.told=0;if(!$('sheetwrap').hidden&&/반려동물/.test($('sheettitle').textContent))body().innerHTML=cpSheet()}
-    else if(m.t==='cprw'){S.cprw=Array.isArray(m.l)?m.l:[];if(!$('sheetwrap').hidden&&/반려동물/.test($('sheettitle').textContent))body().innerHTML=cpSheet()}
+    else if(m.t==='cprw'){S.cprw=Array.isArray(m.l)?m.l:[];if(m.r2!=null)S.cpr2=m.r2|0;if(!$('sheetwrap').hidden&&/반려동물/.test($('sheettitle').textContent))body().innerHTML=cpSheet()}
     else if(m.t==='cus'){const was=CUS.bl&&CUS.bl.u;CUS={v:m.v|0,d:m.d||'',bl:m.bl||null,bd:m.bd||''};if(CUS.bl&&CUS.bl.u!==was&&Date.now()-(CUS.bl.u-3600e3)<15000){try{skyFw(8)}catch(e){}}if(document.querySelector('.fg-pow'))try{renderForge()}catch(e){}}
     else if(m.t==='e30'){const was=!!E30;E30=m.o||null;E40F=m.f||{};if(E30&&!ENH_MILE.some(a=>a[0]===31))ENH_MILE.push(...ENH_MILE2);if(E30&&!was&&Net.me&&S.enh&&S.enh.lv>=30)setTimeout(()=>showBanner('🚪 봉인된 문이 열렸어요! 이제 +40까지'),1500);if(forgeOpen())renderForge()}
     else if(m.t==='plq'){if(Array.isArray(m.l))PLQ=m.l;if(m.a){PLQ.push(m.a);if(Net.me&&m.a.n===Net.me.name){showBanner('🪧 이 자리에서 1,000마리! 내 이름 팻말이 생겼어요');Snd.sfx('page')}}}

@@ -972,7 +972,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1152,6 +1152,8 @@ setInterval(() => { try { if (V && (V.season | 0) < openV()) { seasonGo(null); c
 setInterval(() => { try { if (V && (V.season | 0) >= 2) { const ok = new Set(V.s2 || []); let n = 0; for (const k of [...rosterCache.keys()]) if (!ok.has(k)) { rosterCache.delete(k); n++; } for (const k of [...rankCache.keys()]) if (!ok.has(k)) { rankCache.delete(k); n++; } if (n) { champ = null; champCheck(); try { sdKingCheck(true); } catch (e) { } console.log('오픈 명단 정리', n, '→', rosterCache.size); } } } catch (e) { } }, 30000);
 const COMP = { '치킨': ['c1118trap', 'A', 2e7, '🛠️ 통발이 안 걷히던 걸 고쳤어요 · 기다려 줘서 고마워요'], '꼬북린': ['c1118rq', 'A', 1e7, '🛠️ 의뢰 납품 버튼을 고쳤어요 · 기다려 줘서 고마워요'] };
 const CP_STG_S = [[1, '🍼 아기'], [10, '🐾 꼬마'], [20, '💛 단짝'], [35, '🛡️ 듬직이'], [50, '✨ 수호'], [70, '🌟 전설'], [90, '🌌 별빛']];
+/* 🐾 12-20 조돌맹 「99레벨까지 오래 걸리는데 선물이 너무 적어 · 50개 100개씩」: 레벨마다 탈것 뽑기권 cpLvTk(L) = ⌈L/10⌉ · 10레벨마다 +L · Lv99 +100 (모두 합쳐 약 1,100장) · s.cpr2 = 받은 레벨 (보존 목록) · index.html cpLvTk와 같아요 */
+const cpLvTk = L => Math.ceil(L / 10) + (L % 10 === 0 ? L : 0) + (L === 99 ? 100 : 0);
 const CP_RWS = [[10, 'C', 1e6], [20, 'C', 3e6], [30, 'B', 5e6], [40, 'B', 1e7], [50, 'A', 2e7], [60, 'B', 3e7], [70, 'A', 5e7], [80, 'A', 7e7], [90, 'A', 1e8], [99, 'S', 3e8]];   /* 2026-11-30: 골드 1/10 */   /* 🐾 반려동물 레벨 선물 */
 /* 🪑 하늘 보는 흔들의자 (2026-11-18): 마을 북쪽 끝 둘 · 둘이 나란히 앉아 박자 맞춰 밀면 그네처럼 높이 · 메모리에만 (저장 안 해요)
    흔들림 = A · sin(ω(t - t0)) · A는 tA부터 천천히 줄어요 (SW_TAU) · index.html SW_와 같아요 */
@@ -1767,10 +1769,14 @@ function onMsg(ws, me, m) {
       send(ws, cpxPub(s)); break; }
     case 'cp_rw': {   /* 🐾 반려동물 레벨 선물 (2026-11-18 · index.html CP_RW와 같아요) */
       const now = Date.now(); if (now - (me.cprT || 0) < 3000) break; me.cprT = now; const s = me.save; if (!s || !s.cp || !s.cp.k) break;
-      const L = cpLvS(Math.max(0, Math.min(1e7, s.cp.xp | 0))), got = Array.isArray(s.cprw) ? s.cprw : (s.cprw = []), nw = [];
+      /* 12-20 경험치는 화면이 세니까 서버가 빠르기를 막아요: 지난번 받아 준 경험치 + 지난 뒤 분 × 1.6 (켜 둔 1분 = 1 · 기분 좋으면 1.5) · s.cpv {x, t} 보존 목록 */
+      const xr = Math.max(0, Math.min(1e7, s.cp.xp | 0)), cv = s.cpv && typeof s.cpv === 'object' ? s.cpv : null, xa = cv ? Math.min(xr, (cv.x | 0) + Math.ceil(1.6 * (now - (+cv.t || now)) / 60000) + 3) : xr; s.cpv = { x: xa, t: now };
+      const L = cpLvS(xa), got = Array.isArray(s.cprw) ? s.cprw : (s.cprw = []), nw = [];
       for (const r of CP_RWS) if (L >= r[0] && !got.includes(r[0])) { got.push(r[0]); nw.push(r); }
+      { const d0 = Math.max(0, Math.min(99, s.cpr2 | 0)); if (L > d0) { let t = 0; for (let l = d0 + 1; l <= Math.min(99, L); l++) t += cpLvTk(l); s.cpr2 = Math.min(99, L); rideOf(s).tk += t; queueSave(me.key, s); sendEnh(ws, me, { note: ['🐾 ' + String(s.cp.name || '반려동물').slice(0, 8) + ' Lv' + (d0 + 1 < L ? (d0 + 1) + '~' : '') + L + ' 선물 · 🎟️ 탈것 뽑기권 +' + t] }); } }
+      nw.length = 0;   /* 예전 10레벨 선물은 위 레벨마다 선물에 들어 있어요 */
       if (nw.length) { queueSave(me.key, s); const nm = String(s.cp.name || '반려동물').slice(0, 8); let gs = 0; for (const r of nw) { enhPack(me.key, r[1], '🐾 ' + nm + ' Lv' + r[0] + ' 선물'); gs += prizeG(s, r[2]); } if (gs > 0) changeBag(me.key, { g: gs }, '🐾 ' + nm + ' 레벨 선물 · 골드 ' + gs.toLocaleString()).catch(() => { }); }
-      send(ws, { t: 'cprw', l: got }); break; }
+      send(ws, { t: 'cprw', l: got, r2: s.cpr2 | 0 }); break; }
     case 'fire_on': fireMsg(ws, me, m); break;
     case 'snow_get': case 'snow_keep': snowMsg(ws, me, m); break;
     case 'duo_ask': case 'duo_ok': case 'duo_no': case 'duo_end': duoMsg(ws, me, m); break;
