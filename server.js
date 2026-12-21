@@ -1620,15 +1620,15 @@ function onMsg(ws, me, m) {
         return send(ws, { t: 'ride', ride: r, got: [{ id: m.id, t: 6, dup: false, st: 1 }], dgold: -cost, rev: s.rev, log: RLOG });
       }
       if (m.t === 'ride_pull') {
-        const n = m.n === 10 ? 10 : 1, useTk = !!m.tk; let cost = 0;
+        const n = m.n === 100 ? 100 : m.n === 10 ? 10 : 1, useTk = !!m.tk;   /* 12-21 밤: 100번 뽑기 (90번 값) */ let cost = 0;
         if (useTk) { if (r.tk < n) return send(ws, { t: 'ride', ride: r, note: ['뽑기권이 모자라요'] }); r.tk -= n; }
-        else { cost = n === 10 ? RIDE_PRICE * 9 : RIDE_PRICE; const g = Number(s.gold) || 0; if (g < cost) return send(ws, { t: 'ride', ride: r, note: ['골드가 모자라요 (' + cost.toLocaleString() + ')'] }); s.gold = g - cost; s.rev = (s.rev | 0) + 1; }
+        else { cost = n === 100 ? RIDE_PRICE * 90 : n === 10 ? RIDE_PRICE * 9 : RIDE_PRICE; const g = Number(s.gold) || 0; if (g < cost) return send(ws, { t: 'ride', ride: r, note: ['골드가 모자라요 (' + cost.toLocaleString() + ')'] }); s.gold = g - cost; s.rev = (s.rev | 0) + 1; }
         const got = []; for (let i = 0; i < n; i++) got.push(rideRoll(r));
         queueSave(me.key, s); await flushSave(me.key);
         const best = got.reduce((a, b) => b.t > a.t ? b : a, got[0]);
         if (best.t >= 6) broadcast({ t: 'big', text: '✦ ' + me.name + ' 님이 뽑기에서 천상 탈것을 만났어요!' });
         else if (best.t >= 4) broadcast({ t: 'news', text: (best.t >= 5 ? '🌌 ' : '✨ ') + me.name + ' 님이 ' + (best.t >= 5 ? '신화' : '전설') + ' 탈것을 만났어요!' });
-        { const ev = { n: me.name, g: got.map(x => [x.id, x.t]), at: Date.now() }; RLOG.unshift(ev); if (RLOG.length > 12) RLOG.pop(); broadcast(Object.assign({ t: 'ride_show' }, ev), ws); }
+        { const ev = { n: me.name, g: (n > 10 ? got.slice().sort((a, b) => b.t - a.t).slice(0, 10) : got).map(x => [x.id, x.t]), c: n, at: Date.now() }; RLOG.unshift(ev); if (RLOG.length > 12) RLOG.pop(); broadcast(Object.assign({ t: 'ride_show' }, ev), ws); }
         return send(ws, { t: 'ride', ride: r, got, dgold: -cost, rev: s.rev, log: RLOG });
       }
       send(ws, { t: 'ride', ride: r, log: RLOG });

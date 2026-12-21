@@ -49,6 +49,14 @@ async def main():
             bad('뽑기 10번인데 탈것이 %d' % sum(r['own'].values()))
         if round(g0 - r['g']) != 1800000:
             bad('10번 값이 %s' % (g0 - r['g']))
+        # 🐴 100번 뽑기 (90번 값 · 카드는 희귀 이상 · 새로 만난 것만 · 등급마다 몇 마리 한 줄)
+        g1 = await pg.evaluate('S.gold')
+        await pg.evaluate("Net.send({t:'ride_pull',n:100})")
+        await pg.wait_for_timeout(3000)
+        h = await pg.evaluate("(()=>{const o={n:RV.got.length,sum:RV.sum,g:S.gold};rideRevealCards();o.t=($('rvbox').querySelector('.rvtitle')||{}).textContent||'';const f=RV.after;RV.after=null;$('rvbox').hidden=true;if(f)f();return o})()")
+        print('뽑기 100번', h)
+        if round(g1 - h['g']) != 18000000 or not (1 <= h['n'] <= 20) or not h['sum'] or '100번' not in h['t']:
+            bad('100번 뽑기가 이상해요 %s' % h)
         best = await pg.evaluate("Object.keys(RIDE.own).sort((a,b)=>rideDef(b)[3]-rideDef(a)[3])[0]")
         await pg.evaluate("Net.send({t:'ride_on',id:%s})" % json.dumps(best))
         await pg.wait_for_timeout(1500)
