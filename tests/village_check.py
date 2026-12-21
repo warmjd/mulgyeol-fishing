@@ -80,6 +80,14 @@ async def main():
             bad('이웃 화면에 등불이 안 보여요 %s' % rc)
         if rc['st'] < 1 or rc['m'] != 0:
             bad('이웃 화면에 정자 단계가 안 보이거나 남의 ♡가 보여요 %s' % rc)
+        # 🗺️ 온 마을 지도 · 이웃 찾기
+        await c.evaluate("()=>{P.x=40*TS;P.y=40*TS}")
+        await a.wait_for_timeout(2500)
+        wm = await a.evaluate("(()=>{wmapOpen();const d=document.querySelectorAll('#wmL .wmd:not(.wms)').length,ch=[...document.querySelectorAll('.wmp')].map(b=>b.dataset.wmp);const b=document.querySelector('.wmp:not(.me)');if(b)b.click();const go=!!document.querySelector('[data-wmgo]');return{d,ch,go}})()")
+        print('지도', wm)
+        if wm['d'] < 2 or nb not in wm['ch'] or not wm['go']:
+            bad('온 마을 지도에 이웃이 안 보이거나 「여기로 가기」가 없어요 %s' % wm)
+        await a.evaluate("try{closeSheet()}catch(e){}")
         await a.evaluate("Net.send({t:'lan_put',x:130,y:300})")
         await a.wait_for_timeout(2500)
         ra = await a.evaluate("LAN.l.length")

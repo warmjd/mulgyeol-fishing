@@ -445,6 +445,14 @@ input.tin:focus{outline:3px solid var(--lav);outline-offset:1px}
 .keep.kheart::after{content:'♥';position:absolute;left:30px;top:-4px;color:#ff7aa0;font-size:16px;animation:kh 1.2s ease-out forwards}@keyframes kh{from{transform:translateY(6px);opacity:0}30%{opacity:1}to{transform:translateY(-14px);opacity:0}}
 .kletter{display:grid;grid-template-columns:40px 1fr;gap:4px 10px;align-items:start;margin:8px -6px 10px}.kletter img{width:40px;image-rendering:pixelated;grid-row:span 2}.kletter .kemo{font-size:28px;grid-row:span 2}.klt{font-size:13px;line-height:1.75;color:#4a2e1a}.klf{font-size:11px;color:#8a6a48;text-align:right}.kletter .btn{grid-column:2;justify-self:end}
 .parch .wishc{background:rgba(255,250,232,.55)!important;border-color:rgba(120,84,44,.3)!important}.parch p{color:#4a2e1a}
+.wmsp{display:flex;flex-direction:column;gap:5px;margin:8px 0 0;font-size:12.5px}.wmsp>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wmd.wms i{width:auto;height:auto;background:rgba(255,255,255,.9);border:2px solid #ffc94d;border-radius:8px;font-size:12px;font-style:normal;padding:0 2px;line-height:16px}.wmd.wms.ns i{border-color:#b8a8d8}
+#qpanel .qns.bs{color:#a8781a}
+#wmS{overflow:auto;height:min(330px,46vh);border-radius:12px;border:2px solid var(--line);background:#60a4e2;-webkit-overflow-scrolling:touch;position:relative}#wmI{position:relative}#wmI img{image-rendering:pixelated;display:block}
+#wmL{position:absolute;inset:0}.wmd{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:1}.wmd i{width:11px;height:11px;border-radius:50%;background:#5fb3c1;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}.wmd.me i{background:#e0507e;width:13px;height:13px}
+.wmd span{margin-top:2px;font-size:10.5px;font-weight:700;color:#2a2a4a;background:rgba(255,255,255,.88);border-radius:8px;padding:0 5px;white-space:nowrap}.wmd.on{z-index:3}.wmd.on i{width:17px;height:17px;background:#ffc94d;box-shadow:0 0 0 4px rgba(255,201,77,.45)}.wmd.on span{background:#fff4c8}
+.wmlist{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.wmp{flex:none;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 10px;text-align:left}.wmp b{font-size:12.5px}.wmp span{font-size:10.5px;color:var(--muted,#8a7fa8)}.wmp.me{border-color:#f3b6cb}.wmp.on{border-color:#ffc94d;background:#fff8e0}
+#wmGo{min-height:6px;margin:8px 0 2px;font-size:12.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wmleg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:11px}.wmleg span{background:var(--paper-2,#eef8fa);border-radius:10px;padding:2px 8px}
 /* 📖 책 (12-21) */
 [data-bk]{background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;color:#5a3c24}
 .dexbook{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:15px 24px 42px;margin:8px -8px 4px;min-height:330px}
@@ -4275,12 +4283,40 @@ function vgSignDraw(x,y,n){const c=cx;c.font='bold 6px sans-serif';const txt=n||
   c.fillStyle=n?'#4a2e1c':'#8a8070';c.textAlign='center';c.fillText(txt,x,by+7.5);c.textAlign='left'}
 /* 🚏 꽃마차 정류장: 누르면 다른 정류장으로 바로 가요 (공짜 · 노가다 없게) */
 /* 🗺️ 온 마을 지도 (전망대 · 꽃마차에서) */
-function openWorldMap(){Snd.sfx('page');const H=110,c=document.createElement('canvas');c.width=MW;c.height=H;const x=c.getContext('2d'),im=x.createImageData(MW,H),CL={g:[126,196,112],p:[226,206,160],w:[84,156,224],k:[150,108,66],s:[242,228,176],K:[120,114,108],n:[238,244,252],c:[252,206,226],f:[150,120,80],F:[250,200,220]};
+function openWorldMap(){return wmapOpen()}
+function openWorldMap0(){Snd.sfx('page');const H=110,c=document.createElement('canvas');c.width=MW;c.height=H;const x=c.getContext('2d'),im=x.createImageData(MW,H),CL={g:[126,196,112],p:[226,206,160],w:[84,156,224],k:[150,108,66],s:[242,228,176],K:[120,114,108],n:[238,244,252],c:[252,206,226],f:[150,120,80],F:[250,200,220]};
   for(let y=0;y<H;y++)for(let X=0;X<MW;X++){const q=CL[W.T[y][X]]||[110,150,100],i=(y*MW+X)*4;im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255}x.putImageData(im,0,0);
   x.fillStyle='rgba(40,100,60,.55)';W.trees.forEach(t=>{if(t.y<H)x.fillRect(t.x,t.y,1,1)});
   EAST.STOPS.forEach(s=>{if(s[4]==null)return;x.fillStyle='#ff5d97';x.fillRect(s[4]-2,s[5]-2,5,5)});
   if(P){x.fillStyle='#ffffff';x.fillRect((P.x/TS|0)-3,(P.y/TS|0)-3,7,7);x.fillStyle='#e0507e';x.fillRect((P.x/TS|0)-2,(P.y/TS|0)-2,5,5)}
   const url=c.toDataURL();openSheet('🗺️ 온 마을 지도','<div class="muted" style="font-size:12px;margin-bottom:6px">흰 테두리 분홍 점 = 나 · 옆으로 밀어서 보세요</div><div id="wmapS" style="overflow-x:auto;border-radius:12px;border:2px solid #e8def0"><img src="'+url+'" style="height:300px;max-width:none;width:auto;image-rendering:pixelated;display:block"></div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;font-size:11.5px">'+['🏘️ 물결마을','🌲 물안개 숲','⛰️ 물결 산','🏡 새벽 들판','❄️ 눈꽃 고원','🍭 사탕 마을'].map(n=>'<span style="background:#f4eefa;border-radius:10px;padding:3px 8px">'+n+'</span>').join('')+'</div>');setTimeout(()=>{const e=$('wmapS');if(e&&P)e.scrollLeft=Math.max(0,(P.x/TS)*(300/110)-e.clientWidth/2)},30)}
+/* ========== 🗺️ 12-21 온 마을 지도 · 이웃 찾기 (조돌맹 「지도를 누르면 크게 · 유저들이 어디 있는지 · 접속 수 누르면 이름 → 맵 어디」) ==========
+   미니맵 · 시계 옆 👥 · 전망대 → wmapOpen(이름) · 위 줄 이름 칩을 누르면 그 사람 자리로 지도가 움직이고 「여기로 가기」(길 안내 화살표) · 1초마다 자리만 고쳐요 · 구름 위에 있는 사람은 「☁️ 구름 위」 */
+const WM_S=2.6,WM_H=()=>Math.min(VMH,MH);let WM={f:null,t:0};
+function wmapImg(){if(wmapImg.u)return wmapImg.u;const H=WM_H(),c=document.createElement('canvas');c.width=MW;c.height=H;const x=c.getContext('2d'),im=x.createImageData(MW,H),CL={g:[134,198,118],p:[228,210,168],w:[96,164,226],k:[160,118,76],s:[244,230,180],K:[128,122,116],n:[238,244,252],c:[252,212,228],f:[160,130,90],F:[250,206,224],b:[170,128,86]};
+  for(let y=0;y<H;y++)for(let X=0;X<MW;X++){let q=CL[W.T[y][X]]||[120,170,110];if(W.T[y][X]==='w'&&W.Z[y]&&W.Z[y][X]===0)q=[120,184,236];const i=(y*MW+X)*4;im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255}x.putImageData(im,0,0);
+  x.fillStyle='rgba(46,110,64,.6)';W.trees.forEach(t=>{if(t.y<H)x.fillRect(t.x,t.y,1,1)});
+  (W.buildings||[]).forEach(b=>{if(b.y>=H)return;x.fillStyle='#b5604a';x.fillRect(b.x,b.y,b.w,Math.max(1,b.h-1));x.fillStyle='#f3e2c4';x.fillRect(b.x,b.y+b.h-1,b.w,1)});
+  return wmapImg.u=c.toDataURL()}
+function wmPeople(){const L=[];if(P)L.push({n:(Net.me&&Net.me.name)||'나',x:P.x,y:P.y,me:1,cel:inRealm(),b:F.mode!=='idle'});if(ONLINE)onlineNames().forEach(o=>L.push({n:o.name,x:o.tx!=null?o.tx:o.x,y:o.ty!=null?o.ty:o.y,cel:!!o.cel||(o.ty||0)/TS>=WM_H(),seen:o.seen,b:o.b>0,sit:o.sit}));return L}
+function wmWhere(p){return p.cel?'☁️ 구름 위':!p.seen&&!p.me?'근처에 없어요':regionName(p.x,p.y)+(p.b?' · 🎣 낚시 중':p.sit?' · 🪑 쉬는 중':'')}
+function wmapOpen(focus){Snd.sfx('tap');WM.f=focus||null;const H=WM_H(),ppl=wmPeople();
+  let h='<div class="wmlist">'+ppl.map(p=>'<button class="wmp'+(p.me?' me':'')+(WM.f===p.n?' on':'')+'" data-wmp="'+esc(p.n)+'"><b>'+esc(p.n)+(p.me?' (나)':'')+'</b><span>'+esc(wmWhere(p))+'</span></button>').join('')+'</div>'+(ppl.length<2?'<div class="muted" style="font-size:12px;margin:2px 0 6px">지금은 나 혼자예요. 이웃이 들어오면 여기에 보여요.</div>':'')+
+    '<div id="wmS"><div id="wmI" style="width:'+Math.round(MW*WM_S)+'px;height:'+Math.round(H*WM_S)+'px"><img src="'+wmapImg()+'" alt="" style="width:100%;height:100%"><div id="wmL"></div></div></div>'+
+    wmSpotsHtml()+'<div id="wmGo"></div><div class="wmleg"><span>🏘️ 물결마을</span><span>🌲 물안개 숲</span><span>⛰️ 물결 산</span><span>🏡 새벽 들판</span><span>❄️ 눈꽃 고원</span><span>🍭 사탕 마을</span></div>';
+  openSheet('🗺️ 온 마을 지도',h);wmDots();setTimeout(()=>wmCenter(WM.f||(Net.me&&Net.me.name)),30);
+  clearInterval(WM.t);WM.t=setInterval(()=>{if(!$('wmL')){clearInterval(WM.t);return}wmDots();wmList()},1000)}
+function wmSpotsHtml(){const b=bestSpot(),n=nextSpot();return(b||n)?'<div class="wmsp">'+(b?'<div>💰 <b>벌기 좋은 곳</b> · '+esc(b.n)+(b.here?' (지금 여기)':'')+' <button class="btn sm" data-wmbs="1">여기로 가기</button></div>':'')+(n?'<div>'+(n.rd?'🔓':'🔒')+' <b>다음 낚시터</b> · '+esc(n.n)+(n.rd?' · 지금 열 수 있어요':' · 골드를 모으는 중')+' <button class="btn sm ghost" data-wmns="1">위치 보기</button></div>':'')+'</div>':''}
+function wmSpotDots(){const b=bestSpot(),n=nextSpot(),f=(p,c,t)=>p&&p.y/TS<WM_H()?'<div class="wmd wms '+c+'" style="left:'+Math.round(p.x/TS*WM_S)+'px;top:'+Math.round(p.y/TS*WM_S)+'px"><i>'+t+'</i></div>':'';return f(b,'bs','💰')+f(n,'ns',n&&n.rd?'🔓':'🔒')}
+function wmDots(){const L=$('wmL');if(!L)return;const H=WM_H();L.innerHTML=wmSpotDots()+wmPeople().filter(p=>!p.cel&&(p.me||p.seen)&&p.y/TS<H).map(p=>'<div class="wmd'+(p.me?' me':'')+(WM.f===p.n?' on':'')+'" style="left:'+Math.round(p.x/TS*WM_S)+'px;top:'+Math.round(p.y/TS*WM_S)+'px" data-wmp="'+esc(p.n)+'"><i></i><span>'+esc(p.n)+'</span></div>').join('');
+  const g=$('wmGo');if(g){const p=WM.f&&wmPeople().find(q=>q.n===WM.f&&!q.me);const t=p?(p.cel?'<b>'+esc(p.n)+'</b> 님은 구름 위 나라에 있어요':!p.seen?'<b>'+esc(p.n)+'</b> 님은 멀리 있어서 자리를 아직 몰라요':'<b>'+esc(p.n)+'</b> 님 · '+esc(wmWhere(p))+' <button class="btn sm" data-wmgo="'+esc(p.n)+'">여기로 가기</button>'):'';if(g.innerHTML!==t)g.innerHTML=t}}
+function wmList(){document.querySelectorAll('.wmp').forEach(b=>{const p=wmPeople().find(q=>q.n===b.dataset.wmp);if(p){const s=b.querySelector('span'),t=wmWhere(p);if(s&&s.textContent!==t)s.textContent=t}})}
+function wmCenter(n){const S_=$('wmS'),p=n&&wmPeople().find(q=>q.n===n);if(!S_||!p||p.cel)return;S_.scrollLeft=Math.max(0,p.x/TS*WM_S-S_.clientWidth/2);S_.scrollTop=Math.max(0,p.y/TS*WM_S-S_.clientHeight/2)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wmp],[data-wmgo],[data-wmbs],[data-wmns]');if(!t||!$('wmS'))return;e.stopPropagation();
+  if(t.dataset.wmbs){closeSheet();bsGo();return}
+  if(t.dataset.wmns){const n=nextSpot();const S_=$('wmS');if(n&&S_){S_.scrollLeft=Math.max(0,n.x/TS*WM_S-S_.clientWidth/2);S_.scrollTop=Math.max(0,n.y/TS*WM_S-S_.clientHeight/2)}return}
+  if(t.dataset.wmgo){const p=wmPeople().find(q=>q.n===t.dataset.wmgo);if(p&&!p.cel){GUIDE={x:p.x,y:p.y,ic:'👋',n:p.n+' 님'};S.mmOff=false;closeSheet();toast('화살표를 따라 '+p.n+' 님에게 가요')}return}
+  WM.f=t.dataset.wmp;document.querySelectorAll('.wmp').forEach(b=>b.classList.toggle('on',b.dataset.wmp===WM.f));wmDots();wmCenter(WM.f)});
 function eastPropDraw(p,C_,ox,oy){const x=ox!=null?ox:p.x*TS,y=oy!=null?oy:p.y*TS,c=C_||cx;
   if(p.kind==='vfsign'){const k=Object.keys(EAST.VF).find(q=>EAST.VF[q][0]===p.x),q=EAST.VF[k];c.fillStyle='#8a5a2a';c.fillRect(x+7,y+4,2,12);c.fillStyle='#c89058';c.fillRect(x-4,y-2,24,9);c.fillStyle='#e8b878';c.fillRect(x-3,y-1,22,2);c.fillStyle='#ff5a7a';c.fillRect(x+3,y+2,3,3);c.fillRect(x+10,y+2,3,3);if(q)worldTag([[q[4]+' · Lv'+q[5]+'~','#4a3d6b',true]],x+8,y-4);return}
   if(p.kind==='fsign'){c.fillStyle='#7a5030';c.fillRect(x+7,y,2,16);c.fillRect(x+1,y+4,14,2);c.fillStyle='#d8b070';c.fillRect(x+4,y-6,8,8);c.fillStyle='#4a3020';c.fillRect(x+6,y-3,1,1);c.fillRect(x+9,y-3,1,1);c.fillStyle='#e85a4a';c.fillRect(x+2,y-8,12,3);worldTag([['🌾 내 들녘 · 새벽 들녘','#4a3d6b',true]],x+8,y-12);return}
@@ -5255,7 +5291,7 @@ const SNOWF=[];function dwFx(dt){{const bz=onWinter()&&!warmNow()&&F.mode!=='idl
   else if(onDessert()&&Math.random()<dt*6){parts.push({x:camX+Math.random()*VW,y:camY+Math.random()*VH,vx:0,vy:-6,life:1,t:0,c:['#ffd0e8','#fff6b0','#c8f0ff'][(Math.random()*3)|0],g:0,s:2})}}
 /* 👥 지금 접속한 친구 (2026-11-16): 시계 옆 작은 숫자 · 누르면 누가 어디 있는지 */
 const onlineNames=()=>{const me=Net.me&&Net.me.name,L=new Map();others.forEach(o=>{if(o.name&&o.name!==me&&!L.has(o.name))L.set(o.name,o)});return[...L.values()]};
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#clockPill');if(!t||!ONLINE||!Net.me)return;Snd.sfx('tap');const L=onlineNames();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#clockPill');if(!t||!ONLINE||!Net.me)return;wmapOpen();return;const L=onlineNames();
   openSheet('👥 지금 마을에 있어요','<div class="row"><div class="nm"><div>🟢 '+esc(Net.me.name)+' (나)</div><div class="muted" style="font-size:12px">'+esc(regionName())+'</div></div></div>'+(L.length?L.map(o=>'<div class="row"><div class="nm"><div>🟢 '+esc(o.name)+'</div><div class="muted" style="font-size:12px">'+(o.seen?esc(regionName(o.x,o.y))+(o.b>0?' · 🎣 낚시 중':''):'근처에 없어요')+'</div></div></div>').join(''):'<div class="muted" style="text-align:center;padding:12px">지금은 나 혼자예요</div>'))});
 function regionName(px,py){
   const tx=(px!=null?px:P.x)/TS,ty=(py!=null?py:P.y)/TS;
@@ -10900,7 +10936,7 @@ function mmTick(){const wrap=$('mmap');if(!wrap)return;const vis=!!P&&$('title')
   if(KP.mode!=='walk'&&!edAte()&&!(S.ed&&S.ed.wk&&S.ed.d===edKey()))dot(KP.x,KP.y,'#ffd860',2.6+Math.abs(Math.sin(performance.now()/400)),'#ffffff');
   dot(P.x,P.y,'#ffffff',4,'#4a3d6b')}
 setInterval(mmTick,200);
-document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#mmX')){e.stopPropagation();S.mmOff=1;saveState();Snd.sfx('tap');mmTick();return}if(t.closest('#mmTog')){e.stopPropagation();S.mmOff=0;saveState();Snd.sfx('tap');mmTick();return}if(t.closest('#mmap')){MMAP.lbl=performance.now()+3000;Snd.sfx('tap')}},true);
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#mmX')){e.stopPropagation();S.mmOff=1;saveState();Snd.sfx('tap');mmTick();return}if(t.closest('#mmTog')){e.stopPropagation();S.mmOff=0;saveState();Snd.sfx('tap');mmTick();return}if(t.closest('#mmap')){e.stopPropagation();wmapOpen()}},true);
 function updateActBtn(a){
   const b=$('act');let txt='—',cls='off';
   switch(F.mode){
@@ -13646,6 +13682,18 @@ function nsWhere(r){if(r in NS_C)return NS_C[r];let p=null;
   else if(r>=8&&r<=12){const L=EAST.LAKES[r-8];p=nsShore((x,y,z)=>z===L[4],L[0],L[1]+L[3])}
   else if(r===13)p=nsShore((x,y,z)=>z===29,SPRING[0],SPRING[1]);
   return NS_C[r]=p}
+/* 💰 12-21 조돌맹 「다음 낚시터는 돈이 모자라 못 열어 · 그럼 지금까지 연 곳 중 가장 비싼 물고기 나오는 곳이 어딘지 모르겠어」
+   bestSpot(): 내가 연 낚시터 중 흔한 물고기 값(ZONE_PRICE)이 가장 높은 곳 · 그 물가에서 나와 가장 가까운 설 자리 (server zoneCanFish와 같은 열림 조건) */
+const BS_Z=[1,2,3,4,5,6,9,10,11,12,13,14,15,18,19,16,17,23,24,25,26,27,28,29];
+const bsOpen=z=>z<=6?hasZone(z):z<=15?hasZone(6):z===18||z===19?ezHas(3):z===16||z===17?ezHas(4):z===23?ezHas(5):z>=24&&z<=28?ezHas(z-16):z===29?ezHas(13):false;
+function bsShore(z){bsShore.c=bsShore.c||{};if(bsShore.c[z])return bsShore.c[z];const L=[],H=Math.min(VMH,MH),old=z<=15;
+  for(let y=1;y<H-1;y++)for(let x=1;x<MW-1;x++){if(old&&x>=OLDW)continue;if(W.T[y][x]==='w'||W.SOL[y][x])continue;for(const[dx,dy]of[[0,-1],[1,0],[-1,0],[0,1]]){const a=x+dx,b=y+dy;if(W.T[b][a]==='w'&&W.Z[b][a]===z){L.push([x,y]);break}}}
+  return bsShore.c[z]=L}
+function bestSpot(){if(!P)return null;let best=0,bp=-1;for(const z of BS_Z)if(bsOpen(z)&&ZONE_PRICE[z-1]>bp&&bsShore(z).length){bp=ZONE_PRICE[z-1];best=z}if(!best)return null;
+  const tx=P.x/TS,ty=P.y/TS;let q=null,bd=1e18;for(const s of bsShore(best)){const d=(s[0]-tx)**2+(s[1]-ty)**2;if(d<bd){bd=d;q=s}}if(!q)return null;
+  return{z:best,n:ZONES[best-1].name,x:q[0]*TS+8,y:q[1]*TS+8,here:bd<36,ic:'💰'}}
+let BSQ={};
+function bsGo(){const b=bestSpot();if(!b)return;GUIDE={x:b.x,y:b.y,ic:'💰',n:b.n};S.mmOff=false;toast(b.here?'💰 지금 있는 '+b.n+'이(가) 내가 연 곳 중 가장 벌이가 좋아요':'💰 화살표를 따라 '+b.n+'(으)로 · 내가 연 곳 중 가장 벌이가 좋아요')}
 function nextSpot(){if(!P)return null;
   for(const z of[2,3,4,5])if(!hasZone(z)){let g=null,bd=1e18;for(const q of W.gates)if(q.zone===z){const d=(q.x*TS-P.x)**2+(q.y*TS-P.y)**2;if(d<bd){bd=d;g=q}}const rd=sdZoneN(z-1)>=(GATE_SD[z]||0)&&S.gold>=gateP(z);return g?{k:'z'+z,rd,n:ZONES[z-1].name,x:g.x*TS+8,y:g.y*TS+8,ic:'🚪'}:null}
   if(!hasZone(6))return{k:'z6',rd:sdZoneN(5)>=(GATE_SD[6]||0)&&S.gold>=gateP(6),n:'⛵ 안개 섬',x:HOME_DOCK[0],y:HOME_DOCK[1],ic:'⛵'};
@@ -13659,12 +13707,13 @@ function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needP
     if(needPet()&&!ok2){const p=goPos('home');if(p){GUIDE={id:'home',x:p[0],y:p[1],ic:'🐾',n:'동물의 집'};S.mmOff=false;toast('🐾 화살표를 따라 동물의 집에 가면 반려동물을 데려올 수 있어요');return}}
     if(ok2&&q){GUIDE={x:q[0]*TS+8,y:(q[1]+1)*TS+8,ic:'🕯️',n:'나그네'};S.mmOff=false;toast('화살표를 따라 나그네에게 가요');return}   /* 12-21: 「나그네에게 가 보세요」인데 눌렀더니 다음 낚시터로 안내하던 것 */
     if(s2&&s2.rd){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast('🔓 화살표를 따라 '+s2.n+'(으)로 가요');return}
+    if(s2&&!s2.rd&&!ok2&&bestSpot()){bsGo();return}   /* 💰 12-21: 다음 낚시터를 아직 못 열면 골드 모으기 좋은 곳으로 */
     if((ok2||!s2)&&q&&n2<KN.length){GUIDE={x:q[0]*TS+8,y:(q[1]+1)*TS+8,ic:'🕯️',n:'나그네'};S.mmOff=false;toast('화살표를 따라 나그네에게 가요')}
     else if(s2){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast('화살표를 따라 '+s2.n+'(으)로 가요')}};document.body.appendChild(el)}
   /* 🔓 12-21 조돌맹 「다음 문을 열 수 있게 되면 분명히 알려 줘야지」: 조건(골드 · 손맛)이 처음 다 찬 순간 한 번 크게 알리고, 안내 줄도 「열 수 있어요」로 반짝 */
   if(ns&&ns.rd){S.nrd=S.nrd||{};if(!S.nrd[ns.k]){S.nrd[ns.k]=1;saveState();try{showBanner('🔓 '+ns.n+' · 이제 열 수 있어요! (왼쪽 위 「다음」을 누르면 길 안내)');Snd.sfx('buy')}catch(e){}}}
   el.hidden=!vis;if(!vis)return;const ok=!done&&KN[n][2]();
-  const t=ln?'<b>오늘 밤</b><span>🏮 등불 띄우는 밤이에요 · 연못에 등불을</span>':'<b>다음</b><span>'+(np&&!ok?'🐾 동물의 집에서 반려동물을 데려와요':done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok&&!np?'<span class="qns'+(ns.rd?' rd':'')+'">'+(ns.rd?'🔓 지금 열 수 있어요 · ':'다음 낚시터 · ')+esc(ns.n)+'</span>':'');
+  const t=ln?'<b>오늘 밤</b><span>🏮 등불 띄우는 밤이에요 · 연못에 등불을</span>':'<b>다음</b><span>'+(np&&!ok?'🐾 동물의 집에서 반려동물을 데려와요':done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok&&!np?'<span class="qns'+(ns.rd?' rd':'')+'">'+(ns.rd?'🔓 지금 열 수 있어요 · ':'다음 낚시터 · ')+esc(ns.n)+'</span>'+(!ns.rd&&(BSQ.b=bestSpot())?'<span class="qns bs">💰 벌기 좋은 곳 · '+esc(BSQ.b.n)+(BSQ.b.here?' (여기)':'')+'</span>':''):'');
   if(el.dataset.k!==t){el.dataset.k=t;el.innerHTML=t;el.classList.toggle('ready',ok||!!(ns&&ns.rd&&!np))}}
 setInterval(questTick,1000);
 /* 📐 12-19 조돌맹 「왼쪽 위 빈칸 · 빈틈없게」: 왼쪽 위 알림들(소식 띠 · 낚시왕 · 월척 · 다음 안내)을 위 줄 바로 아래부터 차곡차곡 (예전엔 칸마다 정해 둔 높이라 안 보이는 칸 자리가 비었어요) */
@@ -13672,7 +13721,9 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1221d',PN_L=[
+const PN_V='1221e',PN_L=[
+ ['🗺️','온 마을 지도','미니맵이나 시계 옆 👥를 누르면 큰 지도가 펼쳐져요. 지금 접속한 이웃이 어디 있는지 보이고, 이름을 누르면 그 자리로 · 「여기로 가기」로 길 안내.'],
+ ['💰','벌기 좋은 곳','다음 낚시터를 열 골드가 모자라면 왼쪽 위 「다음」 줄과 큰 지도에 내가 연 곳 중 가장 벌이 좋은 낚시터가 보여요. 누르면 화살표로 안내해요.'],
  ['📖','도감이 책으로','도감을 펼친 책처럼 바꿨어요. 왼쪽 쪽엔 물고기 칸(못 만난 건 그림자), 오른쪽 쪽엔 그 물고기 이야기. 일지 · 정자 · 편지도 양피지에 적혀요.'],
  ['🏮','무너진 정자','축제 광장의 무너진 정자에 물고기 꾸러미를 하나씩 채우면 정자가 조금씩 다시 서요. 마을 모두가 함께 채우고, 누가 넣었는지는 적지 않아요.'],
  ['🎁','가게 주인에게 선물','가게 주인 얼굴 옆 🎁로 하루 한 마리 물고기를 건넬 수 있어요. 좋아하는 물고기는 주인이 넌지시 말해 줘요. 정이 쌓이면 말이 달라지고 편지가 와요.'],
