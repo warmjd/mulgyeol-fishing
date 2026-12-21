@@ -695,7 +695,9 @@ const sdN = s => { const d = (s && s.sdex) || {}; let n = 0; for (const k in d) 
 /* 🐾 탈것 (2026-12-01 · 조돌맹 「순간이동은 없애고 탈것으로 · 느린 것부터 엄청 빠른 것까지 · 건물은 뛰어넘어요」)
    index.html RIDES와 같은 순서 · [id, 등급 0~5] · 등급별 속도는 화면이 RIDE_SPD로 · 같은 탈것을 또 뽑으면 ★ (최대 5 · ★마다 +4%) */
 const RIDES = [['snail', 0], ['turtle', 0], ['sheep', 1], ['pig', 1], ['deer', 2], ['frog', 2], ['fox', 3], ['wolf', 3], ['whale', 4], ['tiger', 4], ['dragon', 5], ['cloudw', 5],
-  ['duck', 0], ['penguin', 0], ['cat', 1], ['rabbit', 1], ['sled', 1], ['alpaca', 2], ['otter', 2], ['bear', 3], ['reindeer', 3], ['swan', 4]];   /* 🐴 12-15 새 탈것 10 · 등급은 6단계 그대로 */
+  ['duck', 0], ['penguin', 0], ['cat', 1], ['rabbit', 1], ['sled', 1], ['alpaca', 2], ['otter', 2], ['bear', 3], ['reindeer', 3], ['swan', 4],
+  ['moonstag', 6], ['flamehorse', 6], ['frostwolf', 6], ['griffin', 6], ['starfox', 6], ['rainbowuni', 6], ['cloudturtle', 6], ['skywhale', 6], ['phoenix', 6], ['galaxydragon', 6]];   /* ✦ 12-21 천상 탈것 10 (조돌맹 「신화 위로 · 점진적으로 빠르게 · 진짜 엄청 비싸게」) · 뽑기로는 안 나와요 (rideRoll은 0~4등급만) · 골드로 앞 것부터 차례로 */
+const RIDE_SKY = [['moonstag', 30e8, 3.0], ['flamehorse', 60e8, 3.15], ['frostwolf', 120e8, 3.3], ['griffin', 250e8, 3.45], ['starfox', 500e8, 3.6], ['rainbowuni', 1000e8, 3.75], ['cloudturtle', 2000e8, 3.9], ['skywhale', 3500e8, 4.05], ['phoenix', 6000e8, 4.2], ['galaxydragon', 10000e8, 4.5]];   /* [id, 골드, 빠르기] · client RIDE_SKY와 같아요 */   /* 🐴 12-15 새 탈것 10 · 등급은 6단계 그대로 */
 const RIDE_WINTER = new Set(['penguin', 'sled', 'reindeer']), rideWinter = () => { const m = new Date(Date.now() + 9 * 3600e3).getUTCMonth(); return m === 11 || m <= 1; };   /* ❄️ 겨울 손님은 12~2월(한국 시간)에만 뽑기에 나와요 */
 const RIDE_RATE = [78, 18, 3.5, 0.45, 0.05, 0],   /* 12-02 밤 조돌맹 「너무 쉬워 · 확률 낮추고 천장 없애」 */ RIDE_PRICE = 200000, RIDE_PITY = 150,   /* 12-01 조돌맹 「100번도 너무 쉬워 · 희소성」: 영웅 1.4% · 전설 0.2% (500번에 하나쯤) · 천장 150번은 영웅까지만 · 신화는 뽑기로 안 나와요 */
   RIDE_GIFT = { 30: 'snail', 100: 'tk', 200: 'tk', 400: 'tk3' };   /* 손맛 도감 30종이면 달팽이 · 100 · 200 · 400종 뽑기권 */
@@ -1586,7 +1588,7 @@ function onMsg(ws, me, m) {
       if (r === 4) broadcast({ t: 'news', text: '🗺️ ' + me.name + ' 님이 동쪽 땅의 물가를 모두 열었어요' });
       return send(ws, { t: 'ez', ez: s.ez, dgold: -g, rev: s.rev, open: r });
     }).catch(e => console.error('ez', e.message)); break;
-    case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_fav': case 'ride_gift': withLock(me.key, async () => {   /* 🐾 탈것 · 🐴 2026-12-02 저녁: 뽑기는 축제 광장 「탈것 마구간」에서 · 뽑으면 모두에게 ride_show (마구간 위에 결과가 떠요 · RLOG 최근 12번) */
+    case 'ride_get': case 'ride_pull': case 'ride_on': case 'ride_fav': case 'ride_gift': case 'ride_buy': withLock(me.key, async () => {   /* 🐾 탈것 · 🐴 2026-12-02 저녁: 뽑기는 축제 광장 「탈것 마구간」에서 · 뽑으면 모두에게 ride_show (마구간 위에 결과가 떠요 · RLOG 최근 12번) */
       const s = me.save; if (!s) return; const r = rideOf(s), out = [];
       if (me.admin && RIDES.some(q => (r.own[q[0]] | 0) < 5)) { for (const q of RIDES) r.own[q[0]] = 5; queueSave(me.key, s); }   /* 🛠️ 2026-12-02 조돌맹: 운영자는 미리 둘러보기용으로 탈것 12종 모두 ★5 (용 · 구름 고래는 물 위도) */
       if (m.t === 'ride_on') { const id = String(m.id || ''); if (r.on && !(id && r.own[id])) r.last = r.on; r.on = id && r.own[id] ? id : ''; if (r.on) r.last = r.on; if (m.fav != null) r.fav = m.fav && r.own[m.fav] ? String(m.fav) : ''; queueSave(me.key, s); lookChanged(ws, me); return send(ws, { t: 'ride', ride: r }); }   /* 12-07: 최근 탄 것 r.last · 기본 탈것 r.fav (빠른 타기 버튼) */
@@ -1601,6 +1603,15 @@ function onMsg(ws, me, m) {
         if (cn >= RIDE_CEL_ALL && !r.g.cw) { r.g.cw = 1; r.own.cloudw = Math.max(1, r.own.cloudw | 0); out.push('☁️ 구름 도감을 모두 채웠어요! 구름 고래가 노래하며 내려왔어요 · 신화 탈것 「구름 고래」'); broadcast({ t: 'big', text: '☁️🐋 ' + me.name + ' 님의 구름 도감이 가득 찼어요 · 구름 고래가 마을로 내려왔어요' }); }
         if (V && V.wend && V.wend[me.key] && !r.g.dr) { r.g.dr = 1; r.own.dragon = Math.max(1, r.own.dragon | 0); out.push('🐉 할아버지의 일지를 끝까지 채웠어요 · 정원 위로 별빛 용이 날아올랐어요 · 신화 탈것 「별빛 용」'); broadcast({ t: 'big', text: '🐉 ' + me.name + ' 님의 등불 곁으로 별빛 용이 날아왔어요' }); }
         if (out.length) queueSave(me.key, s); return send(ws, { t: 'ride', ride: r, note: out });
+      }
+      if (m.t === 'ride_buy') {   /* ✦ 천상 탈것: 앞 것부터 차례로 · 서버가 골드를 빼요 */
+        const i = RIDE_SKY.findIndex(q => q[0] === m.id); if (i < 0) return;
+        if (r.own[m.id]) return send(ws, { t: 'ride', ride: r, note: ['이미 함께하고 있어요'] });
+        if (i > 0 && !r.own[RIDE_SKY[i - 1][0]]) return send(ws, { t: 'ride', ride: r, note: ['앞 천상 탈것부터 차례로 데려와요'] });
+        const cost = RIDE_SKY[i][1], g = Number(s.gold) || 0; if (g < cost) return send(ws, { t: 'ride', ride: r, note: ['골드가 모자라요 (' + cost.toLocaleString() + ')'] });
+        s.gold = g - cost; s.rev = (s.rev | 0) + 1; r.own[m.id] = 1; queueSave(me.key, s); await flushSave(me.key);
+        broadcast({ t: 'big', text: '✦ ' + me.name + ' 님이 천상 탈것을 데려왔어요 · ' + (i + 1) + '번째 천상' });
+        return send(ws, { t: 'ride', ride: r, got: [{ id: m.id, t: 6, dup: false, st: 1 }], dgold: -cost, rev: s.rev, log: RLOG });
       }
       if (m.t === 'ride_pull') {
         const n = m.n === 10 ? 10 : 1, useTk = !!m.tk; let cost = 0;
@@ -4489,7 +4500,7 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ RIDE_SKY, BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, IS_CHILD ? '127.0.0.1' : undefined, () => { console.log('물결마을 서버 시작: ' + VILLAGE + '번 마을 · 포트 ' + PORT); if (IS_CHILD && process.send) { const go = () => V ? process.send({ op: 'ready' }) : setTimeout(go, 200); go(); } });
 /* 🏘️ 문(gateway)과 이야기 (IPC): 이 아이디 있어요? · 1번 마을 비밀번호 확인 · 마을 목록 · 초대 코드 */
 if (IS_CHILD && process.send) {
