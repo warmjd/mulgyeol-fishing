@@ -88,23 +88,15 @@ async def main():
         if wm['d'] < 2 or nb not in wm['ch'] or not wm['go']:
             bad('온 마을 지도에 이웃이 안 보이거나 「여기로 가기」가 없어요 %s' % wm)
         await a.evaluate("try{closeSheet()}catch(e){}")
-        # ✦ 천상 탈것: 골드로 · 앞 것부터 차례로
-        for _ in range(9):
-            await a.evaluate("Net.send({t:'adm',op:'give',to:'%s',k:'g',n:1000000000})" % nb)
-            await a.wait_for_timeout(350)
-        await c.wait_for_timeout(1500)
-        await c.evaluate("Net.send({t:'ride_buy',id:'flamehorse'})")
-        await c.wait_for_timeout(1200)
+        # ✦ 천상 탈것: 12-21 밤부터 뽑기에서만 (골드로 사기는 거절)
+        await a.evaluate("Net.send({t:'adm',op:'give',to:'%s',k:'g',n:1000000000})" % nb)
+        await c.wait_for_timeout(1800)
         await c.evaluate("Net.send({t:'ride_buy',id:'moonstag'})")
         await c.wait_for_timeout(1500)
-        await c.evaluate("Net.send({t:'ride_buy',id:'flamehorse'})")
-        await c.wait_for_timeout(1500)
-        await c.evaluate("Net.send({t:'ride_buy',id:'frostwolf'})")
-        await c.wait_for_timeout(1500)
-        rs = await c.evaluate("({m:RIDE.own.moonstag|0,f:RIDE.own.flamehorse|0,w:RIDE.own.frostwolf|0,g:S.gold,spd:rideSpdOf('flamehorse',1),sh:(()=>{rideShop(1);const n=document.querySelectorAll('.rsk').length;closeSheet();return n})()})")
+        rs = await c.evaluate("({m:RIDE.own.moonstag|0,g:S.gold,spd:rideSpdOf('flamehorse',1),sh:(()=>{rideShop(1);const n=document.querySelectorAll('.rsk').length,t=(document.querySelector('.rsky')||{}).textContent||'';closeSheet();return [n,t.indexOf('번에 한 번')>=0]})(),rate:RIDE_RATE[6]})")
         print('천상 탈것', rs)
-        if rs['m'] != 1 or rs['f'] != 1 or rs['w'] != 0 or rs['sh'] != 10 or rs['g'] > 100:
-            bad('천상 탈것 사기가 이상해요 %s' % rs)
+        if rs['m'] != 0 or rs['sh'] != [10, True] or rs['g'] < 1e9 or not rs['rate']:
+            bad('천상 탈것 뽑기 안내 · 사기 거절이 이상해요 %s' % rs)
         await a.evaluate("Net.send({t:'lan_put',x:130,y:300})")
         await a.wait_for_timeout(2500)
         ra = await a.evaluate("LAN.l.length")

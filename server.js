@@ -703,7 +703,7 @@ const RIDES = [['snail', 0], ['turtle', 0], ['sheep', 1], ['pig', 1], ['deer', 2
   ['moonstag', 6], ['flamehorse', 6], ['frostwolf', 6], ['griffin', 6], ['starfox', 6], ['rainbowuni', 6], ['cloudturtle', 6], ['skywhale', 6], ['phoenix', 6], ['galaxydragon', 6]];   /* ✦ 12-21 천상 탈것 10 (조돌맹 「신화 위로 · 점진적으로 빠르게 · 진짜 엄청 비싸게」) · 뽑기로는 안 나와요 (rideRoll은 0~4등급만) · 골드로 앞 것부터 차례로 */
 const RIDE_SKY = [['moonstag', 30e8, 3.0], ['flamehorse', 60e8, 3.15], ['frostwolf', 120e8, 3.3], ['griffin', 250e8, 3.45], ['starfox', 500e8, 3.6], ['rainbowuni', 1000e8, 3.75], ['cloudturtle', 2000e8, 3.9], ['skywhale', 3500e8, 4.05], ['phoenix', 6000e8, 4.2], ['galaxydragon', 10000e8, 4.5]];   /* [id, 골드, 빠르기] · client RIDE_SKY와 같아요 */   /* 🐴 12-15 새 탈것 10 · 등급은 6단계 그대로 */
 const RIDE_WINTER = new Set(['penguin', 'sled', 'reindeer']), rideWinter = () => { const m = new Date(Date.now() + 9 * 3600e3).getUTCMonth(); return m === 11 || m <= 1; };   /* ❄️ 겨울 손님은 12~2월(한국 시간)에만 뽑기에 나와요 */
-const RIDE_RATE = [78, 18, 3.5, 0.45, 0.05, 0],   /* 12-02 밤 조돌맹 「너무 쉬워 · 확률 낮추고 천장 없애」 */ RIDE_PRICE = 200000, RIDE_PITY = 150,   /* 12-01 조돌맹 「100번도 너무 쉬워 · 희소성」: 영웅 1.4% · 전설 0.2% (500번에 하나쯤) · 천장 150번은 영웅까지만 · 신화는 뽑기로 안 나와요 */
+const RIDE_RATE = [78, 18, 3.5, 0.45, 0.05, 0, 0.0133],   /* 12-21 밤 조돌맹 「천상 탈것도 뽑기로」: [6] = 천상 0.0133% (약 7,500번에 한 번) · 그 안에서는 RIDE_SKY 값이 클수록 드물게 (무게 = 첫 값 / 그 값) → 첫 천상은 약 30억어치 · 은하 용은 약 1조어치 뽑기 */   /* 12-02 밤 조돌맹 「너무 쉬워 · 확률 낮추고 천장 없애」 */ RIDE_PRICE = 200000, RIDE_PITY = 150,   /* 12-01 조돌맹 「100번도 너무 쉬워 · 희소성」: 영웅 1.4% · 전설 0.2% (500번에 하나쯤) · 천장 150번은 영웅까지만 · 신화는 뽑기로 안 나와요 */
   RIDE_GIFT = { 30: 'snail', 100: 'tk', 200: 'tk', 400: 'tk3' };   /* 손맛 도감 30종이면 달팽이 · 100 · 200 · 400종 뽑기권 */
 /* 🌌 신화 탈것은 이야기 끝에서만: ☁️ 구름 고래 = 구름 도감 48종 모두 (천상계) · 🐉 별빛 용 = 🏮 물빛 등불 열두 빛 (샘이 다시 흘러요) · 구름 도감 16 · 32종은 뽑기권 */
 const RIDE_CEL = { 16: 2, 32: 3 }, RIDE_CEL_ALL = 48;
@@ -711,6 +711,7 @@ const rideOf = s => { const r = s.ride && typeof s.ride === 'object' ? s.ride : 
 const RLOG = [];   /* 🐴 마구간 최근 뽑기 (메모리 · 다시 켜면 비어요) */
 function rideRoll(r) {
   let t; r.p++;
+  if (Math.random() * 100 < RIDE_RATE[6]) { const W = RIDE_SKY.map(q => RIDE_SKY[0][1] / q[1]); let x = Math.random() * W.reduce((a, b) => a + b, 0), i = 0; for (; i < W.length - 1; i++) { if (x < W[i]) break; x -= W[i]; } const id = RIDE_SKY[i][0], had = r.own[id] | 0; r.own[id] = Math.min(5, had + 1); return { id, t: 6, dup: had > 0, st: r.own[id] }; }
   { let x = Math.random() * 100; t = 0; for (; t < 4; t++) { if (x < RIDE_RATE[t]) break; x -= RIDE_RATE[t]; } }
   if (t >= 3) r.p = 0;
   const pool = RIDES.filter(q => q[1] === t && (!RIDE_WINTER.has(q[0]) || rideWinter())), id = pool[(Math.random() * pool.length) | 0][0];
@@ -1608,6 +1609,7 @@ function onMsg(ws, me, m) {
         if (V && V.wend && V.wend[me.key] && !r.g.dr) { r.g.dr = 1; r.own.dragon = Math.max(1, r.own.dragon | 0); out.push('🐉 할아버지의 일지를 끝까지 채웠어요 · 정원 위로 별빛 용이 날아올랐어요 · 신화 탈것 「별빛 용」'); broadcast({ t: 'big', text: '🐉 ' + me.name + ' 님의 등불 곁으로 별빛 용이 날아왔어요' }); }
         if (out.length) queueSave(me.key, s); return send(ws, { t: 'ride', ride: r, note: out });
       }
+      if (m.t === 'ride_buy') return send(ws, { t: 'ride', ride: r, note: ['천상 탈것은 이제 뽑기에서 아주 드물게 만나요'] });   /* 12-21 밤: 골드로 사기 없앰 · 이미 데려온 건 그대로 */
       if (m.t === 'ride_buy') {   /* ✦ 천상 탈것: 앞 것부터 차례로 · 서버가 골드를 빼요 */
         const i = RIDE_SKY.findIndex(q => q[0] === m.id); if (i < 0) return;
         if (r.own[m.id]) return send(ws, { t: 'ride', ride: r, note: ['이미 함께하고 있어요'] });
@@ -1624,7 +1626,8 @@ function onMsg(ws, me, m) {
         const got = []; for (let i = 0; i < n; i++) got.push(rideRoll(r));
         queueSave(me.key, s); await flushSave(me.key);
         const best = got.reduce((a, b) => b.t > a.t ? b : a, got[0]);
-        if (best.t >= 4) broadcast({ t: 'news', text: (best.t >= 5 ? '🌌 ' : '✨ ') + me.name + ' 님이 ' + (best.t >= 5 ? '신화' : '전설') + ' 탈것을 만났어요!' });
+        if (best.t >= 6) broadcast({ t: 'big', text: '✦ ' + me.name + ' 님이 뽑기에서 천상 탈것을 만났어요!' });
+        else if (best.t >= 4) broadcast({ t: 'news', text: (best.t >= 5 ? '🌌 ' : '✨ ') + me.name + ' 님이 ' + (best.t >= 5 ? '신화' : '전설') + ' 탈것을 만났어요!' });
         { const ev = { n: me.name, g: got.map(x => [x.id, x.t]), at: Date.now() }; RLOG.unshift(ev); if (RLOG.length > 12) RLOG.pop(); broadcast(Object.assign({ t: 'ride_show' }, ev), ws); }
         return send(ws, { t: 'ride', ride: r, got, dgold: -cost, rev: s.rev, log: RLOG });
       }

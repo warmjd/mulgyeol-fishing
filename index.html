@@ -7001,8 +7001,8 @@ const RIDE_SKY=[['moonstag',30e8,3.0],['flamehorse',60e8,3.15],['frostwolf',120e
 const rideSky=id=>RIDE_SKY.find(q=>q[0]===id);
 const RIDE_WINTER=new Set(['penguin','sled','reindeer']),RIDE_WET=new Set(['whale','turtle','duck','penguin','otter','swan']);   /* 겨울 손님 · 헤엄치는 탈것 */
 const RIDE_TIER=[['느긋','#9aa3ad'],['일반','#6fae5f'],['희귀','#4f8fe0'],['영웅','#a35ee0'],['전설','#f0a020'],['신화','#ff5fa8'],['천상','#2fc6d8']];
-const RIDE_SPD=[.7,1.2,1.45,1.75,2.1,2.5],RIDE_RATE=[78,18,3.5,.45,.05,0],RIDE_PRICE=200000,RIDE_PITY=150;   /* 12-01 희소성: 신화는 뽑기로 안 나와요 (☁️ 구름 도감 48 · 🐉 등불 열두 빛) · 천장은 영웅까지 (server.js와 같아요) */
-const RIDE_WHERE={moonstag:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',flamehorse:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',frostwolf:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',griffin:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',starfox:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',rainbowuni:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',cloudturtle:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',skywhale:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',phoenix:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',galaxydragon:'✦ 마구간 「천상 탈것」에서 골드로 (앞 것부터 차례로)',cloudw:'☁️ 천상계 구름 도감 48종을 모두 채우면',dragon:'📒 할아버지의 낚시 일지를 끝까지 채우면',penguin:'❄️ 겨울(12~2월)에만 마구간에서 만나요',sled:'❄️ 겨울(12~2월)에만 마구간에서 만나요',reindeer:'❄️ 겨울(12~2월)에만 마구간에서 만나요'};
+const RIDE_SPD=[.7,1.2,1.45,1.75,2.1,2.5],RIDE_RATE=[78,18,3.5,.45,.05,0,.0133],RIDE_PRICE=200000,RIDE_PITY=150;   /* 12-01 희소성: 신화는 뽑기로 안 나와요 (☁️ 구름 도감 48 · 🐉 등불 열두 빛) · 천장은 영웅까지 (server.js와 같아요) */
+const RIDE_WHERE={moonstag:'✦ 마구간 뽑기에서 아주 드물게',flamehorse:'✦ 마구간 뽑기에서 아주 드물게',frostwolf:'✦ 마구간 뽑기에서 아주 드물게',griffin:'✦ 마구간 뽑기에서 아주 드물게',starfox:'✦ 마구간 뽑기에서 아주 드물게',rainbowuni:'✦ 마구간 뽑기에서 아주 드물게',cloudturtle:'✦ 마구간 뽑기에서 아주 드물게',skywhale:'✦ 마구간 뽑기에서 아주 드물게',phoenix:'✦ 마구간 뽑기에서 아주 드물게',galaxydragon:'✦ 마구간 뽑기에서 아주 드물게',cloudw:'☁️ 천상계 구름 도감 48종을 모두 채우면',dragon:'📒 할아버지의 낚시 일지를 끝까지 채우면',penguin:'❄️ 겨울(12~2월)에만 마구간에서 만나요',sled:'❄️ 겨울(12~2월)에만 마구간에서 만나요',reindeer:'❄️ 겨울(12~2월)에만 마구간에서 만나요'};
 let RIDE={own:{},on:'',tk:0,p:0,g:{},last:'',fav:''};
 const rideDef=id=>RIDES.find(q=>q[0]===id);
 const rideMine=()=>RIDE.on&&RIDE.own[RIDE.on]?RIDE.on:'';
@@ -7291,7 +7291,7 @@ function rideShop(re){if(!re&&ONLINE&&Net.me)Net.send({t:'ride_get'});
   openSheet('🐴 탈것 마구간','<div class="wishc" style="font-size:12.5px;line-height:1.7">마구간 앞에서 뽑으면 지붕 위로 결과가 떠올라 <b>모두가 같이 구경</b>해요 · 같은 탈것을 또 만나면 ★ (최대 ★5) · 가진 탈것은 가방 「탈것」 칸에서 골라 타요</div>'+
     '<div class="sec">🎰 만남 뽑기 <span class="cnt">🎟️ 뽑기권 '+(RIDE.tk|0)+'</span></div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm pink" data-ridepull="1">1번 · '+fmt(RIDE_PRICE)+'</button><button class="btn sm pink" data-ridepull="10">10번 · '+fmt(RIDE_PRICE*9)+'</button>'+(RIDE.tk>0?'<button class="btn sm" data-ridepull="t1">🎟️ 뽑기권 1장</button>':'')+(RIDE.tk>=10?'<button class="btn sm" data-ridepull="t10">🎟️ 10장</button>':'')+'</div>'+
-    '<div class="muted" style="font-size:11.5px;margin-bottom:8px">확률 · '+RIDE_TIER.slice(0,5).map((t,i)=>t[0]+' '+RIDE_RATE[i]+'%').join(' · ')+' · 신화는 뽑기로 안 나와요 · 뽑기권은 손맛 도감 100 · 200 · 400종, 주간 낚시 대회 우승으로 받아요</div>'+
+    '<div class="muted" style="font-size:11.5px;margin-bottom:8px">확률 · '+RIDE_TIER.slice(0,5).map((t,i)=>t[0]+' '+RIDE_RATE[i]+'%').join(' · ')+' · ✦ 천상 '+RIDE_RATE[6]+'% · 신화는 뽑기로 안 나와요 · 뽑기권은 손맛 도감 100 · 200 · 400종, 주간 낚시 대회 우승으로 받아요</div>'+
     rideSkyHtml()+rgShopHtml()+'<div class="sec">👀 마을 사람들의 최근 뽑기</div>'+(lg||'<div class="muted" style="text-align:center;padding:10px">아직 아무도 안 뽑았어요 · 첫 손님이 되어 봐요</div>'))}
 function rgShopHtml(){const on=S.cos.look.rg||'';return'<div class="sec">🎀 탈것 꾸미기 <span class="cnt">어느 탈것에나 · 모두에게 보여요</span></div>'+Object.keys(RGEAR).map(id=>{const c=COS_BY[id],have=owns(id),p=(cosPriceMap.m||(cosPriceMap.m=cosPriceMap()))[id]||c.price;
   return'<div class="row" style="padding:6px 8px"><img src="'+cosIcon(id)+'" alt="" style="width:40px;height:40px;image-rendering:pixelated;flex:none"><div class="nm"><b>'+esc(c.name)+'</b><div class="muted" style="font-size:11.5px">'+(have?(on===id?'끼고 있어요':'가지고 있어요'):fmt(p)+' 골드')+'</div></div>'+(have?'<button class="btn sm'+(on===id?' ghost':'')+'" data-rgwear="'+(on===id?'':id)+'" data-rgid="'+id+'">'+(on===id?'빼기':'끼기')+'</button>':'<button class="btn sm pink" data-rgbuy="'+id+'">사기</button>')+'</div>'}).join('')}
@@ -7301,9 +7301,9 @@ function rideSheet(re){if(!re)rideShop();else if(!$('sheetwrap').hidden&&$('shee
    ④ 다 열면 「확인」 · 결과는 예전처럼 마구간 지붕 위에도 떠요 (RSHOW) */
 const RV={};
 /* ✦ 천상 탈것 칸 (마구간 · 골드로만 · 앞 것부터 차례로) */
-function rideSkyHtml(){const nx=RIDE_SKY.findIndex(q=>!(RIDE.own[q[0]]|0));
-  return'<div class="sec">✦ 천상 탈것 <span class="cnt">'+RIDE_SKY.filter(q=>RIDE.own[q[0]]|0).length+' / '+RIDE_SKY.length+'</span></div><div class="muted" style="font-size:11.5px;margin-bottom:6px">뽑기로는 안 나와요 · 골드로 하나씩, 앞 탈것부터 차례로 · 뒤로 갈수록 더 빨라요 (신화 ★5는 ×2.9)</div><div class="rsky">'+
-  RIDE_SKY.map((q,i)=>{const d=rideDef(q[0]),own=RIDE.own[q[0]]|0,can=i===nx;return'<div class="rsk'+(own?' own':can?' nx':' lk')+'"><img src="'+rideCardCan(q[0])+'" alt=""><div><b>'+d[1]+'</b><span>빠르기 ×'+q[2]+' · '+esc(d[4])+'</span></div>'+(own?'<em>✓</em>':can?'<button class="btn sm pink" data-rskybuy="'+q[0]+'">'+fmt(q[1])+'</button>':'<i>'+fmt(q[1])+'</i>')+'</div>'}).join('')+'</div>'}
+function rideSkyHtml(){const W=RIDE_SKY.map(q=>RIDE_SKY[0][1]/q[1]),WS=W.reduce((a,b)=>a+b,0);   /* 12-21 밤: 천상 탈것은 뽑기에서만 (server rideRoll RIDE_RATE[6] · 값이 클수록 드물게) */
+  return'<div class="sec">✦ 천상 탈것 <span class="cnt">'+RIDE_SKY.filter(q=>RIDE.own[q[0]]|0).length+' / '+RIDE_SKY.length+'</span></div><div class="muted" style="font-size:11.5px;margin-bottom:6px">뽑기에서 아주 드물게 만나요 · 아래로 갈수록 더 드물고 더 빨라요 (신화 ★5는 ×2.9) · 모두 하늘을 날아요</div><div class="rsky">'+
+  RIDE_SKY.map((q,i)=>{const d=rideDef(q[0]),own=RIDE.own[q[0]]|0,n=Math.round(100/RIDE_RATE[6]*WS/W[i]);return'<div class="rsk'+(own?' own':' lk')+'"><img src="'+rideCardCan(q[0])+'" alt=""><div><b>'+d[1]+'</b><span>빠르기 ×'+q[2]+' · '+esc(d[4])+'</span></div>'+(own?'<em>✓</em>':'<i>약 '+(n>=1e4?(Math.round(n/1e3)/10).toLocaleString()+'만':n.toLocaleString())+'번에 한 번</i>')+'</div>'}).join('')+'</div>'}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rskybuy]');if(!t)return;e.stopPropagation();const q=rideSky(t.dataset.rskybuy);if(!q)return;if(!ONLINE||!Net.me)return toast('마을에 접속해야 살 수 있어요');if(S.gold<q[1])return toast('골드가 모자라요 · '+fmt(q[1]));
   askConfirm('✦ '+rideDef(q[0])[1]+'을(를) '+fmt(q[1])+' 골드에 데려올까요?',()=>Net.send({t:'ride_buy',id:q[0]}))});
 const RCC={};function rideCardCan(id){if(RCC[id])return RCC[id];const c=document.createElement('canvas');c.width=80;c.height=68;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);try{rideDraw(id,20,30,'right',false,1,g)}catch(e){}return RCC[id]=c.toDataURL()}
@@ -13823,10 +13823,10 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1221g',PN_L=[
+const PN_V='1221h',PN_L=[
  ['🗺️','먼 동쪽 새 땅','사탕 마을 너머로 땅이 넓어졌어요. 🍂 단풍 협곡(폭포 · 굽이치는 강) → 🌾 바람 들판(풍차 · 긴 바람 길 호수) → 🌋 먼바다 섬(걸어서는 못 가요 · 나는 탈것이나 헤엄치는 탈것으로). 물고기 90종이 새로 살아요. 처음 샘은 그다음 마지막 물가예요 (이미 연 사람은 그대로).'],
  ['📖','도감 쪽 넘기기','쪽을 넘길 때 번쩍이지 않고 종이처럼 천천히 넘어가요. 넘기는 소리도 나요.'],
- ['✦','천상 탈것 10','신화 위로 천상 탈것 열 가지가 생겼어요. 마구간에서 골드로 앞 것부터 하나씩 데려와요 (30억 → 1조). 뒤로 갈수록 빨라요 (×3.0 → ×4.5) · 모두 하늘을 날아요.'],
+ ['✦','천상 탈것 10','신화 위로 천상 탈것 열 가지가 생겼어요. 마구간 뽑기에서 아주 드물게 만나요 (약 7,500번에 한 번). 빠른 것일수록 더 드물어요 (×3.0 → ×4.5) · 모두 하늘을 날아요. 마구간 「천상 탈것」 칸에 하나하나 얼마나 드문지 적혀 있어요.'],
  ['🗺️','온 마을 지도','미니맵이나 시계 옆 👥를 누르면 큰 지도가 펼쳐져요. 지금 접속한 이웃이 어디 있는지 보이고, 이름을 누르면 그 자리로 · 「여기로 가기」로 길 안내.'],
  ['💰','벌기 좋은 곳','다음 낚시터를 열 골드가 모자라면 왼쪽 위 「다음」 줄과 큰 지도에 내가 연 곳 중 가장 벌이 좋은 낚시터가 보여요. 누르면 화살표로 안내해요.'],
  ['📖','도감이 책으로','도감을 펼친 책처럼 바꿨어요. 왼쪽 쪽엔 물고기 칸(못 만난 건 그림자), 오른쪽 쪽엔 그 물고기 이야기. 일지 · 정자 · 편지도 양피지에 적혀요.'],
