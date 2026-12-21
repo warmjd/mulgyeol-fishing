@@ -654,7 +654,7 @@ const MP_IDS = ["mp_b_dragon", "mp_b_angel", "mp_b_sun", "mp_b_galaxy", "mp_b_cr
 ITEM_IDS.push('clue', ...MP_IDS, 'b_shine_p', 'charm_p', 'b_legend_p', 'mp_ring_silver', 'mp_ring_pearl', 'mp_ring_dia', 'mp_ring_star', 'mp_ring_rainbow', 'mp_ring_world');   /* 2026-11-30 짝 맞추기 점검: 장인 명품 · 반지가 빠져서 거래 · 우편 · 선물이 안 됐어요 */ ITEM_IDS.push('b_compass', 'b_twin', 'b_hand'); ITEM_IDS.push('sp_dust', 'sp_moon', 'sp_comet'); Object.assign(ITEM_NAME, { sp_dust: '별먼지', sp_moon: '달 조각', sp_comet: '혜성의 꼬리' }); Object.assign(MAKER, { b_twin: 'cra', b_hand: 'cra' }); Object.assign(ITEM_NAME, { b_compass: '길잡이 미끼', b_twin: '쌍둥이 미끼', b_hand: '손맛 미끼' });   /* 🧺 장인 덧미끼 · 💍 반지 공방 (2026-11-16) */
 Object.assign(MAKER, { mp_ring_silver: 'cra', mp_ring_pearl: 'cra', mp_ring_dia: 'cra', mp_ring_star: 'cra', mp_ring_rainbow: 'cra', mp_ring_world: 'cra' }); Object.assign(ITEM_NAME, { mp_ring_silver: '은빛 결혼반지 상자', mp_ring_pearl: '진주 결혼반지 상자', mp_ring_dia: '다이아 결혼반지 상자', mp_ring_star: '별빛 결혼반지 상자', mp_ring_rainbow: '무지개 결혼반지 상자', mp_ring_world: '온 세상의 반지 상자' }); ITEM_IDS.push('snow', 'flake');
 ITEM_IDS.push('log', 'plank', 'wplank', 'dye', 'cloth', 'honey', 'honey_lav', 'honey_rb', 'wildhoney', 'pie', 'apple', 'peach', 'orange', 'cherry', 'fl_tulip', 'fl_sun', 'fl_cosmos', 'fl_lav', 'fl_rose', 'fl_hydr', 'fl_lily', 'fl_rb', 'sap_oak', 'sap_pine', 'sap_apple', 'sap_peach', 'sap_orange', 'sap_cherry');   // 자연 1.0 (index.html ITEMS와 같아요)
-LOOK_IDS.ti.push('t_pave', 't_tester', 't_crown2', 't_crown3', 't_fall', 't_enh35', 't_enh40', 't_bking', 't_npc4', 't_npc5', 't_npc6', 't_npc7', 't_npc8'); for (const t of ['dr', 'pi', 'kn', 'st', 'sa', 'cr', 'ga']) { LOOK_IDS.rod.push('thr_' + t, 'thr2_' + t); LOOK_IDS.bob.push('thb_' + t); LOOK_IDS.ft.push('ftt_' + t); LOOK_IDS.tf.push('tft_' + t); LOOK_IDS.ti.push('t_th_' + t); } LOOK_IDS.bob.push('b_bfly'); LOOK_IDS.ti.push('t_bug1', 't_bug2', 't_ark'); LOOK_IDS.ti.push('t_ruby30', 't_litter30', 't_hunt1', 't_hunt2', 't_fs1', 't_fs2', 't_fs3', 't_fs4', 't_fs5', 't_npc1', 't_npc2', 't_npc3');
+LOOK_IDS.ti.push('t_pave', 't_bigcatch', 't_tester', 't_crown2', 't_crown3', 't_fall', 't_enh35', 't_enh40', 't_bking', 't_npc4', 't_npc5', 't_npc6', 't_npc7', 't_npc8'); for (const t of ['dr', 'pi', 'kn', 'st', 'sa', 'cr', 'ga']) { LOOK_IDS.rod.push('thr_' + t, 'thr2_' + t); LOOK_IDS.bob.push('thb_' + t); LOOK_IDS.ft.push('ftt_' + t); LOOK_IDS.tf.push('tft_' + t); LOOK_IDS.ti.push('t_th_' + t); } LOOK_IDS.bob.push('b_bfly'); LOOK_IDS.ti.push('t_bug1', 't_bug2', 't_ark'); LOOK_IDS.ti.push('t_ruby30', 't_litter30', 't_hunt1', 't_hunt2', 't_fs1', 't_fs2', 't_fs3', 't_fs4', 't_fs5', 't_npc1', 't_npc2', 't_npc3');
 Object.assign(ITEM_NPC, { snow: 100, flake: 30000, clue: 20000, fl_tulip: 140000, fl_cosmos: 180000, fl_sun: 270000, fl_lav: 450000, fl_rose: 900000, fl_hydr: 1350000, fl_lily: 2200000, fl_rb: 6000000,   /* 2026-11-09: 꽃이 돈이 되게 */ apple: 3000, peach: 4000, orange: 3500, cherry: 8000, honey: 800, wildhoney: 6000, log: 300, plank: 400, wplank: 2500, sap_oak: 1000000, sap_pine: 1000000, sap_apple: 2500000, sap_peach: 4000000, sap_orange: 4000000, sap_cherry: 7500000 }, {"mp_b_dragon": 12500000, "mp_b_angel": 14000000, "mp_b_sun": 15000000, "mp_b_galaxy": 17500000, "mp_b_crown": 20000000, "mp_b_rainbowp": 22500000, "mp_b_hourglass": 50000000, "mp_b_starheart": 75000000, "mp_r_aurora": 12500000, "mp_r_dragon": 15000000, "mp_r_gold2": 25000000, "mp_r_cosmos": 60000000});
 Object.assign(MAKER, { clue: 'sch' }, {"mp_b_dragon": "cra", "mp_b_angel": "cra", "mp_b_sun": "cra", "mp_b_galaxy": "cra", "mp_b_crown": "cra", "mp_b_rainbowp": "cra", "mp_b_hourglass": "cra", "mp_b_starheart": "cra", "mp_r_aurora": "cra", "mp_r_dragon": "cra", "mp_r_gold2": "cra", "mp_r_cosmos": "cra"});
 Object.assign(ITEM_NAME, { clue: '조사 쪽지' }, {"mp_b_dragon": "용의 알 찌 상자", "mp_b_angel": "천사 찌 상자", "mp_b_sun": "태양 찌 상자", "mp_b_galaxy": "은하수 찌 상자", "mp_b_crown": "왕관 찌 상자", "mp_b_rainbowp": "무지개 진주 찌 상자", "mp_b_hourglass": "시간의 모래시계 찌 상자", "mp_b_starheart": "별의 심장 찌 상자", "mp_r_aurora": "오로라 낚싯대 상자", "mp_r_dragon": "용염 낚싯대 상자", "mp_r_gold2": "순금 용왕 낚싯대 상자", "mp_r_cosmos": "우주의 낚싯대 상자"});
@@ -3623,7 +3623,7 @@ function giveCos(s, ids) { const c = s.cos && typeof s.cos === 'object' ? s.cos 
 /* ---------- 4인 배낚시 3.0: 모집 → 4명 이상 출항 → 10분 · 어창 · 바다 이벤트 · 보스 2번(모두가 같이 당겨야) · 만선 귀항 투표 → 귀항 보상 ----------
    - 바다 위에서 접속이 끊겨도 선원으로 남아요. 다시 들어오면 갑판으로 돌아가요 (보스는 접속 중인 사람만 같이 당기면 돼요)
    - 만선(어창 가득)이 되면 바로 귀항 투표를 할 수 있어요. 안 돌아가고 계속 낚으면 대만선(2배)에 도전 */
-const PT_MIN = 3 /* 2026-11-09: 3명부터 (예전 4명) */, PT_MAX = 5, PT_MS = 10 * 60e3, PT_DAY = 2, PT_BOSS_AT = [3.5 * 60e3, 7.5 * 60e3], PT_BOSS_MS = 30e3, PT_LOBBY_MS = 15 * 60e3, PT_TAP_MIN = 14, PT_BOSS_PER = 20;   /* 2026-11-09: 리듬으로 바뀌어서 (링에 맞게 톡) */
+const PT_MIN = 2 /* 12-21: 2명부터 (마을이 작아서 · 예전 3명) */, PT_MAX = 6, PT_MS = 10 * 60e3, PT_DAY = 2, PT_BOSS_AT = [3.5 * 60e3, 7.5 * 60e3], PT_BOSS_MS = 30e3, PT_LOBBY_MS = 15 * 60e3, PT_TAP_MIN = 14, PT_BOSS_PER = 20;   /* 2026-11-09: 리듬으로 바뀌어서 (링에 맞게 톡) */
 const PT_EV = ['dolphin', 'gull', 'school', 'marlin', 'whale', 'wave'], PT_EV_MS = 30e3;   // index.html SEA_EV와 같은 이름
 let party = null, ptSendT = 0;
 const PT_WEEK = 12, ptDay = () => PT_WEEK + (arkSt() >= 4 ? 4 : 0);   // 2026-11-05: 하루 대신 한 주에 (몰아서 가도 돼요) · ⛵ 물결 범선: +4
@@ -3665,7 +3665,12 @@ function ptMsg(ws, me, m) {
   if (m.t === 'pt_catch') {
     if (now - (party.last[me.key] || 0) < 1200) return; party.last[me.key] = now;
     const school = party.ev && party.ev.k === 'school' && party.ev.until > now;
-    const pp = [1, 2, 4, 8, 15][Math.max(0, Math.min(4, m.rar | 0))] * (school ? 2 : 1); const st = ptSt(me.key); st.c++; st.pts += pp; ptAdd(pp); return ptSoon();
+    let pp = [1, 2, 4, 8, 15][Math.max(0, Math.min(4, m.rar | 0))] * (school ? 2 : 1); const st = ptSt(me.key); st.c++; st.best = Math.max(st.best | 0, Math.max(0, Math.min(4, m.rar | 0)));
+    /* 🤝 12-21 손발 척척: 다른 선원이 3초 안에 같이 낚으면 둘 다 어창 점수 2배 · 모두의 화면에 둘 사이 하트 */
+    const la = party.lastAny; if (la && la.k !== me.key && now - la.t < 3000 && !la.used) { la.used = 1; pp *= 2; st.cb = (st.cb | 0) + 1; const o = ptSt(la.k); o.cb = (o.cb | 0) + 1; o.pts += la.pp; ptAdd(la.pp);
+      for (const k of party.members) { const l = liveByKey(k); if (l) send(l[0], { t: 'pt_combo', a: party.names[la.k], b: me.name }); } }
+    party.lastAny = { k: me.key, t: now, pp };
+    st.pts += pp; ptAdd(pp); return ptSoon();
   }
   if (m.t === 'pt_home') {   // 만선이면 귀항 투표 · 접속한 선원 절반 이상이면 바로 돌아가요
     if (party.hold < party.need || party.boss) return;
@@ -3725,8 +3730,8 @@ async function ptBossWin() {
   broadcast({ t: 'news', text: '🎉 ' + mem.map(k => party.names[k]).join(', ') + ' 님이 다 같이 ' + BOSS_NAMES[b.k] + '(을)를 낚았어요!' });
   for (const k of mem) await withLock(k, async () => {
     await changeBag(k, { [id]: 1 }, '🎉 다 같이 ' + BOSS_NAMES[b.k] + '(을)를 낚았어요!');
-    const s = await loadSave(k); if (!s) return; const sd = sdexOf(s); sd[id] = (sd[id] | 0) + 1; const es = essAdd(s, 2); queueSave(k, s);   // 다 같이 당긴 것도 손맛 · 💠 꿈의 정수 +2
-    const l = liveByKey(k); if (l) { send(l[0], { t: 'sdex', sdex: sd }); send(l[0], { t: 'enh', enh: s.enh }); send(l[0], { t: 'news', text: '💠 꿈의 정수 +2' }); }
+    const s = await loadSave(k); if (!s) return; const sd = sdexOf(s); sd[id] = (sd[id] | 0) + 1; const r = rideOf(s); r.tk = (r.tk | 0) + 1; queueSave(k, s);   // 다 같이 당긴 것도 손맛 · 🎟️ 탈것 뽑기권 +1 (12-21 · 예전 꿈의 정수)
+    const l = liveByKey(k); if (l) { send(l[0], { t: 'sdex', sdex: sd }); send(l[0], { t: 'news', text: '🎟️ 탈것 뽑기권 +1' }); }
   }).catch(e => console.error('boss', e.message));
 }
 function ptRemove(key) {
@@ -3739,27 +3744,29 @@ function ptRemove(key) {
 }
 async function ptEnd() {
   if (!party || party.state !== 'sea') return; const P = party; ptClear(); party = null;
-  const full = P.hold >= P.need, big = P.hold >= P.need * 2, tk = big ? 6 : full ? 4 : 2, g = (big ? 3000000 : full ? 1500000 : 400000) + (P.bossWin | 0) * 500000, mats = ['knack', 'knack', 'shell', 'weed'];   /* 2026-11-09: 10분 몰입한 만큼 크게 */
-  const STS = P.st || {}, mvp = P.members.slice().sort((a, b) => ((STS[b] || {}).pts | 0) - ((STS[a] || {}).pts | 0))[0];
-  broadcast({ t: 'pt_result', hold: P.hold, need: P.need, full, big, boss: P.bossWin | 0, list: P.members.map(k => { const x = STS[k] || {}; return { name: P.names[k], c: x.c | 0, pts: x.pts | 0, hit: x.hit | 0, miss: x.miss | 0, g, tk: tk + (k === mvp && (x.pts | 0) > 0 ? 2 : 0) }; }) });
+  /* ⚓ 12-21 배낚시 4.0 (조돌맹 「같이 배낚시를 더 좋게」): 보상은 골드 + 🎟️ 탈것 뽑기권 + 칭호 (예전 강화권 · 재료는 이제 쓸 데가 없어서) · 선원마다 역할 이름 (👑 가장 많이 · 🤝 손발 척척 · 🐟 가장 귀한 손맛 · 🎯 리듬) */
+  const full = P.hold >= P.need, big = P.hold >= P.need * 2, tk = big ? 3 : full ? 2 : 1, g = (big ? 3000000 : full ? 1500000 : 400000) + (P.bossWin | 0) * 500000;
+  const STS = P.st || {}, top = f => { let b = null, bv = 0; for (const k of P.members) { const v = (STS[k] || {})[f] | 0; if (v > bv) { bv = v; b = k; } } return b; }, mvp = top('pts'), cbk = top('cb'), bst = top('best'), rh = top('hit');
+  const role = k => [k === mvp ? 'mvp' : '', k === cbk ? 'cb' : '', k === bst ? 'best' : '', k === rh ? 'rh' : ''].filter(Boolean);
+  const tkOf = k => tk + (k === mvp && ((STS[k] || {}).pts | 0) > 0 ? 1 : 0) + (k === cbk ? 1 : 0);
+  broadcast({ t: 'pt_result', hold: P.hold, need: P.need, full, big, boss: P.bossWin | 0, min: Math.round((Date.now() - (P.end - PT_MS - 3000)) / 60000), list: P.members.map(k => { const x = STS[k] || {}; return { name: P.names[k], c: x.c | 0, pts: x.pts | 0, hit: x.hit | 0, miss: x.miss | 0, cb: x.cb | 0, best: x.best | 0, g, rt: tkOf(k), role: role(k) }; }) });
   for (const k of P.members) {
     await withLock(k, async () => {
       const s = await loadSave(k); if (!s) return;
-      const d = { g }; let items = 0; for (let i = 0; i < (big ? 2 : full ? 1 : 0); i++) { const it = mats[(Math.random() * mats.length) | 0]; d['i:' + it] = (d['i:' + it] | 0) + 1; items++; }
-      const e = enhOf(s), out = []; enhDaily(e, out); e.tk = Math.min(ENH.TK_MAX, e.tk + tk + (k === mvp && ((STS[k] || {}).pts | 0) > 0 ? 2 : 0));
+      const r = rideOf(s), rt = tkOf(k); r.tk = (r.tk | 0) + rt;
       const own = (s.cos && s.cos.own) || [], drop = [];
       if (full && !own.includes('lifejacket') && Math.random() < (big ? .5 : .3)) drop.push('lifejacket');
       if (full && !own.includes('pirate') && Math.random() < (big ? .12 : .06)) drop.push('pirate');
+      if (big) drop.push('t_bigcatch');   /* 🏆 대만선을 한 번이라도 함께하면 칭호 */
       const got = giveCos(s, drop);
-      await changeBag(k, d, null);
-      const msg = '⚓ 귀항! 어창 ' + P.hold + '/' + P.need + (big ? ' 대만선!!' : full ? ' 만선!' : '') + ' · 강화권 +' + tk + ' · 골드 +' + g + (items ? ' · 재료 +' + items : '') + (got.length ? ' · 새 옷!' : '') + (P.bossWin ? ' · 보스 ' + P.bossWin + '마리 🎉' : '');
+      await changeBag(k, { g }, null);
+      const msg = '⚓ 귀항! 어창 ' + P.hold + '/' + P.need + (big ? ' 대만선!!' : full ? ' 만선!' : '') + ' · 골드 +' + g + ' · 🎟️ 탈것 뽑기권 +' + rt + (got.length ? ' · 새 치장!' : '') + (P.bossWin ? ' · 보스 ' + P.bossWin + '마리 🎉' : '');
       const l = liveByKey(k);
-      if (l) { sendEnh(l[0], l[1], { note: out }); if (got.length) send(l[0], { t: 'cos_got', ids: got }); send(l[0], { t: 'pt', p: null, end: msg }); }
+      if (l) { if (got.length) send(l[0], { t: 'cos_got', ids: got }); send(l[0], { t: 'pt', p: null, end: msg }); }
       else addMail(k, msg);
       queueSave(k, s);
     }).catch(e => console.error('ptEnd', e.message));
   }
-  ptSend();
 }
 
 /* ---------- 직업 현황판 · 예보 ---------- */
