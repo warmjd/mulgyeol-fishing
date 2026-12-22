@@ -12748,10 +12748,16 @@ function cpSyncLook(){const v=cpLookStr();if(S.cos.look.cp!==v){S.cos.look.cp=v;
 const CPA={me:null};
 function cpFollow(a,tx,ty,dt,moving){if(!a.x){a.x=tx;a.y=ty}const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d>140){a.x=tx;a.y=ty}
   if(d>16){const sp=Math.min(d*3,140);a.x+=dx/d*sp*dt;a.y+=dy/d*sp*dt;a.walk=true;a.face=dx<0?-1:1;a.anim=(a.anim||0)+dt}else a.walk=false}
-function cpDraw(a,k,c,L,acc,nm,own,ex){const sp=cpSprites(k,c),img=a.walk?(a.face<0?sp.walkL:sp.walk)[((a.anim*6)|0)%2]:sp.sit,sc=.7+.3*Math.min(1,L/30)+.18*Math.max(0,Math.min(1,(L-30)/69)),w=Math.round(img.width*sc),h=Math.round(img.height*sc),X=Math.round(a.x-w/2),Y=Math.round(a.y-h);
-  cx.fillStyle='rgba(60,50,100,.14)';cx.beginPath();cx.ellipse(Math.round(a.x),Math.round(a.y)-1,w*.38,2,0,0,6.28);cx.fill();
+/* ⛵ 12-22 조돌맹 「물 위 탈것을 타면 따라오는 펫이 물 위를 걸어」: 반려동물 발밑이 물이면 작은 배를 타요 (마을 동물 catBoatDraw처럼 · 털빛 배 · 살짝 출렁) */
+function cpWet(a){if(!a||typeof inRealm==='function'&&inRealm())return false;const x=Math.floor(a.x/TS),y=Math.floor((a.y-2)/TS);return W.inb(x,y)&&W.T[y][x]==='w'}
+function cpBoatHull(a,c,w){const X=Math.round(a.x),Y=Math.round(a.y+Math.sin(wt*3+a.x*.1)*1.2),hw=Math.max(9,Math.round(w*.62)),f=a.face<0?-1:1;
+  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1;for(let i=0;i<2;i++){const o=(wt*8+i*7)%14;cx.beginPath();cx.ellipse(X-f*(hw*.6+o),Y+2,3+o*.4,1+o*.1,0,0,6.28);cx.stroke()}
+  const col=CP_BOAT[c%CP_BOAT.length];cx.fillStyle=col[0];cx.beginPath();cx.moveTo(X-hw,Y-4);cx.lineTo(X+hw,Y-4);cx.lineTo(X+hw-3,Y+2);cx.lineTo(X-hw+3,Y+2);cx.closePath();cx.fill();cx.fillStyle=col[1];cx.fillRect(X-hw+3,Y,hw*2-6,2);cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(X-hw,Y-4,hw*2,1)}
+const CP_BOAT=[['#ffb050','#d08030'],['#8ad0ff','#5aa0d8'],['#ff9ab8','#d86890'],['#a8e0a0','#70b068'],['#c8a0f0','#9070c8'],['#ffd84a','#d0a828']];
+function cpDraw(a,k,c,L,acc,nm,own,ex){const wet=cpWet(a),bb=wet?Math.round(Math.sin(wt*3+a.x*.1)*1.2)-2:0,sp=cpSprites(k,c),img=a.walk&&!wet?(a.face<0?sp.walkL:sp.walk)[((a.anim*6)|0)%2]:sp.sit,sc=.7+.3*Math.min(1,L/30)+.18*Math.max(0,Math.min(1,(L-30)/69)),w=Math.round(img.width*sc),h=Math.round(img.height*sc),X=Math.round(a.x-w/2),Y=Math.round(a.y-h+bb);
+  if(!wet){cx.fillStyle='rgba(60,50,100,.14)';cx.beginPath();cx.ellipse(Math.round(a.x),Math.round(a.y)-1,w*.38,2,0,0,6.28);cx.fill()}
   if(L>=80){const g=cx.createRadialGradient(a.x,a.y-h/2,1,a.x,a.y-h/2,h);g.addColorStop(0,'rgba(255,240,180,.35)');g.addColorStop(1,'rgba(255,240,180,0)');cx.fillStyle=g;cx.fillRect(a.x-h,a.y-h*1.5,h*2,h*2)}
-  cpWings(a,L,X,Y,w,h);cx.drawImage(img,X,Y,w,h);
+  cpWings(a,L,X,Y,w,h);cx.drawImage(img,X,Y,w,h);if(wet)cpBoatHull(a,c|0,w);
   const hx=a.face<0?X+3:X+w-5,hy=Y+1;
   if(acc==='cp_ribbon'){cx.fillStyle='#ff5a7a';cx.fillRect(hx-2,hy-1,2,2);cx.fillRect(hx+1,hy-1,2,2);cx.fillStyle='#ffd0dc';cx.fillRect(hx,hy-1,1,1)}
   else if(acc==='cp_bell'){cx.fillStyle='#e04a4a';cx.fillRect(hx-2,hy+4,5,1);cx.fillStyle='#ffd34d';cx.fillRect(hx,hy+5,2,2)}
@@ -13829,7 +13835,8 @@ function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return
   for(const id of ['ticker','dkpill','wfpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1222',PN_L=[
+const PN_V='1222b',PN_L=[
+ ['⛵','반려동물도 작은 배','물 위를 가는 탈것을 타면, 따라오는 반려동물도 작은 배를 타고 따라와요.'],
  ['🐉','안개 · 용은 모두 함께','안개 섬의 짙은 안개와 하늘을 지나가는 안개 용이 이제 모두에게 같은 때 나타나요. 옆에 있는 친구와 같이 볼 수 있어요.'],
  ['🐴','100번 뽑기','마구간에 100번 뽑기가 생겼어요 (90번 값). 카드는 희귀 이상과 새로 만난 탈것만 보여 주고, 나머지는 등급마다 몇 마리인지 한 줄로 적어요.'],
  ['🗺️','먼 동쪽 새 땅','사탕 마을 너머로 땅이 넓어졌어요. 🍂 단풍 협곡(폭포 · 굽이치는 강) → 🌾 바람 들판(풍차 · 긴 바람 길 호수) → 🌋 먼바다 섬(걸어서는 못 가요 · 나는 탈것이나 헤엄치는 탈것으로). 물고기 90종이 새로 살아요. 처음 샘은 그다음 마지막 물가예요 (이미 연 사람은 그대로).'],
