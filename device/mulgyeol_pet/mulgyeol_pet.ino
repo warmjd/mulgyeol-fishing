@@ -1,0 +1,379 @@
+/* 📟 물결마을 펫 — 게임 속 내 반려동물을 책상 위 작은 화면에 (2026-12-22)
+   보드: Waveshare ESP32-S3-Touch-AMOLED-1.64 (280×456 AMOLED · 터치 · IMU)
+   - 처음 켜면 Wi-Fi 「Mulgyeol-Pet-xxxx」 가 생겨요 → 휴대폰으로 붙어 집 Wi-Fi와 게임 연결 코드(6자리)를 넣어요
+   - 게임 서버 /pet 에서 이름 · 레벨 · 기분을 2분마다 받아요 (읽기만 · 게임 값은 안 바꿔요)
+   - 화면을 톡: 하트 · 흔들면: 어지러워요 · 6초 꾹 누르면: 처음 설정으로
+   - 새 버전이 GitHub Pages에 올라오면 저절로 바꿔요 (무선 업데이트) */
+#include <Arduino.h>
+#include <Wire.h>
+#include <WiFi.h>
+#include <WiFiManager.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <HTTPUpdate.h>
+#include <Preferences.h>
+#include <ArduinoJson.h>
+#include <Arduino_GFX_Library.h>
+#include <U8g2lib.h>
+#include <time.h>
+#include "config.h"
+#include "pets.h"
+
+/* ---------------- 화면 ---------------- */
+Arduino_DataBus *bus = new Arduino_ESP32QSPI(LCD_CS_PIN, LCD_SCK, LCD_D0, LCD_D1, LCD_D2, LCD_D3);
+Arduino_CO5300 *panel = new Arduino_CO5300(bus, LCD_RST, 0 /* 돌림 */, false /* IPS */, LCD_W, LCD_H, LCD_COL_OFS, 0, LCD_COL_OFS, 0);
+Arduino_Canvas *gfx = new Arduino_Canvas(LCD_W, LCD_H, panel);
+
+static inline uint16_t C(uint8_t r, uint8_t g, uint8_t b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3); }
+const uint16_t COL_BG = C(6, 8, 18), COL_TXT = C(250, 246, 236), COL_DIM = C(140, 150, 170), COL_AQUA = C(158, 220, 230),
+               COL_AQUA_D = C(95, 179, 193), COL_PINK = C(255, 138, 176), COL_GOLD = C(255, 208, 90), COL_GRASS = C(96, 170, 92),
+               COL_GRASS_D = C(64, 128, 70), COL_WATER = C(40, 92, 140), COL_WATER_D = C(26, 60, 104), COL_RED = C(240, 96, 96);
+
+const uint8_t *FONT_KO = u8g2_font_unifont_t_korean2;
+
+int utf8W(const char *s) {   // 유니폰트: 영문 8칸 · 한글 16칸
+  int w = 0;
+  for (const unsigned char *p = (const unsigned char *)s; *p; ) {
+    if (*p < 0x80) { w += 8; p++; }
+    else if ((*p & 0xE0) == 0xC0) { w += 8; p += 2; }
+    else if ((*p & 0xF0) == 0xE0) { w += 16; p += 3; }
+    else { w += 16; p += 4; }
+  }
+  return w;
+}
+void text(const char *s, int x, int baseY, uint16_t col, int size = 1, bool center = false) {
+  gfx->setFont(FONT_KO); gfx->setUTF8Print(true); gfx->setTextSize(size); gfx->setTextColor(col);
+  int w = utf8W(s) * size;
+  gfx->setCursor(center ? x - w / 2 : x, baseY);
+  gfx->print(s);
+}
+void bright(uint8_t v) { static int last = -1; if (last == v) return; last = v; panel->setBrightness(v); }
+
+/* ---------------- 터치 · 흔들기 ---------------- */
+bool i2cRead(uint8_t a, uint8_t reg, uint8_t *buf, uint8_t n) {
+  Wire.beginTransmission(a); Wire.write(reg); if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((int)a, (int)n) != n) return false;
+  for (int i = 0; i < n; i++) buf[i] = Wire.read();
+  return true;
+}
+bool i2cWrite(uint8_t a, uint8_t reg, uint8_t v) { Wire.beginTransmission(a); Wire.write(reg); Wire.write(v); return Wire.endTransmission() == 0; }
+bool touchRead(int &x, int &y) {
+  uint8_t b[5];
+  if (!i2cRead(TOUCH_ADDR, 0x02, b, 5)) return false;
+  if ((b[0] & 0x0F) == 0) return false;
+  x = ((b[1] & 0x0F) << 8) | b[2]; y = ((b[3] & 0x0F) << 8) | b[4];
+  return x < LCD_W + 20 && y < LCD_H + 20;
+}
+bool imuOk = false;
+void imuInit() {
+  uint8_t id = 0;
+  if (!i2cRead(IMU_ADDR, 0x00, &id, 1) || id != 0x05) return;
+  i2cWrite(IMU_ADDR, 0x02, 0x40);   // 주소 저절로 늘기
+  i2cWrite(IMU_ADDR, 0x03, 0x15);   // 가속도 ±4g · 약 250Hz
+  i2cWrite(IMU_ADDR, 0x08, 0x01);   // 가속도 켜기
+  imuOk = true;
+}
+float imuG() {   // 지금 받는 힘 (g)
+  if (!imuOk) return 1;
+  uint8_t b[6]; if (!i2cRead(IMU_ADDR, 0x35, b, 6)) return 1;
+  int16_t ax = b[0] | (b[1] << 8), ay = b[2] | (b[3] << 8), az = b[4] | (b[5] << 8);
+  return sqrtf((float)ax * ax + (float)ay * ay + (float)az * az) / 8192.0f;
+}
+
+/* ---------------- 저장 · 상태 ---------------- */
+Preferences prefs;
+String tok;            // 게임 서버가 준 열쇠 (아이디.무작위)
+int vil = 1;           // 마을 번호
+
+struct Pet { bool has = false; String n; int k = 0, c = 0, lv = 1, x = 0, nx = 1, md = 100, d = 1; bool on = false; };
+SemaphoreHandle_t mtx;
+Pet net;                       // 네트워크 쪽이 채워요
+volatile bool netFresh = false, netAuthBad = false, netLoaded = false, updating = false;
+volatile uint32_t netOkAt = 0;
+volatile int netErr = 0;
+
+String urlEnc(const String &s) {
+  String o; char h[4];
+  for (size_t i = 0; i < s.length(); i++) { uint8_t c = s[i];
+    if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') o += (char)c; else { sprintf(h, "%%%02X", c); o += h; } }
+  return o;
+}
+int httpGet(const String &url, String &body, uint16_t tmo = 60000) {
+  WiFiClientSecure cl; cl.setInsecure();
+  HTTPClient h; h.setTimeout(tmo); h.setConnectTimeout(20000); h.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+  if (!h.begin(cl, url)) return -1;
+  int code = h.GET(); if (code > 0) body = h.getString();
+  h.end(); return code;
+}
+int kstHour() { time_t t = time(nullptr); if (t < 1700000000) return 12; struct tm tmv; localtime_r(&t, &tmv); return tmv.tm_hour; }
+bool serverAwake() { int h = kstHour(); return h >= 8 || h < 2; }
+
+bool fetchPet() {
+  String b; int code = httpGet(String(GAME_HOST) + "/pet?v=" + vil + "&t=" + urlEnc(tok), b);
+  if (code == 401) { netAuthBad = true; return false; }
+  if (code != 200) { netErr = code; return false; }
+  JsonDocument doc; if (deserializeJson(doc, b)) { netErr = -2; return false; }
+  Pet p; p.on = doc["on"] | false; JsonObject o = doc["pet"];
+  if (!o.isNull()) { p.has = true; p.n = (const char *)(o["n"] | "반려동물"); p.k = String((const char *)(o["k"] | "cat")) == "dog" ? 1 : 0;
+    p.c = constrain((int)(o["c"] | 0), 0, 3); p.lv = o["lv"] | 1; p.x = o["x"] | 0; p.nx = o["nx"] | 0; p.md = o["md"] | 100; p.d = o["d"] | 1; }
+  xSemaphoreTake(mtx, portMAX_DELAY); net = p; netFresh = true; netLoaded = true; netAuthBad = false; netErr = 0; netOkAt = millis(); xSemaphoreGive(mtx);
+  return true;
+}
+void otaCheck() {
+  if (FW_VER == 0) return;
+  String b; if (httpGet(String(FW_BASE) + "version.json", b, 20000) != 200) return;
+  JsonDocument doc; if (deserializeJson(doc, b)) return;
+  int v = doc["v"] | 0; if (v <= FW_VER) return;
+  updating = true; delay(400);
+  WiFiClientSecure cl; cl.setInsecure();
+  httpUpdate.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS); httpUpdate.rebootOnUpdate(true);
+  httpUpdate.update(cl, String(FW_BASE) + "fw/" + FW_VARIANT + "/app.bin");   // 잘 되면 다시 켜져요
+  updating = false;
+}
+void netTask(void *) {
+  uint32_t lastPoll = 0, lastOta = 0; bool first = true;
+  for (;;) {
+    if (WiFi.status() != WL_CONNECTED) { WiFi.reconnect(); vTaskDelay(pdMS_TO_TICKS(8000)); continue; }
+    uint32_t now = millis();
+    if (first || now - lastOta > OTA_MS) { lastOta = now; otaCheck(); }
+    if ((first || now - lastPoll > POLL_MS) && (first || serverAwake()) && !netAuthBad) {
+      lastPoll = now; if (!fetchPet() && !netLoaded) lastPoll = now - POLL_MS + 20000;   // 처음엔 20초 뒤 다시
+    }
+    first = false; vTaskDelay(pdMS_TO_TICKS(2000));
+  }
+}
+
+/* ---------------- 그림 ---------------- */
+void drawSpr(const PetSpr &s, int x, int y, int sc, bool flip) {
+  for (int j = 0; j < s.h; j++) for (int i = 0; i < s.w; i++) {
+    uint16_t c = s.px[j * s.w + i]; if (c == PET_TRANSP) continue;
+    gfx->fillRect(x + (flip ? s.w - 1 - i : i) * sc, y + j * sc, sc, sc, c);
+  }
+}
+const char *HEART[] = { ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..." };
+const char *STAR[] = { "..X..", ".XXX.", "XXXXX", ".XXX.", "..X.." };
+void drawMap(const char **m, int rows, int x, int y, int sc, uint16_t c) {
+  for (int j = 0; j < rows; j++) for (int i = 0; m[j][i]; i++) if (m[j][i] == 'X') gfx->fillRect(x + i * sc, y + j * sc, sc, sc, c);
+}
+struct Part { float x, y, vy; float life; uint8_t kind; uint16_t col; };   // 0 하트 1 별 2 Z
+Part parts[40]; int nParts = 0;
+void addPart(float x, float y, uint8_t k, uint16_t c, float vy = -40) { if (nParts < 40) parts[nParts++] = { x, y, vy, 1.0f, k, c }; }
+
+/* ---------------- 펫 움직임 ---------------- */
+Pet pet;           // 화면에 그리는 것
+int lastLv = 0;
+float px = 140, tx = 140; bool face = false;   // face true = 왼쪽
+uint32_t nextIdea = 0, hopUntil = 0, dizzyUntil = 0, cheerUntil = 0, lvUpUntil = 0, bubbleUntil = 0;
+const int GY = 292;   // 땅 높이
+
+const char *stageOf(int L) {
+  const int at[] = { 1, 10, 20, 35, 50, 70, 90 }; const char *nm[] = { "아기", "꼬마", "단짝", "듬직이", "수호", "전설", "별빛" };
+  int i = 0; for (int k = 0; k < 7; k++) if (L >= at[k]) i = k; return nm[i];
+}
+int petScale(int L) { return 6 + min(3, L / 15); }
+bool asleep() { int h = kstHour(); return h >= 0 && h < 7; }
+
+void think(uint32_t now) {
+  if (now < nextIdea) return;
+  nextIdea = now + 3500 + random(5500);
+  if (asleep() || pet.md <= 0) { tx = px; return; }
+  if (random(100) < 35) tx = px; else tx = 50 + random(180);
+  if (pet.on && random(100) < 40) bubbleUntil = now + 3500;
+}
+
+/* ---------------- 장면 ---------------- */
+uint32_t starSeed = 12345;
+void drawScene(uint32_t now, int ox, int oy) {
+  bool night = asleep() || kstHour() >= 19 || kstHour() < 6;
+  // 하늘 (AMOLED라 검정 바탕 · 밤엔 별 · 낮엔 해)
+  if (night) {
+    uint32_t s = starSeed; for (int i = 0; i < 26; i++) { s = s * 1103515245 + 12345; int x = (s >> 8) % 270 + 5; s = s * 1103515245 + 12345; int y = 96 + (s >> 8) % 150;
+      gfx->fillRect(x + ox, y + oy, (i % 5 == 0) ? 3 : 2, (i % 5 == 0) ? 3 : 2, (i % 3) ? COL_DIM : COL_TXT); }
+    gfx->fillCircle(226 + ox, 128 + oy, 15, C(250, 236, 190)); gfx->fillCircle(233 + ox, 122 + oy, 13, COL_BG);   // 초승달
+  } else {
+    gfx->fillCircle(226 + ox, 128 + oy, 16, C(255, 214, 120));
+    gfx->fillRect(40 + ox, 140 + oy, 44, 8, C(60, 70, 90)); gfx->fillRect(52 + ox, 132 + oy, 24, 8, C(60, 70, 90));   // 구름
+  }
+  // 풀밭 · 물결
+  gfx->fillRect(0, GY + oy, LCD_W, 14, COL_GRASS);
+  for (int x = 0; x < LCD_W; x += 8) gfx->fillRect(x + ((x / 8) % 2) * 3, GY - 3 + oy, 2, 3, COL_GRASS);
+  gfx->fillRect(0, GY + 10 + oy, LCD_W, 4, COL_GRASS_D);
+  gfx->fillRect(0, GY + 14 + oy, LCD_W, 22, COL_WATER);
+  int w = (now / 400) % 16;
+  for (int x = -16; x < LCD_W; x += 16) { gfx->fillRect(x + w, GY + 20 + oy, 8, 2, COL_AQUA_D); gfx->fillRect(x + 8 - w / 2, GY + 29 + oy, 6, 2, COL_WATER_D); }
+}
+
+void drawBar(int x, int y, int w, int h, float f, uint16_t col) {
+  gfx->fillRect(x, y, w, h, C(30, 34, 50));
+  int fw = (int)((w - 4) * constrain(f, 0.0f, 1.0f)); if (fw > 0) gfx->fillRect(x + 2, y + 2, fw, h - 4, col);
+  gfx->drawRect(x, y, w, h, C(70, 80, 110));
+}
+
+void drawPet(uint32_t now, float dt, int ox, int oy) {
+  int sc = petScale(pet.lv);
+  bool walking = fabsf(tx - px) > 2 && now > dizzyUntil;
+  if (walking) { float sp = 34 * dt; px += (tx > px ? 1 : -1) * min(sp, fabsf(tx - px)); face = tx < px; }
+  const PetSpr &spr = walking ? PET_SPR[pet.k][pet.c][1 + ((now / 180) % 2)] : PET_SPR[pet.k][pet.c][0];
+  int hop = 0;
+  if (now < hopUntil) { float t = (hopUntil - now) / 600.0f; hop = (int)(sinf(t * 3.14159f) * 26); }
+  if (now < cheerUntil) hop = max(hop, (int)(fabsf(sinf(now / 130.0f)) * 18));
+  int wpx = spr.w * sc, hpx = spr.h * sc;
+  int x = (int)px - wpx / 2 + ox, y = GY - hpx - hop + oy + 2;
+  if (now < dizzyUntil) x += (int)(sinf(now / 45.0f) * 4);
+  drawSpr(spr, x, y, sc, face);
+  // 기분 표시
+  if (asleep()) { if (random(100) < 3) addPart(px + 30, y + 6, 2, COL_DIM, -18); }
+  else if (pet.md <= 0) { gfx->fillRect(x + (face ? 2 : wpx - 4) * 1, y + sc * 5, 3, 6, COL_AQUA); }   // 눈물 한 방울
+  else if (pet.md >= 80 && random(1000) < 12) addPart(px + random(-30, 30), y, 0, COL_PINK);
+  if (now < dizzyUntil) for (int i = 0; i < 3; i++) { float a = now / 160.0f + i * 2.09f; drawMap(STAR, 5, (int)(px + cosf(a) * 28) - 7 + ox, y - 14 + (int)(sinf(a) * 6) + oy, 3, COL_GOLD); }
+  if (now < bubbleUntil && pet.on && !asleep()) {   // 주인이 지금 게임 중
+    int bx = (int)px - 62 + ox, by = y - 44;
+    gfx->fillRoundRect(bx, by, 124, 30, 8, COL_TXT); gfx->fillTriangle(bx + 56, by + 29, bx + 68, by + 29, bx + 62, by + 37, COL_TXT);
+    text("낚시 중이에요!", bx + 62, by + 21, COL_BG, 1, true);
+  }
+}
+
+void drawParts(float dt, int ox, int oy) {
+  for (int i = 0; i < nParts; ) {
+    Part &p = parts[i]; p.y += p.vy * dt; p.life -= dt * 0.6f;
+    if (p.life <= 0) { parts[i] = parts[--nParts]; continue; }
+    if (p.kind == 0) drawMap(HEART, 6, (int)p.x + ox, (int)p.y + oy, 3, p.col);
+    else if (p.kind == 1) drawMap(STAR, 5, (int)p.x + ox, (int)p.y + oy, 3, p.col);
+    else text("z", (int)p.x + ox, (int)p.y + oy, p.col, 2);
+    i++;
+  }
+}
+
+void drawInfo(uint32_t now, int ox, int oy) {
+  char buf[64];
+  text(pet.n.c_str(), 140 + ox, 58 + oy, COL_TXT, 2, true);
+  snprintf(buf, sizeof buf, "Lv %d · %s", pet.lv, stageOf(pet.lv)); text(buf, 140 + ox, 84 + oy, COL_AQUA, 1, true);
+  const char *mood = pet.md >= 80 ? "신나요" : pet.md > 0 ? "좋아요" : "심심해요";
+  if (asleep()) mood = "쿨쿨 자요";
+  snprintf(buf, sizeof buf, "기분 · %s", mood); text(buf, 24 + ox, 356 + oy, COL_TXT);
+  drawBar(24 + ox, 362 + oy, 232, 14, pet.md / 100.0f, pet.md >= 80 ? COL_PINK : pet.md > 0 ? C(255, 192, 208) : C(120, 116, 130));
+  if (pet.nx > 0) { snprintf(buf, sizeof buf, "다음 레벨까지 %d분", max(0, pet.nx - pet.x)); text(buf, 24 + ox, 398 + oy, COL_TXT);
+    drawBar(24 + ox, 404 + oy, 232, 14, (float)pet.x / pet.nx, COL_AQUA); }
+  else text("최고 레벨이에요!", 24 + ox, 398 + oy, COL_GOLD);
+  snprintf(buf, sizeof buf, "함께한 지 %d일", pet.d); text(buf, 24 + ox, 442 + oy, COL_DIM);
+  if (netAuthBad) text("연결이 끊겼어요", 256 + ox - utf8W("연결이 끊겼어요"), 442 + oy, COL_RED);
+  else if (pet.on) { gfx->fillCircle(186 + ox, 437 + oy, 4, C(110, 220, 120)); text("게임 중", 196 + ox, 442 + oy, C(110, 220, 120)); }
+  else if (netOkAt && millis() - netOkAt > 30UL * 60 * 1000) text("소식 기다리는 중", 256 + ox - utf8W("소식 기다리는 중"), 442 + oy, COL_DIM);
+  if (now < lvUpUntil) {
+    gfx->fillRoundRect(60 + ox, 170 + oy, 160, 44, 10, COL_GOLD);
+    snprintf(buf, sizeof buf, "Lv %d 축하해요!", pet.lv); text(buf, 140 + ox, 199 + oy, COL_BG, 1, true);
+  }
+}
+
+void screenMsg(const char *title, const char *l1, const char *l2 = "", const char *l3 = "", const char *l4 = "") {
+  gfx->fillScreen(COL_BG);
+  drawSpr(PET_SPR[0][0][0], 140 - 6 * 7, 70, 7, false);
+  text(title, 140, 190, COL_AQUA, 2, true);
+  const char *ls[] = { l1, l2, l3, l4 };
+  for (int i = 0; i < 4; i++) if (ls[i] && *ls[i]) text(ls[i], 140, 240 + i * 26, COL_TXT, 1, true);
+  char v[24]; snprintf(v, sizeof v, "v%d %s", FW_VER, FW_VARIANT); text(v, 140, 440, COL_DIM, 1, true);
+  gfx->flush();
+}
+
+/* ---------------- 설정 (Wi-Fi + 연결 코드) ---------------- */
+WiFiManager wm;
+char codeBuf[10] = "";
+WiFiManagerParameter pCode("code", "물결마을 연결 코드 (게임 반려동물 창 → 기기 연결 코드 받기)", "", 8);
+String apName() { uint8_t m[6]; WiFi.macAddress(m); char b[24]; snprintf(b, sizeof b, "Mulgyeol-Pet-%02X%02X", m[4], m[5]); return b; }
+void onAp(WiFiManager *) {
+  String ap = apName();
+  screenMsg("처음 설정", "휴대폰 Wi-Fi에서", ap.c_str(), "에 붙으면 설정 창이 떠요", "집 Wi-Fi · 연결 코드를 넣어요");
+}
+bool pair(const String &code) {
+  String c = code; c.trim(); c.toUpperCase();
+  if (c.length() != 6 || c[0] < '1' || c[0] > '9') return false;
+  screenMsg("연결 중", "게임 서버를 깨우고 있어요", "(1분쯤 걸릴 수 있어요)");
+  String b; int st = httpGet(String(GAME_HOST) + "/pet/pair?v=" + c[0] + "&c=" + c, b, 65000);
+  if (st != 200) return false;
+  JsonDocument doc; if (deserializeJson(doc, b)) return false;
+  String t = (const char *)(doc["tok"] | ""); if (!t.length()) return false;
+  tok = t; vil = doc["v"] | (c[0] - '0');
+  prefs.putString("tok", tok); prefs.putInt("v", vil); prefs.putInt("lv", 0);
+  return true;
+}
+void factoryReset() {
+  screenMsg("처음으로", "Wi-Fi와 연결을 지웠어요", "다시 켜져요");
+  prefs.clear(); wm.resetSettings(); delay(1500); ESP.restart();
+}
+
+/* ---------------- 시작 ---------------- */
+void setup() {
+  Serial.begin(115200);
+  gfx->begin(); gfx->fillScreen(COL_BG); bright(200);
+  Wire.begin(I2C_SDA, I2C_SCL, 400000); i2cWrite(TOUCH_ADDR, 0x00, 0x00); imuInit();
+  prefs.begin("mgpet", false);
+  tok = prefs.getString("tok", ""); vil = prefs.getInt("v", 1); lastLv = prefs.getInt("lv", 0);
+  screenMsg("물결마을 펫", "켜는 중이에요");
+  mtx = xSemaphoreCreateMutex();
+
+  WiFi.mode(WIFI_STA);
+  wm.setTitle("물결마을 펫"); wm.setAPCallback(onAp); wm.addParameter(&pCode); wm.setConnectTimeout(25); wm.setConfigPortalTimeout(0);
+  bool ok;
+  if (!tok.length()) ok = wm.startConfigPortal(apName().c_str());   // 처음엔 늘 설정 창 (연결 코드를 받아야 해서)
+  else ok = wm.autoConnect(apName().c_str());
+  if (!ok) { screenMsg("Wi-Fi 연결 실패", "다시 켜 볼게요"); delay(3000); ESP.restart(); }
+
+  configTzTime("KST-9", "pool.ntp.org", "time.google.com");
+  if (!tok.length()) {
+    if (!pair(String(pCode.getValue()))) {
+      screenMsg("코드가 맞지 않아요", "게임에서 새 코드를 받아", "다시 넣어 주세요", "(코드는 10분 동안만 돼요)");
+      delay(5000); prefs.remove("tok"); ESP.restart();
+    }
+  }
+  screenMsg("물결마을 펫", "반려동물을 부르는 중...", "(게임 서버가 자고 있으면 1분쯤)");
+  xTaskCreatePinnedToCore(netTask, "net", 16384, nullptr, 1, nullptr, 0);
+}
+
+/* ---------------- 매 장면 ---------------- */
+uint32_t lastFrame = 0, touchStart = 0, lastTouchAt = 0, shakeT = 0; int shakeN = 0; bool touching = false;
+void loop() {
+  uint32_t now = millis(); float dt = (now - lastFrame) / 1000.0f; if (dt > .2f) dt = .2f; lastFrame = now;
+
+  if (updating) { screenMsg("새 버전으로 바꾸는 중", "잠깐만 기다려요", "끄지 말아 주세요"); delay(500); return; }
+  if (netFresh) {
+    xSemaphoreTake(mtx, portMAX_DELAY); pet = net; netFresh = false; xSemaphoreGive(mtx);
+    if (pet.has && lastLv && pet.lv > lastLv) { lvUpUntil = now + 6000; cheerUntil = now + 4000; for (int i = 0; i < 14; i++) addPart(40 + random(200), 260 + random(40), i % 2, i % 2 ? COL_GOLD : COL_PINK, -60 - random(40)); }
+    if (pet.has && pet.lv != lastLv) { lastLv = pet.lv; prefs.putInt("lv", lastLv); }
+  }
+
+  // 터치
+  int x, y; bool t = touchRead(x, y);
+  if (t && !touching) { touching = true; touchStart = now;
+    if (pet.has && !asleep()) { hopUntil = now + 600; tx = constrain(x, 50, 230); for (int i = 0; i < 5; i++) addPart(px - 20 + random(40), GY - 120, 0, COL_PINK, -50 - random(30)); }
+    else if (asleep()) addPart(px + 20, GY - 110, 2, COL_DIM, -20);
+  }
+  if (!t && touching) touching = false;
+  if (t) lastTouchAt = now;
+  if (touching && now - touchStart > 6000) factoryReset();
+
+  // 흔들기
+  float g = imuG();
+  if (fabsf(g - 1) > 0.9f) { if (now - shakeT > 900) shakeN = 0; shakeT = now; if (++shakeN >= 4 && now > dizzyUntil) { dizzyUntil = now + 2200; shakeN = 0; } }
+
+  // 밝기: 밤엔 아주 어둡게 · 오래 안 만지면 조금 어둡게 (번인 막기)
+  bright(asleep() ? 18 : (now - lastTouchAt > 120000 ? 90 : 210));
+
+  // 번인 막기: 몇 분마다 화면 전체를 1~2칸 옮겨요
+  int ph = (now / 180000) % 4, ox = (ph == 1) - (ph == 3), oy = (ph == 2) - (ph == 0);
+
+  gfx->fillScreen(COL_BG);
+  if (!pet.has) {
+    if (netAuthBad) { text("연결이 끊겼어요", 140, 200, COL_RED, 2, true); text("화면을 6초 꾹 누르면", 140, 250, COL_TXT, 1, true); text("처음 설정으로 돌아가요", 140, 274, COL_TXT, 1, true); }
+    else if (netLoaded) { drawScene(now, ox, oy); text("아직 반려동물이 없어요", 140, 200, COL_TXT, 1, true); text("게임 동물의 집에서", 140, 230, COL_DIM, 1, true); text("데려와 주세요", 140, 254, COL_DIM, 1, true); }
+    else { text("반려동물을 부르는 중...", 140, 220, COL_TXT, 1, true); if (netErr) { char b[32]; snprintf(b, sizeof b, "(다시 해 볼게요 · %d)", netErr); text(b, 140, 250, COL_DIM, 1, true); } }
+  } else {
+    think(now);
+    drawScene(now, ox, oy);
+    drawPet(now, dt, ox, oy);
+    drawParts(dt, ox, oy);
+    drawInfo(now, ox, oy);
+    if (touching && now - touchStart > 2000) { char b[40]; snprintf(b, sizeof b, "처음 설정으로 %d초", (int)(6 - (now - touchStart) / 1000)); text(b, 140, 120, COL_RED, 1, true); }
+  }
+  gfx->flush();
+  uint32_t used = millis() - now; if (used < 50) delay(50 - used);   // 20fps 쯤
+}

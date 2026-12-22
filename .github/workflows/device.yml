@@ -1,0 +1,63 @@
+name: 📟 펫 기기 펌웨어
+# device/ 를 고치면 ESP32-S3 AMOLED 펌웨어를 두 가지(V1.1 · V1)로 빌드해서
+# device/web/fw/ 에 올리고 GitHub Pages를 다시 만들어요 → 웹 설치 페이지 · 기기 무선 업데이트가 이걸 받아요
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'device/mulgyeol_pet/**'
+      - '.github/workflows/device.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: device-fw
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: ESP32 보드 · 라이브러리 설치
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "GFX Library for Arduino" "U8g2" "WiFiManager" "ArduinoJson"
+          arduino-cli core list
+          arduino-cli lib list
+      - name: 빌드 (V1.1 · V1)
+        run: |
+          N=${{ github.run_number }}
+          FQBN="esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,FlashMode=qio,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=cdc,USBMode=hwcdc"
+          for V in v11:46 v1:9; do
+            NAME=${V%%:*}; CS=${V##*:}
+            arduino-cli compile --fqbn "$FQBN" \
+              --build-property "compiler.cpp.extra_flags=-DFW_VER=$N -DLCD_CS_PIN=$CS" \
+              --output-dir "out/$NAME" device/mulgyeol_pet
+            ls -la "out/$NAME"
+            mkdir -p "device/web/fw/$NAME"
+            cp "out/$NAME/mulgyeol_pet.ino.bin" "device/web/fw/$NAME/app.bin"
+            cp "out/$NAME/mulgyeol_pet.ino.merged.bin" "device/web/fw/$NAME/full.bin"
+          done
+          echo "{\"v\":$N}" > device/web/version.json
+          for NAME in v11 v1; do
+            cat > "device/web/manifest-$NAME.json" <<EOF
+          {"name":"물결마을 펫 ($NAME)","version":"$N","new_install_prompt_erase":true,"builds":[{"chipFamily":"ESP32-S3","parts":[{"path":"fw/$NAME/full.bin","offset":0}]}]}
+          EOF
+          done
+      - name: 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add device/web
+          git commit -m "펫 기기 펌웨어 v${{ github.run_number }}" || exit 0
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+      - name: GitHub Pages 다시 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages 빌드 요청 실패 (다음 푸시 때 저절로 돼요)"
