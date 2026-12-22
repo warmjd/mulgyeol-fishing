@@ -185,9 +185,24 @@ function celeb(me, tx, ws) { if (!me || !me.name) return; CELEB.set(me.name, { t
 function clapMsg(ws, me, m) {
   const to = String(m.to || '').slice(0, 24), c = CELEB.get(to);
   if (!c || to === me.name || Date.now() - c.t > CLAP_MS || c.by.has(me.name) || c.by.size > 40) return;
-  c.by.add(me.name); for (const [w, p] of players) if (p.name === to) send(w, { t: 'clapped', from: me.name });
-  broadcast({ t: 'clapfx', to, from: me.name });
+  c.by.add(me.name); const v = m.v === -1 ? -1 : 1; for (const [w, p] of players) if (p.name === to) send(w, { t: 'clapped', from: me.name, v });
+  broadcast({ t: 'clapfx', to, from: me.name, v });   /* 12-22 조돌맹 「박수 또는 손가락 아래로 우~」: v 1 박수 · -1 우~ */
 }
+/* 📷 12-22 사진작가 찰칵 (조돌맹 「지나다니며 찍어 드려도 될까요 · 다른 사람 사진도 인스타그램처럼 · 컨셉을 기억」): 사진은 화면이 찍어 작은 JPEG로 보내요
+   DB '__photos' 줄에 따로 (마을 기록 V와 따로 · V를 저장할 때마다 사진까지 올리지 않게) · 최근 PH_MAX장 · 한 사람 PH_GAP에 한 장 · 좋아요는 한 번씩 · 내 사진은 지울 수 있어요 */
+const PHK = '__photos', PH_MAX = 48, PH_GAP = 8 * 60e3, PH_LAST = new Map(); let PHV = null, PHD = 0;
+async function phLoad() { if (PHV) return PHV; try { let r = await db.get(PHK); if (!r) { await db.create(PHK, '사진첩', hashCode(crypto.randomBytes(12).toString('hex'))); r = { save: null }; } PHV = r.save && Array.isArray(r.save.l) ? r.save : { l: [] }; } catch (e) { PHV = PHV || { l: [] }; } return PHV; }
+function phSave() { if (PHD) return; PHD = setTimeout(async () => { PHD = 0; try { await db.save(PHK, PHV); } catch (e) { console.error('ph', e.message); } }, 4000); }
+const phPub = (p, key) => ({ i: p.i, n: p.n, img: p.img, c: p.c, w: p.w, t: p.t, ln: p.l.length, me: p.l.includes(key) ? 1 : 0, mine: p.k === key ? 1 : 0 });
+function phMsg(ws, me, m) { phLoad().then(PV => { const L = PV.l, now = Date.now();
+  if (m.t === 'ph_get') return send(ws, { t: 'phl', list: L.map(p => phPub(p, me.key)) });
+  if (m.t === 'ph_put') { const img = String(m.img || ''); if (!img.startsWith('data:image/jpeg;base64,') || img.length > 16000) return; if (now - (PH_LAST.get(me.key) || 0) < PH_GAP && !me.admin) return send(ws, { t: 'phl', note: '방금 찍었어요 · 조금 뒤에 또 찍어 드릴게요' });
+    PH_LAST.set(me.key, now); const p = { i: now.toString(36) + crypto.randomBytes(3).toString('hex'), n: me.name, k: me.key, img, c: String(m.c || '').replace(/[<>]/g, '').slice(0, 24), w: String(m.w || '').slice(0, 20), t: now, l: [] };
+    L.unshift(p); if (L.length > PH_MAX) L.length = PH_MAX; phSave(); return send(ws, { t: 'phl', shot: p.i, list: L.map(q => phPub(q, me.key)) }); }
+  const p = L.find(q => q.i === String(m.i || '')); if (!p) return;
+  if (m.t === 'ph_like') { if (!p.l.includes(me.key) && p.k !== me.key) { p.l.push(me.key); phSave(); } return send(ws, { t: 'phl', list: L.map(q => phPub(q, me.key)) }); }
+  if (m.t === 'ph_del' && (p.k === me.key || me.admin)) { PV.l = L.filter(q => q !== p); phSave(); return send(ws, { t: 'phl', list: PV.l.map(q => phPub(q, me.key)) }); }
+}).catch(e => console.error('ph', e.message)); }
 function duoMsg(ws, me, m) {
   const now = Date.now();
   if (m.t === 'duo_ask') { if (me.duo || now - (me.duoT || 0) < 4000) return; me.duoT = now; const [w, o] = pById(m.to | 0); if (!o || o === me || o.duo || !w) return send(ws, { t: 'duo_no', msg: '지금은 같이 걸을 수 없어요' }); if (Math.abs(o.x - me.x) > 64 || Math.abs(o.y - me.y) > 64) return send(ws, { t: 'duo_no', msg: '조금 더 가까이 가서 청해요' }); o.duoReq = { from: me.id, t: now }; return send(w, { t: 'duo_ask', from: me.id, n: me.name }); }
@@ -1873,6 +1888,7 @@ function onMsg(ws, me, m) {
     case 'fire_on': fireMsg(ws, me, m); break;
     case 'clap': clapMsg(ws, me, m); break;
     case 'cg_pull': cgPull(ws, me, m); break;
+    case 'ph_get': case 'ph_put': case 'ph_like': case 'ph_del': phMsg(ws, me, m); break;
     case 'celeb_test': if (process.env.TEST_FIRE === '1') celeb(me, '🎉 ' + me.name + ' 님의 시험 축하'); break;
     case 'snow_get': case 'snow_keep': snowMsg(ws, me, m); break;
     case 'duo_ask': case 'duo_ok': case 'duo_no': case 'duo_end': duoMsg(ws, me, m); break;
