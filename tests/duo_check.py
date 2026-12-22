@@ -73,6 +73,21 @@ async def main():
         await A.wait_for_timeout(1200)
         if await A.evaluate("DUO.p.size") != 0:
             bad('혼자 걷기가 안 돼요')
+        # 🎉 멀리서 축하: A에게 축하할 일 → B 왼쪽 위 줄 · 👏 → A에게 「축하해요」
+        await A.evaluate("Net.send({t:'celeb_test'})")
+        await B.wait_for_timeout(1200)
+        cel = await B.evaluate("(()=>{const e=document.getElementById('celeb');return e&&!e.hidden?e.textContent:''})()")
+        print('축하 줄', cel)
+        if '시험 축하' not in cel:
+            bad('멀리서 축하 줄이 안 떠요')
+        await B.evaluate("document.querySelector('#celeb [data-clap]').click()")
+        await A.wait_for_timeout(2600)
+        tA = await A.evaluate("document.getElementById('toast').textContent")
+        print('A 알림', tA)
+        if '축하해요' not in tA:
+            bad('축하받은 사람에게 「축하해요」가 안 떠요')
+        await B.evaluate("Net.send({t:'clap',to:CEL_Q.cur&&CEL_Q.cur.who||''})")
+        await A.wait_for_timeout(300)
         # 같은 벤치에 둘이
         await A.evaluate("sitBench(W.props.find(p=>p.kind==='bench'&&p.x===%d&&p.y===%d))" % (bx, by))
         await A.wait_for_timeout(800)

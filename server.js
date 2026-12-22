@@ -178,6 +178,16 @@ const broadcast = (o, except) => { const s = JSON.stringify(o); for (const ws of
 /* 🤝 12-14 같이 걷기 (조돌맹 「동숲 데이트 감성」): 친구에게 청하고 받아 주면 둘이 짝 · 모두에게 'duo' (손잡은 그림) · 끝나면 'duo_end' · 위치는 원래 보내는 그대로라 데이터가 거의 안 늘어요 */
 const pById = id => { for (const [w, p] of players) if (p.id === id) return [w, p]; return [null, null]; };
 function duoEnd(p) { if (!p || !p.duo) return; const [, o] = pById(p.duo); if (o && o.duo === p.id) { o.duo = null; o.duoLead = 0; } p.duoLead = 0; broadcast({ t: 'duo_end', a: p.id, b: p.duo }); p.duo = null; }
+/* 🎉 12-22 멀리서 축하 (조돌맹 「맵이 커진 만큼 신화 · 반짝 · 축하할 일을 멀리서도 잠깐 축하」): 큰 일이 생기면 CELEB[이름] = 때 · 'celeb' {who, tx} (신화 · 반짝은 원래 myth_news · shiny_news로 화면이 만들어요)
+   'clap' {to} → 60초 안에 생긴 큰 일에만 · 한 사람에게 한 번 · 받는 사람에게 'clapped' {from} · 모두에게 'clapfx' {to} (머리 위 꽃가루 · 작은 글 하나) */
+const CELEB = new Map(), CLAP_MS = 60e3;
+function celeb(me, tx, ws) { if (!me || !me.name) return; CELEB.set(me.name, { t: Date.now(), by: new Set() }); if (tx) broadcast({ t: 'celeb', who: me.name, tx }, ws); }
+function clapMsg(ws, me, m) {
+  const to = String(m.to || '').slice(0, 24), c = CELEB.get(to);
+  if (!c || to === me.name || Date.now() - c.t > CLAP_MS || c.by.has(me.name) || c.by.size > 40) return;
+  c.by.add(me.name); for (const [w, p] of players) if (p.name === to) send(w, { t: 'clapped', from: me.name });
+  broadcast({ t: 'clapfx', to, from: me.name });
+}
 function duoMsg(ws, me, m) {
   const now = Date.now();
   if (m.t === 'duo_ask') { if (me.duo || now - (me.duoT || 0) < 4000) return; me.duoT = now; const [w, o] = pById(m.to | 0); if (!o || o === me || o.duo || !w) return send(ws, { t: 'duo_no', msg: '지금은 같이 걸을 수 없어요' }); if (Math.abs(o.x - me.x) > 64 || Math.abs(o.y - me.y) > 64) return send(ws, { t: 'duo_no', msg: '조금 더 가까이 가서 청해요' }); o.duoReq = { from: me.id, t: now }; return send(w, { t: 'duo_ask', from: me.id, n: me.name }); }
@@ -1301,7 +1311,7 @@ function oldBob(ws, me) {
   const pool = all.filter(id => tierOf(id) === t); const id = pool[Math.floor(Math.random() * pool.length)]; if (!id) return;
   const got = giveCos(s, [id]); if (!got.length) return; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
   send(ws, { t: 'oldbob', id, tier: t, rev: s.rev });
-  if (t >= 4) broadcast({ t: 'big', g: 3, text: '🎣 ' + me.name + ' 님이 물속에 오래 가라앉아 있던 찌를 건져 올렸어요' });
+  if (t >= 4) { broadcast({ t: 'big', g: 3, text: '🎣 ' + me.name + ' 님이 물속에 오래 가라앉아 있던 찌를 건져 올렸어요' }); celeb(me, '🎣 ' + me.name + ' 님이 아주 귀한 옛 찌를 건져 올렸어요', ws); }
 }
 function bdCosGive(key, s, id, why) { const got = giveCos(s, [id]); s.rev = (s.rev | 0) + 1; queueSave(key, s); const l = liveByKey(key); if (l) send(l[0], { t: 'cos_got', ids: got, quiet: 1, why, rev: s.rev }); }
 async function bdBack(p, why) { if (!p.give) return; if (p.give[0] === 'c') { const s = await loadSave(p.by_key); if (s) bdCosGive(p.by_key, s, p.give[1], why); } else await changeBag(p.by_key, { [p.give[0]]: p.give[1] }, why); }
@@ -1657,7 +1667,7 @@ function onMsg(ws, me, m) {
         const got = []; for (let i = 0; i < n; i++) got.push(rideRoll(r));
         queueSave(me.key, s); await flushSave(me.key);
         const best = got.reduce((a, b) => b.t > a.t ? b : a, got[0]);
-        if (best.t >= 6) broadcast({ t: 'big', text: '✦ ' + me.name + ' 님이 뽑기에서 천상 탈것을 만났어요!' });
+        if (best.t >= 6) { broadcast({ t: 'big', text: '✦ ' + me.name + ' 님이 뽑기에서 천상 탈것을 만났어요!' }); celeb(me, '✦ ' + me.name + ' 님이 천상 탈것을 만났어요', ws); }
         else if (best.t >= 4) broadcast({ t: 'news', text: (best.t >= 5 ? '🌌 ' : '✨ ') + me.name + ' 님이 ' + (best.t >= 5 ? '신화' : '전설') + ' 탈것을 만났어요!' });
         { const ev = { n: me.name, g: (n > 10 ? got.slice().sort((a, b) => b.t - a.t).slice(0, 10) : got).map(x => [x.id, x.t]), c: n, at: Date.now() }; RLOG.unshift(ev); if (RLOG.length > 12) RLOG.pop(); broadcast(Object.assign({ t: 'ride_show' }, ev), ws); }
         return send(ws, { t: 'ride', ride: r, got, dgold: -cost, rev: s.rev, log: RLOG });
@@ -1834,6 +1844,8 @@ function onMsg(ws, me, m) {
       if (nw.length) { queueSave(me.key, s); const nm = String(s.cp.name || '반려동물').slice(0, 8); let gs = 0; for (const r of nw) { enhPack(me.key, r[1], '🐾 ' + nm + ' Lv' + r[0] + ' 선물'); gs += prizeG(s, r[2]); } if (gs > 0) changeBag(me.key, { g: gs }, '🐾 ' + nm + ' 레벨 선물 · 골드 ' + gs.toLocaleString()).catch(() => { }); }
       send(ws, { t: 'cprw', l: got, r2: s.cpr2 | 0 }); break; }
     case 'fire_on': fireMsg(ws, me, m); break;
+    case 'clap': clapMsg(ws, me, m); break;
+    case 'celeb_test': if (process.env.TEST_FIRE === '1') celeb(me, '🎉 ' + me.name + ' 님의 시험 축하'); break;
     case 'snow_get': case 'snow_keep': snowMsg(ws, me, m); break;
     case 'duo_ask': case 'duo_ok': case 'duo_no': case 'duo_end': duoMsg(ws, me, m); break;
     case 'sw_sit': { const i = m.i | 0, k = m.k ? 1 : 0, w = SW[i]; if (!w) break; if (w.s[k] && w.s[k] !== me.id) { const o = w.s[1 - k]; if (!o) { swLeave(me); w.s[1 - k] = me.id; broadcast(swPub(i)); } else send(ws, { t: 'sw_no' }); break; } swLeave(me); w.s[k] = me.id; broadcast(swPub(i)); break; }
@@ -3256,7 +3268,7 @@ function shinyGive(ws, me, s, got) {
   const b = objOf(s, 'shb'); for (const id of got) b[id] = (b[id] | 0) + 1;
   const tk = first.length ? stampGive(null, s, 'sh', first, 1, '') : 0;
   const kinds = Object.keys(sh).filter(k => sh[k] > 0).length, ti = SHINY_TI.filter(t => kinds >= t[0]).map(t => t[1]), cos = giveCos(s, ti);
-  for (const id of got) { send(ws, { t: 'shiny', id, n: sh[id], kinds, cos, shb: b, tk: first.includes(id) ? stampTk(id, 'sh') : 0, enh: s.enh }); broadcast({ t: 'shiny_news', who: me.name, id }, ws); dayAdd(me.key, me.name, 49); }
+  for (const id of got) { send(ws, { t: 'shiny', id, n: sh[id], kinds, cos, shb: b, tk: first.includes(id) ? stampTk(id, 'sh') : 0, enh: s.enh }); broadcast({ t: 'shiny_news', who: me.name, id }, ws); celeb(me); dayAdd(me.key, me.name, 49); }
   const r = rosterCache.get(me.key); if (r) { r.sh = kinds; rosterSoon(); }
 }
 function shinyRoll(ws, me, s, oldSd, shxN) {
@@ -3267,7 +3279,7 @@ function shinyRoll(ws, me, s, oldSd, shxN) {
   const b = objOf(s, 'shb'); for (const id of got) b[id] = (b[id] | 0) + 1;
   const tk = first.length ? stampGive(null, s, 'sh', first, 1, '') : 0;
   const kinds = Object.keys(sh).filter(k => sh[k] > 0).length, ti = SHINY_TI.filter(t => kinds >= t[0]).map(t => t[1]), cos = giveCos(s, ti);
-  for (const id of got) { send(ws, { t: 'shiny', id, n: sh[id], kinds, cos, shb: b, tk: first.includes(id) ? stampTk(id, 'sh') : 0, enh: s.enh }); broadcast({ t: 'shiny_news', who: me.name, id }, ws); dayAdd(me.key, me.name, 49); }
+  for (const id of got) { send(ws, { t: 'shiny', id, n: sh[id], kinds, cos, shb: b, tk: first.includes(id) ? stampTk(id, 'sh') : 0, enh: s.enh }); broadcast({ t: 'shiny_news', who: me.name, id }, ws); celeb(me); dayAdd(me.key, me.name, 49); }
   const r = rosterCache.get(me.key); if (r) { r.sh = kinds; rosterSoon(); }
 }
 /* ---------- 헤비 · 라이트 격차 줄이기 ----------
@@ -3350,11 +3362,11 @@ function mythCheck(me, s, oldSd) {
   const nsd = s.sdex || {};
   for (let i = 0; i < MYTH_Z.length; i++) { const id = MYTH_FIRST + i; if ((nsd[id] | 0) > (oldSd[id] | 0)) {
     const first = V && !(V.myth && V.myth[id]); if (V && first) { V.myth = V.myth || {}; V.myth[id] = me.name; vMark(); }
-    giveCos(s, ['t_myth']); broadcast({ t: 'myth_news', who: me.name, id, first, g: 5, price: MYTH_PRICE[i] });
+    giveCos(s, ['t_myth']); broadcast({ t: 'myth_news', who: me.name, id, first, g: 5, price: MYTH_PRICE[i] }); celeb(me);
   } }
   for (let i = 0; i < ULT_G.length; i++) { const id = ULT_FIRST + i; if ((nsd[id] | 0) > (oldSd[id] | 0)) {
     const first = V && !(V.myth && V.myth[id]); if (V && first) { V.myth = V.myth || {}; V.myth[id] = me.name; vMark(); }
-    giveCos(s, ['t_myth']); broadcast({ t: 'myth_news', who: me.name, id, first, g: ULT_G[i], price: ULT_PRICE[i] });
+    giveCos(s, ['t_myth']); broadcast({ t: 'myth_news', who: me.name, id, first, g: ULT_G[i], price: ULT_PRICE[i] }); celeb(me);
   } }
 }
 /* 마을 기록: 물고기마다 마을에서 가장 큰 기록 (도감 최대 크기) */
