@@ -42,7 +42,9 @@ jobs:
             ls -la "out/$NAME"
             mkdir -p "device/web/fw/$NAME"
             cp "out/$NAME/mulgyeol_pet.ino.bin" "device/web/fw/$NAME/app.bin"
-            cp "out/$NAME/mulgyeol_pet.ino.merged.bin" "device/web/fw/$NAME/full.bin"
+            # 합친 그림은 16MB로 채워져 있어요 → 뒤쪽 빈칸(0xFF)을 잘라 작게 (앞쪽 설정 칸은 그대로라 깨끗하게 깔려요)
+            python3 -c "import sys;b=open(sys.argv[1],'rb').read().rstrip(b'\xff');b+=b'\xff'*((-len(b))%4096);open(sys.argv[2],'wb').write(b)" "out/$NAME/mulgyeol_pet.ino.merged.bin" "device/web/fw/$NAME/full.bin"
+            ls -la "device/web/fw/$NAME"
           done
           echo "{\"v\":$N}" > device/web/version.json
           for NAME in v11 v1; do
