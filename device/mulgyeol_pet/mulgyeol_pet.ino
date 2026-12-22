@@ -21,7 +21,7 @@
 
 /* ---------------- 화면 ---------------- */
 Arduino_DataBus *bus = new Arduino_ESP32QSPI(LCD_CS_PIN, LCD_SCK, LCD_D0, LCD_D1, LCD_D2, LCD_D3);
-Arduino_CO5300 *panel = new Arduino_CO5300(bus, LCD_RST, 0 /* 돌림 */, false /* IPS */, LCD_W, LCD_H, LCD_COL_OFS, 0, LCD_COL_OFS, 0);
+Arduino_CO5300 *panel = new Arduino_CO5300(bus, LCD_RST, 0 /* 돌림 */, LCD_W, LCD_H, LCD_COL_OFS, 0, LCD_COL_OFS, 0);
 Arduino_Canvas *gfx = new Arduino_Canvas(LCD_W, LCD_H, panel);
 
 static inline uint16_t C(uint8_t r, uint8_t g, uint8_t b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3); }
