@@ -135,6 +135,37 @@ app.get('/', (req, res) => { let P; try { P = pageBuf(); } catch (e) { res.statu
 for (const f of ['manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-mask.png', 'apple-touch-icon.png']) app.get('/' + f, (req, res) => { if (f === 'sw.js') res.setHeader('Service-Worker-Allowed', '/'); res.setHeader('Content-Type', f.endsWith('.webmanifest') ? 'application/manifest+json' : f.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'image/png'); res.setHeader('Cache-Control', f === 'sw.js' ? 'no-cache' : 'public, max-age=2592000'); require('fs').readFile(path.join(__dirname, f), (err, buf) => { if (err) { res.statusCode = 404; return res.end(); } res.end(buf); }); });   // 📲 홈 화면에 추가하면 앱처럼 (주소창 없이)
 app.get('/version', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ v: BUILD })); });   // 🔄 새 버전 알림
 app.get('/health', (req, res) => res.json({ ok: true, online: players.size }));
+/* 📟 펫 기기 (2026-12-22 · 조돌맹 · ESP32 AMOLED 보드에 반려동물을 띄워요)
+   게임 반려동물 창 「📟 기기 연결」 → 'dev_code' → 6자리 코드 (첫 글자 = 마을 번호 · 10분)
+   기기: GET /pet/pair?v=마을&c=코드 → {tok} (예전 기기는 끊겨요) · GET /pet?v=마을&t=tok → 반려동물 상태 (읽기만 · 같은 기기 15초에 한 번)
+   토큰 = 키 + '.' + 무작위 · 저장 s.dvt (보존 목록) · 로그인 비밀번호 · 비밀 키는 기기에 안 가요 */
+const DEVP = new Map(), DEVC = new Map(), DEV_AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function devCode(key) { const now = Date.now(); for (const [c, o] of DEVP) if (o.exp < now || o.key === key) DEVP.delete(c);
+  let c; do { c = String(Math.min(9, VILLAGE)); for (let i = 0; i < 5; i++) c += DEV_AB[crypto.randomInt(DEV_AB.length)]; } while (DEVP.has(c));
+  DEVP.set(c, { key, exp: now + 10 * 60e3 }); return c; }
+async function devSave(key) { const l = liveByKey(key); if (l) return { s: l[1].save, live: l[1] }; const r = await db.get(key); return r && r.save ? { s: r.save, live: null } : null; }
+function devPet(s, on) { const c = s && s.cp && typeof s.cp === 'object' && s.cp.k ? s.cp : null; if (!c) return { ok: 1, pet: null, on };
+  const xp = Math.max(0, Math.min(1e7, +c.xp || 0)), L = cpLvS(xp);
+  return { ok: 1, on, pet: { n: String(c.name || '반려동물').replace(/[<>|]/g, '').slice(0, 8), k: c.k === 'dog' ? 'dog' : 'cat', c: Math.max(0, Math.min(3, c.c | 0)), lv: L,
+    x: Math.floor(xp - CP_CUM_S[L]), nx: L < 99 ? CP_NEED_S(L) : 0, md: Math.round(typeof c.md === 'number' ? Math.max(0, Math.min(100, c.md)) : 100),
+    d: Math.max(1, Math.ceil((Date.now() - (+c.born || Date.now())) / 864e5)), acc: String(c.acc || '').slice(0, 16) } }; }
+app.get('/pet/pair', async (req, res) => { res.setHeader('Cache-Control', 'no-store');
+  const c = String(req.query.c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), o = DEVP.get(c);
+  if (!o || o.exp < Date.now()) return res.status(404).json({ ok: 0, err: 'code' });
+  DEVP.delete(c);
+  try { const tok = await withLock(o.key, async () => { const d = await devSave(o.key); if (!d) return null; const r = crypto.randomBytes(12).toString('hex');
+      d.s.dvt = r; if (d.live) queueSave(o.key, d.s); else await db.save(o.key, d.s); return r; });
+    if (!tok) return res.status(404).json({ ok: 0, err: 'user' });
+    res.json({ ok: 1, v: VILLAGE, tok: o.key + '.' + tok });
+  } catch (e) { console.error('pet pair', e.message); res.status(500).json({ ok: 0 }); } });
+app.get('/pet', async (req, res) => { res.setHeader('Cache-Control', 'no-store');
+  const t = String(req.query.t || ''), i = t.lastIndexOf('.'), key = i > 0 ? t.slice(0, i) : '', r = i > 0 ? t.slice(i + 1) : '';
+  if (!key || !/^[0-9a-f]{24}$/.test(r)) return res.status(401).json({ ok: 0 });
+  const now = Date.now(), ca = DEVC.get(t); if (ca && now - ca.t < 15000) return res.status(ca.st).json(ca.v);
+  try { const d = await devSave(key); let st = 200, v;
+    if (!d || d.s.dvt !== r) { st = 401; v = { ok: 0 }; } else v = devPet(d.s, !!d.live);
+    if (DEVC.size > 500) DEVC.clear(); DEVC.set(t, { t: now, st, v }); res.status(st).json(v);
+  } catch (e) { console.error('pet get', e.message); res.status(500).json({ ok: 0 }); } });
 const server = http.createServer(app);
 
 /* ---------- 웹소켓 ---------- */
@@ -979,7 +1010,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1789,6 +1820,9 @@ function onMsg(ws, me, m) {
       if (tk > 0) { s.cpxd.tk += tk; giveTk(me.key, tk, '🎒 ' + nm + '의 탐험 선물 · 🎫 강화권 +' + tk).catch(() => { }); }
       if (C.es && Math.random() < C.es) { essAdd(s, 1); sendEnh(ws, me, { note: ['🎒 탐험 선물 · 💠 꿈의 정수 +1'] }); }
       send(ws, cpxPub(s)); break; }
+    case 'dev_code': { const now = Date.now(); if (now - (me.dvT || 0) < 5000) break; me.dvT = now; if (!me.save) break;   /* 📟 펫 기기 연결 코드 */
+      send(ws, { t: 'dev_code', c: devCode(me.key), on: !!me.save.dvt }); break; }
+    case 'dev_off': { if (!me.save) break; delete me.save.dvt; queueSave(me.key, me.save); for (const k of [...DEVC.keys()]) if (k.startsWith(me.key + '.')) DEVC.delete(k); send(ws, { t: 'dev_code', c: '', on: false }); break; }
     case 'cp_rw': {   /* 🐾 반려동물 레벨 선물 (2026-11-18 · index.html CP_RW와 같아요) */
       const now = Date.now(); if (now - (me.cprT || 0) < 3000) break; me.cprT = now; const s = me.save; if (!s || !s.cp || !s.cp.k) break;
       /* 12-20 경험치는 화면이 세니까 서버가 빠르기를 막아요: 지난번 받아 준 경험치 + 지난 뒤 분 × 1.6 (켜 둔 1분 = 1 · 기분 좋으면 1.5) · s.cpv {x, t} 보존 목록 */

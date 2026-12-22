@@ -12788,6 +12788,7 @@ function cpSheet(){const c=cpS();
     (()=>{const md=cpMood(c),w=Math.max(0,(c.patT||0)+CPM.PAT_CD-Date.now()),tn=c.tr&&c.tr.d===kstDay()?c.tr.n|0:0;return'<div class="sec" style="margin-top:8px">기분 <span class="cnt">'+(md>=80?'😆 신나요 · 경험치 1.5배':md>0?'🙂 좋아요':'😢 심심해요 · 안 자라요')+'</span></div><div class="trbar"><i style="width:'+md+'%;background:'+(md>=80?'#ff8ab0':md>0?'#ffc0d0':'#c8c0d0')+'"></i><span>'+Math.round(md)+' / 100</span></div>'+
       '<div style="display:flex;gap:6px;margin:8px 0"><button class="btn pink" style="flex:1" data-cpplay="pat"'+(w>0?' disabled':'')+'>🐾 쓰다듬기'+(w>0?' ('+Math.ceil(w/60000)+'분)':' +25')+'</button><button class="btn mint" style="flex:1" data-cpplay="treat"'+(tn>=CPM.TREAT?' disabled':'')+'>🍖 간식 ('+(CPM.TREAT-tn)+'/'+CPM.TREAT+')</button></div>'})()+
     '<div class="muted" style="font-size:12.5px;margin:8px 0">기분이 있을 때 켜 둔 1분 = 경험치 1 (기분 80 이상이면 1.5배) · 기분은 4분마다 1씩 줄어요 · 다음 레벨까지 약 '+(L>=99?0:fmtMin(need-cur))+'</div>'+
+    '<div class="sec">📟 펫 기기 <span class="cnt">책상 위 작은 화면</span></div><div style="font-size:12.5px;line-height:1.6">작은 화면 기기(ESP32 보드)에 '+esc(c.name)+'(이)를 띄워요. 기기에서 코드를 넣으면 레벨 · 기분을 받아 가요 <span class="muted">(보기만 해요)</span></div><div id="devBox" style="margin:6px 0"></div><button class="btn sm" data-cpa="dev" style="width:100%">기기 연결 코드 받기</button>'+
     cpSheetMore(c,L)+
     '<div class="wishc" style="font-size:12.5px;line-height:1.7">🎁 <b>레벨이 오를 때마다 탈것 뽑기권</b><br>'+(L<99?'다음 Lv'+(L+1)+' · 🎟️ '+cpLvTk(L+1)+'장':'Lv99 · 모든 선물을 받았어요')+'<br><span class="muted">10레벨마다 레벨만큼 더 (Lv50 · 55장) · Lv99엔 110장</span></div>'+
     /* 12-07 반려동물은 모습만 (낚시 효과 없음) · 효과 설명 접기 뺐어요 */
@@ -12813,6 +12814,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.cpplay){cpPlay(t.dataset.cpplay);return}
   if(t.dataset.cpx){if(!ONLINE||!Net.me){toast('탐험은 온라인에서만 갈 수 있어요');return}const v=t.dataset.cpx;t.disabled=true;if(v==='get')Net.send({t:'cpx_get'});else if(v==='stop')Net.send({t:'cpx_stop'});else Net.send({t:'cpx_go',c:v.split(':')[1]});return}
   if(t.dataset.cpp){const [k,c]=t.dataset.cpp.split(':');CPF={k,c:+c};const nm=$('cpName')?$('cpName').value:'';body().innerHTML=cpSheet();if($('cpName'))$('cpName').value=nm;return}
+  if(t.dataset.cpa==='dev'||t.dataset.cpa==='devoff'){if(!ONLINE||!Net.me){toast('기기 연결은 온라인에서만 돼요');return}Net.send({t:t.dataset.cpa==='dev'?'dev_code':'dev_off'});return}
   if(t.dataset.cpa==='adopt'){const nm=($('cpName').value||'').replace(/[|<>]/g,'').trim().slice(0,8);if(!nm){toast('이름을 지어 주세요');return}const st=Math.max(1,Math.min(40,Math.floor(petLv(partnerId())/2)));
     S.cp={k:CPF.k,c:CPF.c,name:nm,xp:CP_CUM[st],born:Date.now(),acc:'',own:[]};recalc();cpSyncLook();saveState(true);showBanner('🐾 '+nm+'(이)가 가족이 됐어요! Lv'+st);Snd.sfx('gate');if(P)sparkFx(P.x,P.y-10,24,['#ffd6e6','#ffffff','#ffe08a']);body().innerHTML=cpSheet();return}
   if(t.dataset.cpacc!==undefined){const c=cpS();if(!c)return;const id=t.dataset.cpacc;c.own=c.own||[];
@@ -14438,6 +14440,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(onSnowMsg(m)){}
     else if(onDuoMsg(m)){}
     else if(onFireMsg(m)){}
+    else if(m.t==='dev_code'){const b=$('devBox');if(b)b.innerHTML=m.c?'<div class="wishc" style="text-align:center"><div class="muted" style="font-size:12px">기기에 이 코드를 넣어요 · 10분 동안</div><div style="font-size:26px;letter-spacing:4px;font-weight:700">'+esc(m.c)+'</div>'+(m.on?'<div class="muted" style="font-size:11.5px">새 기기를 연결하면 예전 기기는 끊겨요 · <b data-cpa="devoff" style="text-decoration:underline;cursor:pointer">연결 끊기</b></div>':'')+'</div>':'<div class="muted" style="font-size:12px">기기 연결을 끊었어요</div>'}
     else if(m.t==='oldbob'){if(COS_BY[m.id]&&!owns(m.id))S.cos.own.push(m.id);if(Number.isInteger(m.rev))S.rev=m.rev;OLDB.q.push(m);saveState(true)}
     else if(onHoldMsg(m)){}
     else if(onHomeMsg(m)){}
