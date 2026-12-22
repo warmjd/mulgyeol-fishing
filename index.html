@@ -3991,6 +3991,8 @@ const Snd=(()=>{
     jelly(){const t=ctx.currentTime;glide(sfxBus,200,85,t,.28,.17,'sine');glide(sfxBus,300,130,t+.06,.24,.08,'triangle');glide(sfxBus,140,260,t+.2,.12,.05,'sine')},
     drip(){const t=ctx.currentTime;glide(sfxBus,800,1600,t,.08,.1,'sine');glide(sfxBus,650,1300,t+.15,.08,.08,'sine');glide(sfxBus,900,1800,t+.32,.07,.05,'sine');nz(sfxBus,t,.4,'lowpass',700,250,.05,.7)},
     pflip(){const t=ctx.currentTime;nz(sfxBus,t,.16,'bandpass',2600,1500,.03,.8);nz(sfxBus,t+.12,.32,'bandpass',1500,3800,.045,.6);nz(sfxBus,t+.4,.12,'lowpass',700,260,.035,1)},   /* 12-21 도감 쪽 넘기는 종이 소리 (스윽 · 사락 · 툭) */
+    creak(){const t=ctx.currentTime;glide(sfxBus,180,120,t,.16,.022,'triangle');nz(sfxBus,t,.12,'bandpass',1400,900,.012,1)},   /* 12-22 팽팽한 낚싯대가 끼익 */
+    drip(){const t=ctx.currentTime;glide(sfxBus,900,1500,t,.05,.02,'sine')},   /* 12-22 물방울 똑 */
     bplip(){const t=ctx.currentTime;glide(sfxBus,460,250,t,.08,.05,'sine');nz(sfxBus,t,.06,'lowpass',900,300,.025,1)},   /* 12-16 찌가 움직일 때 작은 「퐁」 (깔짝임 · 진짜 입질 같은 소리) */
     crunch(){const t=ctx.currentTime;for(let i=0;i<4;i++)nz(sfxBus,t+i*.035,.04,'bandpass',2600-i*200,1500,.08,2)},
     boing(){const t=ctx.currentTime;glide(sfxBus,180,480,t,.16,.14,'triangle');glide(sfxBus,480,300,t+.16,.12,.06,'sine')},
@@ -6492,14 +6494,14 @@ function rodPerk(){const p=ROD_PERK[(S.cos&&S.cos.look&&S.cos.look.rod)||''];if(
 /* 낚싯대 모양: 손잡이 · 가이드 링 · 굵기 */
 function rodShape(g,x0,y0,x1,y1,id){const d=ROD3[id]||ISLE_ROD[id],tr=d?d.tier|0:-1,c=((COS_BY[id]&&COS_BY[id].col)||['#b98a62']),dx=x1-x0,dy=y1-y0,L=Math.max(1,Math.hypot(dx,dy)),nx=-dy/L,ny=dx/L;
   /* 2026-11-16 낚싯대 디테일: 모든 낚싯대에 굵은 아랫대 · 코르크 손잡이 · 릴 · 줄 가이드 · 반짝이는 끝 */
-  const P_=(t,o,col)=>{g.fillStyle=col;g.fillRect(Math.round(x0+dx*t+nx*o),Math.round(y0+dy*t+ny*o),1,1)},sh=k=>{const v=hex(c[0]);return'rgb('+(v[0]*k|0)+','+(v[1]*k|0)+','+(v[2]*k|0)+')'};
+  const Q_=(t,o)=>{if(!ROD_BEND)return[x0+dx*t+nx*o,y0+dy*t+ny*o];const q=rodPt(x0,y0,x1,y1,t),l=Math.hypot(q[2],q[3])||1;return[q[0]-q[3]/l*o,q[1]+q[2]/l*o]},P_=(t,o,col)=>{const q=Q_(t,o);g.fillStyle=col;g.fillRect(Math.round(q[0]),Math.round(q[1]),1,1)},sh=k=>{const v=hex(c[0]);return'rgb('+(v[0]*k|0)+','+(v[1]*k|0)+','+(v[2]*k|0)+')'};
   const nb=Math.round(L*.5);for(let i=0;i<=nb;i++){const t=i/L;P_(t,1,i<nb*.6?sh(.72):c[Math.min(c.length-1,(t*c.length)|0)])}   // 굵은 아랫대 (그늘진 쪽)
   if(id==='bamboo'||id==='s_rod1'){g.fillStyle='rgba(90,60,30,.75)';for(let t=.15;t<.95;t+=.16){P_(t,0,'rgba(90,60,30,.75)');P_(t,1,'rgba(70,45,20,.8)')}}   // 대나무 마디
   const gc=tr>=3?['#3a2a20','#5a4030']:['#c89a68','#a87848'];for(let i=0;i<5;i++){const t=i/L;P_(t,0,gc[i&1]);P_(t,1,gc[(i+1)&1])}   // 손잡이 (코르크 줄무늬)
-  const rt=5/L;g.fillStyle=tr>=3?'#ffd34d':'#c8ccd8';g.fillRect(Math.round(x0+dx*rt+nx*2),Math.round(y0+dy*rt+ny*2),2,2);g.fillStyle=tr>=3?'#a07010':'#6a7080';g.fillRect(Math.round(x0+dx*rt+nx*2),Math.round(y0+dy*rt+ny*2)+1,1,1);   // 릴
+  const rt=5/L,rq=Q_(rt,2);g.fillStyle=tr>=3?'#ffd34d':'#c8ccd8';g.fillRect(Math.round(rq[0]),Math.round(rq[1]),2,2);g.fillStyle=tr>=3?'#a07010':'#6a7080';g.fillRect(Math.round(rq[0]),Math.round(rq[1])+1,1,1);   // 릴
   [.38,.6,.8,.93].forEach(t=>P_(t,-1,'rgba(255,255,255,.8)'));   // 줄 가이드 링
   P_(.995,0,'rgba(255,255,255,.95)');   // 끝 반짝
-  if(tr>=2){g.fillStyle=tr>=3?'#ffd34d':'#e0e0e8';g.fillRect(Math.round(x0+dx*(7/L)),Math.round(y0+dy*(7/L)),2,1)}}   // 쇠고리
+  if(tr>=2){const kq=Q_(7/L,0);g.fillStyle=tr>=3?'#ffd34d':'#e0e0e8';g.fillRect(Math.round(kq[0]),Math.round(kq[1]),2,1)}}   // 쇠고리
 /* 고유 연출: 찌가 떨어질 때 · 물고기를 낚았을 때 */
 const RFX=[];
 function rodSig(id,x,y,big,kk){const p=ROD_PERK[id];if(!p&&!kk)return;const k=kk||p[5];if(k&&k.indexOf('T_')===0){RFX.push({k,x,y,t:0,s:big?1:.8});Snd.sfx('page');return}if(k&&k.indexOf('Tb_')===0){thBobSig(k.slice(3),x,y);return}const sc=big?1:.6,P2=(o)=>parts.push(Object.assign({x,y,vx:0,vy:0,life:1,t:0,c:'#fff',g:0,s:1},o)),burst=(n,cs,sp,o)=>{for(let i=0;i<n*sc;i++){const a=Math.random()*6.28,s=sp*(.4+Math.random()*.6);P2(Object.assign({vx:Math.cos(a)*s,vy:Math.sin(a)*s-sp*.3,c:cs[i%cs.length],life:.8+Math.random()*.5},o||{}))}};
@@ -7690,6 +7692,7 @@ function stepReel(dt){
   if(r.hap<=0){const big=r.dash>0||r.jmp>0;r.hap=big?.12:pulling?.22:.45;const ms=big?30:pulling?(up?18+Math.round(r.ten/8):12):(inBar?6:0);if(ms)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}
     if(pulling||big||Math.random()<.35){const b=reelBob();if(b){ripple(b[0],b[1]);if(ENH_LV()>=23&&Math.random()<.5)enhDrops(b[0],b[1]-2,2,'#bfe9ff');if(pulling||big)for(let i=0;i<(big?6:3);i++)parts.push({x:b[0]+(Math.random()-.5)*6,y:b[1],vx:(Math.random()-.5)*30,vy:-18-Math.random()*26,life:.45+Math.random()*.25,t:0,c:'#ffffff',g:110,s:1})}}}
   if(r.ten>80&&up&&Math.random()<dt*3)SHK={t:.08,a:.8};
+  RM.ck=(RM.ck||0)-dt;if(up&&r.ten>72&&RM.ck<=0){RM.ck=1.1+Math.random()*.7;Snd.sfx('creak')}   /* 12-22 팽팽하면 낚싯대가 끼익 */
   r.tick-=dt;if(inBar&&r.tick<=0){r.tick=.16;Snd.sfx('reel',r.prog/100)}
   if(r.ten>=100){r.prog-=(S.enh.lv>=26&&!r.h26?(r.h26=1,10):30);r.ten=40;r.warn='줄이 끊어질 뻔!';SHK={t:.3,a:2};Snd.sfx('escape');setTimeout(()=>{if(F.reel===r&&r.warn==='줄이 끊어질 뻔!')r.warn=''},900)}   // 퇴근 모드: 끊어지지 않고 조금 밀려나요
   if(r.prog>=100){F.reelHand=1;if(F.reelSh)F.shOk=true;F.perfect=r.out<.35||skOn('focus');const rbF=reelBob();F.mode='pull';F.t=0;F.from=rbF||bobberPos();showReel(false);Snd.setIntense(false);Snd.sfx('splash')}
@@ -7697,7 +7700,7 @@ function stepReel(dt){
   else if(r.prog<=0){reelLost(r)}
   else updateReelUI(inBar);
 }
-function reelLost(r){if(F.reelSh&&!r.snap&&Math.random()<.04){F.shOk=true;F.reelSh=false;F.mode='pull';F.t=0;F.from=bobberPos();showReel(false);Snd.setIntense(false);toast('✨ 어라? 반짝이가 지쳐서 스스로 올라왔어요!');return}F.reelSh=false;F.mode='idle';showReel(false);startFlop();Snd.setIntense(false);Snd.sfx('escape');inp.hold=false;S.combo=0;if(F.slowFish){slowAgain('놓쳤지만 물고기가 아직 근처에 있어요… 조금만 더 기다려요');return}
+function reelLost(r){if(F.reelSh&&!r.snap&&Math.random()<.04){F.shOk=true;F.reelSh=false;F.mode='pull';F.t=0;F.from=bobberPos();showReel(false);Snd.setIntense(false);toast('✨ 어라? 반짝이가 지쳐서 스스로 올라왔어요!');return}RM.snap={t:0,b:reelBob()||bobberPos(),cut:!!r.snap};F.reelSh=false;F.mode='idle';showReel(false);startFlop();Snd.setIntense(false);Snd.sfx('escape');inp.hold=false;S.combo=0;if(F.slowFish){slowAgain('놓쳤지만 물고기가 아직 근처에 있어요… 조금만 더 기다려요');return}
   if(F.fish.rar>=2)F.mpity={rar:F.fish.rar,n:2};   // 놓친 만큼 다음 입질에서 다시 만날 확률 ↑
   toast(r.snap?'줄이 끊어졌어요! 물고기가 당길 때는 손을 살짝 풀어요':r.gap?'앗, 놓쳤어요… 「'+zoneNm(F.zone)+'」 권장 강화 +'+REC_ENH[F.zone]+' (지금 +'+S.enh.lv+')':'앗, 놓쳤어요… '+(F.fish.rar>=2?'다음엔 또 만날 거예요':'다시 던져 봐요'))}
 
@@ -9837,9 +9840,11 @@ function drawTile(x,y){
 function drawBG(x0,x1,y0,y1){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawTile(x,y)}
 
 /* 낚싯줄 색: 강화가 오를수록 (+10 하늘 · +15 보라 · +20 황금 낚싯줄, 반짝반짝) */
+let LINE_JIT=0;   /* 12-22 팽팽한 줄이 바르르 (줄다리기 때만) */
 function lineBetween(a,b,sag,lv){
   lv=lv===undefined?ENH_LV():lv|0;const n=14,gold=lv>=20;cx.fillStyle=LINE_STEP.find(a=>lv>=a[0])[1];
-  for(let i=0;i<=n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t+Math.sin(t*Math.PI)*sag;cx.fillRect(Math.round(x),Math.round(y),1,1)}
+  const J=LINE_JIT,jl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,jx=-(b[1]-a[1])/jl,jy=(b[0]-a[0])/jl,jw=J?Math.sin(wt*58)*J:0;
+  for(let i=0;i<=n;i++){const t=i/n,w=Math.sin(t*Math.PI)*jw,x=a[0]+(b[0]-a[0])*t+jx*w,y=a[1]+(b[1]-a[1])*t+Math.sin(t*Math.PI)*sag+jy*w;cx.fillRect(Math.round(x),Math.round(y),1,1)}
   if(gold&&Math.random()<.3){const t=Math.random();parts.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t+Math.sin(t*Math.PI)*sag,vx:0,vy:-6,life:.4,t:0,c:'#fff6c8',g:0,s:1})}
 }
 /* ----- 명예의 전당: 마을 광장 동상 = 지금 강화 단계 1등 (서버가 실시간으로 알려 줘요. 같은 단계면 먼저 오른 사람이 지켜요) ----- */
@@ -9911,7 +9916,7 @@ function auraOver(a,x,y,lv){
 function rodGlow(x0,y0,tip,lv){
   if(lv<1)return;if(lv>=31){const tx=Math.round(tip[0]),ty=Math.round(tip[1])-3,f=((wt*3)|0)%2;cx.fillStyle='#fff6c0';cx.fillRect(tx-1,ty,3,1);cx.fillRect(tx,ty-1,1,3);if(f){cx.fillStyle='rgba(255,246,192,.6)';cx.fillRect(tx-2,ty,5,1);cx.fillRect(tx,ty-2,1,5)}
     if(lv>=32&&Math.random()<(F.mode==='cast'?.9:.12))parts.push({x:tip[0],y:tip[1],vx:(Math.random()-.5)*10,vy:-4-Math.random()*6,life:.6,t:0,c:Math.random()<.5?'#fff6c0':'#c8b8ff',g:0,s:Math.random()<.4?2:1})}const cols=auraCols(lv),p=.5+.5*Math.sin(wt*5);
-  cx.strokeStyle=colA(cols[0],Math.min(.75,.15+.03*lv)*(.6+.4*p));cx.lineWidth=lv>=21?3:lv>=10?2:1;cx.beginPath();cx.moveTo(Math.round(x0),Math.round(y0));cx.lineTo(Math.round(tip[0]),Math.round(tip[1]));cx.stroke();
+  cx.strokeStyle=colA(cols[0],Math.min(.75,.15+.03*lv)*(.6+.4*p));cx.lineWidth=lv>=21?3:lv>=10?2:1;cx.beginPath();cx.moveTo(Math.round(x0),Math.round(y0));if(ROD_BEND)cx.quadraticCurveTo(ROD_BEND[0],ROD_BEND[1],Math.round(tip[0]),Math.round(tip[1]));else cx.lineTo(Math.round(tip[0]),Math.round(tip[1]));cx.stroke();
   if(((wt*(2+lv*.4))|0)%3===0){cx.fillStyle=cols[0];cx.fillRect(Math.round(tip[0]),Math.round(tip[1]-1),1,1);if(lv>=10){cx.fillRect(Math.round(tip[0])-1,Math.round(tip[1]-1),3,1);cx.fillRect(Math.round(tip[0]),Math.round(tip[1])-2,1,3)}}
 }
 function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의자가 그려요 */
@@ -9930,22 +9935,32 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
   const rh=!P.onBoat&&!P.sit&&!fishing&&rideOnNow()?rideDraw(rideMine(),P.x,P.y,P.dir,P.moving,RIDE.own[RIDE.on]|0,undefined,S.cos.look.rg):0;ME._rh=rh;   /* 🐾 탈것 위에 */
   if(P.sit){sitDraw(cx,SP.pl[d][0],P.x,P.y)}   /* 🪑 2026-12-02 저녁: 벤치에 앉으면 엉덩이가 앉는 판에 · 다리는 짧게 앞으로 (예전엔 벤치 위에 서 있는 것처럼 보였어요) */
   else if(rh)rideSit(spr,P.x,P.y,rh,P.moving,d);
-  else cx.drawImage(P.onBoat?SP.pl[d][0]:spr,Math.round(P.x-8),Math.round(P.y-21+bob-rh));
+  else{const LN=reelLean();cx.drawImage(P.onBoat?SP.pl[d][0]:spr,Math.round(P.x-8+LN[0]),Math.round(P.y-21+bob-rh+LN[1]))}
+  if(!fishing)snapDraw(d);
   if(hotOn()&&d!=='up'&&!P.sit){const X=Math.round(P.x-8),Y=Math.round(P.y-21+(rh?0:bob)-rh);cx.fillStyle='rgba(236,70,70,.75)';if(d==='down'){cx.fillRect(X+4,Y+HOT_CY,2,1);cx.fillRect(X+10,Y+HOT_CY,2,1)}else cx.fillRect(X+(d==='left'?5:9),Y+HOT_CY,2,1)}   /* 🔥 달아오른 볼 (가만히) */
   if(!fishing&&d==='up')carryRod(P.x,P.y-(P.sit?-1:0),d,S.cos.look.rod);
   auraOver(ME,P.x,P.y-(P.sit?-1:0),S.enh.lv);try{eggFx(S.cos.look,P.x,P.y-((ME&&ME._rh)|0)-(P.sit?-1:0),!!P.moving,'me',P.dir)}catch(e){}bigCosDraw(cx,S.cos.look,P.x,P.y-(P.sit?-1:0),P.dir,P.moving);if(ONLINE&&Net.me)xkFx(Net.me.name,P.x,P.y-(P.sit?-1:0));
   if(amKing())kingFx(P.x,P.y);
   if(fishing){
-    const tip0=castTip(),bp=bobberPos(),L=S.cos.look,bc=bobCan(L.bob);
-    /* 🎣 낚싯대 휨: 줄다리기 동안 물고기 쪽으로 끝이 끌려 내려가요 (당기는 힘 · 팽팽함만큼) */
-    let tip=tip0;if(F.mode==='reel'&&F.reel){const r=F.reel,rb=reelBob()||bp,vx=rb[0]-tip0[0],vy=rb[1]-tip0[1],L_=Math.hypot(vx,vy)||1,bend=1.5+((r.tenOn&&r.ph==='pull')?3:0)+(r.dash>0?2:0)+(r.ten||0)/40+Math.sin(wt*14)*.6;tip=[tip0[0]+vx/L_*bend,tip0[1]+vy/L_*bend+bend*.6]}
-    // 낚싯대 (스킨 색)
-    drawRod(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],L.rod);rdcGrip(cx,P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],rdcLv(rdcN(L.rod)));rodGlow(P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip,S.enh.lv);rodFx(cx,L.rod,P.x+({right:4,left:-4,up:3,down:3}[d]),P.y-12,tip[0],tip[1],parts,FXDT);
+    const tip0=castTip(),bp=bobberPos(),L=S.cos.look,bc=bobCan(L.bob),LN=reelLean(),hx=P.x+({right:4,left:-4,up:3,down:3}[d])+LN[0],hy=P.y-12+LN[1];
+    /* 🎣 12-22 당기는 손맛 2.0: 손잡이 쪽은 곧고 끝이 물고기 쪽으로 휘어요 (팽팽함 · 당김 · 달리기만큼) · 챔질 순간 휙 들어 올리기 · 끌어올릴 땐 처음엔 무게로 휘었다가 펴져요 */
+    let t0=[tip0[0]+LN[0],tip0[1]+LN[1]],tip=t0;ROD_BEND=null;
+    if(F.mode==='reel'&&F.reel){const r=F.reel,rb=reelBob()||bp,v=DIRV[d]||[0,1];
+      if(F.t<.3){const q=Math.sin(F.t/.3*Math.PI);t0=[t0[0]-v[0]*5*q,t0[1]-8*q]}
+      const vx=rb[0]-t0[0],vy=rb[1]-t0[1],L_=Math.hypot(vx,vy)||1,len=Math.hypot(t0[0]-hx,t0[1]-hy)||1,pul=(r.tenOn&&r.ph==='pull')?1:0,
+        bk=Math.max(.12,Math.min(1,.25+(r.ten||0)/130+pul*.22+(r.dash>0?.25:0)+(inp.hold?.15:0)-(r.jmp>0?.2:0)+Math.sin(wt*(pul?15:8))*.04));
+      tip=rodBendTip(hx,hy,t0,rb,bk);ROD_BEND=[hx+(t0[0]-hx)*.6,hy+(t0[1]-hy)*.6]}
+    else if(F.mode==='pull'&&F.from){const q=Math.min(1,F.t/.55),v=DIRV[d]||[0,1],up=Math.sin(Math.min(1,q*1.5)*Math.PI/2)*(1-q*.45);t0=[t0[0]-v[0]*6*up,t0[1]-11*up];tip=t0;
+      if(q<.45){const fr=F.from,vx=fr[0]-t0[0],vy=fr[1]-t0[1],L_=Math.hypot(vx,vy)||1,len=Math.hypot(t0[0]-hx,t0[1]-hy)||1,bk=.8*(1-q/.45)*(.6+Math.min(.4,((F.fish&&F.fish.rar)|0)*.1));tip=rodBendTip(hx,hy,t0,fr,bk);ROD_BEND=[hx+(t0[0]-hx)*.6,hy+(t0[1]-hy)*.6]}}
+    drawRod(hx,hy,tip[0],tip[1],L.rod);rdcGrip(cx,hx,hy,tip[0],tip[1],rdcLv(rdcN(L.rod)));rodGlow(hx,hy,tip,S.enh.lv);rodFx(cx,L.rod,hx,hy,tip[0],tip[1],parts,FXDT);
+    reelSpin(hx,hy,tip,F.mode==='reel'?(inp.hold?1:.12):F.mode==='pull'?1.5:0);ROD_BEND=null;
     if(F.mode==='cast'){const k0=Math.min(1,F.t/.5),k=k0<.3?0:(k0-.3)/.7,x=tip[0]+(bp[0]-tip[0])*k,y=tip[1]+(bp[1]-tip[1])*k-Math.sin(k*Math.PI)*32;
       lineBetween(tip,[x,y],2);drawBob(bc,x,y);bobFx(cx,L.bob,x,y,parts,FXDT);if(k>0&&Math.random()<.8)parts.push({x,y,vx:0,vy:0,life:.35,t:0,c:'rgba(255,255,255,.85)',g:0,s:1});if(k0>=.3&&!F.whoosh){F.whoosh=1}}
     else if(F.mode==='pull'){const k=Math.min(1,F.t/.55),fr_=F.from;const x=fr_[0]+(P.x-fr_[0])*k,y=fr_[1]+(P.y-14-fr_[1])*k-Math.sin(k*Math.PI)*26;
       lineBetween(tip,[x,y],1);
-      cx.drawImage(fishCan(F.fish.id),Math.round(x-fishCan(F.fish.id).width/2),Math.round(y))}
+      {const img=fishCan(F.fish.id),w=img.width,h=img.height,rot=Math.sin(k*Math.PI*3)*.38*(1-k);cx.save();cx.translate(Math.round(x),Math.round(y+h/2));cx.rotate(rot);cx.drawImage(img,-(w>>1),-(h>>1));cx.restore();   /* 🐟 퍼덕이며 올라와요 · 물방울이 떨어져요 */
+        if(k<.85&&Math.random()<.55)parts.push({x:x+(Math.random()-.5)*w*.6,y:y+h*.6,vx:(Math.random()-.5)*8,vy:8,life:.5,t:0,c:'rgba(205,236,255,.95)',g:170,s:1});
+        if(F._plF!==fr_){F._plF=fr_;try{splashFx(fr_[0],fr_[1]);splashFx(fr_[0],fr_[1]);ripple(fr_[0],fr_[1]);navigator.vibrate&&navigator.vibrate(22)}catch(e){}}}}
     else{
       let dy=Math.sin(wt*3)*.8,dx=0;
       let bA=1;
@@ -9960,15 +9975,50 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
       if(F.mode==='reel'){const rb=reelBob();if(rb){dx=rb[0]-bp[0];dy=rb[1]-bp[1]}else{dx=Math.sin(wt*9)*1.5;dy=Math.sin(wt*13)}}
       if(F.mode==='reel'&&F.reel){const r=F.reel,X=bp[0]+dx,Y=bp[1]+dy+5,dir=(r.ft||50)>(r.fp||50)?1:-1,sz=3+Math.min(4,(F.fish&&F.fish.rar)|0),wg=Math.sin(wt*(r.dash>0?30:14))*1.5;   /* 🐟 물속 물고기 그림자 · 꼬리 흔들기 */
         cx.save();cx.globalAlpha=r.jmp>0?.15:.32;cx.fillStyle='#12305a';cx.beginPath();cx.ellipse(X+dir*3,Y,sz+2,sz*.55,0,0,6.283);cx.fill();cx.beginPath();cx.moveTo(X-dir*(sz-1),Y);cx.lineTo(X-dir*(sz+4),Y-2.5+wg);cx.lineTo(X-dir*(sz+4),Y+2.5+wg);cx.closePath();cx.fill();cx.restore()}
-      lineBetween(tip,[bp[0]+dx,bp[1]+dy],F.mode==='reel'?0:5);
+      if(F.mode==='reel'&&F.reel){const r=F.reel;if(r.dash>0)bA=.45;reelWater([bp[0]+dx,bp[1]+dy],tip);LINE_JIT=(r.ten||0)>55&&inp.hold?Math.min(1.2,((r.ten||0)-55)/40):0}
+      lineBetween(tip,[bp[0]+dx,bp[1]+dy],F.mode==='reel'?(inp.hold?0:Math.max(0,2.6-((F.reel&&F.reel.ten)||0)/28)):5);LINE_JIT=0;
       bobFx(cx,L.bob,bp[0]+dx,bp[1]+dy,parts,FXDT);if(bA<1)cx.globalAlpha=bA;drawBob(bc,bp[0]+dx,bp[1]+dy);cx.globalAlpha=1;F.bobW=[bp[0],bp[1]];
 
     }
   }
 }
+/* 🎣 12-22 당기는 손맛 2.0 도우미 (조돌맹 「당길 때 모션이 디테일이 없어 · 관련된 것 모두」) — 모두 그림 · 손맛만 · 낚시 결과는 그대로
+   reelLean 몸을 뒤로 젖혀 버티기 (팽팽할수록 · 누를수록) · 챔질 순간 크게 · 끌어올릴 때 · 놓치면 앞으로 휘청 · 아주 팽팽하면 바르르
+   reelSpin 릴 손잡이가 감는 만큼 돌아요 · reelWater 물고기가 끄는 쪽으로 V자 물결 · 줄이 물에 드는 자리 고리 · 팽팽해지는 순간 줄에서 물방울 · 점프하면 물고기가 물 위로
+   snapDraw 놓치면 찌가 튕겨 돌아오고 · 줄이 끊기면 남은 줄이 말려 올라가요 */
+const RM={ra:0,lt:0,dp:0,snap:null};
+/* 휘는 끝: 물고기 쪽 중 낚싯대에 수직인 쪽으로 구부러지고, 휜 만큼 끝이 손 쪽으로 당겨져요 */
+function rodBendTip(hx,hy,t0,rb,bk){const ux=t0[0]-hx,uy=t0[1]-hy,len=Math.hypot(ux,uy)||1,a=ux/len,b=uy/len;let fx=rb[0]-t0[0],fy=rb[1]-t0[1];const fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;const dp=fx*a+fy*b;let px=fx-dp*a,py=fy-dp*b,pl=Math.hypot(px,py);if(pl<.2){px=-b;py=a;if(py<0){px=-px;py=-py}pl=1}px/=pl;py/=pl;return[t0[0]+px*len*.72*bk-a*len*.2*bk,t0[1]+py*len*.72*bk-b*len*.2*bk+len*.1*bk]}
+function reelLean(){if(!P||P.onBoat||P.sit)return[0,0];const v=DIRV[P.dir]||[0,1];let k=0,j=0,c=0;
+  if(F.mode==='reel'&&F.reel){const r=F.reel,ten=r.ten||0;k=.5+ten/45+(inp.hold?.6:0)+(r.dash>0?.6:0);if(F.t<.3)k+=1.6*Math.sin(F.t/.3*Math.PI);if(ten>62&&inp.hold)j=Math.sin(wt*47)>0?.6:-.6;if(inp.hold&&ten>35)c=1}
+  else if(F.mode==='pull'){const q=Math.min(1,F.t/.55);k=2.4*Math.sin(Math.min(1,q*1.6)*Math.PI/2)*(1-q*.6)}
+  else if(RM.snap&&RM.snap.t<.35)k=-1.6*(1-RM.snap.t/.35);
+  k=Math.max(-2,Math.min(2.8,k));return[Math.round(-v[0]*k+(v[0]?0:j)),Math.round(-v[1]*k*.6+c+(v[0]?j*.8:0))]}
+function reelSpin(x0,y0,tip,sp){if(!sp)return;RM.ra+=FXDT*sp*22;reelSpinAt(x0,y0,tip,RM.ra)}
+function reelSpinAt(x0,y0,tip,ra){RM.ra0=ra;const L=Math.max(1,Math.hypot(tip[0]-x0,tip[1]-y0)),q=rodPt(x0,y0,tip[0],tip[1],5/L),l=Math.hypot(q[2],q[3])||1,cxp=q[0]-q[3]/l*2+1,cyp=q[1]+q[2]/l*2+1,ex=cxp+Math.cos(ra)*2.2,ey=cyp+Math.sin(ra)*1.5;
+  cx.fillStyle='#4a4458';cx.fillRect(Math.round((cxp+ex)/2),Math.round((cyp+ey)/2),1,1);cx.fillStyle='#f4efe6';cx.fillRect(Math.round(ex),Math.round(ey),1,1)}
+function reelWater(rb,tip){const r=F.reel;if(!r)return;const dt=Math.max(.001,FXDT),pb=RM.pb||rb;RM.vx=(RM.vx||0)*.86+(rb[0]-pb[0])/dt*.14;RM.vy=(RM.vy||0)*.86+(rb[1]-pb[1])/dt*.14;RM.pb=rb;const sp=Math.hypot(RM.vx,RM.vy);
+  if(sp>5&&!(r.jmp>0)){const ux=RM.vx/sp,uy=RM.vy/sp,n=Math.min(8,3+(sp/9|0));cx.fillStyle='#ffffff';
+    for(let i=1;i<=n;i++){cx.globalAlpha=.55*(1-i/(n+1));const bx=rb[0]-ux*i*1.7,by=rb[1]+2-uy*i*1.7;cx.fillRect(Math.round(bx-uy*i*.9),Math.round(by+ux*i*.9),1,1);cx.fillRect(Math.round(bx+uy*i*.9),Math.round(by-ux*i*.9),1,1)}cx.globalAlpha=1}
+  cx.strokeStyle='rgba(255,255,255,.32)';cx.lineWidth=1;cx.beginPath();cx.ellipse(Math.round(rb[0])+.5,Math.round(rb[1])+2.5,3+(inp.hold?1:0),1.2,0,0,6.283);cx.stroke();
+  const ten=r.ten||0;RM.lt=RM.lt*.93+ten*.07;RM.dp-=dt;if(RM.dp<=0&&((ten-RM.lt>10&&inp.hold)||(r.dash>0&&!RM.dash))){RM.dp=.45;for(let i=0;i<7;i++){const t=.45+Math.random()*.5;parts.push({x:tip[0]+(rb[0]-tip[0])*t,y:tip[1]+(rb[1]-tip[1])*t,vx:(Math.random()-.5)*14,vy:-6-Math.random()*8,life:.5,t:0,c:'rgba(210,238,255,.95)',g:150,s:1})}}
+  RM.dash=r.dash>0;
+  if(r.jmp>0&&F.fish){const k=1-r.jmp/.7,h=Math.sin(k*Math.PI)*18,img=fishCan(F.fish.id),mm=fishMini(img,24),dir=(RM.vx||1)>0?1:-1;
+    if(!RM.jo){RM.jo=1;try{splashFx(rb[0],rb[1]);Snd.sfx('drip')}catch(e){}}
+    cx.save();cx.translate(Math.round(rb[0]),Math.round(rb[1]-h));cx.rotate((k-.5)*1.3*dir);cx.drawImage(img,-mm[0]/2,-mm[1]/2,mm[0],mm[1]);cx.restore();
+    if(Math.random()<.5)parts.push({x:rb[0]+(Math.random()-.5)*mm[0]*.5,y:rb[1]-h+mm[1]*.3,vx:(Math.random()-.5)*10,vy:4,life:.45,t:0,c:'rgba(210,238,255,.95)',g:170,s:1})}
+  else if(RM.jo){RM.jo=0;try{splashFx(rb[0],rb[1]);splashFx(rb[0],rb[1]);ripple(rb[0],rb[1])}catch(e){}}}
+function snapDraw(d){const s_=RM.snap;if(!s_||!P)return;s_.t+=FXDT;if(s_.t>.65){RM.snap=null;return}const k=Math.min(1,s_.t/.45),sg=d==='left'?1:d==='right'?-1:1,hx=P.x+sg*5,hy=P.y-26;
+  if(!s_.sp){s_.sp=1;try{splashFx(s_.b[0],s_.b[1]);ripple(s_.b[0],s_.b[1])}catch(e){}}
+  if(s_.cut){cx.fillStyle=LINE_STEP.find(a=>ENH_LV()>=a[0])[1];for(let i=0;i<14;i++){const a=i*.7+s_.t*9,rr=1+i*.45*(1-k*.5);cx.fillRect(Math.round(hx+Math.cos(a)*rr*.8),Math.round(hy+i*.5+Math.sin(a)*rr*.5),1,1)}
+    cx.globalAlpha=1-s_.t/.65;drawBob(bobCan(S.cos.look.bob),s_.b[0]+s_.t*6,s_.b[1]+Math.sin(s_.t*8));cx.globalAlpha=1}
+  else{const x=s_.b[0]+(hx-s_.b[0])*k,y=s_.b[1]+(hy-s_.b[1])*k-Math.sin(k*Math.PI)*16;lineBetween([hx,hy],[x,y],3*(1-k));if(k<1)drawBob(bobCan(S.cos.look.bob),x,y)}}
+/* 🎣 12-22 휘는 낚싯대: ROD_BEND [조절점 x, y]가 있으면 손잡이 쪽은 곧게 · 끝으로 갈수록 물고기 쪽으로 휘어요 (2차 곡선) */
+let ROD_BEND=null;
+function rodPt(x0,y0,x1,y1,t){const B=ROD_BEND;if(!B)return[x0+(x1-x0)*t,y0+(y1-y0)*t,x1-x0,y1-y0];const u=1-t;return[u*u*x0+2*u*t*B[0]+t*t*x1,u*u*y0+2*u*t*B[1]+t*t*y1,2*u*(B[0]-x0)+2*t*(x1-B[0]),2*u*(B[1]-y0)+2*t*(y1-B[1])]}
 function drawRod(x0,y0,x1,y1,id,g){g=g||cx;
-  const c=((COS_BY[id]&&COS_BY[id].col)?COS_BY[id]:COS_BY.bamboo).col,n=Math.max(1,Math.round(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));
-  for(let i=0;i<=n;i++){const t=i/n;g.fillStyle=c[Math.min(c.length-1,(t*c.length)|0)];g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),1,1)}
+  const c=((COS_BY[id]&&COS_BY[id].col)?COS_BY[id]:COS_BY.bamboo).col,n=Math.max(1,Math.round(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*(ROD_BEND?1.4:1)));
+  for(let i=0;i<=n;i++){const t=i/n,q=rodPt(x0,y0,x1,y1,t);g.fillStyle=c[Math.min(c.length-1,(t*c.length)|0)];g.fillRect(Math.round(q[0]),Math.round(q[1]),1,1)}
   rodShape(g,x0,y0,x1,y1,id);
 }
 const drawBob=(b,x,y)=>cx.drawImage(b,Math.round(x-(b.width>>1)),Math.round(y-(b.height>>1)));
@@ -13852,7 +13902,8 @@ function clapGot(from){if(S.celOff)return;CEL_Q.got.push(String(from||'').slice(
 function clapFx(to){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P){x=P.x;y=P.y}else{for(const o of others.values())if(o.name===to){x=o.x;y=o.y;break}}if(x==null)return;
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1222c',PN_L=[
+const PN_V='1222d',PN_L=[
+ ['🎣','당기는 손맛','줄다리기 때 낚싯대가 물고기 쪽으로 휘고, 몸을 뒤로 젖혀 버텨요. 릴이 돌고, 팽팽한 줄은 바르르 떨며 끼익 소리가 나요. 물고기가 끄는 쪽으로 물결이 갈라지고, 점프하면 물 위로 튀어 올라요. 끌어올릴 땐 퍼덕이며 물방울이 떨어지고, 놓치면 찌가 튕겨 돌아와요.'],
  ['👏','멀리서 축하','마을 누군가 신화 · 반짝 · 천상 탈것을 만나면 왼쪽 위에 잠깐 한 줄이 떠요. 👏를 누르면 그 사람 머리 위에 꽃가루가 터지고 축하가 전해져요. 설정에서 끌 수 있어요.'],
  ['⛵','반려동물도 작은 배','물 위를 가는 탈것을 타면, 따라오는 반려동물도 작은 배를 타고 따라와요.'],
  ['🐉','안개 · 용은 모두 함께','안개 섬의 짙은 안개와 하늘을 지나가는 안개 용이 이제 모두에게 같은 때 나타나요. 옆에 있는 친구와 같이 볼 수 있어요.'],
@@ -15175,15 +15226,16 @@ function drawOthers(dt,list){
     list.push({y:o.y,fn:()=>{auraUnder(o,o.x,o.y,olv);cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(Math.round(o.x),Math.round(o.y)-1,6,2.5,0,0,6.28);cx.fill();
       const ht=o.hold&&!mv?(performance.now()-o.hold.at)/1000:99;
       if(ht<(o.hold&&o.hold.miss?1.5:4.2)){if(o.hold.miss)drawFlopAt(o.x,o.y,spr,ht);else drawHoldAt(o.x,o.y,lookSprites(o.look).down[0],o.hold,ht,o.look&&o.look.k);return}
-      const ofish=o.b>0&&!mv;if(!ofish&&o.d!=='up')carryRod(o.x,o.y,o.d,o.look.rod);if(o.boat){boatFx(o,o.x,o.y,mv,(o.look&&o.look.e)|0);drawFlowerBoat(cx,o.x,o.y,mv);cx.drawImage(lookSprites(o.look)[o.d][0],Math.round(o.x-8),Math.round(o.y-24+Math.sin(wt*2.2+o.x*.01)))}else{const rq=o.look&&o.look.rd&&!ofish&&!inRealm()&&!HUNT.on?rideParse(o.look.rd):null,orh=rq?rideDraw(rq.id,o.x,o.y,o.d,mv,rq.st,undefined,o.look.rg):0;o._rh=orh;if(orh)rideSit(spr,o.x,o.y,orh,mv,o.d);else cx.drawImage(spr,Math.round(o.x-8),Math.round(o.y-21+owp.bob-orh))}if(!ofish&&o.d==='up')carryRod(o.x,o.y,o.d,o.look.rod);bigCosDraw(cx,o.look,o.x,o.y,o.d,mv);auraOver(o,o.x,o.y,olv);try{eggFx(o.look,o.x,o.y-(o._rh|0),mv,o.name,o.d)}catch(e){}xkFx(o.name,o.x,o.y);if(isKingName(o.name))kingFx(o.x,o.y);
+      const ofish=o.b>0&&!mv;if(!ofish&&o.d!=='up')carryRod(o.x,o.y,o.d,o.look.rod);if(o.boat){boatFx(o,o.x,o.y,mv,(o.look&&o.look.e)|0);drawFlowerBoat(cx,o.x,o.y,mv);cx.drawImage(lookSprites(o.look)[o.d][0],Math.round(o.x-8),Math.round(o.y-24+Math.sin(wt*2.2+o.x*.01)))}else{const rq=o.look&&o.look.rd&&!ofish&&!inRealm()&&!HUNT.on?rideParse(o.look.rd):null,orh=rq?rideDraw(rq.id,o.x,o.y,o.d,mv,rq.st,undefined,o.look.rg):0;o._rh=orh;if(orh)rideSit(spr,o.x,o.y,orh,mv,o.d);else{const ov=(o.b>0&&!mv&&(o.fs|0)===3)?(DIRV[o.d]||[0,0]):[0,0];cx.drawImage(spr,Math.round(o.x-8-ov[0]),Math.round(o.y-21+owp.bob-orh-ov[1]))}}if(!ofish&&o.d==='up')carryRod(o.x,o.y,o.d,o.look.rod);bigCosDraw(cx,o.look,o.x,o.y,o.d,mv);auraOver(o,o.x,o.y,olv);try{eggFx(o.look,o.x,o.y-(o._rh|0),mv,o.name,o.d)}catch(e){}xkFx(o.name,o.x,o.y);if(isKingName(o.name))kingFx(o.x,o.y);
       // 친구가 낚시 중이면 그 친구의 낚싯대 · 찌 스킨으로
       if(o.b>0&&!mv){const bx=((o.b-1)%MW)*TS+8,by=Math.floor((o.b-1)/MW)*TS+8,off={right:[13,-21],left:[-13,-21],up:[6,-25],down:[9,-11]}[o.d]||[9,-11],tip=[o.x+off[0],o.y+off[1]];
-        drawRod(o.x+({right:4,left:-4,up:3,down:3}[o.d]||3),o.y-12,tip[0],tip[1],o.look.rod);rodGlow(o.x+({right:4,left:-4,up:3,down:3}[o.d]||3),o.y-12,tip,olv);const dy=Math.sin(wt*3+String(o.id).length)*.8;{const ct=(performance.now()-(o.castAt||0))/420;if(ct<1){const t=Math.max(0,ct),fx=tip[0]+(bx-tip[0])*t,fy=tip[1]+(by-tip[1])*t-Math.sin(t*Math.PI)*26;lineBetween(tip,[fx,fy],2,olv);bobFx(cx,o.look.bob,fx,fy,parts,FXDT);drawBob(bobCan(o.look.bob),fx,fy);if(Math.random()<.7)parts.push({x:fx,y:fy,vx:0,vy:0,life:.35,t:0,c:'rgba(255,255,255,.85)',g:0,s:1});return}
+        let otip=tip;{const ohx=o.x+({right:4,left:-4,up:3,down:3}[o.d]||3),ohy=o.y-12;if((o.fs|0)===3){const vx=bx-tip[0],vy=by-tip[1],L_=Math.hypot(vx,vy)||1,len=Math.hypot(tip[0]-ohx,tip[1]-ohy)||1,bk=.55+.15*Math.sin(performance.now()/90);otip=rodBendTip(ohx,ohy,tip,[bx,by],bk);ROD_BEND=[ohx+(tip[0]-ohx)*.6,ohy+(tip[1]-ohy)*.6]}   /* 🎣 12-22 친구 낚싯대도 휘어요 */
+        drawRod(ohx,ohy,otip[0],otip[1],o.look.rod);rodGlow(ohx,ohy,otip,olv);if((o.fs|0)===3){RM.ora=(RM.ora||0);reelSpinAt(ohx,ohy,otip,performance.now()/1000*20)}ROD_BEND=null}const dy=Math.sin(wt*3+String(o.id).length)*.8;{const ct=(performance.now()-(o.castAt||0))/420;if(ct<1){const t=Math.max(0,ct),fx=tip[0]+(bx-tip[0])*t,fy=tip[1]+(by-tip[1])*t-Math.sin(t*Math.PI)*26;lineBetween(tip,[fx,fy],2,olv);bobFx(cx,o.look.bob,fx,fy,parts,FXDT);drawBob(bobCan(o.look.bob),fx,fy);if(Math.random()<.7)parts.push({x:fx,y:fy,vx:0,vy:0,life:.35,t:0,c:'rgba(255,255,255,.85)',g:0,s:1});return}
          if(!o.landed&&o.castAt){o.landed=1;o.lb=[bx,by];try{ripple(bx,by)}catch(e){}try{if(Math.abs(bx-P.x)<VW&&Math.abs(by-P.y)<VH)bobLand(o.look.bob,bx,by)}catch(e){}for(let i=0;i<8;i++)parts.push({x:bx,y:by,vx:(Math.random()-.5)*40,vy:-20-Math.random()*25,life:.5,t:0,c:'rgba(220,240,255,.95)',g:90,s:1})}}
         const fs=o.fs|0,now_=performance.now();let tp=tip,bY=by+dy,bX=bx;
         if(fs===1){bY+=Math.sin(now_/70)>.6?1:0}   // 톡톡 입질
         if(fs===2){bY+=3;if(((now_/120)|0)%2)cx.fillStyle='#fff',cx.font='bold 9px sans-serif',cx.textAlign='center',cx.fillText('!',bx,by-10);if(Math.random()<.3)ripple(bx,by)}   // 쑥! 찌가 잠겨요
-        if(fs===3){const pull=Math.sin(now_/90)*2.5,v=DIRV[o.d]||[0,1];tp=[tip[0]-v[0]*3+pull*.4,tip[1]+4+Math.abs(pull)];bX=bx+Math.sin(now_/140)*5;bY=by+Math.cos(now_/110)*2;   // 낚싯대가 휘고 물고기가 이리저리
+        if(fs===3){tp=otip;bX=bx+Math.sin(now_/140)*5;bY=by+Math.cos(now_/110)*2;   // 낚싯대가 휘고 물고기가 이리저리
           if(Math.random()<.45)parts.push({x:bX+(Math.random()-.5)*8,y:bY,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.45,t:0,c:'rgba(220,240,255,.95)',g:110,s:1})}
         if(fs===4){const k=Math.min(1,(now_-(o.yankAt||now_))/380),v=DIRV[o.d]||[0,1];tp=[tip[0]-v[0]*6*(1-k),tip[1]-10*(1-k)];bX=bx+(tip[0]-bx)*k;bY=by+(tip[1]-by)*k-Math.sin(k*Math.PI)*24}   // 휙! 낚아채기
         lineBetween(tp,[bX,bY],fs===3?1:5,olv);rodFx(cx,o.look.rod,o.x+({right:4,left:-4,up:3,down:3}[o.d]||3),o.y-12,tip[0],tip[1],parts,FXDT);bobFx(cx,o.look.bob,bX,bY,parts,FXDT);drawBob(bobCan(o.look.bob),bX,bY)}}});
