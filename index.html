@@ -1742,7 +1742,8 @@ function drawOutfit(b,dir,id,sh,shD,pants){
 /* ---------- 치장 2.0: 얼굴 · 등 · 헤어스타일 · 염색 + 공주 · 동물 탈 · 핼러윈 · 탐험대 ----------
    16×21 도트 안에서 그려요. 탈(후드)은 몸을 다 그린 뒤에 머리 위로 덮어요 */
 const HAIR_FREE=8;
-const HAIRS2=[[40,36,44],[150,132,120],[168,60,76],[240,140,70],[244,236,214],[140,220,196],[190,228,110],[70,84,150],[255,110,150],[200,170,240],[248,248,252],[180,184,196],[255,206,84],[120,90,200]];
+const HAIRS2=[[40,36,44],[150,132,120],[168,60,76],[240,140,70],[244,236,214],[140,220,196],[190,228,110],[70,84,150],[255,110,150],[200,170,240],[248,248,252],[180,184,196],[255,206,84],[120,90,200],
+  /* 🧴 12-22 낚시로만 만나는 염색약 (22~33) */ [250,170,150],[130,196,250],[150,176,110],[200,30,60],[40,80,200],[30,160,110],[230,150,120],[250,120,110],[24,40,96],[214,220,240],[10,9,12],[14,20,44]];
 HAIRS2.forEach(c=>HAIRS.push(c));   // 8번부터는 염색약으로 (치장 상점 · 은비랜드)
 const HSTYLES=['기본','앞머리','긴 생머리','양갈래','포니테일','단발 볼륨','뾰족 머리','똥머리'];
 const TONES={bear:[[176,124,88],[222,180,140]],bunny:[[250,246,250],[255,206,222]],cat:[[242,172,92],[255,230,196]],panda:[[250,250,250],[44,40,52]],penguin:[[52,56,78],[250,250,252]],dino:[[120,200,120],[200,240,170]],fox:[[240,140,70],[255,244,230]],wolf:[[140,140,156],[214,214,224]]};
@@ -3139,6 +3140,8 @@ const COS=[
  {id:'hc12',k:'dye',name:'플래티넘',hc:12,price:40000},{id:'hc13',k:'dye',name:'민트',hc:13,price:20000},{id:'hc14',k:'dye',name:'라임',hc:14,price:20000},{id:'hc15',k:'dye',name:'네이비',hc:15,price:20000},
  {id:'hc16',k:'dye',name:'체리 핑크',hc:16,price:20000},{id:'hc17',k:'dye',name:'라벤더',hc:17,price:20000},{id:'hc18',k:'dye',name:'눈처럼 하양',hc:18,price:40000},{id:'hc19',k:'dye',name:'실버',hc:19,price:30000},
  {id:'hc20',k:'dye',name:'황금빛',hc:20,eb:20000},{id:'hc21',k:'dye',name:'우주 보라',hc:21,eb:20000},
+ {id:'hc22',k:'dye',name:'코랄 피치',hc:22},{id:'hc23',k:'dye',name:'하늘 파랑',hc:23},{id:'hc24',k:'dye',name:'쑥 녹차',hc:24},{id:'hc25',k:'dye',name:'루비 레드',hc:25},{id:'hc26',k:'dye',name:'사파이어 블루',hc:26},{id:'hc27',k:'dye',name:'에메랄드',hc:27},
+ {id:'hc28',k:'dye',name:'장밋빛 금',hc:28},{id:'hc29',k:'dye',name:'새벽 노을',hc:29},{id:'hc30',k:'dye',name:'심해 남빛',hc:30},{id:'hc31',k:'dye',name:'은하수 은발',hc:31},{id:'hc32',k:'dye',name:'진짜 검정',hc:32},{id:'hc33',k:'dye',name:'칠흑 남빛',hc:33},
  {id:'hs1',k:'hstyle',name:'앞머리',hs:1,price:30000},{id:'hs2',k:'hstyle',name:'긴 생머리',hs:2,price:50000},{id:'hs3',k:'hstyle',name:'양갈래',hs:3,price:50000},{id:'hs4',k:'hstyle',name:'포니테일',hs:4,price:40000},
  {id:'hs5',k:'hstyle',name:'단발 볼륨',hs:5,price:40000},{id:'hs6',k:'hstyle',name:'뾰족 머리',hs:6,price:35000},{id:'hs7',k:'hstyle',name:'똥머리',hs:7,price:40000},
  /* 은비랜드 경품 · 행사 · 장터 칭호 */
@@ -3387,6 +3390,13 @@ Object.assign(SET_TIER,{'무도회':3,'물결 왕실':4,'비눗방울':2});
  ['k_bubblenet','back','비눗방울 잠자리채',12000000,'비눗방울']
 ].forEach(r=>COS.push({id:r[0],k:r[1],name:r[2],price:r[3],set:r[4],fx:r[5]||undefined,lim:'',nw:'2026-11-16',tier:SET_TIER[r[4]]}));
 HSTYLES3.forEach((h,i)=>{HSTYLES.push(h[0]);COS.push({id:'hs'+(8+i),k:'hstyle',name:h[0],hs:8+i,price:h[1],nw:NEW_DAY})});
+/* 💇 12-22 헤어스타일 12가지 더 (조돌맹 「헤어스타일이 다양해야겠다」 · 상점에서 사요) */
+[['물결 단발',250000],['사이드 포니',300000],['반묶음',350000],['경단 머리',450000],['울프컷',400000],['바가지 머리',200000],['곱슬 아프로',500000],['물결 양갈래',600000],['땋은 왕관',800000],['옆머리 숏컷',200000],['구름 롱헤어',1500000],['리본 반묶음',1000000]].forEach((h,i)=>{HSTYLES.push(h[0]);COS.push({id:'hs'+(16+i),k:'hstyle',name:h[0],hs:16+i,price:h[1],nw:'2026-12-22'})});
+/* 🧴 12-22 염색약은 낚시로만 (조돌맹 「드랍으로만 · 귀할수록 비싸게 · 서로 교환 · 아주 극악 확률로 진짜 검정」): 손으로 낚을 때 서버가 아주 가끔 하나 (server dyeDrop · DYE_T 같은 표)
+   등급 0 흔한 · 1 고운 · 2 귀한 · 3 아주 귀한 · 4 전설의 · 5 꿈의 — 값어치(DYE_V)는 거래 게시판에서 받을 수 있는 골드 상한 · 상점에 되팔면 1할만 (이웃에게 파는 게 훨씬 나아요) */
+const DYE_T={hc8:0,hc9:0,hc11:0,hc13:0,hc14:0,hc15:0,hc10:1,hc16:1,hc17:1,hc19:1,hc12:1,hc18:2,hc20:2,hc21:2,hc22:2,hc23:2,hc24:2,hc25:3,hc26:3,hc27:3,hc28:3,hc29:4,hc30:4,hc31:4,hc32:5,hc33:5},
+  DYE_V=[30000,150000,800000,6000000,60000000,1000000000],DYE_TX=['흔한 염색약','고운 염색약','귀한 염색약','아주 귀한 염색약','전설의 염색약','꿈의 염색약'],DYE_RESELL=.1;
+COS.forEach(c=>{if(c.k==='dye'&&DYE_T[c.id]!=null){const t=DYE_T[c.id];c.drop=1;delete c.eb;c.price=DYE_V[t];c.tier=t?t-1:undefined;c.dtx=DYE_TX[t]}});
 function drawHairStyle3(b,dir,hs,hair,top){const side=dir==='side',up=dir==='up',dk=darken(hair,.16),lt=lighten(hair,.3);
   switch(hs){
     case 8:if(up){fillR(b,4,7,8,7,hair);for(let x=4;x<12;x++)px(b,x,14,x%2?hair:dk)}else if(side){for(let y=7;y<14;y++)px(b,5+(y%2),y,hair);fillR(b,5,7,1,6,hair)}else{for(let y=7;y<14;y++){px(b,3+(y%2),y,hair);px(b,12-(y%2),y,hair)}px(b,4,13,dk);px(b,11,13,dk)}break;
@@ -3397,6 +3407,19 @@ function drawHairStyle3(b,dir,hs,hair,top){const side=dir==='side',up=dir==='up'
     case 13:{const dr=(x)=>{for(let y=7;y<15;y++){px(b,x,y,y%2?hair:lt);px(b,x+1,y,y%3?hair:dk)}};if(side)dr(4);else if(up){dr(2);dr(12)}else{dr(2);dr(12)}px(b,side?4:3,7,[255,120,160]);if(!side)px(b,12,7,[255,120,160]);break}
     case 14:if(top){fillR(b,4,1,8,2,hair);fillR(b,5,0,5,1,hair);px(b,5,1,lt);px(b,6,0,lt)}break;
     case 15:{const st=[255,250,200];if(up){fillR(b,4,7,8,8,hair);fillR(b,4,14,8,1,dk);px(b,6,9,st);px(b,9,12,st);px(b,5,13,st)}else if(side){fillR(b,5,7,2,8,hair);px(b,5,10,st);px(b,6,13,st)}else{fillR(b,3,7,1,8,hair);fillR(b,12,7,1,8,hair);px(b,3,9,st);px(b,12,12,st);px(b,3,14,dk);px(b,12,14,dk)}break}
+    /* 💇 12-22 새 헤어스타일 16~27 (16×21 도트 · 앞 down · 옆 side(얼굴이 오른쪽) · 뒤 up) */
+    case 16:if(up){fillR(b,4,7,8,4,hair);for(let x=4;x<12;x++)px(b,x,11,x%2?hair:dk)}else if(side){fillR(b,5,7,2,4,hair);px(b,5,11,dk);px(b,6,10,lt)}else{for(let y=7;y<12;y++){px(b,y%2?3:4,y,hair);px(b,y%2?12:11,y,hair)}px(b,4,11,dk);px(b,11,11,dk);px(b,4,8,lt)}break;
+    case 17:{const tie=[120,200,255];if(up){fillR(b,11,8,2,6,hair);px(b,11,8,tie);px(b,12,13,dk)}else if(side){fillR(b,3,8,2,1,hair);fillR(b,2,9,2,5,hair);px(b,3,8,tie);px(b,2,13,dk)}else{fillR(b,12,7,2,1,hair);fillR(b,13,8,1,6,hair);px(b,12,7,tie);px(b,13,13,dk)}break}
+    case 18:if(up){fillR(b,4,7,8,6,hair);fillR(b,7,4,2,2,dk);px(b,7,4,hair);fillR(b,4,12,8,1,dk)}else if(side){fillR(b,5,7,2,6,hair);fillR(b,4,4,2,2,dk)}else{fillR(b,4,7,1,6,hair);fillR(b,11,7,1,6,hair);px(b,4,12,dk);px(b,11,12,dk)}break;
+    case 19:{const B=(x,y)=>{fillR(b,x,y,2,2,hair);px(b,x,y,lt);px(b,x+1,y+1,dk)};if(side)B(3,3);else{B(2,4);B(12,4)}break}
+    case 20:if(up){fillR(b,4,7,8,4,hair);for(let x=4;x<12;x++)if(x%2)px(b,x,11,dk),px(b,x,12,hair)}else if(side){fillR(b,5,7,2,4,hair);px(b,5,11,hair);px(b,6,12,dk)}else{for(let y=7;y<13;y++){px(b,3,y,y%2?hair:dk);px(b,12,y,y%2?hair:dk)}px(b,4,7,hair);px(b,11,7,hair)}break;
+    case 21:if(up){fillR(b,4,7,8,3,hair);fillR(b,4,9,8,1,dk)}else if(side){fillR(b,6,7,4,1,hair);px(b,9,7,dk);fillR(b,5,7,1,3,hair)}else{fillR(b,4,7,8,1,hair);px(b,4,8,hair);px(b,11,8,hair);px(b,4,8,dk);px(b,11,8,dk);px(b,6,7,lt)}break;
+    case 22:{const dot=(x,y)=>px(b,x,y,(x+y)%2?hair:lt);if(top){for(let x=3;x<13;x++)for(let y=0;y<3;y++)dot(x,y)}for(let y=4;y<10;y++){if(!side)dot(2,y);dot(side?3:13,y);if(!side){dot(3,y)}}px(b,side?3:13,9,dk);break}
+    case 23:{const w=(x)=>{for(let y=9;y<16;y++)px(b,x+(y%2),y,y%3?hair:lt);px(b,x,16,dk)};if(side)w(3);else{w(1);w(12)}break}
+    case 24:if(up){for(let x=4;x<12;x++)px(b,x,6,x%2?hair:lt);for(let x=4;x<12;x++)px(b,x,7,x%2?dk:hair)}else if(side){px(b,5,6,lt);px(b,6,6,hair);px(b,5,7,dk)}else{px(b,4,6,lt);px(b,11,6,lt);px(b,4,7,hair);px(b,11,7,hair)}break;
+    case 25:if(up){fillR(b,4,7,8,2,dk)}else if(side){fillR(b,5,7,2,2,dk);px(b,6,7,hair)}else{px(b,4,7,dk);px(b,11,7,dk);px(b,4,8,dk);px(b,11,8,dk);fillR(b,5,7,3,1,hair)}break;
+    case 26:if(up){fillR(b,3,7,10,9,hair);for(let x=3;x<13;x+=2)px(b,x,16,hair);fillR(b,3,15,10,1,dk);px(b,5,9,lt);px(b,10,12,lt)}else if(side){fillR(b,4,7,3,9,hair);px(b,4,16,hair);px(b,5,15,dk);px(b,5,9,lt)}else{fillR(b,2,7,2,9,hair);fillR(b,12,7,2,9,hair);px(b,2,16,hair);px(b,13,16,hair);px(b,3,15,dk);px(b,12,15,dk);px(b,2,9,lt);px(b,13,11,lt)}break;
+    case 27:{const bw=[255,120,160],bd=[220,80,120];if(up){fillR(b,4,7,8,6,hair);fillR(b,4,12,8,1,dk);fillR(b,5,4,2,2,bw);fillR(b,9,4,2,2,bw);fillR(b,7,5,2,1,bd)}else if(side){fillR(b,5,7,2,6,hair);fillR(b,3,4,2,2,bw);px(b,5,5,bd)}else{fillR(b,4,7,1,6,hair);fillR(b,11,7,1,6,hair);px(b,3,5,bw);px(b,12,5,bw)}break}
   }}
 function drawHat3(b,dir,id,hair,hairTop){const side=dir==='side',up=dir==='up';
   switch(id){
@@ -10169,6 +10192,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const OLDB={q:[]};
 const OLDB_TX=['작은 옛 찌','손때 묻은 옛 찌','반짝이는 옛 찌','귀한 옛 찌','아주 귀한 옛 찌','전해 오던 옛 찌'];
 setInterval(()=>{try{if(!OLDB.q.length||uiOpen||!P||F.mode!=='idle')return;const m=OLDB.q.shift(),c=COS_BY[m.id];if(!c)return;const t=m.tier|0,gold=t>=4;
+  if(m.dye){openSheet('🧴 물속에서 염색약 병이 함께 걸려 올라왔어요','<div style="text-align:center;padding:6px 0"><div style="display:inline-block;padding:14px 18px;border-radius:16px;border:2px solid '+(t>=3?'#e8b84a':'var(--line)')+';background:'+(t>=3?'#fff8e6':'var(--paper-2)')+'"><img src="'+cosIcon(m.id)+'" style="width:64px;height:64px;image-rendering:pixelated"></div><div style="margin-top:10px;font-weight:700">「'+esc(c.name)+'」</div><div class="muted" style="font-size:12.5px;margin-top:2px">'+DYE_TX[t]+' · 거래 게시판에서 이웃과 바꿀 수도 있어요</div><button class="btn" data-obwear="'+m.id+'" style="margin-top:14px">바로 물들이기</button></div>');if(t>=3)Snd.sfx('legend');return}
   openSheet('🎣 물속에서 옛 찌가 함께 걸려 올라왔어요','<div style="text-align:center;padding:6px 0"><div style="display:inline-block;padding:14px 18px;border-radius:16px;border:2px solid '+(gold?'#e8b84a':'var(--line)')+';background:'+(gold?'#fff8e6':'var(--paper-2)')+'"><img src="'+cosIcon(m.id)+'" style="width:64px;height:64px;image-rendering:pixelated"></div><div style="margin-top:10px;font-weight:700">「'+esc(c.name)+'」</div><div class="muted" style="font-size:12.5px;margin-top:2px">'+OLDB_TX[t]+' · 누군가 오래전에 잃어버렸던 찌예요</div><button class="btn" data-obwear="'+m.id+'" style="margin-top:14px">바로 끼기</button></div>');
   if(t>=3)try{Snd.sfx('legend')}catch(e){}}catch(e){}},700);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-obwear]');if(!b)return;const c=COS_BY[b.dataset.obwear];if(c){try{wearCos(c)}catch(_){}}closeSheet()});
@@ -12032,7 +12056,8 @@ function renderBoutique(){lzN=0;
   const list=pool.filter(c=>!btqSet||c.set===btqSet).sort((a,b)=>btqSort==='lo'?(a.price||0)-(b.price||0):btqSort==='hi'?(b.price||0)-(a.price||0):(owns(b.id)?0:1)-(owns(a.id)?0:1)||((a.price===undefined)-(b.price===undefined))||(btqTab==='new'?(b.price||0)-(a.price||0):(a.price||0)-(b.price||0)));
   h+=(list.length?'':'<p class="note" style="text-align:center">'+(hideOwn?'여기 있는 건 다 가지고 있어요 ✨':'아직 없어요')+'</p>')+'<div class="cgrid">'+list.map(c=>{const have=owns(c.id),on=cosOn(c),buyable=c.price!==undefined,sale=limOn(c),ask=btqAsk===c.id&&Date.now()-btqAskT<5000;
     const pm=cosPriceMap.m||(cosPriceMap.m=cosPriceMap());
-    const btn=have?'<button class="btn xs '+(on?'ghost':'mint')+'" data-eq="'+c.k+':'+(on&&(c.k==='title'||c.k==='face'||c.k==='back')?'':c.id)+'">'+(on?(c.k==='title'||c.k==='face'||c.k==='back'?'벗기':'착용 중'):'입기')+'</button>'+(pm[c.id]?'<div class="cpr"><span>산 값 '+fmtK(pm[c.id])+'</span>'+(ONLINE?' <button class="csl" data-csell="'+c.id+'">되팔기 +'+fmtK(Math.floor(pm[c.id]*COS_RESELL))+'</button>':'')+'</div>':'')   /* 12-09: 되팔면 반값이라는 게 바로 보이게 */
+    const btn=have?'<button class="btn xs '+(on?'ghost':'mint')+'" data-eq="'+c.k+':'+(on&&(c.k==='title'||c.k==='face'||c.k==='back')?'':c.id)+'">'+(on?(c.k==='title'||c.k==='face'||c.k==='back'?'벗기':'착용 중'):'입기')+'</button>'+(pm[c.id]?'<div class="cpr"><span>'+(c.drop?'값어치 ':'산 값 ')+fmtK(pm[c.id])+'</span>'+(ONLINE?' <button class="csl" data-csell="'+c.id+'">되팔기 +'+fmtK(Math.floor(pm[c.id]*(c.drop?DYE_RESELL:COS_RESELL)))+'</button>':'')+'</div>':'')   /* 12-09: 되팔면 반값이라는 게 바로 보이게 */
+      :c.drop?'<span class="lock">🎣 낚시로만 · '+esc(c.dtx||'')+'</span>'
       :c.craft&&itN('mp_'+c.id)>0?'<button class="btn xs pink" data-mpopen="'+c.id+'">🎁 상자 열기</button>'
       :c.trust?'<span class="lock">🤝 신뢰 '+c.trust+'</span>'
       :c.jr&&c.jr[0]!=='any'&&!c.price?'<span class="lock">'+JOBS[c.jr[0]].ic+' '+JR[c.jr[1]].n+'</span>'
@@ -13914,7 +13939,10 @@ function clapGot(from){if(S.celOff)return;CEL_Q.got.push(String(from||'').slice(
 function clapFx(to){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P){x=P.x;y=P.y}else{for(const o of others.values())if(o.name===to){x=o.x;y=o.y;break}}if(x==null)return;
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1222d',PN_L=[
+const PN_V='1222e',PN_L=[
+ ['💇','헤어스타일 12가지 더','물결 단발 · 사이드 포니 · 경단 머리 · 울프컷 · 구름 롱헤어 등 12가지가 치장 상점에 들어왔어요.'],
+ ['🧴','염색약은 낚시로만','염색약은 이제 상점에서 안 팔아요. 손으로 낚을 때 아주 가끔 염색약 병이 함께 올라와요. 귀한 색일수록 드물고, 거래 게시판에서 이웃과 비싸게 바꿀 수 있어요. 아주 아주 드물게 「진짜 검정」도 있대요.'],
+ ['👣','발자국 미리보기','치장 상점에서 발자국을 누르면 풀밭을 걸으며 남기는 자국을 미리 볼 수 있어요.'],
  ['🎣','당기는 손맛','줄다리기 때 낚싯대가 물고기 쪽으로 휘고, 몸을 뒤로 젖혀 버텨요. 릴이 돌고, 팽팽한 줄은 바르르 떨며 끼익 소리가 나요. 물고기가 끄는 쪽으로 물결이 갈라지고, 점프하면 물 위로 튀어 올라요. 끌어올릴 땐 퍼덕이며 물방울이 떨어지고, 놓치면 찌가 튕겨 돌아와요.'],
  ['👏','멀리서 축하','마을 누군가 신화 · 반짝 · 천상 탈것을 만나면 왼쪽 위에 잠깐 한 줄이 떠요. 👏를 누르면 그 사람 머리 위에 꽃가루가 터지고 축하가 전해져요. 설정에서 끌 수 있어요.'],
  ['⛵','반려동물도 작은 배','물 위를 가는 탈것을 타면, 따라오는 반려동물도 작은 배를 타고 따라와요.'],

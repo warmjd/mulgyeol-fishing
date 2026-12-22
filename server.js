@@ -383,7 +383,7 @@ LOOK_IDS.o.push('o_moondress', 'o_sakura', 'o_darkarmor', 'o_hunter'); LOOK_IDS.
 LOOK_IDS.ti.push('t_enh25', 't_enh30', ...['fish', 'sch', 'cra', 'tam', 'mer', 'pro', 'hun'].flatMap(j => [4, 5, 6].map(r => 't_j' + j + r)));
 for (const j of ['fish', 'sch', 'cra', 'tam', 'mer']) { LOOK_IDS.rod.push('jr4_' + j, 'jr6_' + j); LOOK_IDS.bob.push('jb5_' + j); }   // 강화 칭호는 서버 기록으로 확인
 const FREE = new Set(['straw', 'nohat', 'tee', 'bamboo', 'basicbob', '']);
-const HAIR_N = 22, HAIR_FREE = 8, HS_N = 16;   // index.html HAIRS · HSTYLES와 같아야 해요
+const HAIR_N = 34, HAIR_FREE = 8, HS_N = 28;   // index.html HAIRS · HSTYLES와 같아야 해요
 let LOOK_FLAT = 0; function lookFlat() { if (LOOK_FLAT) return; LOOK_FLAT = 1; for (const k in LOOK_IDS) LOOK_IDS[k] = LOOK_IDS[k].flat(); }   // 예전에 배열째 넣은 id들을 펼쳐요
 function cleanLook(l, save, color) {
   lookFlat();
@@ -1302,6 +1302,18 @@ function snowMsg(ws, me, m) {
   me.snq = null; if (!s.snf.some(q => q[0] === sd)) { s.snf.push([sd, Date.now()]); if (s.snf.length > SNF_MAX) s.snf = s.snf.slice(-SNF_MAX); }
   s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'snowk', l: s.snf, add: 1, rev: s.rev });
 }
+/* 🧴 12-22 낚시로만 만나는 염색약 (index.html DYE_T와 같은 표 · consistency): 손으로 낚을 때 DYE_P로 한 병 · 등급 무게 DYE_W · 아직 없는 색만 · 상점에선 못 사요 · 되팔면 1할 */
+const DYE_T = { hc8: 0, hc9: 0, hc11: 0, hc13: 0, hc14: 0, hc15: 0, hc10: 1, hc16: 1, hc17: 1, hc19: 1, hc12: 1, hc18: 2, hc20: 2, hc21: 2, hc22: 2, hc23: 2, hc24: 2, hc25: 3, hc26: 3, hc27: 3, hc28: 3, hc29: 4, hc30: 4, hc31: 4, hc32: 5, hc33: 5 };
+const DYE_P = 1 / 120, DYE_W = [62, 26, 9, 2.5, .45, .05], DYE_RESELL = 0.1;
+function dyeDrop(ws, me) {
+  const s = me.save; if (!s) return; const test = process.env.TEST_DYE && String(me.name).startsWith('염색'); if (!test && Math.random() >= DYE_P) return;
+  const ids = Object.keys(DYE_T).filter(id => !ownsCos(s, id)); if (!ids.length) return;
+  const w = DYE_W.map((x, t) => ids.some(id => DYE_T[id] === t) ? x : 0), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum, t = 0; for (; t < w.length - 1; t++) { r -= w[t]; if (r < 0) break; }
+  const pool = ids.filter(id => DYE_T[id] === t), id = pool[Math.floor(Math.random() * pool.length)]; if (!id) return;
+  const got = giveCos(s, [id]); if (!got.length) return; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
+  send(ws, { t: 'oldbob', id, tier: t, rev: s.rev, dye: 1 });
+  if (t >= 4) { broadcast({ t: 'big', g: 3, text: '🧴 ' + me.name + ' 님이 아주 드문 염색약을 건져 올렸어요' }); celeb(me, '🧴 ' + me.name + ' 님이 아주 드문 염색약을 건져 올렸어요', ws); }
+}
 function oldBob(ws, me) {
   const s = me.save; if (!s || Math.random() >= (process.env.TEST_OLDBOB && String(me.name).startsWith('옛찌') ? 1 : OLD_BOB_P * (hsBoost(me, 'loot') ? 8 : 1))) return;   /* 12-19 🎁 보물 거품 포인트면 옛 찌 ×8 (장비가 없어져 효과가 없었어요) */   /* 시험 서버는 「옛찌」 이름만 늘 */
   const all = [...new Set(LOOK_IDS.bob.flat())].filter(id => id !== 'b_compass' && Number(COS_PRICE[id]) > 0 && !ownsCos(s, id));
@@ -1409,6 +1421,7 @@ function onMsg(ws, me, m) {
       const no = text => send(ws, { t: 'cosr', id, note: text });
       if (!p) return no('상점에서 파는 치장이 아니에요');
       if (m.t === 'cos_buy') {
+        if (DYE_T[id] != null) return no('염색약은 낚시로만 만나요');
         if (c.own.includes(id)) return no('이미 가지고 있어요');
         const have = Number(s.gold) || 0; if (have < p) return no('골드가 부족해요');
         const isRod = isRodId(id);   /* 🔧 12-19 조돌맹 「낚싯대를 새로 샀으면 수리 안 해도 되는데」: 새 낚싯대는 새것 (내구도 가득) */
@@ -1418,7 +1431,7 @@ function onMsg(ws, me, m) {
       const g = Array.isArray(s.cosg) ? s.cosg : [];
       if (!c.own.includes(id)) return no('가지고 있지 않아요');
       if (!g.includes(id)) return no('예전에 산 치장은 되팔 수 없어요');
-      const back = Math.floor(p * COS_RESELL); c.own = c.own.filter(x => x !== id); s.cosg = g.filter(x => x !== id);
+      const back = Math.floor(p * (DYE_T[id] != null ? DYE_RESELL : COS_RESELL)); c.own = c.own.filter(x => x !== id); s.cosg = g.filter(x => x !== id);
       const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
       if (isRodId(id) && s.rdur != null) s.rdur = Math.min(Number(s.rdur) || 0, rdMaxOf(s));
       s.gold = (Number(s.gold) || 0) + back; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
@@ -1473,7 +1486,8 @@ function onMsg(ws, me, m) {
       if (m.fc === 1 && me.save) { const sv = me.save, L = (sv.cos && sv.cos.look) || {}, rid = typeof L.rod === 'string' && L.rod ? L.rod : 'bamboo'; const rc = sv.rdc && typeof sv.rdc === 'object' ? sv.rdc : (sv.rdc = {}); if (rid.length < 40 && (rc[rid] || Object.keys(rc).length < 200)) rc[rid] = Math.min(1e7, (rc[rid] | 0) + 1); }   /* 🪵 12-20 손때 묻은 낚싯대: 낚싯대마다 손으로 낚은 수 (보존 목록 rdc · 화면 rdcN) */   /* 🔧 12-14 낚싯대 내구도 (화면 rdWear와 같아요 · 저장 보존 목록 rdur) */
       if (m.fc === 1) try { flagCatch(me, f, !!m.sh); } catch (e) { }   /* 🚩 손으로 낚은 것만 */
       if (m.fc === 1) try { spotCatch(me); } catch (e) { }   /* 🪧 같은 자리 1000마리 (숨김) */
-      if (m.fc === 1 && picked) try { oldBob(ws, me); } catch (e) { }   /* 🎣 12-14 옛 찌 낚기 */
+      if (m.fc === 1 && picked) try { oldBob(ws, me); } catch (e) { }
+      if (m.fc === 1 && picked) try { dyeDrop(ws, me); } catch (e) { }   /* 🎣 12-14 옛 찌 낚기 */
       if (m.fc === 1) try { snowRoll(ws, me); } catch (e) { }   /* ❄️ 12-16 눈결정 */
       if (m.fc === 1) try { const rr = fishRar(f), g = m.sh ? 1 : rr >= 4 ? 2 : rr >= 3 && Math.random() < .25 ? 1 : 0; if (g) sfAdd(ws, me, g, '🌠 별의 조각 +' + g + (m.sh ? ' (반짝)' : ' (전설)')); } catch (e) { }   /* 🌠 손으로 낚은 반짝 · 전설 */
       broadcast({ t: 'hold', id: me.id, f, len: Math.max(1, Math.min(9999, m.len | 0)), c, sh: !!m.sh, nw: !!m.nw, pf: !!m.pf, bt: !!m.bt, x2: Math.min(3, m.x2 | 0), wl: !!m.wl, vr: Array.isArray(m.vr) ? [m.vr[0] | 0, String(m.vr[1] || '').slice(0, 12)] : null, ln: String(m.ln || '').replace(/[<>]/g, '').slice(0, 40) }, ws); break;
@@ -4553,7 +4567,7 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ RIDE_SKY, BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ RIDE_SKY, DYE_T, HAIR_N, HS_N, BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, IS_CHILD ? '127.0.0.1' : undefined, () => { console.log('물결마을 서버 시작: ' + VILLAGE + '번 마을 · 포트 ' + PORT); if (IS_CHILD && process.send) { const go = () => V ? process.send({ op: 'ready' }) : setTimeout(go, 200); go(); } });
 /* 🏘️ 문(gateway)과 이야기 (IPC): 이 아이디 있어요? · 1번 마을 비밀번호 확인 · 마을 목록 · 초대 코드 */
 if (IS_CHILD && process.send) {
