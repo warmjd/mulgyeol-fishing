@@ -247,10 +247,10 @@ void drawParts(float dt, int ox, int oy) {
 void drawInfo(uint32_t now, int ox, int oy) {
   char buf[64];
   text(pet.n.c_str(), 140 + ox, 58 + oy, COL_TXT, 2, true);
-  snprintf(buf, sizeof buf, "Lv %d · %s", pet.lv, stageOf(pet.lv)); text(buf, 140 + ox, 84 + oy, COL_AQUA, 1, true);
+  snprintf(buf, sizeof buf, "Lv %d  %s", pet.lv, stageOf(pet.lv)); text(buf, 140 + ox, 84 + oy, COL_AQUA, 1, true);
   const char *mood = pet.md >= 80 ? "신나요" : pet.md > 0 ? "좋아요" : "심심해요";
   if (asleep()) mood = "쿨쿨 자요";
-  snprintf(buf, sizeof buf, "기분 · %s", mood); text(buf, 24 + ox, 356 + oy, COL_TXT);
+  snprintf(buf, sizeof buf, "기분: %s", mood); text(buf, 24 + ox, 356 + oy, COL_TXT);
   drawBar(24 + ox, 362 + oy, 232, 14, pet.md / 100.0f, pet.md >= 80 ? COL_PINK : pet.md > 0 ? C(255, 192, 208) : C(120, 116, 130));
   if (pet.nx > 0) { snprintf(buf, sizeof buf, "다음 레벨까지 %d분", max(0, pet.nx - pet.x)); text(buf, 24 + ox, 398 + oy, COL_TXT);
     drawBar(24 + ox, 404 + oy, 232, 14, (float)pet.x / pet.nx, COL_AQUA); }
@@ -279,10 +279,10 @@ void screenMsg(const char *title, const char *l1, const char *l2 = "", const cha
 WiFiManager wm;
 char codeBuf[10] = "";
 WiFiManagerParameter pCode("code", "물결마을 연결 코드 (게임 반려동물 창 → 기기 연결 코드 받기)", "", 8);
-String apName() { uint8_t m[6]; WiFi.macAddress(m); char b[24]; snprintf(b, sizeof b, "Mulgyeol-Pet-%02X%02X", m[4], m[5]); return b; }
+String apName() { uint64_t m = ESP.getEfuseMac(); char b[24]; snprintf(b, sizeof b, "Mulgyeol-Pet-%02X%02X", (unsigned)((m >> 32) & 0xFF), (unsigned)((m >> 40) & 0xFF)); return b; }   /* Wi-Fi를 켜기 전엔 macAddress가 0000이라 칩 번호로 */
 void onAp(WiFiManager *) {
   String ap = apName();
-  screenMsg("처음 설정", "휴대폰 Wi-Fi에서", ap.c_str(), "에 붙으면 설정 창이 떠요", "집 Wi-Fi · 연결 코드를 넣어요");
+  screenMsg("처음 설정", "휴대폰 Wi-Fi에서", ap.c_str(), "에 붙으면 설정 창이 떠요", "집 Wi-Fi와 연결 코드를 넣어요");
 }
 bool pair(const String &code) {
   String c = code; c.trim(); c.toUpperCase();
@@ -365,7 +365,7 @@ void loop() {
   if (!pet.has) {
     if (netAuthBad) { text("연결이 끊겼어요", 140, 200, COL_RED, 2, true); text("화면을 6초 꾹 누르면", 140, 250, COL_TXT, 1, true); text("처음 설정으로 돌아가요", 140, 274, COL_TXT, 1, true); }
     else if (netLoaded) { drawScene(now, ox, oy); text("아직 반려동물이 없어요", 140, 200, COL_TXT, 1, true); text("게임 동물의 집에서", 140, 230, COL_DIM, 1, true); text("데려와 주세요", 140, 254, COL_DIM, 1, true); }
-    else { text("반려동물을 부르는 중...", 140, 220, COL_TXT, 1, true); if (netErr) { char b[32]; snprintf(b, sizeof b, "(다시 해 볼게요 · %d)", netErr); text(b, 140, 250, COL_DIM, 1, true); } }
+    else { text("반려동물을 부르는 중...", 140, 220, COL_TXT, 1, true); if (netErr) { char b[32]; snprintf(b, sizeof b, "(다시 해 볼게요, %d)", netErr); text(b, 140, 250, COL_DIM, 1, true); } }
   } else {
     think(now);
     drawScene(now, ox, oy);
