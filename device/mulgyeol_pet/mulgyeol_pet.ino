@@ -8,6 +8,8 @@
 #include <Wire.h>
 #include <WiFi.h>
 #include <WiFiManager.h>
+#include <WiFiMulti.h>
+#include "esp_wifi.h"
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <HTTPUpdate.h>
@@ -83,6 +85,29 @@ float imuG() {   // 지금 받는 힘 (g)
 /* ---------------- 저장 · 상태 ---------------- */
 Preferences prefs;
 String tok;            // 게임 서버가 준 열쇠 (아이디.무작위)
+/* Wi-Fi 여러 개 (집 · 회사 · 핫스팟 · 5개까지) — 켜질 때 주변에 있는 것 중 가장 센 곳에 붙어요 */
+WiFiMulti wmulti;
+volatile bool portalOn = false;
+int wN = 0;
+bool savedCred(String &ss, String &pp) {
+  wifi_config_t c; if (esp_wifi_get_config(WIFI_IF_STA, &c) != ESP_OK) return false;
+  ss = String((const char *)c.sta.ssid).substring(0, strnlen((const char *)c.sta.ssid, 32));
+  pp = String((const char *)c.sta.password).substring(0, strnlen((const char *)c.sta.password, 64));
+  return ss.length() > 0;
+}
+void wifiRemember(const String &ss, const String &pp) {
+  if (!ss.length()) return;
+  String S[5], P[5]; int n = 0;
+  for (int i = 0; i < wN && i < 5; i++) { String a = prefs.getString(("ws" + String(i)).c_str(), ""); if (a.length() && a != ss) { S[n] = a; P[n] = prefs.getString(("wp" + String(i)).c_str(), ""); n++; } }
+  if (n >= 5) { for (int i = 1; i < 5; i++) { S[i - 1] = S[i]; P[i - 1] = P[i]; } n = 4; }   // 가장 오래된 것부터 잊어요
+  S[n] = ss; P[n] = pp; n++;
+  for (int i = 0; i < n; i++) { prefs.putString(("ws" + String(i)).c_str(), S[i]); prefs.putString(("wp" + String(i)).c_str(), P[i]); }
+  wN = n; prefs.putInt("wn", wN);
+}
+void wifiLoadList() {
+  wN = constrain(prefs.getInt("wn", 0), 0, 5);
+  for (int i = 0; i < wN; i++) { String a = prefs.getString(("ws" + String(i)).c_str(), ""), b = prefs.getString(("wp" + String(i)).c_str(), ""); if (a.length()) wmulti.addAP(a.c_str(), b.c_str()); }
+}
 int vil = 1;           // 마을 번호
 
 struct Pet { bool has = false; String n; int k = 0, c = 0, lv = 1, x = 0, nx = 1, md = 100, d = 1; bool on = false; };
@@ -133,7 +158,8 @@ void otaCheck() {
 void netTask(void *) {
   uint32_t lastPoll = 0, lastOta = 0; bool first = true;
   for (;;) {
-    if (WiFi.status() != WL_CONNECTED) { WiFi.reconnect(); vTaskDelay(pdMS_TO_TICKS(8000)); continue; }
+    if (portalOn) { vTaskDelay(pdMS_TO_TICKS(1000)); continue; }
+    if (WiFi.status() != WL_CONNECTED) { if (wN) wmulti.run(12000); else WiFi.reconnect(); if (WiFi.status() != WL_CONNECTED) vTaskDelay(pdMS_TO_TICKS(5000)); continue; }
     uint32_t now = millis();
     if (first || now - lastOta > OTA_MS) { lastOta = now; otaCheck(); }
     if ((first || now - lastPoll > POLL_MS) && (first || serverAwake()) && !netAuthBad) {
@@ -406,9 +432,19 @@ WiFiManager wm;
 char codeBuf[10] = "";
 WiFiManagerParameter pCode("code", "물결마을 연결 코드 (게임 반려동물 창 → 기기 연결 코드 받기)", "", 8);
 String apName() { uint64_t m = ESP.getEfuseMac(); char b[24]; snprintf(b, sizeof b, "Mulgyeol-Pet-%02X%02X", (unsigned)((m >> 32) & 0xFF), (unsigned)((m >> 40) & 0xFF)); return b; }   /* Wi-Fi를 켜기 전엔 macAddress가 0000이라 칩 번호로 */
+bool addMode = false;
 void onAp(WiFiManager *) {
   String ap = apName();
-  screenMsg("처음 설정", "휴대폰 Wi-Fi에서", ap.c_str(), "에 붙으면 설정 창이 떠요", "집 Wi-Fi와 연결 코드를 넣어요");
+  if (addMode) screenMsg("Wi-Fi 추가", "휴대폰 Wi-Fi에서", ap.c_str(), "에 붙어 새 Wi-Fi를 넣어요", "(5분 안에, 연결 코드는 없어도 돼요)");
+  else screenMsg("처음 설정", "휴대폰 Wi-Fi에서", ap.c_str(), "에 붙으면 설정 창이 떠요", "집 Wi-Fi와 연결 코드를 넣어요");
+}
+void addWifi() {   // 화면 위쪽 3초: 예전 Wi-Fi · 게임 연결은 그대로 두고 하나 더
+  portalOn = true; addMode = true; delay(400);
+  WiFiManager w2; w2.setTitle("물결마을 펫 · Wi-Fi 추가"); w2.setAPCallback(onAp); w2.setConfigPortalTimeout(300); w2.setBreakAfterConfig(true);
+  w2.startConfigPortal(apName().c_str());
+  String ss, pp; if (savedCred(ss, pp)) wifiRemember(ss, pp);
+  char b[24]; snprintf(b, sizeof b, "기억하는 Wi-Fi %d개", wN);
+  screenMsg("Wi-Fi 저장했어요", ss.c_str(), b, "다시 켜져요"); delay(2000); ESP.restart();
 }
 bool pair(const String &code) {
   String c = code; c.trim(); c.toUpperCase();
@@ -441,10 +477,15 @@ void setup() {
   wm.setTitle("물결마을 펫"); wm.setAPCallback(onAp); wm.addParameter(&pCode); wm.setConnectTimeout(25); wm.setConfigPortalTimeout(0);
   if (!tok.length()) {   // 처음엔 늘 설정 창 (연결 코드를 받아야 해서)
     if (!wm.startConfigPortal(apName().c_str())) { screenMsg("Wi-Fi 연결 실패", "다시 켜 볼게요"); delay(3000); ESP.restart(); }
+    String ss, pp; if (savedCred(ss, pp)) wifiRemember(ss, pp);
+    wifiLoadList();
   } else {
     // 이미 연결해 둔 기기: 공유기가 늦게 켜지거나 Wi-Fi가 없어도 설정 창으로 가지 않아요
     // 저장해 둔 시바를 먼저 보여 주고, 뒤에서 계속 다시 붙어요
-    WiFi.setAutoReconnect(true); WiFi.begin();
+    WiFi.setAutoReconnect(true);
+    if (!prefs.getInt("wn", 0)) { String ss, pp; if (savedCred(ss, pp)) wifiRemember(ss, pp); }   // 예전 버전에서 넘어올 때 지금 Wi-Fi를 목록에
+    wifiLoadList();
+    if (!wN) WiFi.begin();
   }
 
   configTzTime("KST-9", "pool.ntp.org", "time.google.com");
@@ -493,7 +534,7 @@ void loop() {
     }
   }
   if (t && touching && touchBtn == 2) doPet(now);   // 쓰다듬기는 누르고 있는 동안
-  if (!t && touching) touching = false;
+  if (!t && touching) { touching = false; uint32_t held = now - touchStart; if (touchY0 < 110 && held >= 3000 && held < 6000) addWifi(); }
   if (t) lastTouchAt = now;
   if (touching && touchY0 < 110 && now - touchStart > 6000) factoryReset();   // 처음 설정은 화면 위쪽을 6초
 
@@ -519,7 +560,13 @@ void loop() {
     drawPet(now, dt, ox, oy);
     drawParts(dt, ox, oy);
     drawInfo(now, ox, oy);
-    if (touching && touchY0 < 110 && now - touchStart > 2000) { char b[40]; snprintf(b, sizeof b, "처음 설정으로 %d초", (int)(6 - (now - touchStart) / 1000)); text(b, 140, 120, COL_RED, 1, true); }
+    if (touching && touchY0 < 110 && now - touchStart > 1000) {
+      uint32_t h = now - touchStart;
+      gfx->fillRoundRect(30, 104, 220, 52, 10, C(22, 28, 50));
+      if (h < 3000) { text("손을 떼지 말고 기다려요", 140, 126, COL_TXT, 1, true); text("3초 Wi-Fi 추가, 6초 처음 설정", 140, 148, COL_DIM, 1, true); }
+      else { char b[40]; snprintf(b, sizeof b, "지금 떼면: Wi-Fi 추가"); text(b, 140, 126, COL_AQUA, 1, true);
+        snprintf(b, sizeof b, "%d초 더 누르면 처음 설정", (int)((6000 - h) / 1000) + 1); text(b, 140, 148, COL_RED, 1, true); }
+    }
   }
   gfx->flush();
   uint32_t used = millis() - now; if (used < 50) delay(50 - used);   // 20fps 쯤
