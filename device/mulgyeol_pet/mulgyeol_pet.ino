@@ -173,12 +173,14 @@ const char *stageOf(int L) {
 int petScale(int L) { return 6 + min(3, L / 15); }
 bool asleep() { int h = kstHour(); return h >= 0 && h < 7; }
 
+bool careBusy(uint32_t now);
+void drawBar(int x, int y, int w, int h, float f, uint16_t col);
 void think(uint32_t now) {
   if (now < nextIdea) return;
   nextIdea = now + 3500 + random(5500);
+  if (careBusy(now)) return;
   if (asleep() || pet.md <= 0) { tx = px; return; }
   if (random(100) < 35) tx = px; else tx = 50 + random(180);
-  if (pet.on && random(100) < 40) bubbleUntil = now + 3500;
 }
 
 /* ---------------- 마지막 시바 저장 (Wi-Fi가 없어도 바로 보여 주려고) ---------------- */
@@ -190,6 +192,117 @@ void loadPet() {
   if (!prefs.getBool("ph", false)) return;
   pet.has = true; pet.on = false; pet.n = prefs.getString("pn", "반려동물"); pet.k = prefs.getInt("pk", 0); pet.c = prefs.getInt("pc", 0);
   pet.lv = prefs.getInt("plv", 1); pet.x = prefs.getInt("px", 0); pet.nx = prefs.getInt("pnx", 1); pet.md = prefs.getInt("pmd", 100); pet.d = prefs.getInt("pd", 1);
+}
+
+/* ---------------- 돌보기 (다마고치처럼 · 기기 안에서만 · 게임 값은 안 바꿔요) ----------------
+   배부름 · 놀이 두 가지 (밤엔 안 줄어요 · 0이 돼도 아프거나 떠나지 않고 졸라요만) · 가끔 응가 (최대 3개 · 톡 치우기)
+   아래 단추 셋: 간식(물고기) · 놀기(공) · 쓰다듬기(꾹 누르고 있기) */
+float full = 80, fun = 80; int poopN = 0; uint32_t careTick = 0, poopNext = 0, careSaveAt = 0, petTickAt = 0;
+struct Food { bool on = false; float x = 0, y = 0, vy = 0; } food;
+struct Ball { bool on = false; float x = 0, y = 0, vx = 0, vy = 0; uint32_t until = 0; } ball;
+uint32_t eatUntil = 0, petUntil = 0, sayUntil = 0, sayNext = 0, btnFlash[3] = { 0, 0, 0 };
+String sayTxt;
+const int POOP_X[3] = { 34, 246, 96 };
+const int BTN_Y = 382, BTN_H = 58, BTN_W = 84;
+int btnX(int i) { return 8 + i * 90; }
+bool careBusy(uint32_t now) { return food.on || ball.on || now < petUntil || now < eatUntil; }
+void say(const char *t, uint32_t ms = 3000) { sayTxt = t; sayUntil = millis() + ms; }
+void careLoad() { full = prefs.getFloat("cf", 80); fun = prefs.getFloat("cu", 80); poopN = constrain(prefs.getInt("cp", 0), 0, 3); }
+void careSave() { prefs.putFloat("cf", full); prefs.putFloat("cu", fun); prefs.putInt("cp", poopN); careSaveAt = millis(); }
+void careTickFn(uint32_t now) {
+  if (!careTick) { careTick = now; poopNext = now + (150 + random(120)) * 60000UL; return; }
+  float m = (now - careTick) / 60000.0f; if (m < 0.25f) return; careTick = now;
+  if (!asleep()) { full = max(0.0f, full - m * 100 / 480.0f); fun = max(0.0f, fun - m * 100 / 360.0f); }   // 8시간 · 6시간이면 바닥
+  if (!asleep() && now > poopNext) { if (poopN < 3) poopN++; poopNext = now + (150 + random(120)) * 60000UL; careSave(); }
+  if (now - careSaveAt > 300000) careSave();
+}
+void doSnack(uint32_t now) {
+  if (asleep()) { say("쿨쿨... 내일 먹을래요"); return; }
+  if (food.on || now < eatUntil) return;
+  if (full > 92) { say("배불러요!"); return; }
+  food.on = true; food.x = constrain(px + (random(2) ? 56 : -56), 40.0f, 240.0f); food.y = 112; food.vy = 0; tx = food.x;
+}
+void doPlay(uint32_t now) {
+  if (asleep()) { say("쿨쿨... 졸려요"); return; }
+  if (ball.on) return;
+  if (full < 15) { say("배고파서 힘이 없어요"); return; }
+  ball.on = true; ball.x = px < 140 ? 230 : 50; ball.y = 140; ball.vx = (ball.x > 140 ? -1 : 1) * (60 + random(40)); ball.vy = 0; ball.until = now + 7000;
+}
+void doPet(uint32_t now) {
+  petUntil = now + 900; if (!ball.on && !food.on) tx = px;
+  if (now - petTickAt < 280) return; petTickAt = now;
+  addPart(px - 22 + random(44), GY - 118, 0, COL_PINK, -45); fun = min(100.0f, fun + 0.8f);
+}
+void careUpdate(uint32_t now, float dt) {
+  if (food.on) {
+    if (food.y < GY - 10) { food.vy += 400 * dt; food.y = min((float)GY - 10, food.y + food.vy * dt); }
+    tx = food.x;
+    if (food.y >= GY - 10 && fabsf(px - food.x) < 14) {
+      food.on = false; eatUntil = now + 1600; full = min(100.0f, full + 35); careSave();
+      for (int i = 0; i < 4; i++) addPart(px - 15 + random(30), GY - 110, 0, COL_PINK, -50);
+      if (full > 92) say("배불러요!", 2200);
+    }
+  }
+  if (ball.on) {
+    ball.vy += 420 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+    if (ball.y > GY - 8) { ball.y = GY - 8; ball.vy = -fabsf(ball.vy) * 0.72f; if (fabsf(ball.vy) < 60) ball.vy = -170 - random(80); }
+    if (ball.x < 20) { ball.x = 20; ball.vx = fabsf(ball.vx); }
+    if (ball.x > 260) { ball.x = 260; ball.vx = -fabsf(ball.vx); }
+    tx = ball.x;
+    if (fabsf(px - ball.x) < 20 && ball.y > GY - 40 && random(100) < 10) { ball.vx = (ball.x > px ? 1 : -1) * (70 + random(60)); ball.vy = -260; hopUntil = now + 500; }   // 코로 톡
+    if (now > ball.until) {
+      ball.on = false; fun = min(100.0f, fun + 30); careSave(); tx = px;
+      for (int i = 0; i < 4; i++) addPart(px - 15 + random(30), GY - 110, 1, COL_GOLD, -50);
+      say("재밌어요!", 2500);
+    }
+  }
+  if (!asleep() && now > sayNext && now > sayUntil && !careBusy(now)) {   // 가끔 졸라요
+    sayNext = now + 25000 + random(30000);
+    if (poopN > 0 && random(100) < 50) say("치워 줘요...");
+    else if (full < 30) say("배고파요");
+    else if (fun < 30) say("놀아 줘요!");
+    else if (pet.on && random(100) < 45) say("낚시 중이에요!");
+  }
+}
+// 픽셀 그림 (글자마다 색: X 몸 · o 눈/점 · w 흰색)
+const char *FISH[] = { "..XXXX.X.", ".XXXXXXXX", "XoXXXXXX.", ".XXXXXXXX", "..XXXX.X." };
+const char *POOP[] = { "...X...", "..XXX..", ".XXXXX.", ".XoXoX.", "XXXXXXX", "XXXXXXX" };
+const char *BALL[] = { ".XXXX.", "XXwwXX", "XwwwwX", "XXXXXX", "XXwXXX", ".XXXX." };
+const char *HANDH[] = { ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..." };
+void drawMap2(const char **m, int rows, int x, int y, int sc, uint16_t cx, uint16_t co, uint16_t cw = 0xFFFF) {
+  for (int j = 0; j < rows; j++) for (int i = 0; m[j][i]; i++) { char ch = m[j][i];
+    uint16_t c = ch == 'X' ? cx : ch == 'o' ? co : ch == 'w' ? cw : 0; if (ch != '.') gfx->fillRect(x + i * sc, y + j * sc, sc, sc, c); }
+}
+void drawCare(uint32_t now, int ox, int oy) {
+  for (int i = 0; i < poopN; i++) drawMap2(POOP, 6, POOP_X[i] - 10 + ox, GY - 16 + oy, 3, C(150, 100, 60), C(60, 36, 20));
+  if (food.on) drawMap2(FISH, 5, (int)food.x - 13 + ox, (int)food.y - 8 + oy, 3, C(255, 150, 70), C(40, 30, 30));
+  if (ball.on) drawMap2(BALL, 6, (int)ball.x - 9 + ox, (int)ball.y - 9 + oy, 3, C(240, 90, 90), 0, COL_TXT);
+}
+void drawSay(int ox, int oy, int petTop) {
+  if (millis() > sayUntil || !sayTxt.length()) return;
+  int w = utf8W(sayTxt.c_str()) + 24, bx = constrain((int)px - w / 2, 4, LCD_W - 4 - w) + ox, by = max(100, petTop - 42) + oy;
+  int tipx = constrain((int)px + ox, bx + 12, bx + w - 12);
+  gfx->fillRoundRect(bx, by, w, 30, 8, COL_TXT); gfx->fillTriangle(tipx - 6, by + 29, tipx + 6, by + 29, tipx, by + 37, COL_TXT);
+  text(sayTxt.c_str(), bx + w / 2, by + 21, COL_BG, 1, true);
+}
+void drawNeed(int i, int ox, int oy, float f) {
+  int x = btnX(i) + ox, y = 350 + oy;
+  if (i == 0) drawMap2(HANDH, 6, x, y - 2, 2, COL_PINK, 0);
+  else if (i == 1) drawMap2(FISH, 5, x - 2, y, 2, C(255, 150, 70), C(40, 30, 30));
+  else drawMap2(BALL, 6, x, y - 1, 2, C(240, 90, 90), 0, COL_TXT);
+  uint16_t col = f < .3f ? C(240, 120, 110) : i == 0 ? COL_PINK : i == 1 ? C(255, 180, 90) : COL_AQUA;
+  drawBar(x + 22, y, BTN_W - 22, 10, f, col);
+}
+void drawButtons(uint32_t now, int ox, int oy) {
+  const char *lb[] = { "간식", "놀기", "쓰다듬기" };
+  for (int i = 0; i < 3; i++) {
+    int x = btnX(i) + ox, y = BTN_Y + oy; bool hot = now < btnFlash[i] || (i == 2 && now < petUntil);
+    gfx->fillRoundRect(x, y, BTN_W, BTN_H, 10, hot ? C(54, 66, 104) : C(22, 28, 50)); gfx->drawRoundRect(x, y, BTN_W, BTN_H, 10, C(70, 84, 124));
+    if (i == 0) drawMap2(FISH, 5, x + BTN_W / 2 - 13, y + 10, 3, C(255, 150, 70), C(40, 30, 30));
+    else if (i == 1) drawMap2(BALL, 6, x + BTN_W / 2 - 9, y + 7, 3, C(240, 90, 90), 0, COL_TXT);
+    else drawMap2(HANDH, 6, x + BTN_W / 2 - 10, y + 7, 3, COL_PINK, 0);
+    text(lb[i], x + BTN_W / 2, y + BTN_H - 8, asleep() ? COL_DIM : COL_TXT, 1, true);
+  }
 }
 
 /* ---------------- 장면 ---------------- */
@@ -222,12 +335,14 @@ void drawBar(int x, int y, int w, int h, float f, uint16_t col) {
 
 void drawPet(uint32_t now, float dt, int ox, int oy) {
   int sc = petScale(pet.lv);
-  bool walking = fabsf(tx - px) > 2 && now > dizzyUntil;
-  if (walking) { float sp = 34 * dt; px += (tx > px ? 1 : -1) * min(sp, fabsf(tx - px)); face = tx < px; }
+  bool walking = fabsf(tx - px) > 2 && now > dizzyUntil && now > eatUntil && now > petUntil;
+  if (walking) { float sp = (ball.on ? 78 : food.on ? 52 : 34) * dt; px += (tx > px ? 1 : -1) * min(sp, fabsf(tx - px)); face = tx < px; }
   const PetSpr &spr = walking ? PET_SPR[pet.k][pet.c][1 + ((now / 180) % 2)] : PET_SPR[pet.k][pet.c][0];
   int hop = 0;
   if (now < hopUntil) { float t = (hopUntil - now) / 600.0f; hop = (int)(sinf(t * 3.14159f) * 26); }
   if (now < cheerUntil) hop = max(hop, (int)(fabsf(sinf(now / 130.0f)) * 18));
+  if (now < eatUntil) hop = ((now / 140) % 2) * 4;   // 냠냠
+  if (now < petUntil) hop = (int)(fabsf(sinf(now / 220.0f)) * 3);
   int wpx = spr.w * sc, hpx = spr.h * sc;
   int x = (int)px - wpx / 2 + ox, y = GY - hpx - hop + oy + 2;
   if (now < dizzyUntil) x += (int)(sinf(now / 45.0f) * 4);
@@ -237,11 +352,7 @@ void drawPet(uint32_t now, float dt, int ox, int oy) {
   else if (pet.md <= 0) { gfx->fillRect(x + (face ? 2 : wpx - 4) * 1, y + sc * 5, 3, 6, COL_AQUA); }   // 눈물 한 방울
   else if (pet.md >= 80 && random(1000) < 12) addPart(px + random(-30, 30), y, 0, COL_PINK);
   if (now < dizzyUntil) for (int i = 0; i < 3; i++) { float a = now / 160.0f + i * 2.09f; drawMap(STAR, 5, (int)(px + cosf(a) * 28) - 7 + ox, y - 14 + (int)(sinf(a) * 6) + oy, 3, COL_GOLD); }
-  if (now < bubbleUntil && pet.on && !asleep()) {   // 주인이 지금 게임 중
-    int bx = (int)px - 62 + ox, by = y - 44;
-    gfx->fillRoundRect(bx, by, 124, 30, 8, COL_TXT); gfx->fillTriangle(bx + 56, by + 29, bx + 68, by + 29, bx + 62, by + 37, COL_TXT);
-    text("낚시 중이에요!", bx + 62, by + 21, COL_BG, 1, true);
-  }
+  drawSay(ox, 0, y);
 }
 
 void drawParts(float dt, int ox, int oy) {
@@ -257,20 +368,23 @@ void drawParts(float dt, int ox, int oy) {
 
 void drawInfo(uint32_t now, int ox, int oy) {
   char buf[64];
-  text(pet.n.c_str(), 140 + ox, 58 + oy, COL_TXT, 2, true);
-  snprintf(buf, sizeof buf, "Lv %d  %s", pet.lv, stageOf(pet.lv)); text(buf, 140 + ox, 84 + oy, COL_AQUA, 1, true);
-  const char *mood = pet.md >= 80 ? "신나요" : pet.md > 0 ? "좋아요" : "심심해요";
-  if (asleep()) mood = "쿨쿨 자요";
-  snprintf(buf, sizeof buf, "기분: %s", mood); text(buf, 24 + ox, 356 + oy, COL_TXT);
-  drawBar(24 + ox, 362 + oy, 232, 14, pet.md / 100.0f, pet.md >= 80 ? COL_PINK : pet.md > 0 ? C(255, 192, 208) : C(120, 116, 130));
-  if (pet.nx > 0) { snprintf(buf, sizeof buf, "다음 레벨까지 %d분", max(0, pet.nx - pet.x)); text(buf, 24 + ox, 398 + oy, COL_TXT);
-    drawBar(24 + ox, 404 + oy, 232, 14, (float)pet.x / pet.nx, COL_AQUA); }
-  else text("최고 레벨이에요!", 24 + ox, 398 + oy, COL_GOLD);
-  snprintf(buf, sizeof buf, "함께한 지 %d일", pet.d); text(buf, 24 + ox, 442 + oy, COL_DIM);
-  if (WiFi.status() != WL_CONNECTED) text("Wi-Fi 찾는 중", 256 + ox - utf8W("Wi-Fi 찾는 중"), 442 + oy, COL_DIM);
-  else if (netAuthBad) text("연결이 끊겼어요", 256 + ox - utf8W("연결이 끊겼어요"), 442 + oy, COL_RED);
-  else if (pet.on) { gfx->fillCircle(186 + ox, 437 + oy, 4, C(110, 220, 120)); text("게임 중", 196 + ox, 442 + oy, C(110, 220, 120)); }
-  else if (netOkAt && millis() - netOkAt > 30UL * 60 * 1000) text("소식 기다리는 중", 256 + ox - utf8W("소식 기다리는 중"), 442 + oy, COL_DIM);
+  // 위 줄: 함께한 날 · 상태
+  snprintf(buf, sizeof buf, "함께 %d일", pet.d); text(buf, 12 + ox, 22 + oy, COL_DIM);
+  const char *st = nullptr; uint16_t sc = COL_DIM;
+  if (WiFi.status() != WL_CONNECTED) st = "Wi-Fi 찾는 중";
+  else if (netAuthBad) { st = "연결이 끊겼어요"; sc = COL_RED; }
+  else if (pet.on) { st = "게임 중"; sc = C(110, 220, 120); }
+  else if (netOkAt && millis() - netOkAt > 30UL * 60 * 1000) st = "소식 기다리는 중";
+  if (st) { int w = utf8W(st); if (sc == C(110, 220, 120)) gfx->fillCircle(268 - w - 10 + ox, 17 + oy, 4, sc); text(st, 268 - w + ox, 22 + oy, sc); }
+  // 이름 · 레벨
+  text(pet.n.c_str(), 140 + ox, 62 + oy, COL_TXT, 2, true);
+  if (pet.nx > 0) snprintf(buf, sizeof buf, "Lv %d  %s   다음 레벨까지 %d분", pet.lv, stageOf(pet.lv), max(0, pet.nx - pet.x));
+  else snprintf(buf, sizeof buf, "Lv %d  %s   최고 레벨", pet.lv, stageOf(pet.lv));
+  text(buf, 140 + ox, 86 + oy, COL_AQUA, 1, true);
+  if (pet.nx > 0) drawBar(60 + ox, 92 + oy, 160, 7, (float)pet.x / pet.nx, COL_AQUA);
+  // 기분(게임) · 배부름 · 놀이
+  drawNeed(0, ox, oy, pet.md / 100.0f); drawNeed(1, ox, oy, full / 100.0f); drawNeed(2, ox, oy, fun / 100.0f);
+  drawButtons(now, ox, oy);
   if (now < lvUpUntil) {
     gfx->fillRoundRect(60 + ox, 170 + oy, 160, 44, 10, COL_GOLD);
     snprintf(buf, sizeof buf, "Lv %d 축하해요!", pet.lv); text(buf, 140 + ox, 199 + oy, COL_BG, 1, true);
@@ -340,7 +454,7 @@ void setup() {
       delay(5000); prefs.remove("tok"); ESP.restart();
     }
   }
-  loadPet();
+  loadPet(); careLoad();
   if (!pet.has) screenMsg("물결마을 펫", "반려동물을 부르는 중...", "(게임 서버가 자고 있으면 1분쯤)");
   xTaskCreatePinnedToCore(netTask, "net", 16384, nullptr, 1, nullptr, 0);
 }
@@ -360,13 +474,28 @@ void loop() {
 
   // 터치
   int x, y; bool t = touchRead(x, y);
-  if (t && !touching) { touching = true; touchStart = now;
-    if (pet.has && !asleep()) { hopUntil = now + 600; tx = constrain(x, 50, 230); for (int i = 0; i < 5; i++) addPart(px - 20 + random(40), GY - 120, 0, COL_PINK, -50 - random(30)); }
-    else if (asleep()) addPart(px + 20, GY - 110, 2, COL_DIM, -20);
+  static int touchBtn = -1, touchY0 = 0;
+  if (t && !touching) { touching = true; touchStart = now; touchY0 = y; touchBtn = -1;
+    if (pet.has && y >= BTN_Y - 6 && y <= BTN_Y + BTN_H + 6) {   // 아래 단추
+      touchBtn = constrain((x - 4) / 90, 0, 2); btnFlash[touchBtn] = now + 160;
+      if (touchBtn == 0) doSnack(now); else if (touchBtn == 1) doPlay(now); else doPet(now);
+    } else if (pet.has) {
+      bool cleaned = false;
+      for (int i = 0; i < poopN; i++) if (abs(x - POOP_X[i]) < 24 && y > GY - 40 && y < GY + 20) {   // 응가 치우기
+        poopN--; cleaned = true; careSave();
+        for (int k = 0; k < 5; k++) addPart(POOP_X[i] - 12 + random(24), GY - 20, 1, COL_AQUA, -40 - random(30));
+        say(poopN ? "고마워요!" : "깨끗해요!", 2200); break;
+      }
+      if (!cleaned) {
+        if (!asleep()) { hopUntil = now + 600; if (!careBusy(now)) tx = constrain(x, 50, 230); for (int i = 0; i < 5; i++) addPart(px - 20 + random(40), GY - 120, 0, COL_PINK, -50 - random(30)); }
+        else addPart(px + 20, GY - 110, 2, COL_DIM, -20);
+      }
+    }
   }
+  if (t && touching && touchBtn == 2) doPet(now);   // 쓰다듬기는 누르고 있는 동안
   if (!t && touching) touching = false;
   if (t) lastTouchAt = now;
-  if (touching && now - touchStart > 6000) factoryReset();
+  if (touching && touchY0 < 110 && now - touchStart > 6000) factoryReset();   // 처음 설정은 화면 위쪽을 6초
 
   // 흔들기
   float g = imuG();
@@ -380,16 +509,17 @@ void loop() {
 
   gfx->fillScreen(COL_BG);
   if (!pet.has) {
-    if (netAuthBad) { text("연결이 끊겼어요", 140, 200, COL_RED, 2, true); text("화면을 6초 꾹 누르면", 140, 250, COL_TXT, 1, true); text("처음 설정으로 돌아가요", 140, 274, COL_TXT, 1, true); }
+    if (netAuthBad) { text("연결이 끊겼어요", 140, 200, COL_RED, 2, true); text("화면 위쪽을 6초 꾹 누르면", 140, 250, COL_TXT, 1, true); text("처음 설정으로 돌아가요", 140, 274, COL_TXT, 1, true); }
     else if (netLoaded) { drawScene(now, ox, oy); text("아직 반려동물이 없어요", 140, 200, COL_TXT, 1, true); text("게임 동물의 집에서", 140, 230, COL_DIM, 1, true); text("데려와 주세요", 140, 254, COL_DIM, 1, true); }
     else { text("반려동물을 부르는 중...", 140, 220, COL_TXT, 1, true); if (netErr) { char b[32]; snprintf(b, sizeof b, "(다시 해 볼게요, %d)", netErr); text(b, 140, 250, COL_DIM, 1, true); } }
   } else {
-    think(now);
+    careTickFn(now); careUpdate(now, dt); think(now);
     drawScene(now, ox, oy);
+    drawCare(now, ox, oy);
     drawPet(now, dt, ox, oy);
     drawParts(dt, ox, oy);
     drawInfo(now, ox, oy);
-    if (touching && now - touchStart > 2000) { char b[40]; snprintf(b, sizeof b, "처음 설정으로 %d초", (int)(6 - (now - touchStart) / 1000)); text(b, 140, 120, COL_RED, 1, true); }
+    if (touching && touchY0 < 110 && now - touchStart > 2000) { char b[40]; snprintf(b, sizeof b, "처음 설정으로 %d초", (int)(6 - (now - touchStart) / 1000)); text(b, 140, 120, COL_RED, 1, true); }
   }
   gfx->flush();
   uint32_t used = millis() - now; if (used < 50) delay(50 - used);   // 20fps 쯤
