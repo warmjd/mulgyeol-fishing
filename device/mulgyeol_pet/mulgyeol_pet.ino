@@ -181,6 +181,17 @@ void think(uint32_t now) {
   if (pet.on && random(100) < 40) bubbleUntil = now + 3500;
 }
 
+/* ---------------- 마지막 시바 저장 (Wi-Fi가 없어도 바로 보여 주려고) ---------------- */
+void savePet() {
+  prefs.putString("pn", pet.n); prefs.putInt("pk", pet.k); prefs.putInt("pc", pet.c); prefs.putInt("plv", pet.lv);
+  prefs.putInt("px", pet.x); prefs.putInt("pnx", pet.nx); prefs.putInt("pmd", pet.md); prefs.putInt("pd", pet.d); prefs.putBool("ph", true);
+}
+void loadPet() {
+  if (!prefs.getBool("ph", false)) return;
+  pet.has = true; pet.on = false; pet.n = prefs.getString("pn", "반려동물"); pet.k = prefs.getInt("pk", 0); pet.c = prefs.getInt("pc", 0);
+  pet.lv = prefs.getInt("plv", 1); pet.x = prefs.getInt("px", 0); pet.nx = prefs.getInt("pnx", 1); pet.md = prefs.getInt("pmd", 100); pet.d = prefs.getInt("pd", 1);
+}
+
 /* ---------------- 장면 ---------------- */
 uint32_t starSeed = 12345;
 void drawScene(uint32_t now, int ox, int oy) {
@@ -256,7 +267,8 @@ void drawInfo(uint32_t now, int ox, int oy) {
     drawBar(24 + ox, 404 + oy, 232, 14, (float)pet.x / pet.nx, COL_AQUA); }
   else text("최고 레벨이에요!", 24 + ox, 398 + oy, COL_GOLD);
   snprintf(buf, sizeof buf, "함께한 지 %d일", pet.d); text(buf, 24 + ox, 442 + oy, COL_DIM);
-  if (netAuthBad) text("연결이 끊겼어요", 256 + ox - utf8W("연결이 끊겼어요"), 442 + oy, COL_RED);
+  if (WiFi.status() != WL_CONNECTED) text("Wi-Fi 찾는 중", 256 + ox - utf8W("Wi-Fi 찾는 중"), 442 + oy, COL_DIM);
+  else if (netAuthBad) text("연결이 끊겼어요", 256 + ox - utf8W("연결이 끊겼어요"), 442 + oy, COL_RED);
   else if (pet.on) { gfx->fillCircle(186 + ox, 437 + oy, 4, C(110, 220, 120)); text("게임 중", 196 + ox, 442 + oy, C(110, 220, 120)); }
   else if (netOkAt && millis() - netOkAt > 30UL * 60 * 1000) text("소식 기다리는 중", 256 + ox - utf8W("소식 기다리는 중"), 442 + oy, COL_DIM);
   if (now < lvUpUntil) {
@@ -313,10 +325,13 @@ void setup() {
 
   WiFi.mode(WIFI_STA);
   wm.setTitle("물결마을 펫"); wm.setAPCallback(onAp); wm.addParameter(&pCode); wm.setConnectTimeout(25); wm.setConfigPortalTimeout(0);
-  bool ok;
-  if (!tok.length()) ok = wm.startConfigPortal(apName().c_str());   // 처음엔 늘 설정 창 (연결 코드를 받아야 해서)
-  else ok = wm.autoConnect(apName().c_str());
-  if (!ok) { screenMsg("Wi-Fi 연결 실패", "다시 켜 볼게요"); delay(3000); ESP.restart(); }
+  if (!tok.length()) {   // 처음엔 늘 설정 창 (연결 코드를 받아야 해서)
+    if (!wm.startConfigPortal(apName().c_str())) { screenMsg("Wi-Fi 연결 실패", "다시 켜 볼게요"); delay(3000); ESP.restart(); }
+  } else {
+    // 이미 연결해 둔 기기: 공유기가 늦게 켜지거나 Wi-Fi가 없어도 설정 창으로 가지 않아요
+    // 저장해 둔 시바를 먼저 보여 주고, 뒤에서 계속 다시 붙어요
+    WiFi.setAutoReconnect(true); WiFi.begin();
+  }
 
   configTzTime("KST-9", "pool.ntp.org", "time.google.com");
   if (!tok.length()) {
@@ -325,7 +340,8 @@ void setup() {
       delay(5000); prefs.remove("tok"); ESP.restart();
     }
   }
-  screenMsg("물결마을 펫", "반려동물을 부르는 중...", "(게임 서버가 자고 있으면 1분쯤)");
+  loadPet();
+  if (!pet.has) screenMsg("물결마을 펫", "반려동물을 부르는 중...", "(게임 서버가 자고 있으면 1분쯤)");
   xTaskCreatePinnedToCore(netTask, "net", 16384, nullptr, 1, nullptr, 0);
 }
 
@@ -339,6 +355,7 @@ void loop() {
     xSemaphoreTake(mtx, portMAX_DELAY); pet = net; netFresh = false; xSemaphoreGive(mtx);
     if (pet.has && lastLv && pet.lv > lastLv) { lvUpUntil = now + 6000; cheerUntil = now + 4000; for (int i = 0; i < 14; i++) addPart(40 + random(200), 260 + random(40), i % 2, i % 2 ? COL_GOLD : COL_PINK, -60 - random(40)); }
     if (pet.has && pet.lv != lastLv) { lastLv = pet.lv; prefs.putInt("lv", lastLv); }
+    if (pet.has) savePet(); else prefs.putBool("ph", false);
   }
 
   // 터치
