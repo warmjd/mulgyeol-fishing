@@ -12012,10 +12012,12 @@ function renderBoutique(){lzN=0;
     '<div class="btq-cap">'+(tc?'입어 보는 중 · <b>'+esc(tc.name)+'</b>'+(tc.k==='rod'?' <small>🎣 꾹 던지기 최대 '+CAST_MAX[rodReachOf(tc.id)]+'칸</small>':'')+(tc.lim?' <small>('+limText(tc)+')</small>':''):'카드를 누르면 입어 볼 수 있어요')+'<span class="gold"><span class="coin"></span> '+fmt(S.gold)+'</span></div></div>';
   const showPrev=(tc&&(tc.k==='rod'||tc.k==='bob'))||btqTab==='rodbob'||btqTab==='bob';
   if(showPrev)h=h.slice(0,-6)+'<canvas id="bobprev" width="200" height="74" class="bobprev"></canvas></div>';   // 2026-11-09: 찌 · 낚싯대 미리보기도 위에 붙어 있게
+  const showFt=tc&&tc.k==='foot';
+  if(showFt)h=h.slice(0,-6)+'<canvas id="ftprev" width="264" height="72" class="bobprev" style="width:264px;height:72px"></canvas></div>';   /* 👣 12-22 발자국 미리보기: 내가 풀밭을 걸으며 남기는 자국 */
   const showSf=(tc&&tc.k==='sflag')||btqTab==='sflag';
   if(showSf)h=h.slice(0,-6)+'<canvas id="sfprev" width="264" height="96" class="bobprev" style="width:264px;height:96px"></canvas><div class="muted" style="font-size:11.5px;text-align:center">☀️ 낮 · 🌙 밤 · 내가 차지한 낚시터 물가에서 이렇게 펄럭여요</div></div>';
   /* 2026-11-17 빠르게: 카드를 눌러 입어 볼 땐 위 미리보기만 바꿔요 (예전엔 카드 수백 장을 매번 다시 그려서 느렸어요) */
-  if(renderBoutique.po){renderBoutique.po=0;const el=document.querySelector('.btq-prev');if(el){el.outerHTML=h;document.querySelectorAll('.cgrid .ccard').forEach(c=>c.classList.toggle('sel',c.dataset.btry===btqTry));if(showPrev)bobPrevStart();if(showSf)sfPrevStart();return}}
+  if(renderBoutique.po){renderBoutique.po=0;const el=document.querySelector('.btq-prev');if(el){el.outerHTML=h;document.querySelectorAll('.cgrid .ccard').forEach(c=>c.classList.toggle('sel',c.dataset.btry===btqTry));if(showPrev)bobPrevStart();if(showSf)sfPrevStart();if(showFt)ftPrevStart();return}}
   if(!btqIsle)h+='<div class="tabs scroll">'+TABS.map(t=>'<button class="tab'+(btqTab===t[0]?' on':'')+'" data-btq="'+t[0]+'">'+t[1]+(t[0]==='new'?' <span class="nwdot">'+COS.filter(c=>shopable(c)&&isNew(c)&&c.price!==undefined&&!owns(c.id)).length+'</span>':'')+'</button>').join('')+'</div>';
   if(btqTab==='pv'||btqTab==='isle'){h+=pvTabHtml(btqTab==='isle'?'isle':'week');body().innerHTML=h;lzIcons();if(showPrev)bobPrevStart();return}
   if(btqTab==='new')h+='<div class="fchips">'+days.map(d=>{const n=COS.filter(c=>shopable(c)&&c.nw===d&&!owns(c.id)&&(c.price!==undefined||c.craft)).length;return'<button class="fchip'+(btqDay===d?' on':'')+'" data-bday="'+d+'">📅 '+mdText(d.slice(5))+(n?' <b style="color:#ff4f7a">'+n+'</b>':' ✓')+'</button>'}).join('')+'</div>';
@@ -12038,7 +12040,7 @@ function renderBoutique(){lzN=0;
       :buyable?'<button class="btn xs '+(ask?'':'pink')+'" data-buy="'+c.id+'"'+(S.gold>=c.price?'':' disabled')+(ask?' style="background:#ff4f6a;color:#fff"':'')+'>'+(ask?'정말 살까요?':'<span class="coin"></span>'+fmtK(c.price))+'</button>'
       :'<span class="lock" title="'+esc(rewardText(c))+'">'+(c.eb?'🎰 경품':c.med?'🌰 도토리':'🔒 보상')+'</span>';
     return cardHtml(c,btn)}).join('')+'</div>';
-  body().innerHTML=h;lzIcons();if(showPrev)bobPrevStart();if(showSf)sfPrevStart();btqFilter();
+  body().innerHTML=h;lzIcons();if(showPrev)bobPrevStart();if(showSf)sfPrevStart();if(showFt)ftPrevStart();btqFilter();
   if(btqTab==='new'&&S.btqSeen!==NEW_DAY){S.btqSeen=NEW_DAY;saveState()}
 }
 function btqFilter(){const q=btqQ.trim();document.querySelectorAll('.cgrid .ccard').forEach(el=>{const c=COS_BY[el.dataset.btry];el.style.display=!q||(c&&(c.name.includes(q)||(c.set||'').includes(q)))?'':'none'})}
@@ -12070,6 +12072,16 @@ function cosR(m){buyCos.w=0;if(m.note){Snd.sfx('no');toast(m.note);return}if(m.r
 let BPV={on:false,P:[],t:0};
 /* 🚩 깃발 치장 미리보기: 낮 · 밤 두 물가에서 크게 펄럭여요 */
 const SFPV={on:false};
+const FTPV={on:false,p:[],x:-10,a:0,t:0};
+function ftPrevStart(){if(FTPV.on)return;FTPV.on=true;FTPV.p=[];FTPV.x=-10;FTPV.t=performance.now();const step=()=>{const cv=$('ftprev');if(!cv||$('sheetwrap').hidden){FTPV.on=false;return}const tc=btqTry&&COS_BY[btqTry];if(!tc||tc.k!=='foot'){FTPV.on=false;return}
+    const now=performance.now(),dt=Math.min(.05,(now-FTPV.t)/1000);FTPV.t=now;const g=cv.getContext('2d'),fc=FX_COL[FOOT_FX[tc.id]]||['#fff'],pl=tryLook();g.imageSmoothingEnabled=false;g.setTransform(3,0,0,3,0,0);
+    g.fillStyle='#a8d890';g.fillRect(0,0,88,24);g.fillStyle='#98cc80';for(let i=0;i<22;i++)g.fillRect((i*17+5)%88,(i*7+3)%24,2,1);g.fillStyle='#d8c8a0';g.fillRect(0,17,88,4);g.fillStyle='#c8b890';for(let i=0;i<11;i++)g.fillRect((i*9+2)%88,18+(i%2),2,1);
+    FTPV.x+=dt*18;FTPV.a+=dt;if(FTPV.x>98){FTPV.x=-10}const X=FTPV.x,Y=20;
+    if(Math.random()<dt*24)FTPV.p.push({x:X+(Math.random()-.5)*8,y:Y-1,vx:(Math.random()-.5)*10,vy:-6-Math.random()*6,life:1.8,t:0,c:fc[(Math.random()*fc.length)|0],g:4,s:Math.random()<.5?3:2});
+    if(Math.random()<dt*6)FTPV.p.push({x:X+(Math.random()<.5?-2:2),y:Y,vx:0,vy:0,life:3,t:0,c:fc[0],g:0,s:2});
+    for(let i=FTPV.p.length-1;i>=0;i--){const q=FTPV.p[i];q.t+=dt;if(q.t>q.life){FTPV.p.splice(i,1);continue}q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;g.globalAlpha=Math.max(0,1-q.t/q.life);g.fillStyle=q.c;const sz=q.s>2?2:1;g.fillRect(Math.round(q.x),Math.round(q.y),sz,sz)}g.globalAlpha=1;
+    const wp=walkPose(FTPV.a,true);g.fillStyle='rgba(60,50,100,.16)';g.fillRect(Math.round(X-5),Y-1,10,2);g.drawImage(pl.right[wp.fr],Math.round(X-8),Math.round(Y-21+wp.bob));
+    requestAnimationFrame(step)};requestAnimationFrame(step)}
 function sfPrevStart(){if(SFPV.on)return;SFPV.on=true;const step=()=>{const cv=$('sfprev');if(!cv||$('sheetwrap').hidden){SFPV.on=false;return}const g=cv.getContext('2d'),tc=btqTry&&COS_BY[btqTry],id=tc&&tc.k==='sflag'?tc.id:(S.sflag||''),me=ONLINE&&Net.me?Net.me.name:'나',t=performance.now()/1000;g.imageSmoothingEnabled=false;
   [0,1].forEach(n=>{g.setTransform(1,0,0,1,0,0);g.save();g.beginPath();g.rect(n*132,0,132,96);g.clip();g.setTransform(3,0,0,3,n*132,0);
     const gr=g.createLinearGradient(0,0,0,32);gr.addColorStop(0,n?'#2a2858':'#bfe6ff');gr.addColorStop(1,n?'#4a4080':'#e8f6ff');g.fillStyle=gr;g.fillRect(0,0,44,32);
