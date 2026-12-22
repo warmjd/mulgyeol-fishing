@@ -1320,8 +1320,9 @@ function snowMsg(ws, me, m) {
 /* 🧴 12-22 낚시로만 만나는 염색약 (index.html DYE_T와 같은 표 · consistency): 손으로 낚을 때 DYE_P로 한 병 · 등급 무게 DYE_W · 아직 없는 색만 · 상점에선 못 사요 · 되팔면 1할 */
 const DYE_T = { hc8: 0, hc9: 0, hc11: 0, hc13: 0, hc14: 0, hc15: 0, hc10: 1, hc16: 1, hc17: 1, hc19: 1, hc12: 1, hc18: 2, hc20: 2, hc21: 2, hc22: 2, hc23: 2, hc24: 2, hc25: 3, hc26: 3, hc27: 3, hc28: 3, hc29: 4, hc30: 4, hc31: 4, hc32: 5, hc33: 5 };
 /* 🎁 12-22 치장 뽑기 (조돌맹 「낚시 자리 치장을 뽑기로 · 앞으로 치장은 뽑기로」): index.html SEAT2와 같은 순서 [id, 등급 -1~4] · 한 번 CG_PRICE · 10번은 9번 값 · 이미 있으면 CG_DUP 돌려줘요 · 상점에선 못 사요 · 되팔면 1할 */
-const CG_POOL = [['sk_camp', -1], ['sk_stump', -1], ['sk_mat', -1], ['sk_cooler', 0], ['sk_bean', 0], ['sk_mush', 1], ['sk_shell', 1], ['sk_parasol', 2], ['sk_catc', 2], ['sk_starsofa', 3], ['sk_cloud', 3], ['sk_throne', 4]];
-const CG_ID = new Set(CG_POOL.map(q => q[0])), CG_W = [55, 28, 12, 4, .9, .1], CG_PRICE = 300000, CG_DUP = .3, CG_RESELL = .1;
+const CG_POOL = [['sk_camp', -1], ['sk_stump', -1], ['sk_mat', -1], ['sk_cooler', 0], ['sk_bean', 0], ['sk_mush', 1], ['sk_shell', 1], ['sk_parasol', 2], ['sk_catc', 2], ['sk_starsofa', 3], ['sk_cloud', 3], ['sk_throne', 4],
+  ['sk_bucket', -1], ['sk_crate', -1], ['sk_rug', -1], ['sk_deck', 0], ['sk_tent', 0], ['sk_lantern', 0], ['sk_bear', 1], ['sk_pump', 1], ['sk_lotus', 1], ['sk_boat', 2], ['sk_snowm', 2], ['sk_moon', 3], ['sk_aurora', 4]];
+const CG_ID = new Set(CG_POOL.map(q => q[0])), CG_W = [64, 26, 8, 1.6, .36, .04], CG_PRICE = 300000, CG_DUP = .3, CG_RESELL = .1;
 function cgRoll() { const w = CG_W.map((x, t) => CG_POOL.some(q => q[1] + 1 === t) ? x : 0), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum, t = 0; for (; t < w.length - 1; t++) { r -= w[t]; if (r < 0) break; } const pool = CG_POOL.filter(q => q[1] + 1 === t); return pool[Math.floor(Math.random() * pool.length)]; }
 function cgPull(ws, me, m) { withLock(me.key, async () => {
   const s = me.save; if (!s) return; const now = Date.now(); if (now - (me.cgT || 0) < 600) return; me.cgT = now; const n = m.n === 10 ? 10 : 1, cost = CG_PRICE * (n === 10 ? 9 : 1), have = Number(s.gold) || 0;
