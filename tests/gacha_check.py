@@ -57,6 +57,30 @@ async def main():
         if await pg.evaluate("S.trs") != sk:
             bad('뽑은 낚시 자리를 쓸 수 없어요')
         await pg.screenshot(path='/tmp/gacha.png')
+        # ⛵ 배 뽑기 (한 번 100억) · 고급 의자 뽑기 (1억)
+        await pg.evaluate("Net.send({t:'adm',op:'give',to:Net.me.name.toLowerCase(),k:'g',n:30000000000})")
+        await pg.wait_for_timeout(2500)
+        g1 = await pg.evaluate("S.gold")
+        await pg.evaluate("openGacha();CG_TAB='b';renderBoutique()")
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("document.querySelector('[data-cgpull=\"1\"][data-cgp=\"b\"]').click()")
+        await pg.wait_for_timeout(2000)
+        rb = await pg.evaluate("({g:S.gold,own:S.cos.own.filter(x=>x.startsWith('gb_'))})")
+        print('배 뽑기', rb, g1 - rb['g'])
+        if len(rb['own']) != 1 or g1 - rb['g'] != 1e10:
+            bad('배 뽑기가 이상해요 (%s)' % (g1 - rb['g']))
+        if rb['own']:
+            await pg.evaluate("wearCos(COS_BY['%s'])" % rb['own'][0])
+            await pg.wait_for_timeout(300)
+            if not await pg.evaluate("boatOK()"):
+                bad('뽑은 배를 탈 수 없어요')
+        g2 = await pg.evaluate("S.gold")
+        await pg.evaluate("Net.send({t:'cg_pull',n:1,p:'c2'})")
+        await pg.wait_for_timeout(1500)
+        r2 = await pg.evaluate("({g:S.gold,own:S.cos.own.filter(x=>x.startsWith('sk_')&&cgBoxOf(x)==='c2')})")
+        print('고급 의자', r2, g2 - r2['g'])
+        if not r2['own'] or g2 - r2['g'] != 1e8:
+            bad('고급 의자 뽑기가 이상해요 (%s)' % (g2 - r2['g']))
         # 이웃 프로필
         nb = await login(b, '구경%d' % (int(time.time()) % 10000), errs)
         await nb.wait_for_timeout(1500)
