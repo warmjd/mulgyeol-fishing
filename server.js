@@ -391,7 +391,7 @@ LOOK_IDS.hat.push('h_nmhorn'); LOOK_IDS.o.push('o_nmrobe'); LOOK_IDS.bk.push('k_
 /* 🌸🐱🌙⚔️ 일상 라인 · 💎 명품 한정 (2026-11-12 저녁) — index.html D6 블록과 같은 id */
 LOOK_IDS.hat.push('h_flowercrown', 'h_catknit_cream', 'h_catknit_gray', 'h_catknit_black', 'h_nightcap_blue', 'h_nightcap_pink', 'h_nightcap_yellow', 'h_feather'); LOOK_IDS.o.push('o_gingham_pink', 'o_gingham_mint', 'o_gingham_sky', 'o_apron_pink', 'o_apron_mint', 'o_apron_brown', 'o_bearpj_brown', 'o_bearpj_pink', 'o_bearpj_white', 'o_leather_brown', 'o_leather_black', 'o_aurora'); LOOK_IDS.bk.push('k_basket', 'k_cattail_cream', 'k_cattail_gray', 'k_cattail_black', 'k_pillow', 'k_quiver2'); LOOK_IDS.ti.push('t_owner');
 LOOK_IDS.ft.push('ft_ginkgo', 'ft_forest', 'ft_bfly', 'ft_flower', 'ft_dark', 'ft_blade', 'ft_ember', 'ft_beast'); LOOK_IDS.bk.push('k_pumpkinball', 'k_bigginkgo'); LOOK_IDS.hat.push('h_bigpumpkin', 'h_bigbow');   // 🍂 가을 (2026-11-16)
-LOOK_IDS.ti.push('t_sd100', 't_sd200', 't_sd300', 't_sd450', 't_sd600', 't_sd800', 't_sd1000');
+LOOK_IDS.ti.push('t_sd100', 't_sd200', 't_sd300', 't_sd450', 't_sd600', 't_sd800', 't_sd1000'); LOOK_IDS.ti.push('t_g30', 't_g100', 't_g250', 't_g500', 't_g1000');
 LOOK_IDS.ti.push('t_pioneer', 't_islfish', 't_islbest', 't_pole', 't_pila', 't_gym', 't_ortho', 't_rock');
 LOOK_IDS.hat.push('neonband', 'sweatband', 'bandage', 'climbhelm'); LOOK_IDS.o.push('o_polefit', 'o_pilafit', 'o_gymtank', 'o_doccoat'); LOOK_IDS.bk.push('yogamat', 'chalkbag');
 LOOK_IDS.ti.push('t_shch1', 't_shch3', 't_shch5');   /* ✨ 반짝 챕터 */
@@ -4144,7 +4144,7 @@ const rosterCache = new Map();   // key -> {name, job, lv, sit}
 let vNote = null, rosterSig = '', rosterT = 0, vBoat = { by: '물결마을' };   /* 2026-12-03 조돌맹 「돈 하나로」: 물결호는 늘 부두에 (공방 재료로 짓지 않아요 · 첫 뱃삯 골드만) */   /* TEST_BOAT: 시험 서버에서만 마을 배가 있는 셈 (tests/playthrough.py late) */
 function rosterSet(key, name, save) {
   const j = save && save.job, job = j && ['fish', 'sch', 'cra', 'tam', 'mer'].includes(j.id) ? j.id : '';
-  rosterCache.set(key, { wfx: save && save.wfx && save.wfx.w === wkId() ? save.wfx.n | 0 : 0, wsd: save && save.wsd && save.wsd.w === wkId() ? save.wsd.n | 0 : 0, wsk: wkId(), name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
+  rosterCache.set(key, { wfx: save && save.wfx && save.wfx.w === wkId() ? save.wfx.n | 0 : 0, wsd: save && save.wsd && save.wsd.w === wkId() ? save.wsd.n | 0 : 0, wsk: wkId(), name, job, lv: vlOf(save && save.vl), sit: jobRank(save, 'tam', 'sit') > 0, legs: legZones(save), sd: sdN(save), g3: g3N(save), gt: gtN(save), sh: shN(save), dex: dexIds(save && save.dex), help: save && save.help ? save.help.n | 0 : 0, hl: cpOf(save), hlv: (save && save.hu && save.hu.lv) | 0, hk: (save && save.hu && save.hu.kills) | 0, cpl: save && save.cp && save.cp.k ? cpLvS(Math.max(0, Math.min(1e7, save.cp.xp | 0))) : 0, mar: (save && save.mar && save.mar.p) || '', jr: jrOf(save, job), jx: (save && save.job && save.job.xp && save.job.xp[job]) | 0 });
   if (save && save.boat && !vBoat) vBoat = { by: name };
   rosterSoon();
 }
@@ -4582,7 +4582,13 @@ const HB_SOFT = [300, 800];
 const HB_X = 5, HB_CAP = 5e6, HB_MYTH = 1e7, HB_TK = [.01, .01, .03, .08, .2], HB_TK_DAY = 80;   /* 2026-11-30 돈 구조 다시 (조돌맹 「몇십만 원이 한 번에 벌려서 이상해」): 예전엔 흔한 물고기도 10만 · 이제 그 물고기 값 ×5 (연못 흔함 40 · 달빛 호수 흔함 4,750 · 먼 낚시터 전설은 수백만) */
 /* ❦ 손맛 명예 칭호 (2026-11-12): 손맛 도감 종 수로만 · 돈으로 못 사요 (index.html HON_SD와 같아요) */
 const HON_SD = [[100, 't_sd100'], [200, 't_sd200'], [300, 't_sd300'], [450, 't_sd450'], [600, 't_sd600'], [800, 't_sd800'], [1000, 't_sd1000']];
-function honCheck(ws, me, s) { const n = sdN(s), own = (s.cos && s.cos.own) || [], ids = HON_SD.filter(h => n >= h[0] && !own.includes(h[1])).map(h => h[1]); if (!ids.length) return;
+/* 🌟 12-24 물결 끝판: 물고기마다 ★3 금테 (index.html NEED[..][2]와 같아요 · consistency G3) · 금테 칭호 HON_G3 */
+const G3_NEED = [50, 50, 25, 15, 8];
+const g3Need = id => G3_NEED[(isMyth(id) || isUlt(id)) ? 4 : Math.min(4, fishRar(id) | 0)];
+const g3N = s => { const d = (s && s.sdex) || {}; let n = 0; for (const k in d) { const id = +k; if (id >= 0 && id < FISH_MAX && !isBoss(id) && (d[k] | 0) >= g3Need(id)) n++; } return n; };
+const HON_G3 = [[30, 't_g30'], [100, 't_g100'], [250, 't_g250'], [500, 't_g500'], [1000, 't_g1000']];
+function honCheck(ws, me, s) { { const g = g3N(s), own0 = (s.cos && s.cos.own) || [], gi = HON_G3.filter(h => g >= h[0] && !own0.includes(h[1])).map(h => h[1]); if (gi.length) { const gg = giveCos(s, gi); if (gg.length) { send(ws, { t: 'cos_got', ids: gg }); const tp = HON_G3.filter(h => gg.includes(h[1])).pop(); if (tp && tp[0] >= 100) broadcast({ t: 'big', g: 5, text: '🌟 ' + me.name + ' 님이 ★3 금테 물고기 ' + tp[0] + '종을 채웠어요!' }); } } }
+  const n = sdN(s), own = (s.cos && s.cos.own) || [], ids = HON_SD.filter(h => n >= h[0] && !own.includes(h[1])).map(h => h[1]); if (!ids.length) return;
   const got = giveCos(s, ids); if (!got.length) return; send(ws, { t: 'cos_got', ids: got }); const top = HON_SD.filter(h => got.includes(h[1])).pop();
   if (top && top[0] >= 300) broadcast({ t: 'big', g: 5, text: '❦ ' + me.name + ' 님이 손맛 도감 ' + top[0] + '종을 채웠어요! 명예 칭호를 받았어요' }); }
 function handBonus(ws, me, s, oldSd, e) {
@@ -4615,7 +4621,7 @@ setInterval(() => { if (V && V.dk && V.dk.d !== kstDay() && !V.dk.paid) { dayClo
 function rosterSoon() { clearTimeout(rosterT); rosterT = setTimeout(rosterSend, 500); }
 function rosterSend(force) {
   const live = new Set([...players.values()].map(p => p.key));
-  const list = [...rosterCache.entries()].map(([k, r]) => ({ name: r.name, job: r.job, lv: r.lv, on: live.has(k), sit: r.sit && live.has(k), sd: r.sd | 0, ws: wsdOf(r), gt: r.gt | 0, sh: r.sh | 0, hl: r.hl | 0, help: r.help | 0, jr: r.jr | 0 }));
+  const list = [...rosterCache.entries()].map(([k, r]) => ({ name: r.name, job: r.job, lv: r.lv, on: live.has(k), sit: r.sit && live.has(k), sd: r.sd | 0, g3: r.g3 | 0, ws: wsdOf(r), gt: r.gt | 0, sh: r.sh | 0, hl: r.hl | 0, help: r.help | 0, jr: r.jr | 0 }));
   const vdex = [...new Set([...rosterCache.values()].flatMap(r => r.dex || []))].sort((a, b) => a - b);   // 마을 도감: 모두가 만난 물고기
   const note = vNote && vNote.d === kstDay() ? vNote : null, paths = [...new Set([...rosterCache.values()].flatMap(r => r.legs || []))].sort();
   // 누릉이가 따라다니는 '오늘의 주인공': 오늘 직접 제일 많이 낚은 친구. 아직 아무도 안 낚았으면 30분마다 접속한 친구를 돌아가며
@@ -4691,7 +4697,7 @@ setInterval(() => {
     });
   }
 }, 60000);
-db.roster().then(rows => { for (const r of rows || []) { if (String(r.key).startsWith('__')) continue; if (r.boat && !vBoat) vBoat = { by: r.name }; if (!rosterCache.has(r.key)) rosterCache.set(r.key, { name: r.name, job: r.job && r.job.id || '', lv: vlOf(r.vl), sit: false, legs: legZones({ dex: r.dex }), sd: sdN({ sdex: r.sdex }), gt: gtN({ giant: r.giant }), sh: shN({ shiny: r.shiny }), hl: cpOf({ hu: r.hu, hunt: r.hunt }), hlv: (r.hu && r.hu.lv) | 0, hk: (r.hu && r.hu.kills) | 0, dex: dexIds(r.dex), help: r.help ? r.help.n | 0 : 0, jr: jrOf({ job: r.job }, r.job && r.job.id), jx: (r.job && r.job.xp && r.job.id && r.job.xp[r.job.id]) | 0 }); } sdKingCheck(true); console.log('현황판', rosterCache.size, '명'); }).catch(e => console.error('현황판을 읽지 못했어요', e.message));
+db.roster().then(rows => { for (const r of rows || []) { if (String(r.key).startsWith('__')) continue; if (r.boat && !vBoat) vBoat = { by: r.name }; if (!rosterCache.has(r.key)) rosterCache.set(r.key, { name: r.name, job: r.job && r.job.id || '', lv: vlOf(r.vl), sit: false, legs: legZones({ dex: r.dex }), sd: sdN({ sdex: r.sdex }), g3: g3N({ sdex: r.sdex }), gt: gtN({ giant: r.giant }), sh: shN({ shiny: r.shiny }), hl: cpOf({ hu: r.hu, hunt: r.hunt }), hlv: (r.hu && r.hu.lv) | 0, hk: (r.hu && r.hu.kills) | 0, dex: dexIds(r.dex), help: r.help ? r.help.n | 0 : 0, jr: jrOf({ job: r.job }, r.job && r.job.id), jx: (r.job && r.job.xp && r.job.id && r.job.xp[r.job.id]) | 0 }); } sdKingCheck(true); console.log('현황판', rosterCache.size, '명'); }).catch(e => console.error('현황판을 읽지 못했어요', e.message));
 db.ranks().then(rows => { for (const r of (rows || []).filter(r => !String(r.key).startsWith('__'))) rankSet(r.key, r.name, r.enh, cleanLook(r.look, { cos: { own: Array.isArray(r.own) ? r.own : [] }, enh: r.enh }, colorOf(r.key))); champBoot = true; console.log('강화 순위', rankCache.size, '명 · 동상', champ ? champ.name + ' +' + champ.lv : '없음'); }).catch(e => { champBoot = true; console.error('강화 순위를 읽지 못했어요', e.message); });
 
 /* 🔒 같은 이름으로 15분 안에 코드를 8번 틀리면 15분 잠가요 (접속을 새로 해도 같이 세요) */
@@ -4748,7 +4754,7 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ XT_ORN, XT_MAX, RIDE_SKY, DYE_T, CG_POOL, CG_W, CG_PRICE, GB_POOL, CG_BOXP: Object.fromEntries(Object.entries(CG_BOX).map(([k, v]) => [k, v.price])), HAIR_N, HS_N, BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, PAGES: PAGES_J, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
+if (process.env.DUMP_CONSTS) { lookFlat(); console.log('@@' + JSON.stringify({ G3: Array.from({ length: FISH_MAX }, (_, i) => g3Need(i)).join(','), HON_G3, XT_ORN, XT_MAX, RIDE_SKY, DYE_T, CG_POOL, CG_W, CG_PRICE, GB_POOL, CG_BOXP: Object.fromEntries(Object.entries(CG_BOX).map(([k, v]) => [k, v.price])), HAIR_N, HS_N, BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, PAGES: PAGES_J, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES })); process.exit(0); }
 server.listen(PORT, IS_CHILD ? '127.0.0.1' : undefined, () => { console.log('물결마을 서버 시작: ' + VILLAGE + '번 마을 · 포트 ' + PORT); if (IS_CHILD && process.send) { const go = () => V ? process.send({ op: 'ready' }) : setTimeout(go, 200); go(); } });
 /* 🏘️ 문(gateway)과 이야기 (IPC): 이 아이디 있어요? · 1번 마을 비밀번호 확인 · 마을 목록 · 초대 코드 */
 if (IS_CHILD && process.send) {
