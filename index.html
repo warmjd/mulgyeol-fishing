@@ -447,9 +447,10 @@ input.tin:focus{outline:3px solid var(--lav);outline-offset:1px}
 .parch .wishc{background:rgba(255,250,232,.55)!important;border-color:rgba(120,84,44,.3)!important}.parch p{color:#4a2e1a}
 .wmsp{display:flex;flex-direction:column;gap:5px;margin:8px 0 0;font-size:12.5px}.wmsp>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .wmd.wms i{width:auto;height:auto;background:rgba(255,255,255,.9);border:2px solid #ffc94d;border-radius:8px;font-size:12px;font-style:normal;padding:0 2px;line-height:16px}.wmd.wms.ns i{border-color:#b8a8d8}
-#qpanel .qns{margin-top:4px;padding:3px 6px;border-radius:7px;font-size:11px;color:#2c6f7c;background:#e6f5f8;border:1px solid #bfe3ea}#qpanel .qns i{display:block;font-style:normal;font-size:9.5px;font-weight:700;opacity:.85}#qpanel .qns small{display:block;font-size:9.5px;color:#7a8a9a}
+#qpanel .qns{margin-top:3px;padding:2px 6px;border-radius:7px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2c6f7c;background:#e6f5f8;border:1px solid #bfe3ea}#qpanel .qns i{display:block;font-style:normal;font-size:9.5px;font-weight:700;opacity:.85}#qpanel .qns small{display:block;font-size:9.5px;color:#7a8a9a}
 #qpanel .qns.rd{color:#c0306a;background:#ffeef4;border-color:#f6bfd2}
 #qpanel .qns.bs{color:#8a5f0a;background:#fff6dc;border-color:#f0d58a}
+#qpanel .qns.gt{margin-top:0;margin-bottom:4px;color:#1e6aa8;background:#dff0ff;border-color:#9fcdf2;font-weight:700}#qpanel .qns.gt.soon{font-weight:400;opacity:.85}
 #wfpill u{text-decoration:none;color:#c07800;font-weight:800;font-size:10.5px}#wfpill.flip{animation:dkflip .35s ease}
 .rsky{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.rsk{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px}.rsk img{width:48px;height:41px;image-rendering:pixelated;flex:none}.rsk>div{flex:1;min-width:0}.rsk b{display:block;font-size:13px;color:#1d6e7a}.rsk span{font-size:11px;color:var(--muted,#8a7fa8)}
 .rsk.own{background:linear-gradient(90deg,#eafcff,#fff)}.rsk.own em{font-style:normal;color:#2fa6b8;font-weight:800}.rsk.nx{border-color:#2fc6d8;box-shadow:0 0 0 2px rgba(47,198,216,.18)}.rsk.lk{opacity:.5}.rsk.lk i{font-style:normal;font-size:11.5px;color:#8a7fa8;white-space:nowrap}
@@ -10873,7 +10874,7 @@ function skyTick(dt){if(F.mode!=='sky')return;const k=kbVec(),mm=Math.hypot(k[0]
 /* 2026-11-17 고침: 하늘 물고기 골드를 화면이 직접 더해서 서버가 「판 것보다 골드가 많이 늘었어요」로 저장을 거절 → 하늘 도감 기록까지 되돌아갔어요
    이제 골드 · 하늘 도감 기록은 서버가 함께 적어요 (sky_got) */
 function skyGot(e,wish){const d=skyD(),was=d[e.id]|0;d[e.id]=was+1;S.skyn=(S.skyn|0)+1;let note='';const on=ONLINE&&Net.me;
-  if(e.k!=='c'){const g=SKY_PRICE[e.rar];if(!on)S.gold+=g;note=' · +'+fmtShort(g)+'골드'}
+  if(e.k!=='c'){const g=Math.round(SKY_PRICE[e.rar]*(on?skyKc():1));if(!on)S.gold+=g;note=' · +'+fmtShort(g)+'골드'}
   if(on&&!wish)Net.send({t:'sky_got',id:e.id});
   if(e.id==='moonp')itAdd('sp_moon',1);
   if(skyNow().sa<-4&&e.k==='f'&&Math.random()<.25){itAdd('sp_dust',1);note+=' · ✨ 별먼지'}
@@ -14051,18 +14052,23 @@ function bestSpot(){if(!P)return null;let best=0,bp=-1;for(const z of BS_Z)if(bs
   return{z:best,n:ZONES[best-1].name,x:q[0]*TS+8,y:q[1]*TS+8,here:bd<36,ic:'💰'}}
 let BSQ={};
 function bsGo(){const b=bestSpot();if(!b)return;GUIDE={x:b.x,y:b.y,ic:'💰',n:b.n};S.mmOff=false;toast(b.here?'💰 지금 있는 '+b.n+'이(가) 내가 연 곳 중 가장 벌이가 좋아요':'💰 화살표를 따라 '+b.n+'(으)로 · 내가 연 곳 중 가장 벌이가 좋아요')}
+/* 🌊 12-23 모임 물때 (server GATH_Z · GATH_P · GATH_W 같이): 한국 시각 짝수 시 정각부터 20분 · 연못 · 우물 번갈아 */
+const GATH_Z=[1,30],GATH_P=2*3600e3,GATH_W=20*60e3;
+function gathNow(){const k=Date.now()+9*3600e3,slot=Math.floor(k/GATH_P),off=k%GATH_P;return{z:GATH_Z[slot%GATH_Z.length],on:off<GATH_W,left:GATH_W-off,soon:GATH_P-off,nz:GATH_Z[(slot+1)%GATH_Z.length]}}
+function gathSpot(z){if(z===30)return{x:WELL[0]*TS+8,y:(WELL[1]+1)*TS+8,n:'🪣 우물'};const sh=typeof bsShore==='function'?bsShore(z):[];let b=null,bd=1e18;for(const q of sh){const d=(q[0]*TS-P.x)**2+(q[1]*TS-P.y)**2;if(d<bd){bd=d;b=q}}return b?{x:b[0]*TS+8,y:b[1]*TS+8,n:'🌿 잔잔한 연못'}:null}
+const skyKc=()=>Math.max(1,rfBase()/3e4);   /* ☁️ server skyK와 같아요 */
 function nextSpot(){if(!P)return null;
   for(const z of[2,3,4,5])if(!hasZone(z)){let g=null,bd=1e18;for(const q of W.gates)if(q.zone===z){const d=(q.x*TS-P.x)**2+(q.y*TS-P.y)**2;if(d<bd){bd=d;g=q}}const rd=sdZoneN(z-1)>=(GATE_SD[z]||0)&&S.gold>=gateP(z);return g?{k:'z'+z,rd,p:gateP(z),n:ZONES[z-1].name,x:g.x*TS+8,y:g.y*TS+8,ic:'🚪'}:null}
   if(!hasZone(6))return{k:'z6',p:gateP(6),rd:sdZoneN(5)>=(GATE_SD[6]||0)&&S.gold>=gateP(6),n:'⛵ 안개 섬',x:HOME_DOCK[0],y:HOME_DOCK[1],ic:'⛵'};
   for(const r of NS_ORDER)if(!ezHas(r)){if(r>=17&&!F5O)continue;const p=nsWhere(r),sq=EZ_SD[r],rd=(r===6||hasZone(6))&&ezPv(r)&&(!sq||ezSdN(r)>=sq[1])&&S.gold>=ezP(r);if(p)return{k:'e'+r,rd,p:ezP(r),n:EZ_NM(r),x:p[0]*TS+8,y:p[1]*TS+8,ic:'🎣'}}
   return null}
 function needPet(){return !!P&&typeof cpS==='function'&&!cpS()&&((S.stats&&S.stats.catches)|0)>=5&&!onIsle()&&!!W.doors.home}
-function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needPet(),ln=!!LAN.k&&lanNow()&&!lanMine(),ns=(!inRealm()&&!inSea())?nextSpot():null,vis=!!P&&$('title').hidden&&!uiOpen&&!S.qOff&&!ECO.on&&F.mode==='idle'&&!inSea()&&!inRealm()&&(!done||!!ns||np||ln)&&(typeof fstepCur!=='function'||fstepCur()<0);
+function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needPet(),ln=!!LAN.k&&lanNow()&&!lanMine(),ns=(!inRealm()&&!inSea())?nextSpot():null,vis=!!P&&$('title').hidden&&!uiOpen&&!S.qOff&&!ECO.on&&!inSea()&&!inRealm()&&(!done||!!ns||np||ln||gathNow().on||gathNow().soon<15*60e3)&&(typeof fstepCur!=='function'||fstepCur()<0);
   /* 2026-12-02 조돌맹 「오늘의 마을 일은 아무도 안 해 · 그 자리에 간단한 길 안내」: 일지 다음 쪽 할 일 한 줄 · 누르면 나그네에게 화살표 */
   if(!el){if(!vis)return;el=document.createElement('button');el.id='qpanel';el.onclick=(ev)=>{const n2=knN(),ok2=n2<KN.length&&KN[n2][2](),s2=nextSpot(),q=PLAZA.nagne;
     /* 🧭 12-23 조돌맹 「다음 낚시터랑 돈 잘 벌리는 곳 안내가 구분이 안 돼」: 줄마다 따로 눌러요 */
-    {const qq=ev&&ev.target&&ev.target.closest&&ev.target.closest('[data-q]');if(qq){if(qq.dataset.q==='bs'){bsGo();return}if(qq.dataset.q==='nx'&&s2){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast((s2.rd?'🔓 ':'🔒 ')+'화살표를 따라 '+s2.n+'(으)로 가요'+(s2.rd?'':' · 여는 곳을 미리 봐 둬요'));return}}}
-    if(LAN.k&&lanNow()&&!lanMine()){GUIDE={x:SPRING[0]*TS+8,y:(SPRING[1]+3)*TS,ic:'🏮',n:'처음 샘'};S.mmOff=false;toast('🏮 화살표를 따라가 연못이나 처음 샘을 바라보면 등불을 띄울 수 있어요');return}
+    {const qq=ev&&ev.target&&ev.target.closest&&ev.target.closest('[data-q]');if(qq){if(qq.dataset.q==='gt'){const G=gathNow(),sp=gathSpot(G.on?G.z:G.nz);if(sp){GUIDE={x:sp.x,y:sp.y,ic:'🌊',n:sp.n};S.mmOff=false;toast('🌊 화살표를 따라 '+sp.n+'(으)로 · 모임 물때엔 손으로 낚을 때마다 내가 연 가장 좋은 물가만큼 더 벌어요 · 함께일수록 더')}return}if(qq.dataset.q==='bs'){bsGo();return}if(qq.dataset.q==='nx'&&s2){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast((s2.rd?'🔓 ':'🔒 ')+'화살표를 따라 '+s2.n+'(으)로 가요'+(s2.rd?'':' · 여는 곳을 미리 봐 둬요'));return}}}
+    if(LAN.k&&lanNow()&&!lanMine()&&ev&&ev.target&&ev.target.closest&&ev.target.closest('[data-q="lan"]')){if(lanSpot()){lanNear.go=1;const a=lanNear();lanNear.go=0;if(a){a.fn();return}}GUIDE={x:SPRING[0]*TS+8,y:(SPRING[1]+3)*TS,ic:'🏮',n:'처음 샘'};S.mmOff=false;toast('🏮 화살표를 따라가 연못이나 처음 샘을 바라보면 등불을 띄울 수 있어요');return}
     if(needPet()&&!ok2){const p=goPos('home');if(p){GUIDE={id:'home',x:p[0],y:p[1],ic:'🐾',n:'동물의 집'};S.mmOff=false;toast('🐾 화살표를 따라 동물의 집에 가면 반려동물을 데려올 수 있어요');return}}
     if(ok2&&q){GUIDE={x:q[0]*TS+8,y:(q[1]+1)*TS+8,ic:'🕯️',n:'나그네'};S.mmOff=false;toast('화살표를 따라 나그네에게 가요');return}   /* 12-21: 「나그네에게 가 보세요」인데 눌렀더니 다음 낚시터로 안내하던 것 */
     if(s2&&s2.rd){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast('🔓 화살표를 따라 '+s2.n+'(으)로 가요');return}
@@ -14072,12 +14078,13 @@ function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needP
   /* 🔓 12-21 조돌맹 「다음 문을 열 수 있게 되면 분명히 알려 줘야지」: 조건(골드 · 손맛)이 처음 다 찬 순간 한 번 크게 알리고, 안내 줄도 「열 수 있어요」로 반짝 */
   if(ns&&ns.rd){S.nrd=S.nrd||{};if(!S.nrd[ns.k]){S.nrd[ns.k]=1;saveState();try{showBanner('🔓 '+ns.n+' · 이제 열 수 있어요! (왼쪽 위 「다음」을 누르면 길 안내)');Snd.sfx('buy')}catch(e){}}}
   el.hidden=!vis;if(!vis)return;const ok=!done&&KN[n][2]();
-  const t=ln?'<b>오늘 밤</b><span>🏮 등불 띄우는 밤이에요 · 연못에 등불을</span>':'<b>다음</b><span>'+(np&&!ok?'🐾 동물의 집에서 반려동물을 데려와요':done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok&&!np?'<span class="qns nx'+(ns.rd?' rd':'')+'" data-q="nx"><i>'+(ns.rd?'🔓 지금 열 수 있어요':'🔒 다음에 열 곳')+'</i>'+esc(ns.n)+(ns.rd||!(ns.p>0)?'':'<small>'+(S.gold>=ns.p?'골드는 모였어요 · 손맛 도감 더':fmt(Math.max(0,ns.p-S.gold))+'골드 더')+'</small>')+'</span>'+(!ns.rd&&(BSQ.b=bestSpot())?'<span class="qns bs" data-q="bs"><i>💰 돈 벌기 좋은 곳</i>'+esc(BSQ.b.n)+(BSQ.b.here?' (지금 여기)':'')+'</span>':''):'');
-  if(el.dataset.k!==t){el.dataset.k=t;el.innerHTML=t;el.classList.toggle('ready',ok||!!(ns&&ns.rd&&!np))}}
+  const t=(ln?'<span class="qns gt" data-q="lan">🏮 등불 밤 · 물 보고 누르기</span>':'')+'<b>다음</b><span>'+(np&&!ok?'🐾 동물의 집에서 반려동물을 데려와요':done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok&&!np?'<span class="qns nx'+(ns.rd?' rd':'')+'" data-q="nx">'+(ns.rd?'🔓 ':'🔒 ')+esc(ns.n)+(ns.rd?' 열 수 있어요':!(ns.p>0)||S.gold>=ns.p?'':' <small>'+fmtShort(Math.max(0,ns.p-S.gold))+' 더</small>')+'</span>'+(!ns.rd&&(BSQ.b=bestSpot())?'<span class="qns bs" data-q="bs">💰 '+esc(BSQ.b.n)+(BSQ.b.here?' (여기)':'')+'</span>':''):'');
+  const G=gathNow(),gt=G.on?'<span class="qns gt" data-q="gt">🌊 모임 · '+(G.z===30?'우물':'연못')+' '+Math.max(1,Math.ceil(G.left/60e3))+'분</span>':G.soon<15*60e3?'<span class="qns gt soon" data-q="gt">🌊 '+Math.ceil(G.soon/60e3)+'분 뒤 모임 · '+(G.nz===30?'우물':'연못')+'</span>':'';
+  const t2=gt+t;if(el.dataset.k!==t2){el.dataset.k=t2;el.innerHTML=t2;el.classList.toggle('ready',ok||!!(ns&&ns.rd&&!np))}}
 setInterval(questTick,1000);
 /* 📐 12-19 조돌맹 「왼쪽 위 빈칸 · 빈틈없게」: 왼쪽 위 알림들(소식 띠 · 낚시왕 · 월척 · 다음 안내)을 위 줄 바로 아래부터 차곡차곡 (예전엔 칸마다 정해 둔 높이라 안 보이는 칸 자리가 비었어요) */
 function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return;let y=Math.round(hud.getBoundingClientRect().bottom)+8;
-  for(const id of ['ticker','dkpill','wfpill','celeb','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
+  for(const id of ['verpill','ticker','dkpill','wfpill','celeb','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 🎉 12-22 멀리서 축하 (조돌맹): 마을 누군가 신화 · 초월 · 반짝 · 천상 탈것 · 아주 귀한 옛 찌 → 왼쪽 위 작은 줄 10초 (소리 · 창 없음) · 👏 누르면 서버 'clap' → 상대 머리 위 꽃가루 · 상대에겐 「n명이 축하해요」 한 줄로 묶어서 · 보상 · 숫자 없음 · 설정 「멀리서 축하」(S.celOff) */
 const CEL_Q={cur:null,t:0,got:[],gt:0};
@@ -14092,7 +14099,11 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1223d',PN_L=[
+const PN_V='1223e',PN_L=[
+ ['🌊','모임 물때','한국 시각 짝수 시 정각부터 20분 동안 처음 마을 연못이나 우물이 모임 물때가 돼요. 거기서 손으로 낚으면 내가 연 가장 좋은 물가 흔한 물고기만큼 골드를 더 받고, 함께 있는 이웃 한 명마다 +25% (최대 두 배). 왼쪽 위 「🌊」 칸을 누르면 길 안내해요.'],
+ ['☁️','하늘낚시 다시','하늘 손님 값이 내가 연 가장 좋은 물가만큼 올라요. 북쪽 끝에서 함께 하늘낚시를 하는 이웃 한 명마다 +25% (최대 두 배).'],
+ ['🏮','등불 소원','등불을 띄울 때 소원 한 줄을 적을 수 있어요. 등불 곁에 가면 누가 띄웠는지와 소원이 보여요.'],
+ ['🔄','새 버전 알림 작게','새 버전이 나오면 가운데 큰 버튼 대신 왼쪽 위 작은 줄로 떠요. 아무 때나 누르면 새로고침돼요. 왼쪽 위 안내도 낚시하는 동안 꺼지지 않고 늘 짧게 떠 있어요.'],
  ['🎟️','대회 보상 크게','오늘의 낚시왕은 1 · 2 · 3등이 탈것 뽑기권 100 · 50 · 30장, 주간 낚시 대회는 1 · 2 · 3등이 1,000 · 500 · 300장을 받아요.'],
  ['📟','1 · 2 · 3등 전광판','왼쪽 위 오늘 판과 주간 대회 판이 1등 → 2등 → 3등을 차례로 넘겨 보여 줘요.'],
  ['🚩','깃발 경쟁','한 사람 깃발 3개 제한이 없어졌어요. 월요일에 깃발을 가장 많이 가진 1 · 2 · 3등이 탈것 뽑기권 500 · 250 · 120장, 황금 깃발 주인은 300장을 받아요.'],
@@ -14683,6 +14694,8 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='pgf'){PGF[m.t2]=[m.n,m.at]}
     else if(m.t==='f5'){F5O=m.o?1:0}
     else if(m.t==='swb')onSwb(m);
+    else if(m.t==='gath_g')toast('🌊 모임 물때 +'+fmtShort(m.g|0)+'골드'+((m.n|0)>1?' · 함께 '+m.n+'명':''));
+    else if(m.t==='skyx')toast('☁️ 함께 하늘낚시 '+(m.n|0)+'명 · +'+fmtShort(m.g|0)+'골드 더');
     else if(m.t==='use_rep'){openSheet('📊 쓰임 기록',useRepHtml(m))}
     else if(m.t==='sst'){SST.l=Array.isArray(m.l)?m.l:[]}
     else if(m.t==='lit'){LIT={t:+m.t0||0,by:m.by||''};if(m.mine){LIT={t:0,by:''};cleanLitter(1);LIT={t:+m.t0||0,by:m.by||''}}else if(cleanLitter.q){toast(esc(LIT.by||'이웃')+' 님이 벌써 치웠어요! 고양이들이 고마워해요')}cleanLitter.q=0}
@@ -15371,7 +15384,7 @@ function lanCan(v){lanCan.c=lanCan.c||{};if(lanCan.c[v])return lanCan.c[v];const
 function lanDraw(list,x0,x1,y0,y1){if(!LAN.k||!LAN.l.length||inRealm()||HUNT.on||CEL.on)return;
   for(const e of LAN.l){const X=e[0],Y=e[1];if(X<x0*TS-20||X>x1*TS+20||Y<y0*TS-20||Y>y1*TS+20)continue;
     list.push({y:Y-6,fn:()=>{cx.fillStyle='rgba(255,210,140,.35)';cx.fillRect(Math.round(X-2),Math.round(Y+2),4,1);cx.fillRect(Math.round(X-1),Math.round(Y+4),2,3);cx.drawImage(lanCan(e[3]|0),Math.round(X-5),Math.round(Y-11));
-      if(P&&Math.hypot(X-P.x,Y-P.y)<TS*1.6)worldTag([['🏮 '+e[2]+' 님의 등불','#6a4a2a']],X,Y-20)}})}}
+      if(P&&Math.hypot(X-P.x,Y-P.y)<TS*1.6)worldTag(e[4]?[['🏮 '+e[2]+' 님의 등불','#6a4a2a'],['「'+e[4]+'」','#8a5a3a']]:[['🏮 '+e[2]+' 님의 등불','#6a4a2a']],X,Y-20)}})}}
 const LAN_Z=[1,29,30];
 /* 밤 빛 (하루 색조 뒤 · 가로등처럼 가만히) — 등불 · 정자 처마 등불 */
 function lanNightGlow(cX,cY){const gl=(x,y,r,a)=>{const sx=x-cX,sy=y-cY;if(sx<-r||sx>VW+r||sy<-r||sy>VH+r)return;const g=cx.createRadialGradient(sx,sy,0,sx,sy,r);g.addColorStop(0,'rgba(255,186,110,'+a+')');g.addColorStop(1,'rgba(255,186,110,0)');cx.fillStyle=g;cx.fillRect(sx-r,sy-r,r*2,r*2)};
@@ -15379,7 +15392,8 @@ function lanNightGlow(cX,cY){const gl=(x,y,r,a)=>{const sx=x-cX,sy=y-cY;if(sx<-r
   if(bunStage()>=4&&!inRealm()){const X=PAV[0]*TS+8,Y=PAV[1]*TS+15;gl(X-16,Y-27,20,.34);gl(X+16,Y-27,20,.34)}}
 function lanSpot(){if(!P)return null;const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir]||[0,1],tx=Math.floor(P.x/TS),ty=Math.floor((P.y-2)/TS);
   for(let k=1;k<=2;k++){const x=tx+d[0]*k,y=ty+d[1]*k;if(W.T[y]&&W.T[y][x]==='w'&&LAN_Z.indexOf(W.Z[y][x])>=0)return[x*TS+8+((Math.random()*6)|0)-3,y*TS+9+((Math.random()*4)|0)-2]}return null}
-function lanNear(){if(!lanNow()||!LAN.k||lanMine()||inRealm()||F.mode!=='idle')return null;const sp=lanSpot();if(!sp)return null;return{type:'x',label:'🏮<br>등불',fn:()=>{const q=lanSpot();if(q)Net.send({t:'lan_put',x:q[0],y:q[1]})}}}
+function lanNear(){if(!lanNow()||!LAN.k||lanMine()||inRealm()||F.mode!=='idle')return null;const sp=lanSpot();if(!sp)return null;if(findCast()&&!lanNear.go)return null;   /* 12-23: 낚시가 먼저 · 띄우기는 왼쪽 위 「오늘 밤」 칸을 눌러요 */return{type:'x',label:'🏮<br>등불',fn:()=>{openSheet('🏮 등불 띄우기','<div class="muted" style="font-size:12.5px;margin-bottom:8px">등불에 소원 한 줄을 적어 띄워요. 다가오는 이웃이 읽을 수 있어요 (비워도 돼요).</div><input id="lanW" maxlength="24" placeholder="소원 한 줄" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:2px solid var(--line);font:inherit"><button class="btn" data-lanw2="1" style="margin-top:10px;width:100%">🏮 띄우기</button>')}}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lanw2]');if(!t)return;e.stopPropagation();const q=lanSpot(),w=(($('lanW')||{}).value||'').trim().slice(0,24);closeSheet();if(q)Net.send({t:'lan_put',x:q[0],y:q[1],w});else toast('물을 바라보고 띄워요')});
 const ULT_RT=1/15000*3+1/60000*2+1/250000;let ULTM=null;
 const ultmPos=()=>ULTM||(ULTM=spotNear(18,22));
 const ultmFirst=()=>{const my=(VREC&&VREC.myth)||{};return ULT_IDS.filter(id=>my[id])};
@@ -16923,7 +16937,7 @@ function riftOk(){return ONLINE&&Net.me&&CEL.info&&(CEL.info.admin||(CEL.info.op
 function riftTick(dt){const ok=riftOk();RIFT.t=ok?RIFT.t+dt:0;const b=$('riftBtn'),on=ok&&RIFT.t>20;if(b.hidden===on)b.hidden=!on}
 function riftDraw(){if(!(riftOk()&&RIFT.t>20))return;const x=VW*.5,y=VH*.18,h=26+Math.sin(wt*2)*3;const g=cx.createRadialGradient(x,y,1,x,y,40);g.addColorStop(0,'rgba(220,200,255,.55)');g.addColorStop(1,'rgba(220,200,255,0)');cx.fillStyle=g;cx.fillRect(x-40,y-40,80,80);cx.fillStyle='#fffaf0';cx.beginPath();cx.moveTo(x,y-h);cx.quadraticCurveTo(x+5+Math.sin(wt*5),y,x,y+h);cx.quadraticCurveTo(x-5,y,x,y-h);cx.fill();cx.fillStyle='rgba(40,20,80,.8)';cx.beginPath();cx.moveTo(x,y-h+6);cx.quadraticCurveTo(x+2,y,x,y+h-6);cx.quadraticCurveTo(x-2,y,x,y-h+6);cx.fill()}
 
-(function(){let mine='__BUILD__',told=false;const chk=()=>fetch('/version',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(mine.indexOf('BUILD')>=0){mine=j.v;return}if(j.v!==mine&&!told){told=true;const b=document.createElement('button');b.textContent='✨ 새 버전이 나왔어요! 눌러서 새로고침';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:80;border:3px solid #fff;border-radius:999px;background:linear-gradient(#ff9ab8,#e9628a);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:10px 18px;box-shadow:0 4px 0 rgba(160,50,90,.35);white-space:nowrap';b.onclick=()=>{try{saveState(true)}catch(e){}setTimeout(()=>location.reload(),300)};document.body.appendChild(b)}}).catch(()=>{});
+(function(){let mine='__BUILD__',told=false;const chk=()=>fetch('/version',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(mine.indexOf('BUILD')>=0){mine=j.v;return}if(j.v!==mine&&!told){told=true;const b=document.createElement('button');b.id='verpill';b.textContent='🔄 새 버전 · 누르면 새로고침';/* 12-23 조돌맹 「가운데 큰 버튼이 불편 · 아무 때나 누를 수 있게 치워 두기」: 왼쪽 위 작은 줄 (leftStack) */b.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));z-index:4;border:2px solid #f6bfd2;border-radius:999px;background:rgba(255,240,246,.95);color:#c0306a;font:inherit;font-weight:700;font-size:11px;padding:2px 9px;white-space:nowrap';b.onclick=()=>{try{saveState(true)}catch(e){}setTimeout(()=>location.reload(),300)};document.body.appendChild(b)}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 
