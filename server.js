@@ -619,6 +619,17 @@ setInterval(() => { try { if (!V || !V.cth || !(V.cth.p > 0) || !V.cth.k) return
     const l = liveByKey(k); if (l && l[1].save === s) sendEnh(l[0], l[1], { rev: s.rev, note: ['👑 응원 감사의 별 ⭐ +' + n + (up ? ' · 낚싯대 +' + up + '단계!' : '') + ' (오늘 ' + V.cth.n + '/' + CTH_DAY + ')'] }); }).catch(e => console.error('cth', e.message)); } catch (e) { } }, 60000);
 const catchDisc = lv => { const g = champ ? (champ.lv | 0) - (lv | 0) : 0; return g >= 3 ? .6 : g >= 2 ? .4 : 0; };
 const BAG_STARS = 40;   // 🌰 강화 별 주머니: 별 +40 (넘치면 다음 단계로 이어져요)   // 따라잡기: 광장 동상 주인보다 5단계 이상 낮으면 출석 강화권 +2
+/* 📢 12-23 확성기 (조돌맹 「메가폰 · 남발할 순 없지만 가끔 · 서로 멀어서」): 한 줄(30자)을 마을 모두에게 · 한 사람 하루 MEGA_DAY번 (s.mgd {d, n} 보존 목록) · 마을 전체 MEGA_CD에 한 번 · 운영자는 하루 제한 없이 */
+const MEGA_DAY = 3, MEGA_CD = 45e3; let MEGA_T = 0;
+function megaMsg(ws, me, m) {
+  const s = me.save; if (!s) return; const text = cleanText(m.text, 30); if (!text) return send(ws, { t: 'mega_ok', err: '하고 싶은 말을 적어요' });
+  const now = Date.now(), d = kstDay(), q = s.mgd && s.mgd.d === d ? s.mgd : { d, n: 0 };
+  if (!me.admin && q.n >= MEGA_DAY) return send(ws, { t: 'mega_ok', err: '확성기는 하루 ' + MEGA_DAY + '번까지예요 · 내일 또 써요', left: 0 });
+  if (now - MEGA_T < MEGA_CD) return send(ws, { t: 'mega_ok', err: '방금 누가 확성기를 썼어요 · ' + Math.ceil((MEGA_CD - (now - MEGA_T)) / 1000) + '초 뒤에 써요', left: MEGA_DAY - q.n });
+  MEGA_T = now; q.n++; s.mgd = q; me.dirty = true;
+  broadcast({ t: 'mega', n: me.name, id: me.id, text, at: now });
+  send(ws, { t: 'mega_ok', ok: 1, left: me.admin ? 99 : MEGA_DAY - q.n });
+}
 const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function enhOf(save) { if (!save) return null; save.enh = Object.assign(enhDefault(), save.enh && typeof save.enh === 'object' ? save.enh : {}); const E = save.enh; if (!E.esg && E.lv >= ENH.ESS_FROM) { E.esg = 1; E.es = (E.es | 0) + 20; } return save.enh; }   // 이미 +20인 분께는 꿈의 정수 20개를 먼저 드려요
 const ES_MAX = 1e9;   /* 2026-11-17 꿈의 정수 가질 수 있는 수 제한 풀기 (예전 99,999) */
@@ -1054,7 +1065,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1712,6 +1723,7 @@ function onMsg(ws, me, m) {
     case 'lan_get': case 'lan_put': lanMsg(ws, me, m); break;
     case 'ice_doodle': try { iceDoodle(ws, me, m); } catch (e) { } break;
     case 'ice_hold': try { iceHold(ws, me, m); } catch (e) { } break;
+    case 'mega': try { megaMsg(ws, me, m); } catch (e) { } break;   /* 📢 12-23 확성기 */
     case 'idd_del': { if (!V || !V.idd || !V.idd[me.name]) break; const E = V.idd[me.name], i = m.i | 0; if (i < 0 || i >= E.l.length) break; E.l.splice(i, 1); if (!E.l.length) delete V.idd[me.name]; vMark(); broadcast({ t: 'idd', n: me.name, e: V.idd[me.name] || null }); break; }
     case 'rod_fix': withLock(me.key, async () => {   /* 🔧 12-14 낚싯대 수리 · 골드는 서버가 빼요 */
       const s = me.save; if (!s) return; const RM = rdMaxOf(s), d = s.rdur == null ? RM : Math.max(0, Math.min(RM, s.rdur | 0));

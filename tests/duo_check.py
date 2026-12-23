@@ -88,6 +88,23 @@ async def main():
             bad('축하받은 사람에게 「축하해요」가 안 떠요')
         await B.evaluate("Net.send({t:'clap',to:CEL_Q.cur&&CEL_Q.cur.who||''})")
         await A.wait_for_timeout(300)
+        # 📢 확성기: A가 외치면 B 왼쪽 위 줄 · 하루 3번 · 45초에 한 번
+        await A.evaluate("Net.send({t:'mega',text:'모두 연못으로 와요'})")
+        await B.wait_for_timeout(1200)
+        mg = await B.evaluate("(()=>{const e=document.getElementById('megapill');return e&&!e.hidden?e.textContent:''})()")
+        print('확성기 줄', mg)
+        if '연못으로' not in mg:
+            bad('확성기 줄이 안 떠요')
+        await B.evaluate("Net.send({t:'mega',text:'바로 또'})")
+        await B.wait_for_timeout(800)
+        tB = await B.evaluate("document.getElementById('toast').textContent")
+        if '초 뒤' not in tB:
+            bad('확성기 45초 제한이 안 돼요: ' + tB)
+        # ☔ 비 오는 날 불빛 · 처마 밑 (그리기 오류 없는지)
+        r = await A.evaluate("(()=>{STORM=1;try{rainLights(render.cX,render.cY,false);const b=W.buildings[0];return [typeof rainFish,eaveOf((b.x+1)*TS+8,(b.y+b.h)*TS+8)]}catch(e){return String(e)}})()")
+        print('비 불빛', r)
+        if not isinstance(r, list) or r[1] != 0:
+            bad('비 오는 날 불빛 · 처마 밑 판정이 이상해요: %s' % r)
         # 같은 벤치에 둘이
         await A.evaluate("sitBench(W.props.find(p=>p.kind==='bench'&&p.x===%d&&p.y===%d))" % (bx, by))
         await A.wait_for_timeout(800)
