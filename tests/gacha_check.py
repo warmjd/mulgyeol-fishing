@@ -31,7 +31,7 @@ async def main():
         await pg.evaluate("Net.flushSave(true);Net.send({t:'adm',op:'give',to:Net.me.name.toLowerCase(),k:'g',n:10000000})")
         await pg.wait_for_timeout(2500)
         g0 = await pg.evaluate("S.gold")
-        await pg.evaluate("openBoutique();btqTab='gacha';renderBoutique()")
+        await pg.evaluate("openGacha()")
         await pg.wait_for_timeout(500)
         if not await pg.evaluate("!!document.querySelector('[data-cgpull=\"10\"]')"):
             bad('치장 상점에 뽑기 칸이 없어요')
@@ -50,7 +50,7 @@ async def main():
         if 'sk_throne' not in r['own'] and await pg.evaluate("owns('sk_throne')"):
             bad('뽑기 치장을 상점에서 샀어요')
         sk = r['own'][0] if r['own'] else 'sk_camp'
-        await pg.evaluate("openBoutique();btqTab='gacha';renderBoutique()")
+        await pg.evaluate("openGacha()")
         await pg.wait_for_timeout(400)
         await pg.evaluate("document.querySelector('[data-trsw=\"%s\"]').click()" % sk)
         await pg.wait_for_timeout(500)

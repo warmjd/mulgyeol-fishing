@@ -1131,6 +1131,9 @@ function iceBack(ws, p) { if (!V || !V.ice) return; const e = V.ice[p.key]; if (
   /* 🤝 12-23 자리 맡아 주기: 맡아 준 사람 하나마다 온기 30분 (최대 5) · 뒤따라오는 사람은 두 배 */
   if (Array.isArray(e.hd) && e.hd.length) { const l = e.hd.slice(0, 5), bh = bkBehind(p.key) > 0; V.hb = V.hb || {}; V.hb[p.name] = { l, n: l.length, u: now + l.length * HB_MS * (bh ? 2 : 1), bh: bh ? 1 : 0 }; vMark(); send(ws, { t: 'hb_mine', e: V.hb[p.name] }); } }
 const HB_MS = 30 * 60e3;
+/* 🎟️ 12-23 조돌맹 「구름 이야기를 밀어도 득이 없어」: 나그네의 구름 길 한 땅마다 탈것 뽑기권 (한 번씩 · 이미 연 땅은 나그네에게 말을 걸면) */
+function alSgTk(ws, s, a) { const sg = Math.min(4, a.sg | 0), got = a.sgt | 0; if (sg <= got) return false; let t = 0; const nm = []; for (let i = got + 1; i <= sg; i++) { t += AL_SG_TK[i] || 0; nm.push(AL_SG_NM[i]); } a.sgt = sg; if (t > 0) { rideOf(s).tk = (rideOf(s).tk | 0) + t; send(ws, { t: 'news', text: '나그네의 구름 길 · ' + nm.join(' · ') + ' · 탈것 뽑기권 +' + t + '장' }); } return true; }
+const AL_SG_TK = [0, 100, 200, 300, 600], AL_SG_NM = ['', '크리스탈 골짜기', '얼음 성', '별바다', '마지막 조각'];
 function iceHold(ws, me, m) { if (!V || !V.ice || !me.here) return; const now = Date.now(); if (now - (me.ihT || 0) < 2500) return; me.ihT = now;
   let k0 = null, e = null; for (const k in V.ice) if (V.ice[k] && V.ice[k].n === String(m.n || '')) { k0 = k; e = V.ice[k]; }
   if (!e || k0 === me.key) return; if (Math.hypot((me.x || 0) - e.x, (me.y || 0) - e.y) > 64) return send(ws, { t: 'news', text: '조금 더 가까이 가요' });
@@ -4297,7 +4300,7 @@ const CFQ = {};
 function cfQ(f, mo, by, d) { const q = CFQ[f] || (CFQ[f] = new Map()); q.set(mo.id, [mo.id, mo.hp, by, d]); }
 setInterval(() => { for (const f in CFQ) { const q = CFQ[f]; if (!q.size) continue; const b = [...q.values()].filter(x => CF[f] && CF[f].mons.some(m => m.id === x[0])); q.clear(); if (b.length) cfCast(f, { t: 'cfh', f, b }); } }, 400);
 function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date.now();
-  if (m.t === 'cel_get') return send(ws, celPub(s, me));
+  if (m.t === 'cel_get') { try { if (alSgTk(ws, s, alOf(s))) { s.rev = (s.rev | 0) + 1; queueSave(me.key, s); } } catch (e) { } return send(ws, celPub(s, me)); }
   if (m.t === 'al_go') return withLock(me.key, () => {   // 나그네의 부탁: 1장 등불 · 2장 별 조각(돌려주기 l / 갖기 d) · 3장 갈림길(l / d) · 돌아오는 길(바꾸기 · 7일에 한 번)
     const a = alOf(s), st = m.step | 0, c = m.c === 'd' ? 'd' : 'l';
     if (!alReady(s, me)) return send(ws, { t: 'news', text: '🕯️ 나그네: 아직은… 「⛰️ 물결 산」 물가를 열면 다시 와 주세요' });
@@ -4312,7 +4315,8 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
       if (st === 9) broadcast({ t: 'news', text: '🕊️ ' + me.name + ' 님이 별바다에서 마지막 조각을 찾아 나그네에게 건넸어요' }); }
     else if (st === 4 && a.ch === 3) { if (!goOpen()) s.gpre = 1; /* 🕯️ 오픈 전에 길을 고른 사람 = 사전 예약 */ a.ch = 4; a.pick = c; a[c] = (a[c] | 0) + 1; broadcast({ t: 'news', text: (c === 'l' ? '🌅 ' : '🌒 ') + me.name + ' 님이 갈림길에서 ' + (c === 'l' ? '빛' : '그림자') + '의 길을 골랐어요' }); }
     else if (st === 5 && a.ch === 4 && a.pick && c !== a.pick) { if (now - (a.sw || 0) < 7 * 864e5) return send(ws, { t: 'news', text: '🕯️ 길을 바꾸는 건 7일에 한 번이에요' }); a.pick = c; a.sw = now; a[c] = (a[c] | 0) + 1; }
-    else return send(ws, celPub(s, me));
+    else { if (alSgTk(ws, s, a)) { s.rev = (s.rev | 0) + 1; queueSave(me.key, s); } return send(ws, celPub(s, me)); }
+    alSgTk(ws, s, a);
     s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, celPub(s, me)); });
   if (m.t === 'cel_in') { if (!me.admin && !s.gin && !(Array.isArray(s.ez) && s.ez.includes(6))) return send(ws, { t: 'cel_no', msg: '☁️ 구름 문 통행 값을 먼저 내요' });   /* 2026-12-02: 사냥 길은 골드가 적어서 용사 Lv40이면 통행 값 없이 */ if (!me.admin && !goOpen()) return send(ws, { t: 'cel_no', msg: '☁️ 구름 위 나라는 아직 열리지 않았어요 · 마을 팻말에서 오픈 시각을 확인해요' }); if (!me.admin && !alOf(s).pick) return send(ws, { t: 'cel_no', msg: '🕯️ 갈림길에서 길을 고른 사람만 들어갈 수 있어요' });
     if (!me.admin && !s.gin) { s.gin = now; const ids = []; if (s.gpre) ids.push('t_glamp'); if (now < goAt() + 3600e3) ids.push('t_gday'); if (goFirst('foot', me.name, '👣 ' + me.name + ' 님이 구름 위 나라에 ' + (((V && V.gf && V.gf.foot) || []).length + 1) + '번째로 첫 발을 디뎠어요!')) ids.push('t_gfoot');
@@ -4327,7 +4331,7 @@ function celMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Date
     const id = m.id | 0, F = CEL_FISH[id], sp = String(m.sp || '').slice(0, 1); if (!F || F[2].indexOf(sp) < 0) return;
     if (F[1] >= 2 && !me.admin) { const k = me.ctk || []; let u = -1; for (let i = F[1]; i < 5; i++) if ((k[i] | 0) > 0) { u = i; break; } if (u < 0) { console.warn('구름 표 없음', me.name, id); return; } k[u]--; }   /* ☁️ 12-07: 희귀 이상 구름 물고기는 서버가 정한 표만큼 */
     const rar = F[1], a = alOf(s), home = a.pick && ((a.pick === 'l') === (id < 12 || (id >= 24 && 'rc'.indexOf(sp) >= 0))) ? 1.2 : 1;
-    const g = Math.round([3e5, 8e5, 2e6, 6e6, 2e7][rar] * home), tk = [1, 2, 3, 6, 12][rar], es = rar >= 3 ? rar - 2 : 0;
+    const g = Math.round([3e5, 8e5, 2e6, 6e6, 2e7][rar] * home * skyK(s)), tk =   /* ☁️ 12-23: 구름 물고기 값도 내가 연 가장 좋은 물가만큼 (하늘 낚시터 3만 = 1배) */ [1, 2, 3, 6, 12][rar], es = rar >= 3 ? rar - 2 : 0;
     s.celd = s.celd && typeof s.celd === 'object' ? s.celd : {}; const first = !s.celd[id]; s.celd[id] = (s.celd[id] | 0) + 1; if (Math.random() < (first ? 1 : .08)) try { sfAdd(ws, me, 1, '🌠 별의 조각 +1 (구름 물고기)'); } catch (e) { }
     const e = enhOf(s), out = [], cc = [1, 2, 4, 8, 20][rar]; enhDaily(e, out); e.tk = Math.min(ENH.TK_MAX, e.tk + tk); if (es) e.es = (e.es | 0) + es; s.gold = (Number(s.gold) || 0) + g; s.celc = (s.celc | 0) + cc; s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
     out.unshift('☁️ ' + F[0] + (first ? ' · 🆕 구름 도감!' : '') + ' · 골드 +' + g.toLocaleString() + ' · 강화권 +' + tk + (es ? ' · 💠 +' + es : '') + ' · 💧 +' + cc);
