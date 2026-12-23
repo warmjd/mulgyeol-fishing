@@ -100,6 +100,16 @@ async def main():
         tB = await B.evaluate("document.getElementById('toast').textContent")
         if '초 뒤' not in tB:
             bad('확성기 45초 제한이 안 돼요: ' + tB)
+        # 💬 말하면 둘레 이름표가 모두에게 사라져요
+        await A.wait_for_timeout(3000)
+        tg = "(()=>{for(const o of others.values())if(o.name.startsWith('앞장'))return !!(o.tag&&!o.tag.hidden);return null})()"
+        t0 = await B.evaluate(tg)
+        await A.evaluate("say('안녕하세요')")
+        await B.wait_for_timeout(800)
+        t1 = await B.evaluate(tg)
+        print('말할 때 이름표', t0, t1)
+        if t0 is not True or t1 is not False:
+            bad('말하는 사람 이름표가 안 숨겨져요 (%s → %s)' % (t0, t1))
         # ☔ 비 오는 날 불빛 · 처마 밑 (그리기 오류 없는지)
         r = await A.evaluate("(()=>{STORM=1;try{rainLights(render.cX,render.cY,false);const b=W.buildings[0];return [typeof rainFish,eaveOf((b.x+1)*TS+8,(b.y+b.h)*TS+8)]}catch(e){return String(e)}})()")
         print('비 불빛', r)

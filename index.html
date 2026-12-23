@@ -10057,7 +10057,7 @@ const tcv=$('tcv'),txc=tcv.getContext('2d');let TDPR=1,TXON=false;const TXQ=[];
 let SWV=false;   /* 🪑 흔들의자에 앉으면 이름표 · 글자를 숨기고 하늘만 */
 /* 🎣 12-21 조돌맹 「낚시할 때 온갖 이름표 때문에 아무것도 안 보여」: 던져서 감을 때까지 내 둘레 6칸의 그림 이름표(낚시 자리 흔적 · 반려동물 · 장소)와 내 이름표는 숨겨요 · 끝나면 그대로 */
 const fishFocus=()=>!!P&&(F.mode==='cast'||F.mode==='wait'||F.mode==='nibble'||F.mode==='bite'||F.mode==='reel');
-function worldTag(parts,x,y){if(SWV)return;parts=parts.map(p=>Array.isArray(p)?[String(p[0]).replace(EMO_RE2,'')||String(p[0])].concat(p.slice(1)):p);if(fishFocus()&&Math.hypot(x-P.x,y-P.y)<TS*6)return;if(TXON)TXQ.push({op:'tag',parts,x,y,m:cx.getTransform(),a:cx.globalAlpha})}
+function worldTag(parts,x,y){if(SWV)return;parts=parts.map(p=>Array.isArray(p)?[String(p[0]).replace(EMO_RE2,'')||String(p[0])].concat(p.slice(1)):p);if(fishFocus()&&Math.hypot(x-P.x,y-P.y)<TS*6)return;if(TALKP.length&&talkNear(x,y,TS*4.5))return;if(TXON)TXQ.push({op:'tag',parts,x,y,m:cx.getTransform(),a:cx.globalAlpha})}
 const TAGF="'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 function flushText(){
   if(!TXQ.length&&flushText.e)return;flushText.e=!TXQ.length;   /* 글자가 없으면 지우기도 한 번만 */
@@ -14344,7 +14344,8 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1224a',PN_L=[
+const PN_V='1224b',PN_L=[
+ ['💬','말할 땐 깔끔하게','채팅이나 감정표현을 하면 그 둘레의 이름표 · 반려동물 이름표 같은 글자가 잠깐 사라져요. 말풍선과 감정표현만 또렷하게 보여요 (모두의 화면에서).'],
  ['⛵','배 뽑기','뽑기 가게에 「배 뽑기」가 생겼어요. 종이배 · 나뭇잎 · 연잎 · 나룻배 · 부서진 배 · 수달 배 위 · 바이킹 · 가라앉는 타이타닉호 · 은하 고래까지 100가지예요. 한 번 100억이에요. 배를 고르면 물에 들어설 때 그 배를 타고 물 위를 다니며 낚시해요 (내가 연 낚시터 물만).'],
  ['🪑','고급 의자 뽑기','통나무 벤치 · 개구리 · 오리 튜브 · 식빵 · 아기 고래 · 찻잔 · 토끼 귀 소파 · 거북 · 열기구 · 백조 보트 · 회전목마 · 호박 마차 · 별고래 의자 등 24가지는 「고급 의자 뽑기」(한 번 1억)에서 나와요. 원래 의자 뽑기는 그대로예요.'],
  ['🌊','모임 물때 다시','모임 물때에 손으로 한 마리 낚을 때마다 「내가 연 가장 좋은 물가의 흔한 물고기를 판 값(강화 배율까지)」의 두 배를 더 받아요. 함께 있는 이웃 한 명마다 +25% (최대 두 배). 모임 동안 그 물은 입질도 빨라요. 혼자 내 자리에 있는 것보다 늘 나아요.'],
@@ -15895,9 +15896,12 @@ function shFoot(){const k=KINGS.sh;if(!k||!k.name||HUNT.on)return;const one=(o,x
     parts.push({x:x+(Math.random()-.5)*6,y:y-1+(Math.random()-.5)*2,vx:(Math.random()-.5)*3,vy:-4-Math.random()*4,life:.7+Math.random()*.5,t:0,c:['#fff8d8','#ffe890','#ffffff'][(Math.random()*3)|0],g:0,s:Math.random()<.25?2:1})};
   if(P&&ONLINE&&Net.me&&Net.me.name===k.name)one(ME,P.x,P.y);others.forEach(o=>{if(o.seen&&o.name===k.name)one(o,o.x,o.y)})}
 let TAGBOX=[];
+/* 💬 12-23 밤 조돌맹 「감정표현이나 채팅 칠 땐 서로 주고받는 모두에게 이름표 · 펫 이름표 다 사라져야」: 말풍선이나 감정표현이 떠 있는 사람 둘레(4칸)의 이름표 · 그림 이름표(worldTag)는 숨겨요 (보는 사람 모두 · 받은 말 · 감정표현 그대로라 서버 데이터 없음) */
+let TALKP=[];const talkNear=(x,y,r)=>{for(const q of TALKP)if(Math.abs(q[0]-x)<r&&Math.abs(q[1]-y)<r)return true;return false};
+function talkScan(now){const L=[],on=a=>(a.say&&now<a.say.until)||(a.emo&&now-a.emo.at<2600);if(P&&on(ME))L.push([P.x,P.y]);try{for(const o of others.values())if(o.seen&&!o.cel&&on(o))L.push([o.x,o.y])}catch(e){}TALKP=L}
 function placeTags(cX,cY){
   lastCX=cX;lastCY=cY;
-  const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */,now=performance.now();
+  const ox=(innerWidth-VW*SC)/2,oy=0/* 화면 그림은 위에 붙여요 */,now=performance.now();talkScan(now);
   /* 🏷️ 12-21 조돌맹 「사람들이 섞이면 이름이 겹쳐」: 이름표를 먼저 다 모은 뒤, 화면 아래(앞)에 선 사람부터 자리를 잡고 겹치는 이름표는 위로 비켜요 */
   const TL=[];
   const put=(a,x,y)=>{
@@ -15905,7 +15909,7 @@ function placeTags(cX,cY){
     const hd=a===ME?(F.mode==='result'&&HOLD?HOLD:null):(a.hold&&!a.hold.miss&&now-a.hold.at<4200?a.hold:null);
     if(a.say&&now>a.say.until){a.say=null;if(a.bub){a.bub.remove();a.bub=null}}
     if(hd){if(a.tag&&!a.tag.hidden)a.tag.hidden=true;TL.push({a,sx,sy,hd,vis,top:sy-((hd.dh||18)-4)*SC});return}
-    const on=!!a.tag&&vis&&a.tagOn&&!(a===ME&&fishFocus());if(a.tag&&a.tag.hidden===on)a.tag.hidden=!on;
+    const ax=a===ME?(P&&P.x):a.x,ay=a===ME?(P&&P.y):a.y,on=!!a.tag&&vis&&a.tagOn&&!(a===ME&&fishFocus())&&!(TALKP.length&&ax!=null&&talkNear(ax,ay,TS*4));if(a.tag&&a.tag.hidden===on)a.tag.hidden=!on;
     TL.push({a,sx,sy,vis,on,top:sy})};
   const tagsDone=()=>{
     TL.forEach(t=>{if(t.on){if(!t.a.tagH)t.a.tagH=t.a.tag.offsetHeight;if(!t.a.tagW)t.a.tagW=t.a.tag.offsetWidth;t.w=t.a.tagW;t.h=t.a.tagH}});
