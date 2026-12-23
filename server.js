@@ -1369,8 +1369,16 @@ function bdCosGive(key, s, id, why) { const got = giveCos(s, [id]); s.rev = (s.r
 async function bdBack(p, why) { if (!p.give) return; if (p.give[0] === 'c') { const s = await loadSave(p.by_key); if (s) bdCosGive(p.by_key, s, p.give[1], why); } else await changeBag(p.by_key, { [p.give[0]]: p.give[1] }, why); }
 const fishSpec = a => a ? [a[0], a[1]] : null;
 
+/* 📊 12-23 쓰임 기록 (조돌맹 「기록만 일단 · 나중에 전체적으로 보게」): V.use {날짜: {키: [횟수, [사람 키]]}} · 30일만 · 운영자는 안 세요
+   키: m:메시지(서버가 받은 행동) · w:창 제목 · p:장소 칩 (화면이 1분마다 'use'로 모아 보내요) · 운영자 op 'use' {days} → 'use_rep' */
+const USE_SKIP = new Set(['pos', 'ping', 'hpos', 'save', 'use', 'cfh', 'hs_hit', 'cel_t', 'rt', 'skt']);
+function useAdd(me, k, n) { if (!V || !me || !me.key || me.admin || ADMINS.has(me.key)) return; const U = V.use || (V.use = {}), d = kstDay(), D = U[d] || (U[d] = {}); const e = D[k] || (D[k] = [0, []]); e[0] += n; if (!e[1].includes(me.key) && e[1].length < 200) e[1].push(me.key);
+  if (!useAdd.t || Date.now() - useAdd.t > 36e5) { useAdd.t = Date.now(); const ks = Object.keys(U).sort(); while (ks.length > 30) delete U[ks.shift()]; } vMark(); }
+function useRep(days) { const U = (V && V.use) || {}, ks = Object.keys(U).sort().slice(-Math.max(1, Math.min(30, days | 0 || 7))), R = {}; for (const d of ks) for (const [k, e] of Object.entries(U[d] || {})) { const r = R[k] || (R[k] = { n: 0, u: new Set(), d: 0 }); r.n += e[0] | 0; for (const u of e[1] || []) r.u.add(u); r.d++; } return { from: ks[0] || '', to: ks[ks.length - 1] || '', rows: Object.entries(R).map(([k, r]) => [k, r.n, r.u.size, r.d]).sort((a, b) => b[2] - a[2] || b[1] - a[1]) }; }
 function onMsg(ws, me, m) {
+  try { if (m && typeof m.t === 'string' && !USE_SKIP.has(m.t)) useAdd(me, 'm:' + m.t.slice(0, 24), 1); } catch (e) { }
   switch (m.t) {
+    case 'use': { if (m.v && typeof m.v === 'object') { let c = 0; for (const [k, n] of Object.entries(m.v)) { if (++c > 40) break; if (typeof k === 'string' && /^[wp]:/.test(k)) useAdd(me, k.slice(0, 36), Math.max(1, Math.min(50, n | 0))); } } return; }
     case 'look':
       me.look = cleanLook(m.look, me.save, me.color);
       broadcast({ t: 'look', id: me.id, look: me.look }, ws);
@@ -2053,6 +2061,7 @@ function onMsg(ws, me, m) {
       if (m.op === 'go_set') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.go = V.go || {}; const v = String(m.v || '');
         if (v === 'now') V.go.at = Date.now(); else if (v === 'def') V.go.at = GO_AT0; else if (v === 'reset') { V.gf = {}; V.gr = {}; V.gse = 0; } else { const t = Date.parse(v); if (!t) return ok('날짜를 못 읽었어요'); V.go.at = t; }
         if (v !== 'reset') V.gann = goOpen() ? (v === 'now' ? 0 : 1) : 0; vMark(); broadcast(goPub()); return ok('☁️ 그랜드 오픈: ' + new Date(goAt()).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + (v === 'reset' ? ' · 최초 기록 · 순위를 지웠어요' : '')); }
+      if (m.op === 'use') { const r = useRep(m.days); return send(ws, { t: 'use_rep', days: m.days | 0 || 7, ...r }); }
       if (m.op === 'f5') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.f5o = m.on ? Date.now() : 0; vMark(); broadcast({ t: 'f5', o: f5Open() ? 1 : 0 }); return ok(m.on ? '🌫️ 처음 샘 너머 안개를 걷었어요' : '🌫️ 안개를 다시 덮었어요 (처음 샘을 연 이웃이 ' + F5_NEED + '명이 되면 저절로 걷혀요)'); }
       if (m.op === 'pk_set') { const p = pkOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.v === 'open') { p.l = p.d = PK_GOAL; p.op = 1; } else { V.pk = null; pkOf(); } vMark(); celCast({ t: 'pk', pk: pkPub() }); return ok(m.v === 'open' ? '⛰️ 가장 높은 곳 문을 열었어요 (이번 주)' : '⛰️ 이번 주 가장 높은 곳을 처음 상태로 돌렸어요'); }   // 🧪 2026-11-17 시험용
       if (m.op === 'season_go') return seasonGo(ws);
