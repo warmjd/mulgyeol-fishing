@@ -447,7 +447,10 @@ input.tin:focus{outline:3px solid var(--lav);outline-offset:1px}
 .parch .wishc{background:rgba(255,250,232,.55)!important;border-color:rgba(120,84,44,.3)!important}.parch p{color:#4a2e1a}
 .wmsp{display:flex;flex-direction:column;gap:5px;margin:8px 0 0;font-size:12.5px}.wmsp>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .wmd.wms i{width:auto;height:auto;background:rgba(255,255,255,.9);border:2px solid #ffc94d;border-radius:8px;font-size:12px;font-style:normal;padding:0 2px;line-height:16px}.wmd.wms.ns i{border-color:#b8a8d8}
-#qpanel .qns.bs{color:#a8781a}
+#qpanel .qns{margin-top:4px;padding:3px 6px;border-radius:7px;font-size:11px;color:#2c6f7c;background:#e6f5f8;border:1px solid #bfe3ea}#qpanel .qns i{display:block;font-style:normal;font-size:9.5px;font-weight:700;opacity:.85}#qpanel .qns small{display:block;font-size:9.5px;color:#7a8a9a}
+#qpanel .qns.rd{color:#c0306a;background:#ffeef4;border-color:#f6bfd2}
+#qpanel .qns.bs{color:#8a5f0a;background:#fff6dc;border-color:#f0d58a}
+#wfpill u{text-decoration:none;color:#c07800;font-weight:800;font-size:10.5px}#wfpill.flip{animation:dkflip .35s ease}
 .rsky{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.rsk{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px}.rsk img{width:48px;height:41px;image-rendering:pixelated;flex:none}.rsk>div{flex:1;min-width:0}.rsk b{display:block;font-size:13px;color:#1d6e7a}.rsk span{font-size:11px;color:var(--muted,#8a7fa8)}
 .rsk.own{background:linear-gradient(90deg,#eafcff,#fff)}.rsk.own em{font-style:normal;color:#2fa6b8;font-weight:800}.rsk.nx{border-color:#2fc6d8;box-shadow:0 0 0 2px rgba(47,198,216,.18)}.rsk.lk{opacity:.5}.rsk.lk i{font-style:normal;font-size:11.5px;color:#8a7fa8;white-space:nowrap}
 .bub.cb b.hp{white-space:nowrap;display:inline-block}
@@ -6787,7 +6790,7 @@ let WF=null;
 function wfCatch(id){if(id!==wfId(wfWeek())||!ONLINE||!Net.me)return;Net.send({t:'wf_catch',id,len:F.len|0})}
 function wfHtml(){if(!WF){if(ONLINE&&Net.me)Net.send({t:'wf_get'});return'<div class="muted" style="padding:10px;text-align:center">불러오는 중…</div>'}
   const f=FISH[WF.id],left=Math.max(0,WF.ends-Date.now()),d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),me=Net.me&&Net.me.name,mine=(WF.hist||[]).find(x=>x.n===me&&!((S.wfc||{})[x.w]));
-  let s='<div class="wishc" style="background:linear-gradient(#fff8e0,#fff);border-color:#f0c050;text-align:center;line-height:1.7"><div style="font-size:12px" class="muted">이번 주 대회 물고기</div><img src="'+fishCan(WF.id).toDataURL()+'" style="width:64px;image-rendering:pixelated"><div style="font-size:17px;font-weight:800">'+esc(f?f.name:'?')+'</div><div class="muted" style="font-size:12px">'+(f?'📍 '+zoneNm(f.zone)+(condText(f)?' · '+esc(condText(f)):''):'')+' · 가장 크게 낚은 사람이 우승! · '+d+'일 '+h+'시간 남음</div><div style="font-size:12px">🏆 우승: 칭호 「🏅 주간 낚시 챔피언」 + 🎟️ 탈것 뽑기권 2 · 지난주 우승자는 한 주 쉬어요</div></div>';
+  let s='<div class="wishc" style="background:linear-gradient(#fff8e0,#fff);border-color:#f0c050;text-align:center;line-height:1.7"><div style="font-size:12px" class="muted">이번 주 대회 물고기</div><img src="'+fishCan(WF.id).toDataURL()+'" style="width:64px;image-rendering:pixelated"><div style="font-size:17px;font-weight:800">'+esc(f?f.name:'?')+'</div><div class="muted" style="font-size:12px">'+(f?'📍 '+zoneNm(f.zone)+(condText(f)?' · '+esc(condText(f)):''):'')+' · 가장 크게 낚은 사람이 우승! · '+d+'일 '+h+'시간 남음</div><div style="font-size:12px">🏆 1등 칭호 「🏅 주간 낚시 챔피언」 · 🎟️ 탈것 뽑기권 1등 1,000 · 2등 500 · 3등 300장 (주가 바뀌면 바로 들어와요) · 지난주 우승자는 한 주 쉬어요</div></div>';
   if(mine)s+='<button class="btn pink" style="width:100%;margin:6px 0" data-wfclaim="1">🏅 우승 상 받기 ('+esc(FISH[mine.id]?FISH[mine.id].name:'')+' '+mine.len+'cm)</button>';
   s+='<div class="sec">이번 주 순위</div>'+((WF.top||[]).length?WF.top.map((x,i)=>'<div class="rank'+(x[0]===me?' me':'')+'"><span class="r">'+(MEDAL[i]||i+1)+'</span><span class="n">'+esc(x[0])+'</span><span class="v">'+x[1]+'cm</span></div>').join(''):'<div class="muted" style="padding:8px;text-align:center">아직 아무도 못 낚았어요. 첫 기록의 주인공이 되어 봐요!</div>');
   if((WF.hist||[]).length)s+='<div class="sec">지난 챔피언</div>'+WF.hist.map(x=>'<div class="rank"><span class="r">🏅</span><span class="n">'+esc(x.n)+' <small class="muted">'+esc(FISH[x.id]?FISH[x.id].name:'')+'</small></span><span class="v">'+x.len+'cm</span></div>').join('');
@@ -14049,14 +14052,16 @@ function bestSpot(){if(!P)return null;let best=0,bp=-1;for(const z of BS_Z)if(bs
 let BSQ={};
 function bsGo(){const b=bestSpot();if(!b)return;GUIDE={x:b.x,y:b.y,ic:'💰',n:b.n};S.mmOff=false;toast(b.here?'💰 지금 있는 '+b.n+'이(가) 내가 연 곳 중 가장 벌이가 좋아요':'💰 화살표를 따라 '+b.n+'(으)로 · 내가 연 곳 중 가장 벌이가 좋아요')}
 function nextSpot(){if(!P)return null;
-  for(const z of[2,3,4,5])if(!hasZone(z)){let g=null,bd=1e18;for(const q of W.gates)if(q.zone===z){const d=(q.x*TS-P.x)**2+(q.y*TS-P.y)**2;if(d<bd){bd=d;g=q}}const rd=sdZoneN(z-1)>=(GATE_SD[z]||0)&&S.gold>=gateP(z);return g?{k:'z'+z,rd,n:ZONES[z-1].name,x:g.x*TS+8,y:g.y*TS+8,ic:'🚪'}:null}
-  if(!hasZone(6))return{k:'z6',rd:sdZoneN(5)>=(GATE_SD[6]||0)&&S.gold>=gateP(6),n:'⛵ 안개 섬',x:HOME_DOCK[0],y:HOME_DOCK[1],ic:'⛵'};
-  for(const r of NS_ORDER)if(!ezHas(r)){if(r>=17&&!F5O)continue;const p=nsWhere(r),sq=EZ_SD[r],rd=(r===6||hasZone(6))&&ezPv(r)&&(!sq||ezSdN(r)>=sq[1])&&S.gold>=ezP(r);if(p)return{k:'e'+r,rd,n:EZ_NM(r),x:p[0]*TS+8,y:p[1]*TS+8,ic:'🎣'}}
+  for(const z of[2,3,4,5])if(!hasZone(z)){let g=null,bd=1e18;for(const q of W.gates)if(q.zone===z){const d=(q.x*TS-P.x)**2+(q.y*TS-P.y)**2;if(d<bd){bd=d;g=q}}const rd=sdZoneN(z-1)>=(GATE_SD[z]||0)&&S.gold>=gateP(z);return g?{k:'z'+z,rd,p:gateP(z),n:ZONES[z-1].name,x:g.x*TS+8,y:g.y*TS+8,ic:'🚪'}:null}
+  if(!hasZone(6))return{k:'z6',p:gateP(6),rd:sdZoneN(5)>=(GATE_SD[6]||0)&&S.gold>=gateP(6),n:'⛵ 안개 섬',x:HOME_DOCK[0],y:HOME_DOCK[1],ic:'⛵'};
+  for(const r of NS_ORDER)if(!ezHas(r)){if(r>=17&&!F5O)continue;const p=nsWhere(r),sq=EZ_SD[r],rd=(r===6||hasZone(6))&&ezPv(r)&&(!sq||ezSdN(r)>=sq[1])&&S.gold>=ezP(r);if(p)return{k:'e'+r,rd,p:ezP(r),n:EZ_NM(r),x:p[0]*TS+8,y:p[1]*TS+8,ic:'🎣'}}
   return null}
 function needPet(){return !!P&&typeof cpS==='function'&&!cpS()&&((S.stats&&S.stats.catches)|0)>=5&&!onIsle()&&!!W.doors.home}
 function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needPet(),ln=!!LAN.k&&lanNow()&&!lanMine(),ns=(!inRealm()&&!inSea())?nextSpot():null,vis=!!P&&$('title').hidden&&!uiOpen&&!S.qOff&&!ECO.on&&F.mode==='idle'&&!inSea()&&!inRealm()&&(!done||!!ns||np||ln)&&(typeof fstepCur!=='function'||fstepCur()<0);
   /* 2026-12-02 조돌맹 「오늘의 마을 일은 아무도 안 해 · 그 자리에 간단한 길 안내」: 일지 다음 쪽 할 일 한 줄 · 누르면 나그네에게 화살표 */
-  if(!el){if(!vis)return;el=document.createElement('button');el.id='qpanel';el.onclick=()=>{const n2=knN(),ok2=n2<KN.length&&KN[n2][2](),s2=nextSpot(),q=PLAZA.nagne;
+  if(!el){if(!vis)return;el=document.createElement('button');el.id='qpanel';el.onclick=(ev)=>{const n2=knN(),ok2=n2<KN.length&&KN[n2][2](),s2=nextSpot(),q=PLAZA.nagne;
+    /* 🧭 12-23 조돌맹 「다음 낚시터랑 돈 잘 벌리는 곳 안내가 구분이 안 돼」: 줄마다 따로 눌러요 */
+    {const qq=ev&&ev.target&&ev.target.closest&&ev.target.closest('[data-q]');if(qq){if(qq.dataset.q==='bs'){bsGo();return}if(qq.dataset.q==='nx'&&s2){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast((s2.rd?'🔓 ':'🔒 ')+'화살표를 따라 '+s2.n+'(으)로 가요'+(s2.rd?'':' · 여는 곳을 미리 봐 둬요'));return}}}
     if(LAN.k&&lanNow()&&!lanMine()){GUIDE={x:SPRING[0]*TS+8,y:(SPRING[1]+3)*TS,ic:'🏮',n:'처음 샘'};S.mmOff=false;toast('🏮 화살표를 따라가 연못이나 처음 샘을 바라보면 등불을 띄울 수 있어요');return}
     if(needPet()&&!ok2){const p=goPos('home');if(p){GUIDE={id:'home',x:p[0],y:p[1],ic:'🐾',n:'동물의 집'};S.mmOff=false;toast('🐾 화살표를 따라 동물의 집에 가면 반려동물을 데려올 수 있어요');return}}
     if(ok2&&q){GUIDE={x:q[0]*TS+8,y:(q[1]+1)*TS+8,ic:'🕯️',n:'나그네'};S.mmOff=false;toast('화살표를 따라 나그네에게 가요');return}   /* 12-21: 「나그네에게 가 보세요」인데 눌렀더니 다음 낚시터로 안내하던 것 */
@@ -14067,7 +14072,7 @@ function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needP
   /* 🔓 12-21 조돌맹 「다음 문을 열 수 있게 되면 분명히 알려 줘야지」: 조건(골드 · 손맛)이 처음 다 찬 순간 한 번 크게 알리고, 안내 줄도 「열 수 있어요」로 반짝 */
   if(ns&&ns.rd){S.nrd=S.nrd||{};if(!S.nrd[ns.k]){S.nrd[ns.k]=1;saveState();try{showBanner('🔓 '+ns.n+' · 이제 열 수 있어요! (왼쪽 위 「다음」을 누르면 길 안내)');Snd.sfx('buy')}catch(e){}}}
   el.hidden=!vis;if(!vis)return;const ok=!done&&KN[n][2]();
-  const t=ln?'<b>오늘 밤</b><span>🏮 등불 띄우는 밤이에요 · 연못에 등불을</span>':'<b>다음</b><span>'+(np&&!ok?'🐾 동물의 집에서 반려동물을 데려와요':done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok&&!np?'<span class="qns'+(ns.rd?' rd':'')+'">'+(ns.rd?'🔓 지금 열 수 있어요 · ':'다음 낚시터 · ')+esc(ns.n)+'</span>'+(!ns.rd&&(BSQ.b=bestSpot())?'<span class="qns bs">💰 벌기 좋은 곳 · '+esc(BSQ.b.n)+(BSQ.b.here?' (여기)':'')+'</span>':''):'');
+  const t=ln?'<b>오늘 밤</b><span>🏮 등불 띄우는 밤이에요 · 연못에 등불을</span>':'<b>다음</b><span>'+(np&&!ok?'🐾 동물의 집에서 반려동물을 데려와요':done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok&&!np?'<span class="qns nx'+(ns.rd?' rd':'')+'" data-q="nx"><i>'+(ns.rd?'🔓 지금 열 수 있어요':'🔒 다음에 열 곳')+'</i>'+esc(ns.n)+(ns.rd||!(ns.p>0)?'':'<small>'+(S.gold>=ns.p?'골드는 모였어요 · 손맛 도감 더':fmt(Math.max(0,ns.p-S.gold))+'골드 더')+'</small>')+'</span>'+(!ns.rd&&(BSQ.b=bestSpot())?'<span class="qns bs" data-q="bs"><i>💰 돈 벌기 좋은 곳</i>'+esc(BSQ.b.n)+(BSQ.b.here?' (지금 여기)':'')+'</span>':''):'');
   if(el.dataset.k!==t){el.dataset.k=t;el.innerHTML=t;el.classList.toggle('ready',ok||!!(ns&&ns.rd&&!np))}}
 setInterval(questTick,1000);
 /* 📐 12-19 조돌맹 「왼쪽 위 빈칸 · 빈틈없게」: 왼쪽 위 알림들(소식 띠 · 낚시왕 · 월척 · 다음 안내)을 위 줄 바로 아래부터 차곡차곡 (예전엔 칸마다 정해 둔 높이라 안 보이는 칸 자리가 비었어요) */
@@ -14087,7 +14092,11 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1223c',PN_L=[
+const PN_V='1223d',PN_L=[
+ ['🎟️','대회 보상 크게','오늘의 낚시왕은 1 · 2 · 3등이 탈것 뽑기권 100 · 50 · 30장, 주간 낚시 대회는 1 · 2 · 3등이 1,000 · 500 · 300장을 받아요.'],
+ ['📟','1 · 2 · 3등 전광판','왼쪽 위 오늘 판과 주간 대회 판이 1등 → 2등 → 3등을 차례로 넘겨 보여 줘요.'],
+ ['🚩','깃발 경쟁','한 사람 깃발 3개 제한이 없어졌어요. 월요일에 깃발을 가장 많이 가진 1 · 2 · 3등이 탈것 뽑기권 500 · 250 · 120장, 황금 깃발 주인은 300장을 받아요.'],
+ ['🧭','다음 · 돈 벌기 안내 나눔','왼쪽 위 안내가 「🔒 다음에 열 곳」(모자란 골드)과 「💰 돈 벌기 좋은 곳」 두 칸으로 나뉘었어요. 칸마다 누르면 그곳으로 길 안내해요.'],
  ['👑','손맛 순위 두 탭','손맛 순위가 「👑 이번 주」와 「📖 모두」로 나뉘었어요. 이번 주 1등이 손맛 왕이에요. 모두 탭엔 다음 손맛 칭호까지 남은 종 수가 보이고, 800 · 1,000종 칭호가 새로 생겼어요.'],
  ['📖','쪽을 처음 채운 사람','도감 쪽을 마을에서 처음 다 채운 사람의 이름이 그 쪽에 작게 새겨져요.'],
  ['📷','사진작가 찰칵 2.0','찰칵이 둘레에서 사진이 잘 나오는 자리(물가 · 꽃 · 벤치 · 소품 곁)로 데려가서 찍어 줘요. 컨셉에 맞춰 자세와 표정을 잡고, 때에 맞는 빛으로 담아요. 사진첩은 폴라로이드처럼 날짜 · 장소 · 손글씨 컨셉이 적혀요.'],
@@ -15426,7 +15435,7 @@ function mmSheet(){const H=MMH||{f:[],wf:[]},row=(ic,L,fmtx)=>{if(!L.length)retu
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-s1hof]'))Net.send({t:'s1hof'})});
 function flagNear(){if(HUNT.on||CEL.on||inRealm()||!P)return null;const FP=flagPos();for(const z in FP){const[tx,ty]=FP[z];if(!FLAGS[z])continue;if(Math.hypot(tx*TS+8-P.x,ty*TS+12-P.y)<20)return{type:'x',fn:()=>{flagSheet(+z);if(ONLINE&&Net.me)Net.send({t:'flag_get'})},label:'🚩<br>깃발'}}return null}
 function flagSheet(z0){if(z0!=null)flagSheet.z=z0;const me=Net.me&&Net.me.name,FP=flagPos(),zs=Object.keys(FP).map(Number).sort((a,b)=>a-b),B=FLAG_B||{};let mine=0;zs.forEach(z=>{if(FLAGS[z]&&FLAGS[z]===me)mine++});
-  let h='<div class="wishc" style="font-size:12.5px;line-height:1.7">🎨 치장 상점 「🚩 깃발」에서 내 깃발 모양을 고를 수 있어요<br>🚩 이번 주 그 낚시터에서 <b>손으로 가장 많이 낚은 사람</b>의 깃발이 꽂혀요 (자동 낚시는 안 세요)<br>월요일 0시에 새로 · 지난주 깃발 하나마다 🎟️ 탈것 뽑기권 1 · 한 사람 깃발은 3개까지</div>'+(FLAG_GZ?'<div class="wishc" style="font-size:13px;line-height:1.7;background:#fff6d0;border-color:#ffd34d">🌟 <b>이번 주 황금 깃발: '+esc(zoneNm(FLAG_GZ))+'</b><br>이 깃발 주인은 다음 주에 🎟️ 탈것 뽑기권 3을 더 받아요 · 매주 월요일 다른 곳으로 옮겨 가요</div>':'')+'<div class="sec">내 깃발 <span class="cnt">'+mine+' / '+zs.length+'</span></div>';
+  let h='<div class="wishc" style="font-size:12.5px;line-height:1.7">🎨 치장 상점 「🚩 깃발」에서 내 깃발 모양을 고를 수 있어요<br>🚩 이번 주 그 낚시터에서 <b>손으로 가장 많이 낚은 사람</b>의 깃발이 꽂혀요 (자동 낚시는 안 세요)<br>월요일 0시에 새로 · 깃발을 가장 많이 가진 1 · 2 · 3등이 🎟️ 탈것 뽑기권 500 · 250 · 120장 (한 사람 몇 개든 꽂을 수 있어요 · 뺏고 뺏기는 한 주!)</div>'+(FLAG_GZ?'<div class="wishc" style="font-size:13px;line-height:1.7;background:#fff6d0;border-color:#ffd34d">🌟 <b>이번 주 황금 깃발: '+esc(zoneNm(FLAG_GZ))+'</b><br>이 깃발 주인은 다음 주에 🎟️ 탈것 뽑기권 300장을 더 받아요 · 매주 월요일 다른 곳으로 옮겨 가요</div>':'')+'<div class="sec">내 깃발 <span class="cnt">'+mine+' / '+zs.length+'</span></div>';
   h+=zs.sort((a,b)=>(b===FLAG_GZ)-(a===FLAG_GZ)).map(z=>{const own=FLAGS[z],top=B[z]||[],hi=z===flagSheet.z;return'<div class="row" style="'+(hi?'background:#fff6e0;border-radius:10px;':z===FLAG_GZ?'background:#fffbe6;border-radius:10px;':'')+'padding:6px 4px">'+(z===FLAG_GZ?'🌟':'')+'<span style="width:12px;height:12px;border-radius:3px;background:'+(own?nameCol(own):'#e0dcd4')+'"></span><div class="nm"><div><b>'+esc(zoneNm(z))+'</b> · '+(own?esc(own)+(own===me?' (나)':''):'<span class="muted">비어 있어요</span>')+'</div>'+(top.length?'<div class="muted" style="font-size:12px">'+top.map((e,i)=>['🥇','🥈','🥉'][i]+' '+esc(e[0])+' '+e[1]+'마리').join(' · ')+'</div>':'')+'</div></div>'}).join('');
   openSheet('🚩 낚시터 깃발',h)}
 function drawOthers(dt,list){
@@ -15839,14 +15848,16 @@ function routeNews(t){const s=fixJosa(String(t||''));if(!s)return;if(/ 님/.test
 let DAYK=null;
 function dkTick(){let el=$('dkpill');const vis=!!P&&$('title').hidden&&!uiOpen&&ONLINE&&Net.me&&DAYK&&!S.dkOff&&!ECO.on&&!inSea()&&(S.stats.catches|0)>=30;   /* 새 이웃 화면은 가볍게 (30마리부터) */
   if(!el){if(!vis)return;el=document.createElement('button');el.id='dkpill';el.onclick=()=>{const k=dkTick.cur;if(k==='sd'||k==='sh'){HOF_TAB=k;openHof()}else openDayK()};document.body.appendChild(el)}
-  el.hidden=!vis;if(!vis)return;const sl=dkSlides();if(!dkTick.t0)dkTick.t0=Date.now();const i=Math.floor((Date.now()-dkTick.t0)/5000)%sl.length,S1=sl[i];dkTick.cur=S1.k;
+  el.hidden=!vis;if(!vis)return;const sl=dkSlides();if(!dkTick.t0)dkTick.t0=Date.now();const i=Math.floor((Date.now()-dkTick.t0)/3500)%sl.length,S1=sl[i];dkTick.cur=S1.k;
   const t='<span class="dkc">'+S1.h+'</span>'+(sl.length<2?'':'<span class="dkd">'+sl.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('')+'</span>');
   if(el.dataset.k!==t){const flip=el.dataset.i!==String(i);el.dataset.k=t;el.dataset.i=i;el.innerHTML=t;if(flip){el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip')}}}
 /* 2026-11-12: 왼쪽 위 판은 「오늘의 낚시왕 → 👑 손맛 → ✨ 반짝」을 5초마다 넘겨요 (은비랜드 · 기부 · 강화는 명예의 전당에만 · 지저분하지 않게)
    ① ② 두 명 + 나 (3위 밖이면 순위와 개수) · 누르면 보고 있던 판의 순위표 */
 function dkSlides(){const me=Net.me.name,out=[];
   const two=(arr,u)=>{const a=arr.slice(0,2).map((x,j)=>'<u>'+(j+1)+'</u>'+esc(x.n)+(x.n===me?'(나)':'')+'<b>'+fmt(x.v)+u+'</b>').join(''),mi=arr.findIndex(x=>x.n===me);return a+(mi>=2?'<em>나 '+(mi+1)+'위 '+fmt(arr[mi].v)+u+'</em>':'')};
-  {const l=(DAYK.list||[]).map(x=>({n:x.name,v:x.n}));out.push({k:'dk',h:'🎣 오늘'+(l.length?two(l,''):' · 아직 아무도')})}
+  {const l=(DAYK.list||[]).map(x=>({n:x.name,v:x.n}));   /* 📟 12-23 조돌맹 「1 · 2 · 3등까진 넘어가는 전광판」: 한 장에 한 명씩 1 → 2 → 3등 (내가 3등 밖이면 나도 한 장) */
+    if(!l.length)out.push({k:'dk',h:'🎣 오늘 · 아직 아무도'});
+    else{l.slice(0,3).forEach((x,j)=>out.push({k:'dk',h:'🎣 오늘 <u>'+(j+1)+'</u>'+esc(x.n)+(x.n===me?'(나)':'')+'<b>'+fmt(x.v)+'마리</b>'}));const mi=l.findIndex(x=>x.n===me);if(mi>=3)out.push({k:'dk',h:'🎣 오늘 <em>나 '+(mi+1)+'위 '+fmt(l[mi].v)+'마리</em>'})}}
   return out;   // 2026-11-13: 왼쪽 위는 오늘 마릿수만 (손맛 · 반짝은 명예의 전당에서)
   const R=(ROSTER||[]).filter(r=>r&&r.name);
   for(const [k,ic,nm] of [['sd','👑','손맛'],['sh','✨','반짝']]){const l=R.map(r=>({n:r.name,v:r[k]|0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);if(k==='sd'&&KING&&KING.name){const ki=l.findIndex(x=>x.n===KING.name);if(ki>0)l.unshift(l.splice(ki,1)[0])}if(l.length)out.push({k,h:ic+nm+two(l,'종')})}
@@ -15855,12 +15866,15 @@ setInterval(dkTick,1000);
 /* 🏅 주간 낚시 대회 실시간 (2026-11-12): 낚시왕 판 아래 · 대회 물고기 · 어디서 · 1위 크기 · 내 크기 · 누르면 명예의 전당 주간 */
 function wfTick(){let el=$('wfpill');const vis=!!P&&$('title').hidden&&!uiOpen&&ONLINE&&Net.me&&WF&&!S.dkOff&&!ECO.on&&!inSea()&&(S.stats.catches|0)>=30;
   if(!el){document.body.classList.remove('wfon');if(!vis)return;el=document.createElement('button');el.id='wfpill';el.onclick=()=>{HOF_TAB='wf';openHof()};document.body.appendChild(el)}
-  el.hidden=!vis;document.body.classList.toggle('wfon',vis);if(!vis)return;const f=FISH[WF.id],top=(WF.top||[])[0],mi=(WF.top||[]).findIndex(x=>x[0]===Net.me.name);
-  const t='🏅 <img src="'+fishURL(WF.id)+'" alt=""> '+esc(f?f.name:'?')+' <small>'+(f?esc(zoneNm(f.zone)):'')+'</small> · '+(top?'1위 '+esc(top[0])+' <b>'+top[1]+'cm</b>':'아직 기록 없음')+(mi>0?' · 나 <b>'+WF.top[mi][1]+'cm</b>':mi===0?' (나!)':'');
-  if(el.dataset.k!==t){el.dataset.k=t;el.innerHTML=t}}
+  el.hidden=!vis;document.body.classList.toggle('wfon',vis);if(!vis)return;const f=FISH[WF.id],T3=(WF.top||[]).slice(0,3),mi=(WF.top||[]).findIndex(x=>x[0]===Net.me.name);
+  /* 📟 12-23: 1 → 2 → 3등을 3.5초마다 넘겨요 (전광판) · 내가 3등 밖이면 내 기록도 한 장 */
+  const sl=T3.map((x,j)=>'<u>'+(j+1)+'위</u> '+esc(x[0])+(j===mi?'(나)':'')+' <b>'+x[1]+'cm</b>');if(mi>=3)sl.push('나 '+(mi+1)+'위 <b>'+WF.top[mi][1]+'cm</b>');
+  const j=sl.length?Math.floor(Date.now()/3500)%sl.length:0;
+  const t='🏅 <img src="'+fishURL(WF.id)+'" alt=""> '+esc(f?f.name:'?')+' · '+(sl.length?sl[j]:'아직 기록 없음');
+  if(el.dataset.k!==t){const flip=el.dataset.j!==String(j);el.dataset.k=t;el.dataset.j=j;el.innerHTML=t;if(flip&&sl.length>1){el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip')}}}
 setInterval(()=>{wfTick();if(ONLINE&&Net.me&&!WF&&!wfTick.q){wfTick.q=1;Net.send({t:'wf_get'})}},2000);
 setInterval(()=>{if(ONLINE&&Net.me&&WF&&WF.w!==wfWeek())Net.send({t:'wf_get'})},60000);
-function openDayK(){const d=DAYK||{list:[]};Snd.sfx('ui');openSheet('오늘의 낚시왕','<div class="muted" style="font-size:12.5px;margin-bottom:8px">오늘 직접 낚은 마릿수예요. 반짝은 50마리, 신화는 100마리로 쳐요. 한국 시각 자정에 1등이 <b>🎟️ 탈것 뽑기권 2</b>와 마을 소식을 받아요 · 어제 낚시왕은 하루 쉬어요.</div>'+
+function openDayK(){const d=DAYK||{list:[]};Snd.sfx('ui');openSheet('오늘의 낚시왕','<div class="muted" style="font-size:12.5px;margin-bottom:8px">오늘 직접 낚은 마릿수예요. 반짝은 50마리, 신화는 100마리로 쳐요. 한국 시각 자정에 1 · 2 · 3등이 <b>🎟️ 탈것 뽑기권 100 · 50 · 30장</b>을 받아요 · 어제 낚시왕은 하루 쉬어요.</div>'+
   (d.list.length?d.list.map((x,i)=>'<div class="trow"><span style="width:28px;text-align:center;font-weight:700">'+(i+1)+'</span><span class="nm" style="color:'+nameCol(x.name)+'">'+esc(x.name)+'</span><b>'+fmt(x.n)+'마리</b></div>').join(''):'<div class="muted" style="text-align:center;padding:14px">오늘은 아직 아무도 안 낚았어요. 첫 번째가 되어 볼까요?</div>')+
   (d.last?'<div class="muted" style="font-size:12px;margin-top:10px">어제의 낚시왕: '+esc(d.last.name)+' ('+fmt(d.last.n)+'마리)</div>':'')+'<button class="btn ghost sm" data-mn="dkoff" style="margin-top:10px">'+(S.dkOff?'왼쪽 위 판 켜기':'왼쪽 위 판 끄기')+'</button>')}
 
