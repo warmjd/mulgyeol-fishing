@@ -5865,8 +5865,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-celb],[dat
   else if(b.dataset.wedans){const[k,ok]=b.dataset.wedans.split('|');Net.send({t:k,ok:ok==='1'});closeSheet()}});
 
 /* ----- 명예의 전당 ----- */
-let HOF_TAB='sd';const HOF_TABS=[['sd','👑 손맛','손맛 도감 종류 · 이 게임의 왕'],['wf','🏅 주간','주간 낚시 대회'],['sh','✨ 반짝','반짝이 물고기를 모은 종류'],['gt','👑 거대','거대 개체를 낚은 종류'],['enh','⚒️ 강화','낚싯대 강화 단계']];   /* 12-02 밤: 없어진 용사 · 은비랜드 · 마을 기여 탭 뺌 */
-let HOF_OPEN_T=0;function openHof(){const st=$('sheettitle');if(!$('sheetwrap').hidden&&st&&/명예의 전당/.test(st.textContent))Snd.sfx('tap');else Snd.sfx('ui');const t=HOF_TABS.find(x=>x[0]===HOF_TAB)||HOF_TABS[0];openSheet('🏆 명예의 전당','<div class="muted" style="font-size:12.5px;margin-bottom:8px">물결마을에서 가장 빛나는 사람들이에요. 매일 바뀌어요! <a href="#" onclick="openDayK();return false">오늘의 낚시왕 보기 →</a></div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">'+HOF_TABS.map(x=>'<button class="btn '+(x[0]===t[0]?'pink':'ghost')+'" style="padding:5px 9px;font-size:12.5px" data-hoft="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(t[0]==='wf'?wfHtml():rankFull(t[0],t[1]+' · '+t[2])))}
+let HOF_TAB='sd';const HOF_TABS=[['sd','👑 손맛','손맛 도감 종류'],['wf','🏅 주간','주간 낚시 대회'],['sh','✨ 반짝','반짝이 물고기를 모은 종류'],['gt','👑 거대','거대 개체를 낚은 종류'],['enh','⚒️ 강화','낚싯대 강화 단계']];   /* 12-02 밤: 없어진 용사 · 은비랜드 · 마을 기여 탭 뺌 */
+let HOF_OPEN_T=0;function openHof(){const st=$('sheettitle');if(!$('sheetwrap').hidden&&st&&/명예의 전당/.test(st.textContent))Snd.sfx('tap');else Snd.sfx('ui');const t=HOF_TABS.find(x=>x[0]===HOF_TAB)||HOF_TABS[0];openSheet('🏆 명예의 전당','<div class="muted" style="font-size:12.5px;margin-bottom:8px">물결마을에서 가장 빛나는 사람들이에요. 매일 바뀌어요! <a href="#" onclick="openDayK();return false">오늘의 낚시왕 보기 →</a></div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">'+HOF_TABS.map(x=>'<button class="btn '+(x[0]===t[0]?'pink':'ghost')+'" style="padding:5px 9px;font-size:12.5px" data-hoft="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(t[0]==='sd'?'<div class="muted" style="font-size:11.5px;margin:-2px 0 8px">👑 손맛 왕 = 이번 주(월요일 0시 ~ 일요일 밤) 손으로 처음 만난 종이 가장 많은 사람 · 같으면 지금 왕이 지켜요 · 아래 순위는 지금까지 모은 손맛 도감 종 수예요</div>':'')+(t[0]==='wf'?wfHtml():rankFull(t[0],t[1]+' · '+t[2])))}
 
 /* ----- 결혼 ----- */
 const WED_OUT=['o_tux','o_wdress'],RINGS=['ring_silver','ring_pearl','ring_dia','ring_star','ring_rainbow','ring_world'];
@@ -8933,7 +8933,7 @@ function openRoster(){
   {const on=L.filter(p=>p.on),off=L.filter(p=>!p.on);h+='<div class="sec">🏘️ 마을 사람들 <span class="cnt">지금 '+on.length+'명 · 모두 '+L.length+'명</span></div><div style="font-size:12.5px;line-height:1.8">'+on.map(p=>'🟢 '+esc(p.name)+' <span class="muted">Lv'+(p.lv|0)+'</span>').join(' · ')+(off.length?'<div class="muted" style="font-size:12px">'+off.slice(0,40).map(p=>esc(p.name)).join(' · ')+'</div>':'')+'</div>';}
   if(!ONLINE)h+='<div class="muted" style="font-size:12px;margin-top:8px">혼자 모드예요. 친구들과 하면 마을 사람들이 여기에 보여요.</div>';
   const sr=L.map(p=>({name:p.name,sd:p.me?sdTotal():p.sd|0,gt:p.me?Object.keys(giantS()).length:p.gt|0})).sort((a,b)=>b.sd-a.sd);
-  h+='<div class="sec" style="margin-top:12px">🎣 손맛 순위 <span class="muted" style="font-size:12px">· 직접 낚은 물고기 종 수 · 👑 거대 개체</span></div>'+(KING?'<div class="wishc" style="background:linear-gradient(#fff8d0,#ffeaa0);border-color:#f0b030;font-size:12.5px">👑 <b>이번 주 손맛 왕: '+esc(KING.name)+'</b> (이번 주 새로 '+KING.n+'종)<br>이번 주 손으로 처음 만난 종이 가장 많은 사람이 왕이에요 · 월요일마다 새로 시작해요 (같으면 지금 왕이 지켜요) · 전체 '+FISH.length+'종</div>':'')+sr.map((p,i)=>'<div class="rank"><span class="r">'+(i+1)+'</span><span class="n">'+(isKingName(p.name)?'👑 ':'')+esc(p.name)+'</span><span class="v">'+p.sd+'종</span><span class="muted" style="font-size:11px">👑'+p.gt+'</span></div>').join('');
+  h+='<div class="sec" style="margin-top:12px">🎣 손맛 순위 <span class="muted" style="font-size:12px">· 직접 낚은 물고기 종 수 · 👑 거대 개체</span></div>'+(KING?'<div class="wishc" style="background:linear-gradient(#fff8d0,#ffeaa0);border-color:#f0b030;font-size:12.5px">👑 <b>이번 주 손맛 왕: '+esc(KING.name)+'</b> (이번 주 새로 '+KING.n+'종)<br>이번 주 손으로 처음 만난 종이 가장 많은 사람이 왕이에요 · 월요일마다 새로 시작해요 (같으면 지금 왕이 지켜요) · 전체 '+FISH.length+'종</div>':'<div class="muted" style="font-size:11.5px;margin:-2px 0 8px">👑 손맛 왕 = 이번 주(월요일 0시 ~ 일요일 밤) 손으로 처음 만난 종이 가장 많은 사람 · 같으면 지금 왕이 지켜요 · 아래 순위는 지금까지 모은 손맛 도감 종 수예요</div>')+sr.map((p,i)=>'<div class="rank"><span class="r">'+(i+1)+'</span><span class="n">'+(isKingName(p.name)?'👑 ':'')+esc(p.name)+'</span><span class="v">'+p.sd+'종</span><span class="muted" style="font-size:11px">👑'+p.gt+'</span></div>').join('');
   if(ONLINE&&Net.me)h+='<div class="muted" style="font-size:12px;margin-top:8px">🏘️ 마을 도감: 우리 마을이 함께 만난 물고기 '+VDEX.length+' / '+FISH.length+'종</div>';
   openSheet('🏘️ 마을 사람들',h);
 }
@@ -14065,7 +14065,8 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1223',PN_L=[
+const PN_V='1223b',PN_L=[
+ ['👑','손맛 왕 기준','명예의 전당 · 마을 현황판 손맛 순위 위에 손맛 왕 기준을 작게 적었어요 (이번 주 월요일 0시부터 손으로 처음 만난 종 수).'],
  ['📷','사진작가 찰칵 2.0','찰칵이 둘레에서 사진이 잘 나오는 자리(물가 · 꽃 · 벤치 · 소품 곁)로 데려가서 찍어 줘요. 컨셉에 맞춰 자세와 표정을 잡고, 때에 맞는 빛으로 담아요. 사진첩은 폴라로이드처럼 날짜 · 장소 · 손글씨 컨셉이 적혀요.'],
  ['🔧','수리비','뒤따르는 물결이 붙은 이웃은 낚싯대 수리비도 그만큼 덜 들어요.'],
  ['🫧','샘물 한 병','처음 샘에서 손으로 낚다 보면 가끔 샘물 한 병을 떠 와요. 샘 곁 바구니에서 뒤따르는 이웃 한 명에게 보내면 그 이웃의 다음 물가 길에 조금 보태져요. 받는 사람은 누가 보냈는지 몰라요.'],
