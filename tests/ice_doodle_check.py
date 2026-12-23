@@ -52,6 +52,15 @@ async def main():
             bad('얼음 곁에서 「낙서」 버튼이 안 떠요 %s' % act)
         await B.evaluate("Net.send({t:'ice_doodle',n:%r,s:3,w:'보고 싶어'})" % na)
         await B.wait_for_timeout(1500)
+        await B.evaluate("Net.send({t:'ice_hold',n:%r})" % na)
+        await B.wait_for_timeout(1500)
+        hd = await B.evaluate("(ICE.get(%r)||{}).hd||null" % na)
+        print('맡아 줌', hd)
+        if not hd or hd[0] != nb:
+            bad('자리 맡아 주기가 안 돼요')
+        px = await B.evaluate("pxCan('heart').width===9&&ICE_ST.every(k=>PXI[k])")
+        if not px:
+            bad('픽셀 도장 그림이 없어요')
         dd = await B.evaluate("(ICE.get(%r)||{}).dd||null" % na)
         print('낙서', dd)
         if not dd or dd[0][1] != 3 or dd[0][2] != '보고 싶어':
@@ -65,6 +74,13 @@ async def main():
             bad('돌아왔는데 발밑 흔적이 없어요')
         if mine and not mine[2]:
             bad('「내가 없는 동안」 창이 안 떠요')
+        hb = await A.evaluate("(()=>{hbTick();const e=document.getElementById('hbpill');return [HBW&&HBW.n, HBW&&HBW.u-Date.now()>25*60e3, !!e&&!e.hidden, (HBW&&HBW.l||[])[0], hbK()<1]})()")
+        print('자리 온기', hb)
+        if not hb or hb[0] != 1 or not hb[1] or hb[3] != nb or not hb[4]:
+            bad('돌아왔는데 자리 온기가 이상해요 %s' % hb)
+        de = await A.evaluate("deEmoji('🎣 오늘 ★5 · 남겼어요')")
+        if de != '오늘 ★5 · 남겼어요':
+            bad('이모지 빼기가 이상해요 %r' % de)
         seen = await B.evaluate("IDD.has(%r)" % na)
         if not seen:
             bad('친구 화면에 돌아온 사람 흔적이 안 보여요')

@@ -974,7 +974,7 @@ wss.on('connection', (ws, req) => {
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
         for (const [ows, op] of players) if (ows !== ws) send(ws, { t: 'join', id: op.id, name: op.name, color: op.color, x: op.x, y: op.y, d: op.d, here: op.here, look: op.look });
         broadcast({ t: 'join', id: p.id, name: p.name, color: p.color, look: p.look }, ws);
-        send(ws, { t: 'ice', list: icePub().filter(e => e.n !== p.name) }); try { iceBack(ws, p); } catch (e) { } iceOff(p); send(ws, { t: 'idds', o: iddPub() });   // ❄️ 나간 자리 얼음
+        send(ws, { t: 'ice', list: icePub().filter(e => e.n !== p.name) }); try { iceBack(ws, p); } catch (e) { } iceOff(p); { const hb = V && V.hb && V.hb[p.name]; if (hb && hb.u > Date.now()) setTimeout(() => send(ws, { t: 'hb_mine', e: hb, old: 1 }), 1500); } send(ws, { t: 'idds', o: iddPub() });   // ❄️ 나간 자리 얼음
         send(ws, { t: 'trc', list: trcPub() });   // 🎣 낚시 자리의 흔적
         if (p.save && p.save.cpx) { p.save.cpx.on = Date.now(); send(ws, cpxPub(p.save)); }
         try { mvpGift(ws, p, 'day'); } catch (e) { }
@@ -1126,8 +1126,16 @@ function iceDoodle(ws, me, m) { if (!V || !V.ice || !me.here) return; const now 
   if (!e || k0 === me.key) return; if (Math.hypot((me.x || 0) - e.x, (me.y || 0) - e.y) > 64) return send(ws, { t: 'news', text: '조금 더 가까이 가요' });
   const st = Math.max(0, Math.min(ICE_ST - 1, m.s | 0)), w = cleanText(m.w || '', 20); const L = Array.isArray(e.dd) ? e.dd.filter(d => d[0] !== me.name) : []; if (L.length >= 8) return send(ws, { t: 'news', text: '이 동상엔 자리가 꽉 찼어요' });
   L.push([me.name, st, w]); e.dd = L; vMark(); broadcast({ t: 'ice_dd', n: e.n, dd: L }); }
-function iceBack(ws, p) { if (!V || !V.ice) return; const e = V.ice[p.key]; if (!e || !Array.isArray(e.dd) || !e.dd.length) return; const away = Math.min(IDD_MAX, Date.now() - (e.t || Date.now()));
-  V.idd = V.idd || {}; V.idd[p.name] = { l: e.dd.slice(0, 8), u: Date.now() + Math.max(30 * 60e3, away) }; vMark(); broadcast({ t: 'idd', n: p.name, e: V.idd[p.name] }); send(ws, { t: 'idd_mine', e: V.idd[p.name] }); }
+function iceBack(ws, p) { if (!V || !V.ice) return; const e = V.ice[p.key]; if (!e) return; const now = Date.now(), away = Math.min(IDD_MAX, now - (e.t || now));
+  if (Array.isArray(e.dd) && e.dd.length) { V.idd = V.idd || {}; V.idd[p.name] = { l: e.dd.slice(0, 8), u: now + Math.max(30 * 60e3, away) }; vMark(); broadcast({ t: 'idd', n: p.name, e: V.idd[p.name] }); send(ws, { t: 'idd_mine', e: V.idd[p.name] }); }
+  /* 🤝 12-23 자리 맡아 주기: 맡아 준 사람 하나마다 온기 30분 (최대 5) · 뒤따라오는 사람은 두 배 */
+  if (Array.isArray(e.hd) && e.hd.length) { const l = e.hd.slice(0, 5), bh = bkBehind(p.key) > 0; V.hb = V.hb || {}; V.hb[p.name] = { l, n: l.length, u: now + l.length * HB_MS * (bh ? 2 : 1), bh: bh ? 1 : 0 }; vMark(); send(ws, { t: 'hb_mine', e: V.hb[p.name] }); } }
+const HB_MS = 30 * 60e3;
+function iceHold(ws, me, m) { if (!V || !V.ice || !me.here) return; const now = Date.now(); if (now - (me.ihT || 0) < 2500) return; me.ihT = now;
+  let k0 = null, e = null; for (const k in V.ice) if (V.ice[k] && V.ice[k].n === String(m.n || '')) { k0 = k; e = V.ice[k]; }
+  if (!e || k0 === me.key) return; if (Math.hypot((me.x || 0) - e.x, (me.y || 0) - e.y) > 64) return send(ws, { t: 'news', text: '조금 더 가까이 가요' });
+  const L = Array.isArray(e.hd) ? e.hd : (e.hd = []); if (L.includes(me.name)) return send(ws, { t: 'news', text: '벌써 자리를 맡아 줬어요' }); if (L.length >= 8) return;
+  L.push(me.name); vMark(); broadcast({ t: 'ice_hd', n: e.n, hd: L }); }
 function iceOff(p) { if (V && V.ice && V.ice[p.key]) { delete V.ice[p.key]; vMark(); broadcast({ t: 'ice_off', n: p.name }); } }
 
 /* ---------- 🎣 낚시 자리의 흔적 (2026-11-17): 한자리에서 오래 낚으면 의자 · 미끼통이 남고, 큰 걸 낚은 자리엔 물고기 팻말 · 하루 동안
@@ -1226,7 +1234,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look }, bkl: Array.isArray(s.bkl) ? s.bkl.slice(-100) : [] }; }   /* 🧺 12-21 물결 바구니에 두고 온 기록만은 처음부터 해도 남아요 */
-const S2_RESET_V = ['idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1700,6 +1708,7 @@ function onMsg(ws, me, m) {
     case 'keep_gift': keepGift(ws, me, m); break;
     case 'lan_get': case 'lan_put': lanMsg(ws, me, m); break;
     case 'ice_doodle': try { iceDoodle(ws, me, m); } catch (e) { } break;
+    case 'ice_hold': try { iceHold(ws, me, m); } catch (e) { } break;
     case 'idd_del': { if (!V || !V.idd || !V.idd[me.name]) break; const E = V.idd[me.name], i = m.i | 0; if (i < 0 || i >= E.l.length) break; E.l.splice(i, 1); if (!E.l.length) delete V.idd[me.name]; vMark(); broadcast({ t: 'idd', n: me.name, e: V.idd[me.name] || null }); break; }
     case 'rod_fix': withLock(me.key, async () => {   /* 🔧 12-14 낚싯대 수리 · 골드는 서버가 빼요 */
       const s = me.save; if (!s) return; const RM = rdMaxOf(s), d = s.rdur == null ? RM : Math.max(0, Math.min(RM, s.rdur | 0));
