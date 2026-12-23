@@ -30,7 +30,7 @@ CLIENT = """(()=>{const o={};o.SELL=[SELL_X,SELL_MX];o.SKY_R={};SKY.forEach(e=>o
  o.GATE_SD=GATE_SD;o.ZONE_PRICE=ZONE_PRICE;o.MYTH_PRICE=MYTH_PRICE;o.ULT_PRICE=ULT_PRICE;o.ULT_G=ULT_G;o.GDN_R=GDN_R;o.SEA2_R=SEA2_R;o.FARM_C=FARM_C;o.VFK={w:CF_K.w,m:CF_K.m,v:CF_K.v};o.FISH_N=FISH.length;o.HF_T=HFIELDS.map(f=>f.t);
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
  o.CP_RW=CP_RW.map(r=>r[0]);o.CEL_FISH=CEL_FISH.map(f=>f[0]);
- o.ZRW=ZRW;o.RIDES=RIDES.map(q=>[q[0],q[3]]);o.RIDE_RATE=RIDE_RATE;o.RIDE_SKY=RIDE_SKY;o.DYE_T=DYE_T;o.CG_POOL=SEAT2.map(q=>['sk_'+q[0],q[2]]);o.CG_W=CG_W;o.CG_PRICE=CG_PRICE;o.GB_POOL=GBOAT.map(q=>['gb_'+q[0],q[2]]);o.CG_BOXP=Object.fromEntries(Object.entries(CG_BOX).map(([k,v])=>[k,v.price]));o.HAIR_N=HAIRS.length;o.HS_N=HSTYLES.length;o.RIDE_PRICE=RIDE_PRICE;o.STAMP_TK=STAMP_TK;o.STAMP_MYTH=STAMP_MYTH;o.ENH_S=ENH.S;o.ENH_GOLD=ENH.P.map((q,i)=>ENH_GOLD(i));o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
+ o.ZRW=ZRW;o.RIDES=RIDES.map(q=>[q[0],q[3]]);o.RIDE_RATE=RIDE_RATE;o.RIDE_SKY=RIDE_SKY;o.DYE_T=DYE_T;o.CG_POOL=SEAT2.map(q=>['sk_'+q[0],q[2]]);o.CG_W=CG_W;o.CG_PRICE=CG_PRICE;o.GB_POOL=GBOAT.map(q=>['gb_'+q[0],q[2]]);o.XT_ORN=XT_ORN.map(q=>[q[0],q[2]]);o.XT_MAX=XT_MAX;o.CG_BOXP=Object.fromEntries(Object.entries(CG_BOX).map(([k,v])=>[k,v.price]));o.HAIR_N=HAIRS.length;o.HS_N=HSTYLES.length;o.RIDE_PRICE=RIDE_PRICE;o.STAMP_TK=STAMP_TK;o.STAMP_MYTH=STAMP_MYTH;o.ENH_S=ENH.S;o.ENH_GOLD=ENH.P.map((q,i)=>ENH_GOLD(i));o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
  o.COS=COS.filter(c=>c&&c.id).map(c=>[c.id,c.k]);o.COS_PRICE=cosPriceMap();o.FPOOL=fishPoolMap();o.HST=hsTileMap();o.PAGES=pageMap();
  return o})()"""
 
@@ -91,7 +91,7 @@ async def main():
     same('가게 주인 좋아하는 물고기 KEEP_FAV', C['KEEP_FAV'], S['KEEP_FAV'])
     same('주인 정 단계 KP_LV', C['KP_LV'], S['KP_LV'])
     same('깊은 호수 도감 조건 EZ_SD', C['EZ_SD'], S['EZ_SD'])
-    for k in ['RIDES', 'RIDE_RATE', 'RIDE_PRICE', 'RIDE_SKY', 'DYE_T', 'HAIR_N', 'HS_N', 'CG_POOL', 'CG_W', 'CG_PRICE', 'GB_POOL', 'CG_BOXP']:
+    for k in ['RIDES', 'RIDE_RATE', 'RIDE_PRICE', 'RIDE_SKY', 'DYE_T', 'HAIR_N', 'HS_N', 'CG_POOL', 'CG_W', 'CG_PRICE', 'GB_POOL', 'CG_BOXP', 'XT_ORN', 'XT_MAX']:
         same('탈것 ' + k, C[k], S[k])
     same('도장 강화권 STAMP_TK', C['STAMP_TK'], S['STAMP_TK'])
     same('도장 강화권 STAMP_MYTH', C['STAMP_MYTH'], S['STAMP_MYTH'])
