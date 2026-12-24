@@ -3930,12 +3930,15 @@ const XT_FROM = Date.UTC(2026, 11, 23, 9), XT_TO = Date.UTC(2027, 0, 20, 15);
 const xtOn = () => !!process.env.TEST_XT || (Date.now() >= XT_FROM && Date.now() < XT_TO);
 const xtOf = () => { const x = V.xt && typeof V.xt === 'object' ? V.xt : (V.xt = {}); if (!x.o || typeof x.o !== 'object') x.o = {}; return x; };
 const xtPub = (s) => { const x = xtOf(); return { t: 'xt', on: xtOn() ? 1 : 0, o: x.o, sd: x.sd || '', done: x.done ? 1 : 0, mine: s && s.xto && typeof s.xto === 'object' ? s.xto : {}, td: s && s.xtd && s.xtd.d === kstDay() ? s.xtd.n | 0 : 0, tdm: XT_DAY }; };
+/* 🎅 12-24 산타 썰매 (client santaSlot 같은 식 · H2 같은 해시): 소장품 기간에 20분마다 60% · 지나간 뒤 3분 동안 소장품 ×4 · 트리 장식 ×2 (하루 몫은 그대로) */
+const SANTA_SL = 20 * 60e3, SANTA_B = 3 * 60e3, SANTA_XC = 4, SANTA_XT = 2;
+const santaOn = (now = Date.now()) => { if (process.env.TEST_SANTA) return true; if (!xcOn()) return false; const ss = Math.floor(now / SANTA_SL); if (!(H2s(ss, 4, 77) < .6)) return false; const s0 = ss * SANTA_SL + Math.floor(H2s(ss, 3, 77) * (SANTA_SL - SANTA_B - 60e3)); return now >= s0 && now < s0 + SANTA_B; };
 function xtDrop(ws, me) {
   if (!V || !xtOn()) return; const s = me.save; if (!s) return; const x = xtOf();
   const sp = (process.env.TEST_XT && /^트리별/.test(me.name)) ? 1 : Date.now() >= XT_STAR_LATE ? XT_STAR_P2 : XT_STAR_P;
   let k = null;
   if (!x.sd && Math.random() < sp) { k = 'star'; x.sd = me.name; vMark(); }
-  else if (Math.random() < (process.env.TEST_XT && /^트리/.test(me.name) ? 1 : XT_P)) { const w = XT_W.slice(0, 5), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum, t = 0; for (; t < 4; t++) { r -= w[t]; if (r < 0) break; } const L = XT_ORN.filter(q => q[1] + 1 === t); k = L[(Math.random() * L.length) | 0][0]; }
+  else if (Math.random() < (process.env.TEST_XT && /^트리/.test(me.name) ? 1 : XT_P * (santaOn() ? SANTA_XT : 1))) { const w = XT_W.slice(0, 5), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum, t = 0; for (; t < 4; t++) { r -= w[t]; if (r < 0) break; } const L = XT_ORN.filter(q => q[1] + 1 === t); k = L[(Math.random() * L.length) | 0][0]; }
   if (!k) return; const o = s.xto && typeof s.xto === 'object' ? s.xto : (s.xto = {}); o[k] = Math.min(99, (o[k] | 0) + 1); queueSave(me.key, s);
   const tier = (XT_ORN.find(q => q[0] === k) || [0, -1])[1];
   send(ws, { t: 'xt_got', k, mine: o });
@@ -3962,7 +3965,7 @@ function xcDrop(ws, me) {
   const dd = kstDay(); if (!s.xcd || s.xcd.d !== dd) s.xcd = { d: dd, n: 0 };
   const test = process.env.TEST_XT && /^소장/.test(me.name);
   if ((s.xcd.n | 0) >= XC_DAY) return;
-  if (!(test || Math.random() < XC_P)) return;
+  if (!(test || Math.random() < XC_P * (santaOn() ? SANTA_XC : 1))) return;
   const sum = XC_W.reduce((a, b) => a + b, 0); let r = Math.random() * sum, t = 0; for (; t < XC_W.length - 1; t++) { r -= XC_W[t]; if (r < 0) break; }
   const L = XC.filter(q => q[1] + 1 === t); let k = L[(Math.random() * L.length) | 0][0];
   const cos = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); const own = Array.isArray(cos.own) ? cos.own : [];
