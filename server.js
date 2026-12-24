@@ -1077,7 +1077,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['sto', 'xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1741,6 +1741,7 @@ function onMsg(ws, me, m) {
     case 'keep_gift': keepGift(ws, me, m); break;
     case 'kw_get': send(ws, kwPub()); break;
     case 'xc_get': case 'xg_put': case 'xg_deal': xcMsg(ws, me, m); break;
+    case 'sto_get': case 'sto': stoMsg(ws, me, m); break;
     case 'lan_get': case 'lan_put': lanMsg(ws, me, m); break;
     case 'ice_doodle': try { iceDoodle(ws, me, m); } catch (e) { } break;
     case 'ice_hold': try { iceHold(ws, me, m); } catch (e) { } break;
@@ -3983,6 +3984,27 @@ function xgDeal(force) {
   broadcast({ t: 'big', g: 3, text: '🎁 트리 밑 선물이 이웃들에게 하나씩 건너갔어요' });
 }
 setInterval(() => { try { xgDeal(false); } catch (e) { } }, 30000);
+/* 📦 12-24 물결 창고 (조돌맹 「보관함 탭 말고 건물 같은 창고로 직접 가서 넣고 빼게」): s.sto {xc 소장품, xo 트리 장식, dc 내 땅 꾸밈} · 가방(s.xc · s.xto · farmOf(s).inv)과 서로 옮겨요
+   'sto_get' · 'sto' {c, k, d 1 맡기기 / -1 꺼내기, n 개수 · k '*' = 그 칸 모두 (dc는 kf 1이면 추억만 · 0이면 추억 빼고)} → 'sto' {wh, xc, xo, inv} */
+const stoOf = s => { const w = s.sto && typeof s.sto === 'object' ? s.sto : (s.sto = {}); for (const c of ['xc', 'xo', 'dc']) if (!w[c] || typeof w[c] !== 'object') w[c] = {}; return w; };
+const stoSrc = (s, c) => c === 'xc' ? xcOf(s) : c === 'xo' ? (s.xto && typeof s.xto === 'object' ? s.xto : (s.xto = {})) : farmOf(s).inv;
+const stoOk = (c, k) => c === 'xc' ? XC.some(q => q[0] === k) && !XC_HAT.has(k) : c === 'xo' ? XT_ORN.some(q => q[0] === k) : c === 'dc' ? !!ISL_OBJ[k] && !/^alof/.test(k) : false;
+const stoPub = s => ({ t: 'sto', wh: stoOf(s), xc: xcOf(s), xo: s.xto || {}, inv: farmOf(s).inv });
+function stoMsg(ws, me, m) {
+  if (!V) return; const s = me.save; if (!s) return;
+  if (m.t === 'sto_get') return send(ws, stoPub(s));
+  return withLock(me.key, async () => {
+    const now = Date.now(); if (now - (me.stoT || 0) < 150) return; me.stoT = now;
+    const c = String(m.c || ''), d = m.d === -1 ? -1 : 1; if (!['xc', 'xo', 'dc'].includes(c)) return;
+    const W2 = stoOf(s)[c], B = stoSrc(s, c), from = d === 1 ? B : W2, to = d === 1 ? W2 : B;
+    const keys = m.k === '*' ? Object.keys(from).filter(k => stoOk(c, k) && (c !== 'dc' || (m.kf ? /^kf_/.test(k) : !/^kf_/.test(k)))) : [String(m.k || '')];
+    let moved = 0;
+    for (const k of keys) { if (!stoOk(c, k)) continue; const have = from[k] | 0; const n = m.k === '*' ? have : Math.max(1, Math.min(999, m.n | 0 || 1)); const q = Math.min(have, n); if (q <= 0) continue;
+      from[k] = have - q; if (!from[k]) delete from[k]; to[k] = Math.min(9999, (to[k] | 0) + q); moved += q; }
+    if (moved) queueSave(me.key, s);
+    send(ws, Object.assign(stoPub(s), { moved, d }));
+  }).catch(e => console.error('sto', e.message));
+}
 function xcMsg(ws, me, m) {
   if (!V) return; const s = me.save; if (!s) return;
   if (m.t === 'xc_get') return send(ws, xcPub(s, me.key));

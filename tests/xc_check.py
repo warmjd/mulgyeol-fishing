@@ -52,11 +52,32 @@ async def main():
             bad('손으로 낚을 때 소장품이 걸리고 하루 6개에서 멈춰야 해요 %s' % r)
         if r['c'] < 7:
             bad('봇이 충분히 못 낚았어요 %s' % r)
-        h = await A.evaluate("(()=>{openBag();bagTab='box';renderBag();const b=document.getElementById('sheetbody');return{sec:b.querySelectorAll('.bxsec').length,t:b.querySelectorAll('.bxi:not(.dk)').length,dk:b.querySelectorAll('.bxi.dk').length}})()")
-        print('보관함', h)
-        if h['sec'] < 4 or h['t'] < 2 or h['dk'] < 5:
-            bad('보관함 선반 · 그림자 칸이 안 보여요 %s' % h)
+        await A.evaluate("storeSheet()")
+        await A.wait_for_timeout(1200)
+        k0 = await A.evaluate("(XC.find(q=>!XC_HAT.has(q[0])&&(XCS.mine[q[0]]|0)>0)||[])[0]||''")
+        b0 = await A.evaluate("XCS.mine['%s']|0" % k0)
+        await A.evaluate("document.querySelector('[data-sto=b][data-stok=%s]').click()" % k0)
+        await A.wait_for_timeout(1200)
+        r4 = await A.evaluate("({b:XCS.mine['%s']|0,w:(STO.wh.xc||{})['%s']|0,sh:document.querySelectorAll('.bxshelf.sto .bxi').length,dk:document.querySelectorAll('.bxshelf.sto .bxi.dk').length})" % (k0, k0))
+        print('창고 맡기기', k0, b0, r4)
+        if r4['b'] != b0 - 1 or r4['w'] != 1 or r4['dk'] < 5:
+            bad('창고에 맡기기가 안 돼요 %s' % r4)
         await A.screenshot(path='/tmp/xcbox.png')
+        await A.evaluate("document.querySelector('[data-sto=w][data-stok=%s]').click()" % k0)
+        await A.wait_for_timeout(1200)
+        r5 = await A.evaluate("({b:XCS.mine['%s']|0,w:(STO.wh.xc||{})['%s']|0})" % (k0, k0))
+        if r5['b'] != b0 or r5['w'] != 0:
+            bad('창고에서 꺼내기가 안 돼요 %s' % r5)
+        await A.evaluate("Net.send({t:'sto',c:'xc',k:'*',d:1})")
+        await A.wait_for_timeout(1200)
+        r6 = await A.evaluate("({b:Object.values(XCS.mine).reduce((a,b)=>a+b,0),w:Object.values(STO.wh.xc||{}).reduce((a,b)=>a+b,0)})")
+        print('모두 맡기기', r6)
+        if r6['b'] != 0 or r6['w'] < 1:
+            bad('가방 것 모두 맡기기가 안 돼요 %s' % r6)
+        await A.evaluate("Net.send({t:'sto',c:'xc',k:'*',d:-1})")
+        await A.wait_for_timeout(1200)
+        if await A.evaluate("bagTab"):
+            pass
         await A.evaluate("closeSheet()")
         k = await A.evaluate("(XC.find(q=>!XC_HAT.has(q[0])&&(XCS.mine[q[0]]|0)>0)||[])[0]||''")
         if not k:
