@@ -20,10 +20,12 @@ async def main():
             if await pg.evaluate("gathNow().on"): on = True; break
         if not on: bad('모임 물때가 안 열렸어요')
         else:
-            r = await pg.evaluate("""(()=>{const G=gathNow(),sp=gathSpot(G.z);P.x=sp.x;P.y=sp.y;const near=weatherNow();P.x=sp.x+TS*40;P.y=sp.y;const far=gathRb();P.x=sp.x;P.y=sp.y;return{near,far,z:G.z}})()""")
+            await pg.wait_for_timeout(1500)
+            r = await pg.evaluate("""(()=>{const G=gathNow(),sp=gathSpot(G.z),h=HSL.find(q=>q.k==='legend'&&q.z===1&&q.x===GSV.x&&q.y===GSV.y&&q.until>Date.now());return{pt:!!h,n:sp&&sp.n,wx:weatherNow()==='rainbow'&&weatherAt(Date.now())!=='rainbow',z:G.z,d:h&&sp?Math.hypot(h.x*TS-sp.x,h.y*TS-sp.y)/TS:99}})()""")
             print(r)
-            if r['near'] != 'rainbow': bad('모임 물가에 무지개가 안 떴어요')
-            if r['far']: bad('멀리서도 무지개예요')
+            if not r['pt']: bad('모임 물때에 연못 무지개 포인트(전설의 포인트)가 안 떴어요')
+            if r['wx']: bad('모임 물때에 날씨가 무지개로 바뀌었어요 (포인트만 떠야 해요)')
+            if r['d'] > 4: bad('길 안내가 무지개 포인트 곁 물가가 아니에요 %s' % r)
         g0 = await pg.evaluate("S.gold")
         await pg.wait_for_timeout(500)
         src = await pg.evaluate("String(questTick)")

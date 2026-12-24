@@ -81,6 +81,13 @@ async def main():
             after = await A.evaluate("XT.mine['%s']|0" % k)
             if after != before + 1 or await A.evaluate("!!XT.o[5]"):
                 bad('뗀 장식이 가방으로 안 돌아왔어요 (%s → %s)' % (before, after))
+            await A.wait_for_timeout(600)
+            await A.evaluate("Net.send({t:'xt_put',s:6,k:'%s'})" % k)
+            await A.wait_for_timeout(900)
+            r3 = await A.evaluate("({o:!!XT.o[6],td:XT.td|0})")
+            print('하루 2개', r3)
+            if r3['o'] or r3['td'] != 2:
+                bad('하루 2개를 넘어 걸렸어요 %s' % r3)
         await B.evaluate("XT.mine={};xtSheet()")
         await B.wait_for_timeout(700)
         if 'xtw' not in await B.evaluate("document.getElementById('sheetbody').innerHTML"):

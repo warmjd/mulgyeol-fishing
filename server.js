@@ -474,8 +474,12 @@ const GATH_SEEN = new Map(), SKY_SEEN = new Map();
 /* 🌈 12-24 조돌맹 「돈 억지로 벌게 하지 말고 무지개만 · 두 시간마다 말고 5명 넘게 모이면 15분에 한 번」: 한국 시각 15분마다 확인해서 접속 GATH_MIN명 넘으면 GATH_D 동안 모임 물때 (연못 · 우물 번갈아) · 골드 · 입질 보너스 없음 · 화면은 그 물가 둘레에만 무지개 날씨 */
 const GATH_Q = process.env.TEST_GATH === '1' ? 20e3 : 15 * 60e3, GATH_D = process.env.TEST_GATH === '1' ? 60e3 : 10 * 60e3, GATH_MIN = 5;
 const GTH = { z: 1, end: 0, i: 0, q: -1 };
-const gathPub = () => ({ t: 'gath', z: GTH.z, left: Math.max(0, GTH.end - Date.now()), nz: GATH_Z[GTH.i % GATH_Z.length], q: GATH_Q, min: GATH_MIN });
-function gathTick() { const now = Date.now(), q = Math.floor((now + 9 * 3600e3) / GATH_Q); if (q === GTH.q) return; const first = GTH.q < 0; GTH.q = q; if (first) return; if (players.size >= GATH_MIN || (process.env.TEST_GATH === '1' && [...players.values()].some(p => p && /^모임/.test(p.name || '')))) { GTH.z = GATH_Z[GTH.i++ % GATH_Z.length]; GTH.end = now + GATH_D; broadcast(gathPub()); } }
+const gathPub = () => ({ t: 'gath', z: GTH.z, x: GTH.x, y: GTH.y, left: Math.max(0, GTH.end - Date.now()), nz: 1, q: GATH_Q, min: GATH_MIN });
+function gathTick() { const now = Date.now(), q = Math.floor((now + 9 * 3600e3) / GATH_Q); if (q === GTH.q) return; const first = GTH.q < 0; GTH.q = q; if (first) return; if (players.size >= GATH_MIN || (process.env.TEST_GATH === '1' && [...players.values()].some(p => p && /^모임/.test(p.name || '')))) { GTH.i++; GTH.z = 1; GTH.end = now + GATH_D;
+    /* 🌈 12-24 조돌맹 「무지개가 뜨는 게 아니라 무지개 포인트」: 잔잔한 연못에 🌈 전설의 포인트(물빛 포인트 legend)를 10분 동안 띄워요 */
+    const T = HS_TILES.filter(t => t[2] === 1), t = T[(Math.random() * T.length) | 0];
+    if (t) { HS = HS.filter(h => h.z !== 1); HS.push({ id: hsSeq++, x: t[0], y: t[1], z: 1, k: 'legend', until: GTH.end, used: {}, g: 1 }); GTH.x = t[0]; GTH.y = t[1]; broadcast({ t: 'hs', list: hsPub() }); }
+    broadcast(gathPub()); } }
 setInterval(gathTick, 5000);
 function crowdN(map, key, now, win) { map.set(key, now); let n = 0; for (const [k, t] of map) { if (now - t > win) map.delete(k); else n++; } return n; }
 const crowdMul = n => Math.min(2, 1 + .25 * Math.max(0, n - 1));
@@ -1010,7 +1014,7 @@ wss.on('connection', (ws, req) => {
         rosterSet(key, p.name, p.save); rosterSend(true);
         if (p.save) withLock(key, async () => { stampMigrate(ws, p.save); queueSave(key, p.save); await welcomeBack(ws, p); cmpOffer(ws, p.save); { const k0 = kingPub(); if (k0 && k0.name === p.name && V && Date.now() - (V.kgA || 0) > 10 * 60e3) { V.kgA = Date.now(); setTimeout(() => broadcast({ t: 'news', text: '👑 손맛 왕 ' + p.name + ' 님이 마을에 왔어요! (손맛 ' + k0.n + '종)' }), 1500); } } }).catch(e => console.error('welcome', e.message));
         send(ws, { t: 'pt', p: ptPub(), today: ptToday(p.save) }); if (p.save) send(ws, { t: 'vday', b: vdayOf(p.save).b });
-        { const dl = duoList(); if (dl.length) send(ws, { t: 'duos', p: dl }); } if (Object.keys(FIRES).length) send(ws, firePub()); if (GTH.end > Date.now()) send(ws, gathPub()); send(ws, { t: 'ev', list: evList() }); send(ws, vPub()); send(ws, { t: 'traps', list: trapPub() }); send(ws, dkPub()); if (V && V.snowmen) send(ws, { t: 'snowmen', list: Object.values(V.snowmen) }); if (V && Array.isArray(V.lan)) send(ws, { t: 'lans', list: V.lan.filter(l => Date.now() - l.at < 864e5) }); if (p.save) send(ws, { t: 'med', med: medPub(p.save), wkc: p.save.wkc || null, medw: p.save.medw || null }); togCheck();
+        { const dl = duoList(); if (dl.length) send(ws, { t: 'duos', p: dl }); } if (Object.keys(FIRES).length) send(ws, firePub()); if (GTH.end > Date.now()) send(ws, gathPub()); send(ws, kwPub()); send(ws, { t: 'ev', list: evList() }); send(ws, vPub()); send(ws, { t: 'traps', list: trapPub() }); send(ws, dkPub()); if (V && V.snowmen) send(ws, { t: 'snowmen', list: Object.values(V.snowmen) }); if (V && Array.isArray(V.lan)) send(ws, { t: 'lans', list: V.lan.filter(l => Date.now() - l.at < 864e5) }); if (p.save) send(ws, { t: 'med', med: medPub(p.save), wkc: p.save.wkc || null, medw: p.save.medw || null }); togCheck();
         if (p.save && Array.isArray(p.save.auh) && p.save.auh.length) withLock(key, () => holdRefund(key)).catch(e => console.error('hold', e.message));
         console.log('접속', p.name, '현재', players.size, '명');
       } catch (e) {
@@ -1072,7 +1076,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1255,7 +1259,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look }, bkl: Array.isArray(s.bkl) ? s.bkl.slice(-100) : [] }; }   /* 🧺 12-21 물결 바구니에 두고 온 기록만은 처음부터 해도 남아요 */
-const S2_RESET_V = ['xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1732,6 +1736,7 @@ function onMsg(ws, me, m) {
     case 'bun_get': case 'bun_put': bunMsg(ws, me, m); break;
     case 'xt_get': case 'xt_put': case 'xt_take': try { xtMsg(ws, me, m); } catch (e) { console.error('xt', e.message); } break;   /* 🎄 12-23 */
     case 'keep_gift': keepGift(ws, me, m); break;
+    case 'kw_get': send(ws, kwPub()); break;
     case 'lan_get': case 'lan_put': lanMsg(ws, me, m); break;
     case 'ice_doodle': try { iceDoodle(ws, me, m); } catch (e) { } break;
     case 'ice_hold': try { iceHold(ws, me, m); } catch (e) { } break;
@@ -3655,7 +3660,9 @@ const ISL_OBJ = {   // [가격, 가로, 세로, 층(0 땅 · 1 물건)]
   pic: [8e5, 2, 2, 1], swing: [1e6, 2, 1, 1], hammock: [2e6, 2, 1, 1], arch: [3e6, 2, 1, 1], cathouse: [3e6, 1, 1, 1], well: [3e6, 1, 1, 1], fount: [1e7, 2, 2, 1], statue: [2e7, 2, 2, 1], easel: [5e5, 1, 1, 1], alof_bench: [3e6, 2, 1, 1], alof_cabin: [5e7, 3, 3, 1],
   /* 🏘️ 마을에 있는 것들 (2026-12-03 · client ISL_OBJ 같은 순서) */
   mtree: [3e5, 1, 1, 1], msakura: [5e5, 1, 1, 1], mteal: [5e5, 1, 1, 1], mautumn: [5e5, 1, 1, 1], mrock: [5e4, 1, 1, 1], mcrys: [1e6, 1, 1, 1], mflower: [2e4, 1, 1, 1], mreed: [2e4, 1, 1, 1],
-  mlamp: [2e5, 1, 1, 1], mbench: [2e5, 1, 1, 1], mfence: [2e4, 1, 1, 1], mh0: [1e7, 3, 3, 1], mh1: [1e7, 3, 3, 1], mh2: [1e7, 3, 3, 1], mh3: [1e7, 3, 3, 1] };
+  mlamp: [2e5, 1, 1, 1], mbench: [2e5, 1, 1, 1], mfence: [2e4, 1, 1, 1], mh0: [1e7, 3, 3, 1], mh1: [1e7, 3, 3, 1], mh2: [1e7, 3, 3, 1], mh3: [1e7, 3, 3, 1],
+  /* 💌 12-24 가게 주인의 사진 액자 (값 0 = 상점에 없어요 · 오늘 찾는 물고기 3일째 · client ISL_OBJ 같이) */
+  kf_shop: [0, 1, 1, 1], kf_isleshop: [0, 1, 1, 1], kf_isleforge: [0, 1, 1, 1], kf_forge: [0, 1, 1, 1], kf_boutique: [0, 1, 1, 1], kf_trade: [0, 1, 1, 1], kf_lib: [0, 1, 1, 1], kf_roster: [0, 1, 1, 1], kf_evboard: [0, 1, 1, 1], kf_home: [0, 1, 1, 1] };
 /* 🌳 12-10 나무 흔들기 (조돌맹 「흔들어서 뭐 하는지 · 뭔가 넣어 주라」): 나무마다 30분에 한 번 · 가끔 「내 땅」 꾸밈이 떨어져요 (골드 아님 · 서버가 정해요)
    흔함 22% 꽃 · 풀 · 조약돌 / 드묾 6.5% 장미 · 해바라기 · 라벤더 · 덤불 / 귀함 1.5% 반짝 꽃 · 사과나무 · 하루 6개까지 (s.tsd 보존 목록) · 흔들기는 3초에 한 번 */
 const TS_DROP = [[22, ['daisy', 'tulr', 'tuly', 'tulp', 'mush', 'mflower', 'mreed', 'mrock']], [6.5, ['rose', 'sunf', 'lav', 'bush']], [1.5, ['glow', 'apple']]], TS_DAY = 6;
@@ -3912,11 +3919,11 @@ const XT_ORN = [['rball', -1], ['gball', -1], ['pine', -1], ['ribbon', -1], ['co
   ['goball', 1], ['snowman', 1], ['gift', 1], ['drum', 1], ['deer', 1], ['iceheart', 1],
   ['lights', 2], ['gbird', 2], ['musicbox', 2], ['rainball', 2],
   ['aurora', 3], ['gtower', 3], ['galflake', 3], ['moonorb', 4], ['star', 5]];
-const XT_W = [58, 28, 10, 3, .9, .1], XT_P = 1 / 40, XT_STAR_P = 1 / 120000, XT_STAR_P2 = 1 / 30000, XT_STAR_LATE = Date.UTC(2027, 0, 4, 15), XT_MAX = 20, XT_SLOTS = 101, XT_TK = 30;
+const XT_W = [58, 28, 10, 3, .9, .1], XT_P = 1 / 40, XT_STAR_P = 1 / 120000, XT_STAR_P2 = 1 / 30000, XT_STAR_LATE = Date.UTC(2027, 0, 4, 15), XT_MAX = 20, XT_SLOTS = 101, XT_TK = 30, XT_DAY = 2;   /* 🎄 12-24 조돌맹 「헤비 유저 둘이 벌써 다 걸어서 망했음」: 한 사람 하루 XT_DAY개까지 걸어요 (뗐다 다시 걸어도 세요 · s.xtd {d, n}) → 한 사람 20개는 열흘쯤 · 100개는 이웃 다섯 명 넘게 함께해야 차요 */
 const XT_FROM = Date.UTC(2026, 11, 23, 9), XT_TO = Date.UTC(2027, 0, 20, 15);
 const xtOn = () => !!process.env.TEST_XT || (Date.now() >= XT_FROM && Date.now() < XT_TO);
 const xtOf = () => { const x = V.xt && typeof V.xt === 'object' ? V.xt : (V.xt = {}); if (!x.o || typeof x.o !== 'object') x.o = {}; return x; };
-const xtPub = (s) => { const x = xtOf(); return { t: 'xt', on: xtOn() ? 1 : 0, o: x.o, sd: x.sd || '', done: x.done ? 1 : 0, mine: s && s.xto && typeof s.xto === 'object' ? s.xto : {} }; };
+const xtPub = (s) => { const x = xtOf(); return { t: 'xt', on: xtOn() ? 1 : 0, o: x.o, sd: x.sd || '', done: x.done ? 1 : 0, mine: s && s.xto && typeof s.xto === 'object' ? s.xto : {}, td: s && s.xtd && s.xtd.d === kstDay() ? s.xtd.n | 0 : 0, tdm: XT_DAY }; };
 function xtDrop(ws, me) {
   if (!V || !xtOn()) return; const s = me.save; if (!s) return; const x = xtOf();
   const sp = (process.env.TEST_XT && /^트리별/.test(me.name)) ? 1 : Date.now() >= XT_STAR_LATE ? XT_STAR_P2 : XT_STAR_P;
@@ -3941,6 +3948,8 @@ function xtMsg(ws, me, m) {
     if (x.o[i]) return no('누가 먼저 걸었어요 · 다른 자리에');
     if ((k === 'star') !== (i === 0)) return no(k === 'star' ? '별은 꼭대기에만 올려요' : '꼭대기는 별 자리예요');
     if (Object.values(x.o).filter(e => e[1] === me.name).length >= XT_MAX) return no('한 사람은 ' + XT_MAX + '개까지 걸어요 · 이웃 자리도 남겨 둬요');
+    const dd = kstDay(); if (!s.xtd || s.xtd.d !== dd) s.xtd = { d: dd, n: 0 }; if (!me.admin && (s.xtd.n | 0) >= XT_DAY) return no('오늘은 ' + XT_DAY + '개를 걸었어요 · 내일 또 걸어요 (이웃 자리도 남겨 둬요)');
+    s.xtd.n = (s.xtd.n | 0) + 1;
     o[k]--; if (!o[k]) delete o[k]; x.o[i] = [k, me.name, now]; queueSave(me.key, s); vMark();
     const n = Object.keys(x.o).length;
     for (const [w2, p] of players) if (w2.readyState === 1) send(w2, Object.assign(xtPub(p.save), w2 === ws ? { ok: i } : {}, [30, 60, 100].includes(n) ? { ms: n } : {}));
@@ -3982,6 +3991,28 @@ const KEEP_LETTER = {
   roster: ['{n} 님, 이장이 되고 나서 마을 나무를 하나씩 세는 게 버릇이 됐다오. 한 그루 보내니 잘 키워 주게. — 느티', '{n} 님, 마을에 오래 있어 줘서 고맙소. 내가 어릴 적 물 긷던 우물을 닮은 것을 하나 보내오. — 느티'],
   evboard: ['{n} 님, 기록하다 보니 {n} 님 이름이 자주 나오더라고요. 작은 깃발 하나 보내요. — 펜', '{n} 님, 기록엔 숫자만 남는데 편지엔 마음이 남네요. 문 하나 세워 두라고 아치를 보내요. — 펜'],
   home: ['냥. (누릉이가 작은 고양이 집을 물어다 놓았어요.)', '냐아… (누릉이가 해먹 끈을 끌고 와 발밑에 두었어요. 같이 낮잠 자자는 것 같아요.)'] };
+/* 💌 12-24 오늘 찾는 물고기 (조돌맹 「NPC와 호감도 · 감성적으로 · 경쟁은 나중에」): 주인마다 날마다 한 마리 (날짜 씨앗 · 낮은 물가 희귀~영웅 · 모두 같아요)
+   건네면 정이 크게(+6) · 찾던 물고기를 건넨 날 e.w · 3일째 그 주인만의 사진 액자(kf_<k> · 상점에 없어요) + 편지 · 10일째 편지 하나 더
+   그날 처음 가져온 이웃은 V.kwf {d, o:{k:[이름, 물고기]}} · 가게 앞 액자에 하루 걸려요 · 골드 · 뽑기권 · 숫자 없음 */
+const KW_Z = { shop: [1, 2, 3], forge: [1, 2, 3], boutique: [1, 2, 3], trade: [1, 2, 3], lib: [1, 2, 3], roster: [1, 2, 3], evboard: [1, 2, 3], home: [1, 2, 3], isleshop: [9, 10], isleforge: [9, 10] };
+const KW_POOL = {};
+function kwPool(k) { if (KW_POOL[k]) return KW_POOL[k]; const out = [];   /* fish_pool.json p['zone-등급'].w = 때 · 날씨 상관없이 무는 물고기 */
+  for (const z of KW_Z[k] || []) for (const r of [2, 3]) for (const id of ((FPOOL.p || {})[z + '-' + r] || {}).w || []) if (placeOf(id) === z && KEEP_FAV[k] !== id) out.push([id, z]);
+  out.sort((a, b) => a[0] - b[0]); return KW_POOL[k] = out; }
+const kwHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
+function kwWant(k, d) { const P = kwPool(k); return P.length ? P[kwHash(k + '|' + d) % P.length] : null; }
+function kwPub(d) { d = d || kstDay(); const w = {}; for (const k in KEEP_NM) { const x = kwWant(k, d); if (x) w[k] = x; } const o = V && V.kwf && V.kwf.d === d ? V.kwf.o : {}; return { t: 'kw', d, w, o }; }
+const KW_LETTER = {
+  shop: ['{n} 님, 사흘이나 제가 찾던 물고기를 가져다줬죠. 그 얘길 했더니 다들 웃더라고요. 가게 앞에서 찍은 사진이에요. 액자에 넣어 보내요. — 미르', '{n} 님, 열흘째예요. 이제 아침에 「오늘은 뭐가 보고 싶다」 말하면서 {n} 님 얼굴부터 떠올려요. 고마워요, 정말로. — 미르'],
+  isleshop: ['{n} 님, 안개 너머에서 그 물고기를 구해 오다니. 섬에서 찍은 제 사진이에요. 마을에 두고 가끔 봐 줘요. — 해솔', '{n} 님, 열 번이나 바다를 건너왔네요. 섬 사람들이 {n} 님을 「안개 길 친구」라고 불러요. — 해솔'],
+  isleforge: ['{n} 님. 말은 못 했지만 고마웠어요. 사진 한 장. 망치는 빼고 찍었어요. — 바위', '{n} 님. 열흘. 불 앞에서 세어 봤어요. 다음에 오면 차 한 잔 해요. — 바위'],
+  forge: ['{n} 님, 사흘 내리 제 부탁을 들어줬네요. 불 앞에서 찍은 사진이에요. 그을음은 못 지웠어요, 하하. — 무쇠', '{n} 님, 열흘이에요. 쇠는 두드릴수록 단단해진다던데, 사람 사이도 그런가 봐요. — 무쇠'],
+  boutique: ['{n} 님, 사흘이나! 고마워서 새 옷 입고 사진 찍었어요. 예쁘게 나왔죠? — 달래', '{n} 님, 열흘째 저 때문에 물가를 다녀왔네요. 다음 옷은 {n} 님 생각하면서 지을게요. — 달래'],
+  trade: ['{n} 님! 사흘 연속이라니, 제 게시판에 자랑해야겠어요. 제 사진 줄게요. 브이 했어요. — 콩', '{n} 님, 열흘! 이제 {n} 님은 제 단골 중의 단골이에요. 비밀 하나: 저 사실 물고기 무서워해요. — 콩'],
+  lib: ['{n} 님, 사흘 동안 제 부탁을 들어줬다고 기록해 뒀어요. 창가에서 찍은 사진을 함께 보내요. — 책갈피', '{n} 님, 열흘째 되는 날 쓰는 편지예요. 책에는 없는 이야기를 {n} 님 덕분에 많이 알게 됐어요. — 책갈피'],
+  roster: ['{n} 님, 늙은이 부탁을 사흘이나 들어주니 고맙소. 젊을 적 사진 한 장 보내오. 알아보겠소? 허허. — 느티', '{n} 님, 열흘이오. 마을 사람들 이름을 적는 내 공책에 {n} 님은 맨 앞장에 있다오. — 느티'],
+  evboard: ['{n} 님, 사흘. 기록판 뒤에서 찍은 제 사진이에요. 펜은 귀에 꽂았어요. — 펜', '{n} 님, 열흘째예요. 숫자로는 열이지만, 기록에는 「고마운 이웃」이라고 적었어요. — 펜'],
+  home: ['(누릉이가 어디서 찍혔는지 모를 제 사진이 든 액자를 밀고 왔어요. 뿌듯한 얼굴이에요.)', '(누릉이가 발등에 머리를 콩 박고 한참 골골거렸어요. 열흘 동안 고마웠다는 것 같아요.)'] };
 function keepGift(ws, me, m) {
   const k = String(m.k || ''), id = m.f | 0; if (!KEEP_NM[k] || !validFish(id)) return;
   return withLock(me.key, async () => {
@@ -3989,15 +4020,21 @@ function keepGift(ws, me, m) {
     const kp = s.kp && typeof s.kp === 'object' ? s.kp : (s.kp = {}), e = kp[k] && typeof kp[k] === 'object' ? kp[k] : (kp[k] = { p: 0, d: '', l: 0 }), d = kstDay();
     if (e.d === d) return send(ws, { t: 'kp', k, e, r: 'again' });
     if (((s.inv || {})[id] | 0) < 1) return send(ws, { t: 'kp', k, e, r: 'none' });
-    const fav = KEEP_FAV[k] === id, rar = fishRar(id), add = fav ? 3 : rar >= 3 ? 2 : 1, lv0 = kpLv(e.p | 0);
+    const kw = kwWant(k, d), want = !!kw && kw[0] === id;
+    const fav = KEEP_FAV[k] === id, rar = fishRar(id), add = want ? 6 : fav ? 3 : rar >= 3 ? 2 : 1, lv0 = kpLv(e.p | 0);
     e.p = (e.p | 0) + add; e.d = d; const lv = kpLv(e.p); s.rev = (s.rev | 0) + 1;
     await changeBag(me.key, { [id]: -1 }, null);
-    let letter = 0;
+    let letter = 0, first = 0;
+    if (want) { e.w = (e.w | 0) + 1;
+      if (!me.admin) { if (!V.kwf || V.kwf.d !== d) V.kwf = { d, o: {} }; if (!V.kwf.o[k]) { V.kwf.o[k] = [me.name, id]; first = 1; vMark(); broadcast(kwPub(d)); } }
+      const wi = e.w === 3 ? 0 : e.w === 10 ? 1 : -1;
+      if (wi >= 0) { const F = farmOf(s); if (wi === 0 && ISL_OBJ['kf_' + k]) { F.inv['kf_' + k] = Math.min(999, (F.inv['kf_' + k] | 0) + 1); send(ws, { t: 'farm', d: { inv: F.inv } }); }
+        const note = KW_LETTER[k][wi].replace(/\{n\}/g, me.name); V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {}; const box = V.gifts[me.name] = V.gifts[me.name] || []; box.push({ id: now.toString(36) + 'kw' + k + wi, from: (k === 'home' ? '' : '가게 주인 ') + KEEP_NM[k], g: 0, sc: '', n: 0, note, at: now, kl: k }); vMark(); letter = 1; } }
     for (const L of [2, 4]) if (lv0 < L && lv >= L && (e.l | 0) < L) { e.l = L; const gi = KEEP_GIFT[k][L === 2 ? 0 : 1], F = farmOf(s); if (ISL_OBJ[gi]) F.inv[gi] = Math.min(999, (F.inv[gi] | 0) + 1);
       const note = KEEP_LETTER[k][L === 2 ? 0 : 1].replace(/\{n\}/g, me.name); V.gifts = V.gifts && typeof V.gifts === 'object' ? V.gifts : {}; const box = V.gifts[me.name] = V.gifts[me.name] || []; box.push({ id: now.toString(36) + 'kp' + k + L, from: (k === 'home' ? '' : '가게 주인 ') + KEEP_NM[k], g: 0, sc: '', n: 0, note, at: now, kl: k }); vMark(); letter = 1;
       send(ws, { t: 'farm', d: { inv: F.inv } }); }
     queueSave(me.key, s);
-    send(ws, { t: 'kp', k, e, r: fav ? 'fav' : rar >= 3 ? 'rare' : 'ok', f: id, letter, rev: s.rev });
+    send(ws, { t: 'kp', k, e, r: want ? 'want' : fav ? 'fav' : rar >= 3 ? 'rare' : 'ok', f: id, letter, first, rev: s.rev });
   }).catch(err => console.error('kp', err.message));
 }
 
@@ -4293,7 +4330,7 @@ function farmMsg(ws, me, m) { const s = me.save; if (!s) return; const now = Dat
       dg -= C[1]; F.p[key] = pd[key] = { c: m.c, t: now }; k++; }
     if (why && !k) out.push('🌾 ' + why); else if (why) out.push('🌱 ' + k + '곳 심었어요 · ' + why); return fin(); }
   if (m.t === 'farm_cut') { const key = String(m.k || ''); if (F.p[key]) { delete F.p[key]; pd[key] = 0; out.push('🪓 비웠어요'); } return fin(); }
-  if (m.t === 'farm_buy') { const D = ISL_OBJ[m.id], n = Math.max(1, Math.min(20, m.n | 0)); if (!D) return fin(); if (gold() < D[0] * n) return send(ws, { t: 'news', text: '🪑 골드가 모자라요 (' + (D[0] * n).toLocaleString() + ')' }); dg -= D[0] * n; F.inv[m.id] = Math.min(999, (F.inv[m.id] | 0) + n); out.push('🪑 꾸밈을 샀어요 · 가방에 ' + F.inv[m.id] + '개'); return fin(); }
+  if (m.t === 'farm_buy') { const D = ISL_OBJ[m.id], n = Math.max(1, Math.min(20, m.n | 0)); if (!D || !(D[0] > 0)) return fin(); if (gold() < D[0] * n) return send(ws, { t: 'news', text: '🪑 골드가 모자라요 (' + (D[0] * n).toLocaleString() + ')' }); dg -= D[0] * n; F.inv[m.id] = Math.min(999, (F.inv[m.id] | 0) + n); out.push('🪑 꾸밈을 샀어요 · 가방에 ' + F.inv[m.id] + '개'); return fin(); }
   if (m.t === 'farm_put') { const id = String(m.id || ''), D = ISL_OBJ[id], x = m.x, y = m.y; if (!D || !((F.inv[id] | 0) > 0)) return fin(); const occ = farmOcc(F);
     if (F.o.filter(it => ISL_OBJ[it[0]] && (ISL_OBJ[it[0]][3] ? 1 : 0) === (D[3] ? 1 : 0)).length >= FARM_OMAX[D[3] ? 1 : 0]) return send(ws, { t: 'news', text: '🪑 들녘에 더 놓을 수 없어요' });
     for (let dx = 0; dx < D[1]; dx++) for (let dy = 0; dy < D[2]; dy++) { const key = (x + dx) + ',' + (y + dy); if (!farmIn(x + dx, y + dy) || F.p[key] || (D[3] ? occ.o[key] : occ.g[key])) return send(ws, { t: 'news', text: '🪑 여기엔 못 놓아요' }); }
