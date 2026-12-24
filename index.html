@@ -4834,7 +4834,7 @@ const WX_SLOT=1200000;   // 20분마다
 const wxBase0=s=>{const r=H2(s,71,9);return r<.72?'clear':r<.86?'rain':'fog'};
 const wxBase=s=>{const w=wxBase0(s);return w==='rain'&&wxBase0(s-1)==='rain'?'clear':w};
 function weatherAt(ms){const s=Math.floor(ms/WX_SLOT),w=wxBase(s);return w==='clear'&&wxBase(s-1)==='rain'&&H2(s,13,5)<.55?'rainbow':w}
-const weatherNow=()=>weatherAt(Date.now());
+const weatherNow=()=>(typeof gathRb==='function'&&gathRb())?'rainbow':weatherAt(Date.now());
 function spotOf(t){
   if(!t)return'';const z=W.Z[t.y][t.x];
   if(z===1||z===5)return W.lilyNear.has(t.x+','+t.y)?'lily':'';
@@ -8097,7 +8097,7 @@ function closeResult(){if(F.mode!=='result'||F.t<.5)return;F.mode='idle';$('resu
 function updateFishing(dt){
   F.t+=dt;
   switch(F.mode){
-    case'cast':if(F.t>=.5){F.mode='wait';F.t=0;F.wait=F.slowFish?F.slowWait:(easyMode()?1.5+Math.random()*3:2+Math.random()*4)*ST.wait*(autoOn()?1.6:1)*(F.zone===8?.6:F.zone===7?seaWait():1)*fogBite()*coldWait()*((F.hsK==='school'||F.hsK==='legend')?.35:1)*(F.zone===30?(gathNow().on&&gathNow().z===30?.8:2.5):1)*((gathNow().on&&F.zone===gathNow().z)?.8:1)*(hotOn()?1.35:1)*(fishCrowd()?(S.crowdHint||(S.crowdHint=1,toast('바로 옆에서 던지면 물고기가 놀라요 · 한두 걸음 떨어져서 함께 낚아요')),1.3):1);F.wait*=hbK();F.ripT=0;const b=bobberPos();ripple(b[0],b[1]);splashFx(b[0],b[1]);if(ENH_LV()>=1)setTimeout(()=>ripple(b[0],b[1]),200);if(ENH_LV()>=4)enhDrops(b[0],b[1],7,'#a8e4ff');bobLand(S.cos.look.bob,b[0],b[1]);rodSig(S.cos.look.rod,b[0],b[1],true)}break;
+    case'cast':if(F.t>=.5){F.mode='wait';F.t=0;F.wait=F.slowFish?F.slowWait:(easyMode()?1.5+Math.random()*3:2+Math.random()*4)*ST.wait*(autoOn()?1.6:1)*(F.zone===8?.6:F.zone===7?seaWait():1)*fogBite()*coldWait()*((F.hsK==='school'||F.hsK==='legend')?.35:1)*(F.zone===30?(gathNow().on&&gathNow().z===30?1:2.5):1)*(hotOn()?1.35:1)*(fishCrowd()?(S.crowdHint||(S.crowdHint=1,toast('바로 옆에서 던지면 물고기가 놀라요 · 한두 걸음 떨어져서 함께 낚아요')),1.3):1);F.wait*=hbK();F.ripT=0;const b=bobberPos();ripple(b[0],b[1]);splashFx(b[0],b[1]);if(ENH_LV()>=1)setTimeout(()=>ripple(b[0],b[1]),200);if(ENH_LV()>=4)enhDrops(b[0],b[1],7,'#a8e4ff');bobLand(S.cos.look.bob,b[0],b[1]);rodSig(S.cos.look.rod,b[0],b[1],true)}break;
     case'wait':F.wait-=dt;F.ripT-=dt;if(F.ripT<=0){F.ripT=3.5+Math.random()*2;const b=bobberPos();ripple(b[0],b[1],ENH_LV()>=29?'255,222,140':null)}
       if(F.afk){if(F.wait<=0)afkBite();break}
       if(F.wait<=0)startNibble();break;
@@ -14320,13 +14320,16 @@ function rainFish(){const n=Date.now();if(n-RNF.t<5000)return RNF.v;RNF.t=n;RNF.
 function bsGo(){const b=bestSpot();if(!b)return;GUIDE={x:b.x,y:b.y,ic:'💰',n:b.n};S.mmOff=false;toast(b.here?'💰 지금 있는 '+b.n+'이(가) 내가 연 곳 중 가장 벌이가 좋아요':'💰 화살표를 따라 '+b.n+'(으)로 · 내가 연 곳 중 가장 벌이가 좋아요')}
 /* 🌊 12-23 모임 물때 (server GATH_Z · GATH_P · GATH_W 같이): 한국 시각 짝수 시 정각부터 20분 · 연못 · 우물 번갈아 */
 const GATHG={sl:-1,g:0};const GATH_Z=[1,30],GATH_P=2*3600e3,GATH_W=20*60e3;
-function gathNow(){const k=Date.now()+9*3600e3,slot=Math.floor(k/GATH_P),off=k%GATH_P;return{z:GATH_Z[slot%GATH_Z.length],on:off<GATH_W,left:GATH_W-off,soon:GATH_P-off,nz:GATH_Z[(slot+1)%GATH_Z.length]}}
+/* 🌈 12-24 조돌맹 「무지개만 띄워 주면 모일 듯 · 5명 넘게 모이면 15분에 한 번」: 서버 'gath'가 정해요 (GTH · 접속 5명 넘으면 한국 시각 15분마다 10분) · 골드 없음 · 그 물가 둘레(12칸)에만 무지개 날씨 → 무지개 뜬 날 물고기 */
+const GSV={z:1,end:0,nz:1,q:15*60e3,min:5};
+function gathNow(){const now=Date.now(),on=ONLINE&&GSV.end>now,k=now+9*3600e3,q=GSV.q||9e5,cnt=(typeof others!=='undefined'&&others&&others.size!=null?others.size:0)+1;return{z:GSV.z,on,left:Math.max(0,GSV.end-now),soon:(ONLINE&&!on&&cnt>=GSV.min)?q-(k%q):Infinity,nz:GSV.nz}}
+function gathRb(){try{const G=gathNow();if(!G.on||!P||inRealm()||inSea())return false;const sp=gathSpot(G.z);return!!sp&&Math.hypot(sp.x-P.x,sp.y-P.y)<TS*12}catch(e){return false}}
 function gathSpot(z){if(z===30)return{x:WELL[0]*TS+8,y:(WELL[1]+1)*TS+8,n:'🪣 우물'};const sh=typeof bsShore==='function'?bsShore(z):[];let b=null,bd=1e18;for(const q of sh){const d=(q[0]*TS-P.x)**2+(q[1]*TS-P.y)**2;if(d<bd){bd=d;b=q}}return b?{x:b[0]*TS+8,y:b[1]*TS+8,n:'🌿 잔잔한 연못'}:null}
 /* 🌀 12-23 조돌맹 「모임 물때를 누르면 어디에 있든 순간이동 · 다시 그 자리로 돌아가는 나만의 포탈 · 1회용」
    모임 중이거나 15분 안에 시작이면 「🌊」 칸을 눌러 모임 물가로 바로 · 떠난 자리를 S.gtr에 적고, 모임 물가 곁에 나에게만 보이는 포탈(가만히) · 들어가면 그 자리로 돌아가고 포탈은 사라져요 (3시간 지나면 저절로 닫혀요) */
 const GTR_MS=3*3600e3;
 function gtrPortal(){const r=S.gtr;if(!r||Date.now()-r.t>GTR_MS)return null;const sp={x:r.sx,y:r.sy};if(r.sx==null)return null;for(const[dx,dy]of[[-2,0],[2,0],[-2,1],[2,1],[0,2],[-3,0],[3,0]]){const x=sp.x+dx*TS,y=sp.y+dy*TS;if(!blockedAt(x,y)&&W.T[Math.floor(y/TS)][Math.floor(x/TS)]!=='w')return{x,y}}return{x:sp.x,y:sp.y+TS}}
-function gathWarp(){const G=gathNow();if(!(G.on||G.soon<15*60e3)){toast('모임 물때 15분 전부터 바로 갈 수 있어요');return false}if(!P||inRealm()||inSea()||SAIL||P.aboard!=null){toast('지금은 바로 갈 수 없어요');return false}
+function gathWarp(){const G=gathNow();if(!(G.on||G.soon<5*60e3)){toast('모임 물때 5분 전부터 바로 갈 수 있어요');return false}if(!P||inRealm()||inSea()||SAIL||P.aboard!=null){toast('지금은 바로 갈 수 없어요');return false}
   if(F.mode!=='idle'){toast('낚시를 마치고 눌러요');return false}const z=G.on?G.z:G.nz,sp=gathSpot(z);if(!sp)return false;
   if(Math.hypot(sp.x-P.x,sp.y-P.y)<TS*8){GUIDE={x:sp.x,y:sp.y,ic:'🌊',n:sp.n};toast('바로 앞이에요 · 화살표를 따라가요');return true}
   S.gtr={x:Math.round(P.x),y:Math.round(P.y),t:Date.now(),z,sx:sp.x,sy:sp.y};forceTp(sp.x,sp.y,'모임 물가로 왔어요 · 곁의 빛나는 포탈로 원래 자리에 한 번 돌아갈 수 있어요');GUIDE=null;return true}
@@ -14344,11 +14347,11 @@ function nextSpot(){if(!P)return null;
   for(const r of NS_ORDER)if(!ezHas(r)){if(r>=17&&!F5O)continue;const p=nsWhere(r),sq=EZ_SD[r],rd=(r===6||hasZone(6))&&ezPv(r)&&(!sq||ezSdN(r)>=sq[1])&&S.gold>=ezP(r);if(p)return{k:'e'+r,rd,p:ezP(r),n:EZ_NM(r),x:p[0]*TS+8,y:p[1]*TS+8,ic:'🎣'}}
   return null}
 function needPet(){return !!P&&typeof cpS==='function'&&!cpS()&&((S.stats&&S.stats.catches)|0)>=5&&!onIsle()&&!!W.doors.home}
-function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needPet(),ln=!!LAN.k&&lanNow()&&!lanMine(),ns=(!inRealm()&&!inSea())?nextSpot():null,vis=!!P&&$('title').hidden&&!uiOpen&&!S.qOff&&!ECO.on&&!inSea()&&!inRealm()&&(!done||!!ns||np||ln||(done&&!ns)||gathNow().on||gathNow().soon<15*60e3||!!rainFish())&&(typeof fstepCur!=='function'||fstepCur()<0);
+function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needPet(),ln=!!LAN.k&&lanNow()&&!lanMine(),ns=(!inRealm()&&!inSea())?nextSpot():null,vis=!!P&&$('title').hidden&&!uiOpen&&!S.qOff&&!ECO.on&&!inSea()&&!inRealm()&&(!done||!!ns||np||ln||(done&&!ns)||gathNow().on||gathNow().soon<5*60e3||!!rainFish())&&(typeof fstepCur!=='function'||fstepCur()<0);
   /* 2026-12-02 조돌맹 「오늘의 마을 일은 아무도 안 해 · 그 자리에 간단한 길 안내」: 일지 다음 쪽 할 일 한 줄 · 누르면 나그네에게 화살표 */
   if(!el){if(!vis)return;el=document.createElement('button');el.id='qpanel';el.onclick=(ev)=>{const n2=knN(),ok2=n2<KN.length&&KN[n2][2](),s2=nextSpot(),q=PLAZA.nagne;
     /* 🧭 12-23 조돌맹 「다음 낚시터랑 돈 잘 벌리는 곳 안내가 구분이 안 돼」: 줄마다 따로 눌러요 */
-    {const qq=ev&&ev.target&&ev.target.closest&&ev.target.closest('[data-q]');if(qq){if(qq.dataset.q==='gt'){if(gathWarp())return;const G=gathNow(),sp=gathSpot(G.on?G.z:G.nz);if(sp){GUIDE={x:sp.x,y:sp.y,ic:'🌊',n:sp.n};S.mmOff=false;toast('🌊 화살표를 따라 '+sp.n+'(으)로 · 모임 물때엔 손으로 낚을 때마다 내가 연 가장 좋은 물가만큼 더 벌어요 · 함께일수록 더')}return}if(qq.dataset.q==='bs'){bsGo();return}if(qq.dataset.q==='gl'){openGoal();return}if(qq.dataset.q==='rn'){const r=rainFish();if(r){GUIDE={x:r.x,y:r.y,ic:'🌧️',n:ZONES[r.f.zone-1].name};S.mmOff=false;toast(r.here?'비 오는 날에만 무는 물고기가 이 물가에 있어요':'화살표를 따라 '+ZONES[r.f.zone-1].name+'(으)로 · 비 오는 날에만 무는 물고기가 있어요')}return}if(qq.dataset.q==='nx'&&s2){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast((s2.rd?'🔓 ':'🔒 ')+'화살표를 따라 '+s2.n+'(으)로 가요'+(s2.rd?'':' · 여는 곳을 미리 봐 둬요'));return}}}
+    {const qq=ev&&ev.target&&ev.target.closest&&ev.target.closest('[data-q]');if(qq){if(qq.dataset.q==='gt'){if(gathWarp())return;const G=gathNow(),sp=gathSpot(G.on?G.z:G.nz);if(sp){GUIDE={x:sp.x,y:sp.y,ic:'🌊',n:sp.n};S.mmOff=false;toast('🌊 화살표를 따라 '+sp.n+'(으)로 · 모임 물때엔 그곳에만 무지개가 떠요')}return}if(qq.dataset.q==='bs'){bsGo();return}if(qq.dataset.q==='gl'){openGoal();return}if(qq.dataset.q==='rn'){const r=rainFish();if(r){GUIDE={x:r.x,y:r.y,ic:'🌧️',n:ZONES[r.f.zone-1].name};S.mmOff=false;toast(r.here?'비 오는 날에만 무는 물고기가 이 물가에 있어요':'화살표를 따라 '+ZONES[r.f.zone-1].name+'(으)로 · 비 오는 날에만 무는 물고기가 있어요')}return}if(qq.dataset.q==='nx'&&s2){GUIDE={x:s2.x,y:s2.y,ic:s2.ic,n:s2.n};S.mmOff=false;toast((s2.rd?'🔓 ':'🔒 ')+'화살표를 따라 '+s2.n+'(으)로 가요'+(s2.rd?'':' · 여는 곳을 미리 봐 둬요'));return}}}
     if(LAN.k&&lanNow()&&!lanMine()&&ev&&ev.target&&ev.target.closest&&ev.target.closest('[data-q="lan"]')){if(lanSpot()){lanNear.go=1;const a=lanNear();lanNear.go=0;if(a){a.fn();return}}GUIDE={x:SPRING[0]*TS+8,y:(SPRING[1]+3)*TS,ic:'🏮',n:'처음 샘'};S.mmOff=false;toast('🏮 화살표를 따라가 연못이나 처음 샘을 바라보면 등불을 띄울 수 있어요');return}
     if(needPet()&&!ok2){const p=goPos('home');if(p){GUIDE={id:'home',x:p[0],y:p[1],ic:'🐾',n:'동물의 집'};S.mmOff=false;toast('🐾 화살표를 따라 동물의 집에 가면 반려동물을 데려올 수 있어요');return}}
     if(ok2&&q){GUIDE={x:q[0]*TS+8,y:(q[1]+1)*TS+8,ic:'🕯️',n:'나그네'};S.mmOff=false;toast('화살표를 따라 나그네에게 가요');return}   /* 12-21: 「나그네에게 가 보세요」인데 눌렀더니 다음 낚시터로 안내하던 것 */
@@ -14360,7 +14363,7 @@ function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needP
   if(ns&&ns.rd){S.nrd=S.nrd||{};if(!S.nrd[ns.k]){S.nrd[ns.k]=1;saveState();try{showBanner('🔓 '+ns.n+' · 이제 열 수 있어요! (왼쪽 위 「다음」을 누르면 길 안내)');Snd.sfx('buy')}catch(e){}}}
   el.hidden=!vis;if(!vis)return;const ok=!done&&KN[n][2]();
   const t=(ln?'<span class="qns gt" data-q="lan">🏮 등불 밤 · 물 보고 누르기</span>':'')+'<b>다음</b><span>'+(np&&!ok?'🐾 동물의 집에서 반려동물을 데려와요':done?'':ok?'나그네에게 가 보세요':esc(knTask(n)))+'</span>'+(ns&&!ok&&!np?'<span class="qns nx'+(ns.rd?' rd':'')+'" data-q="nx">'+(ns.rd?'🔓 ':'🔒 ')+esc(ns.n)+(ns.rd?' 열 수 있어요':!(ns.p>0)||S.gold>=ns.p?'':' <small>'+fmtShort(Math.max(0,ns.p-S.gold))+' 더</small>')+'</span>'+(!ns.rd&&(BSQ.b=bestSpot())?'<span class="qns bs" data-q="bs">💰 '+esc(BSQ.b.n)+(BSQ.b.here?' (여기)':'')+'</span>':''):'');
-  const G=gathNow(),gt=G.on?'<span class="qns gt" data-q="gt">🌊 모임 · '+(G.z===30?'우물':'연못')+' '+Math.max(1,Math.ceil(G.left/60e3))+'분'+(GATHG.sl===Math.floor((Date.now()+9*3600e3)/GATH_P)&&GATHG.g?' · +'+fmtShort(GATHG.g):' · 누르면 바로')+'</span>':G.soon<15*60e3?'<span class="qns gt soon" data-q="gt">🌊 '+Math.ceil(G.soon/60e3)+'분 뒤 모임 · '+(G.nz===30?'우물':'연못')+' · 누르면 바로</span>':'';
+  const G=gathNow(),gt=G.on?'<span class="qns gt" data-q="gt">🌊 모임 · '+(G.z===30?'우물':'연못')+' '+Math.max(1,Math.ceil(G.left/60e3))+'분 · 무지개 · 누르면 바로</span>':G.soon<5*60e3?'<span class="qns gt soon" data-q="gt">🌊 '+Math.ceil(G.soon/60e3)+'분 뒤 모임 · '+(G.nz===30?'우물':'연못')+' · 누르면 바로</span>':'';
   const RF=rainFish(),rn=RF?'<span class="qns rn" data-q="rn">🌧️ 비 오는 날 물고기 '+RF.n+'종'+(RF.here?' (여기)':'')+'</span>':'';
   const gl=done&&!ns&&!np?'<span class="qns gl" data-q="gl">🌟 끝판 · ★3 금테 '+g3Total()+'종</span>':'';
   const t2=pxEmo(gt+t+gl+rn);if(el.dataset.k!==t2){el.dataset.k=t2;el.innerHTML=t2;el.classList.toggle('ready',ok||!!(ns&&ns.rd&&!np))}}
@@ -14382,14 +14385,13 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1224d',PN_L=[
+const PN_V='1224e',PN_L=[
+ ['🌈','모임 물때는 무지개로','모임 물때에 골드를 더 주던 것은 없앴어요. 대신 마을에 5명 넘게 있으면 15분마다 잔잔한 연못이나 우물에 10분 동안 무지개가 떠요 (그 물가 둘레에만). 무지개 뜬 날에만 무는 물고기를 함께 낚아요. 5분 전부터 왼쪽 위 「🌊」 칸을 누르면 바로 갈 수 있어요.'],
  ['🌟','물결 끝판','모든 물가를 열었다면, 이제 물고기 하나하나와 친해질 차례예요. 손으로 낚을수록 물고기마다 별이 붙고 ★3이 되면 도감 칸이 금테가 돼요. 도감 책 오른쪽 「물결 끝판」이나 왼쪽 위 안내에서 금테까지 얼마 남았는지 · 곧 금테가 될 물고기 · 낚시터마다 진행을 봐요. ★3 금테 30 · 100 · 250 · 500 · 1000종마다 새 칭호. 손맛 순위에 「금테」 칸도 생겼어요.'],
  ['🎄','마을 트리','축제 광장에 큰 트리가 섰어요 (1월 20일까지). 손으로 낚다 보면 가끔 트리 장식이 같이 걸려 올라와요. 트리 앞 「트리 꾸미기」에서 원하는 자리에 걸어요 (한 사람 20개). 30개면 밤에 불이 켜지고, 60개면 눈이 내리고, 100개면 함께 꾸민 이웃 모두에게 칭호와 탈것 뽑기권. 꼭대기 별은 마을에 하나뿐이에요.'],
  ['💬','말할 땐 깔끔하게','채팅이나 감정표현을 하면 그 둘레의 이름표 · 반려동물 이름표 같은 글자가 잠깐 사라져요. 말풍선과 감정표현만 또렷하게 보여요 (모두의 화면에서).'],
  ['⛵','배 뽑기','뽑기 가게에 「배 뽑기」가 생겼어요. 종이배 · 나뭇잎 · 연잎 · 나룻배 · 부서진 배 · 수달 배 위 · 바이킹 · 가라앉는 타이타닉호 · 은하 고래까지 100가지예요. 한 번 100억이에요. 배를 고르면 물에 들어설 때 그 배를 타고 물 위를 다니며 낚시해요 (내가 연 낚시터 물만).'],
  ['🪑','고급 의자 뽑기','통나무 벤치 · 개구리 · 오리 튜브 · 식빵 · 아기 고래 · 찻잔 · 토끼 귀 소파 · 거북 · 열기구 · 백조 보트 · 회전목마 · 호박 마차 · 별고래 의자 등 24가지는 「고급 의자 뽑기」(한 번 1억)에서 나와요. 원래 의자 뽑기는 그대로예요.'],
- ['🌊','모임 물때 다시','모임 물때에 손으로 한 마리 낚을 때마다 「내가 연 가장 좋은 물가의 흔한 물고기를 판 값(강화 배율까지)」의 두 배를 더 받아요. 함께 있는 이웃 한 명마다 +25% (최대 두 배). 모임 동안 그 물은 입질도 빨라요. 혼자 내 자리에 있는 것보다 늘 나아요.'],
- ['🌊','모임 물때로 바로','모임 물때 15분 전부터 왼쪽 위 「🌊」 칸을 누르면 어디에 있든 모임 물가로 바로 가요. 곁에 나에게만 보이는 포탈이 생기고, 들어가면 원래 자리로 한 번 돌아가요.'],
  ['📢','확성기','말하기 창의 「확성기로 마을 모두에게」로 한 줄을 마을 모두에게 전해요. 하루 세 번까지예요. 받은 사람은 왼쪽 위 줄을 누르면 지도에서 어디인지 보여요.'],
  ['🌧️','비 오는 날','비가 오면 나와 이웃 둘레에 작은 등불 빛이 생기고, 창문 불빛이 젖은 땅에 비쳐요. 빛 나는 찌는 비 오는 날과 밤에 은은하게 빛나요. 처마 밑에 서면 빗소리가 톡톡 지붕 소리로 바뀌고, 이웃과 같이 서 있으면 하트가 떠요. 왼쪽 위에 아직 못 만난 「비 오는 날 물고기」가 보여요.'],
  ['🌊','모임 물때','한국 시각 짝수 시 정각부터 20분 동안 처음 마을 연못이나 우물이 모임 물때가 돼요. 거기서 손으로 낚으면 내가 연 가장 좋은 물가 흔한 물고기만큼 골드를 더 받고, 함께 있는 이웃 한 명마다 +25% (최대 두 배). 왼쪽 위 「🌊」 칸을 누르면 길 안내해요.'],
@@ -14993,6 +14995,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='pgf'){PGF[m.t2]=[m.n,m.at]}
     else if(m.t==='f5'){F5O=m.o?1:0}
     else if(m.t==='swb')onSwb(m);
+    else if(m.t==='gath'){const was=GSV.end>Date.now();GSV.z=m.z|0||1;GSV.end=Date.now()+(+m.left||0);GSV.nz=m.nz|0||1;if(m.q)GSV.q=+m.q;if(m.min)GSV.min=m.min|0;if(!was&&GSV.end>Date.now()&&P&&!gathRb())vilNews&&vilNews('🌈 '+(GSV.z===30?'우물':'잔잔한 연못')+'에 무지개가 떴어요 · 모임 물때')}
     else if(m.t==='gath_g'){const sl=Math.floor((Date.now()+9*3600e3)/GATH_P);if(GATHG.sl!==sl){GATHG.sl=sl;GATHG.g=0}GATHG.g+=m.g|0;try{floats.push({x:P.x,y:P.y-34,t:0,img:{txt:'+'+fmtShort(m.g|0),col:'#ffe08a'}})}catch(e){}toast('🌊 모임 물때 +'+fmtShort(m.g|0)+'골드'+((m.n|0)>1?' · 함께 '+m.n+'명':''))}
     else if(m.t==='skyx')toast('☁️ 함께 하늘낚시 '+(m.n|0)+'명 · +'+fmtShort(m.g|0)+'골드 더');
     else if(m.t==='use_rep'){openSheet('📊 쓰임 기록',useRepHtml(m))}
