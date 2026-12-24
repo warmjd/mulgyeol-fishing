@@ -1,0 +1,98 @@
+"""🎁 크리스마스 소장품 · 보관함 · 선물 교환 점검 (2026-12-24 · 서버 TEST_XT=1)
+- 「소장」으로 시작하는 이름은 손으로 낚을 때마다 소장품이 걸려요 (하루 6개까지는 그대로)
+로컬: 서버 TEST_XT=1 INVITE_OFF=1 PORT=8790 켜고 CHROME=/usr/bin/google-chrome python3 tests/xc_check.py
+"""
+import asyncio, os, sys, time, re
+from playwright.async_api import async_playwright
+
+URL = os.environ.get('SMOKE_URL', 'http://localhost:8790/')
+fails = []
+src = open(os.path.join(os.path.dirname(__file__), 'playthrough.py')).read()
+BOT = re.search(r'BOT = """(.*?)"""', src, re.S).group(1)
+
+
+def bad(m):
+    print('❌', m)
+    fails.append(m)
+
+
+async def login(b, name, errs):
+    pg = await (await b.new_context()).new_page()
+    pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    await pg.goto(URL)
+    await pg.wait_for_timeout(2500)
+    await pg.fill('#tName', name)
+    await pg.fill('#tCode', '1234')
+    await pg.evaluate("document.getElementById('tStart').click()")
+    await pg.wait_for_timeout(5000)
+    await pg.evaluate("try{closeSheet()}catch(e){}")
+    return pg
+
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
+        errs = []
+        t = int(time.time()) % 10000
+        A = await login(b, '소장%d' % t, errs)
+        adm = await login(b, '조돌맹', errs)
+        await A.wait_for_timeout(1500)
+        if await A.evaluate("XCS.on") != 1:
+            bad('크리스마스 소장품 기간이 아니에요 (TEST_XT)')
+        await A.evaluate(BOT)
+        for i in range(150):
+            await A.wait_for_timeout(1000)
+            if await A.evaluate("XCS.td") >= 6 and await A.evaluate("(S.stats.catches|0)") >= 7:
+                break
+        await A.evaluate("clearInterval(window.__bot)")
+        await A.wait_for_timeout(2000)
+        r = await A.evaluate("({td:XCS.td,n:Object.values(xcMine()).reduce((a,b)=>a+b,0),c:S.stats.catches|0})")
+        print('낚은 소장품', r)
+        if r['td'] != 6 or r['n'] < 5:
+            bad('손으로 낚을 때 소장품이 걸리고 하루 6개에서 멈춰야 해요 %s' % r)
+        if r['c'] < 7:
+            bad('봇이 충분히 못 낚았어요 %s' % r)
+        h = await A.evaluate("(()=>{openBag();bagTab='box';renderBag();const b=document.getElementById('sheetbody');return{sec:b.querySelectorAll('.bxsec').length,t:b.querySelectorAll('.bxi:not(.dk)').length,dk:b.querySelectorAll('.bxi.dk').length}})()")
+        print('보관함', h)
+        if h['sec'] < 4 or h['t'] < 2 or h['dk'] < 5:
+            bad('보관함 선반 · 그림자 칸이 안 보여요 %s' % h)
+        await A.screenshot(path='/tmp/xcbox.png')
+        await A.evaluate("closeSheet()")
+        k = await A.evaluate("(XC.find(q=>!XC_HAT.has(q[0])&&(XCS.mine[q[0]]|0)>0)||[])[0]||''")
+        if not k:
+            bad('포장할 소장품이 없어요')
+        else:
+            before = await A.evaluate("XCS.mine['%s']|0" % k)
+            await A.evaluate("Net.send({t:'xg_put',k:'%s',c:2})" % k)
+            await A.wait_for_timeout(1200)
+            r2 = await A.evaluate("({my:XCS.my,n:XCS.mine['%s']|0,g:XCS.xg.n})" % k)
+            print('포장', r2)
+            if not r2['my'] or r2['my'][0] != k or r2['n'] != before - 1 or r2['g'] < 1:
+                bad('선물 포장이 안 됐어요 %s' % r2)
+            await A.evaluate("xtSheet()")
+            await A.wait_for_timeout(900)
+            if 'xgw' not in await A.evaluate("document.getElementById('sheetbody').innerHTML"):
+                bad('트리 창에 선물 교환 칸이 없어요')
+            await A.evaluate("closeSheet()")
+            await adm.evaluate("Net.send({t:'xg_deal'})")
+            await A.wait_for_timeout(2500)
+            r3 = await A.evaluate("({n:XCS.mine['%s']|0,done:XCS.xg.done})" % k)
+            print('나눔', r3)
+            if r3['n'] != before or not r3['done']:
+                bad('선물이 나눠지지 않았어요 (혼자면 내 것이 돌아와요) %s' % r3)
+        await A.evaluate("Net.send({t:'cos_buy',id:'h_xknit'})")
+        await A.wait_for_timeout(1000)
+        own = await A.evaluate("(S.cos.own||[]).includes('h_xknit')")
+        hatGot = await A.evaluate("XCS.mine&&xcMine().h_xknit")
+        if own and not hatGot:
+            bad('크리스마스 모자를 상점에서 살 수 있어요')
+        ic = await A.evaluate("XC.every(q=>xcURL(q[0]).length>200)")
+        if not ic:
+            bad('소장품 그림이 비어요')
+        if errs:
+            bad('스크립트 오류: ' + ' | '.join(errs[:3]))
+        await b.close()
+    print('✅ 크리스마스 소장품 점검 통과' if not fails else '\n실패 %d' % len(fails))
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())
