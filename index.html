@@ -5013,6 +5013,7 @@ const isSolid=(tx,ty)=>{if(!W.inb(tx,ty))return true;if(W.SOL[ty][tx])return tru
 const boatMine=()=>{const id=S.cos&&S.cos.look&&S.cos.look.gb;return id&&GB_BY[id]&&owns(id)?id:''};
 const boatOK=()=>!!boatMine()&&!inRealm()&&P&&P.aboard==null&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL);
 const isWaterT=(tx,ty)=>!!(W.T[ty]&&W.T[ty][tx]==='w');
+const boatWaterOk=(tx,ty)=>{const z=W.Z[ty]&&W.Z[ty][tx];return !z||isAdmin()||typeof bsOpen==='function'&&(bsOpen(z)||z===30||z===20||z===21)};
 function boatPass(x,y){if(y>=99*TS)return false;const hw=4,c=[[x-hw,y],[x+hw,y],[x-hw,y-4],[x+hw,y-4]];for(const[a,b]of c){const tx=Math.floor(a/TS),ty=Math.floor(b/TS);if(!W.inb(tx,ty))return false;if(isSolid(tx,ty)&&!isWaterT(tx,ty))return false;if(isWaterT(tx,ty)){const z=W.Z[ty][tx];if(z&&!isAdmin()&&!(typeof bsOpen==='function'&&(bsOpen(z)||z===30||z===20||z===21||z===22&&false)))return false}}return true}   /* ⛵ 12-23: 배는 내가 연 낚시터 물만 (zone 0 개울 · 물길은 OK) */
 const passAt=(x,y)=>!blockedAt(x,y)||(boatOK()&&boatPass(x,y))||ridePass(x,y);
 const onBoatNow=()=>!!(P&&!inRealm()&&boatOK()&&isWaterT(Math.floor(P.x/TS),Math.floor((P.y-2)/TS)));
@@ -7488,8 +7489,10 @@ function vfXp(f,mo){const u=huS(),xp=Math.round([8,8,12,40,400][mo.k]*VF_XL[f]*(
   vfXp.n=(vfXp.n|0)+1;if(vfXp.n%5===0)saveState()}
 function vfDown(){const q=EAST.VF[VFX.f]||[P.x/TS,EAST.road];VFX.f='';CEL.fieldF='';P.x=q[0]*TS+8;P.y=(EAST.road)*TS+12;CEL.hp=huMaxHp();showBanner('💫 쓰러져서 큰길가에서 깨어났어요 · 조금 쉬었다 가요',2600)}
 const rideOnNow=()=>!!(rideMine()&&P&&!P.swing&&P.aboard==null&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL)&&!P.onBoat&&!(typeof WK!=='undefined'&&WK)&&!VFX.f);
+/* ⛵ 12-25 (조돌맹 「배를 사면 물가를 지날 때 엄청 느려져 · 리치맨이 시냇가에서 낀대」): 배에 올라도 타던 탈것의 빠르기 · 울타리 넘기는 그대로 (예전엔 배에 오르면 탈것이 꺼져 느려지고 · 울타리 사이 개울에서 못 나왔어요) */
+const rideHeld=()=>!!(rideMine()&&P&&!P.swing&&P.aboard==null&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL)&&!(typeof WK!=='undefined'&&WK)&&!VFX.f);
 const rideSpdOf=(id,n)=>{const d=rideDef(id);if(!d)return 1;const q=rideSky(id);return q?q[2]:RIDE_SPD[d[3]]*(1+.04*Math.max(0,(n|0)-1))};
-const rideSpd=()=>{if(!rideOnNow())return 1;const d=rideDef(rideMine());if(rideSky(d[0]))return rideSky(d[0])[2]*(ENH_LV()>=35?1.1:1);return RIDE_SPD[d[3]]*(1+.04*Math.max(0,(RIDE.own[RIDE.on]|0)-1))*(ENH_LV()>=35?1.1:1)};
+const rideSpd=()=>{if(!(rideOnNow()||P&&P.onBoat&&rideHeld()))return 1;const d=rideDef(rideMine());if(rideSky(d[0]))return rideSky(d[0])[2]*(ENH_LV()>=35?1.1:1);return RIDE_SPD[d[3]]*(1+.04*Math.max(0,(RIDE.own[RIDE.on]|0)-1))*(ENH_LV()>=35?1.1:1)};
 let FENCE_SET=null;
 function fenceNb(x,y){if(!FENCE_SET)FENCE_SET=new Set((W.fences||[]).map(f=>f.x+','+f.y));const g=(a,b)=>FENCE_SET.has(a+','+b)||(W.gates||[]).some(q=>q.x===a&&q.y===b);return(g(x-1,y)?1:0)|(g(x+1,y)?2:0)|(g(x,y-1)?4:0)|(g(x,y+1)?8:0)}
 /* 🗺️ 12-14 운영자 마을 고치기 (조돌맹 「땅 꾸미기 하듯 실시간으로 구조를 바꾸게」): 바라보는 칸에 치우기 · 울타리 · 나무 · 꽃 · 원래대로 → server V.med {"x,y": k} · 모두에게 'medit' · 들어올 때 login_ok med · 건물 · 문 칸은 안 돼요 */
@@ -7510,10 +7513,10 @@ function medToggle(on){MEDT.on=on;let b=$('medBar');if(!on){if(b)b.remove();retu
   b.innerHTML='<b>🗺️ 마을 고치기</b>'+['x','f','t','fl',''].map(k=>'<button data-medk="'+k+'">'+MED_K[k]+'</button>').join('')+'<button data-medk="end">끝</button>';
   b.onclick=e=>{const t=e.target.closest('[data-medk]');if(!t)return;e.stopPropagation();const k=t.dataset.medk;if(k==='end')return medToggle(false);medDo(k)}}
 function medGround(){if(!MEDT.on||!P)return;const[x,y]=vgFront();cx.save();cx.strokeStyle=medBlocked(x,y)?'rgba(230,70,90,.9)':'rgba(255,255,255,.95)';cx.lineWidth=1;cx.setLineDash([3,2]);cx.strokeRect(x*TS+.5,y*TS+.5,TS-1,TS-1);cx.restore()}
-function ridePass(x,y){if(!rideOnNow())return false;const d=rideDef(rideMine()),t=d[3],wet=t>=5||RIDE_WET.has(d[0]);if(!FENCE_SET){FENCE_SET=new Set((W.fences||[]).map(f=>f.x+','+f.y))}
+function ridePass(x,y){if(!(rideOnNow()||P&&P.onBoat&&rideHeld()))return false;const d=rideDef(rideMine()),t=d[3],wet=t>=5||RIDE_WET.has(d[0]);if(!FENCE_SET){FENCE_SET=new Set((W.fences||[]).map(f=>f.x+','+f.y))}
   if(y>=(VMH-1)*TS||(x<OLDW*TS&&y>=99*TS))return false;const hw=4;   /* 예전 마을 남쪽 먼바다(배낚시 배)는 못 가요 · 동쪽 남쪽 바다는 🐚 산호 군도까지 */
   for(const[a,b]of[[x-hw,y],[x+hw,y],[x-hw,y-4],[x+hw,y-4]]){const tx=Math.floor(a/TS),ty=Math.floor(b/TS);if(!W.inb(tx,ty))return false;if(!isSolid(tx,ty))continue;
-    /* 2026-12-03 조돌맹 「길을 하나씩 열며」: 울타리는 마을 낚시터 문(달빛 호수까지)을 모두 연 뒤에만 뛰어넘어요 · 안 연 낚시터 물로는 헤엄쳐 못 들어가요 */const g=gateAt[tx+','+ty];if(g&&!hasZone(g.zone))return false;if(tx<OLDW&&FENCE_SET.has(tx+','+ty)&&!hasZone(5)&&!isAdmin())return false;if(isWaterT(tx,ty)){if(!wet)return false;const z=W.Z[ty]&&W.Z[ty][tx];if(tx<OLDW&&z&&z<=6&&!hasZone(z)&&!isAdmin())return false}if(tx>=OLDW&&inPlot(tx,ty)>=0)return false}
+    /* 2026-12-03 조돌맹 「길을 하나씩 열며」: 울타리는 마을 낚시터 문(달빛 호수까지)을 모두 연 뒤에만 뛰어넘어요 · 안 연 낚시터 물로는 헤엄쳐 못 들어가요 */const g=gateAt[tx+','+ty];if(g&&!hasZone(g.zone))return false;if(tx<OLDW&&FENCE_SET.has(tx+','+ty)&&!hasZone(5)&&!isAdmin())return false;if(isWaterT(tx,ty)){if(!wet){if(!(boatOK()&&boatWaterOk(tx,ty)))return false;continue}const z=W.Z[ty]&&W.Z[ty][tx];if(tx<OLDW&&z&&z<=6&&!hasZone(z)&&!isAdmin())return false}if(tx>=OLDW&&inPlot(tx,ty)>=0)return false}
   return true}
 /* 그리기: 옆모습 픽셀 (왼쪽을 볼 땐 뒤집어요) · 돌려주는 값 = 탄 사람을 올릴 높이 */
 const RIDE_PAL={snail:['#e8c47a','#a8763a','#f4e6c8'],turtle:['#7fbf6a','#3f7f3a','#d8c890'],sheep:['#fbfbf4','#5a5050','#e0d8d0'],pig:['#f7b8c4','#d07888','#fde0e6'],deer:['#c8894a','#7a4a24','#f4e0c0'],frog:['#7ccf5a','#3e8f2e','#e8f8c8'],
@@ -11311,7 +11314,7 @@ function update(dt){
     const m=Math.hypot(mx,my);P.moving=false;
     if(m<=.12&&duoFollow(dt)){}
     else if(m>.12){
-      P.boatK=(P.boatK==null?1:P.boatK)+((P.onBoat?.85:1)-(P.boatK==null?1:P.boatK))*Math.min(1,dt*3);   /* 2026-11-18 ⛵ 꽃배는 물 위에서 천천히 (땅의 절반 · 부드럽게 바뀌어요) */
+      P.boatK=(P.boatK==null?1:P.boatK)+((P.onBoat&&!rideHeld()?.85:1)-(P.boatK==null?1:P.boatK))*Math.min(1,dt*3);   /* 2026-11-18 ⛵ 꽃배는 물 위에서 천천히 (땅의 절반 · 부드럽게 바뀌어요) */
       const sp=62*walkSpeed()*enhSpeed(S.enh.lv)*rideSpd()*Math.min(1,m)*P.boatK*(hotOn()?.85:1);
       if(Math.abs(mx)>Math.abs(my))P.dir=mx>0?'right':'left';else P.dir=my>0?'down':'up';
       const nx=P.x+mx/m*sp*dt,ny=P.y+my/m*sp*dt;
@@ -14457,7 +14460,8 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1224n',PN_L=[
+const PN_V='1225',PN_L=[
+ ['⛵','배를 띄워도 빠르게','탈것을 탄 채 물에 들어가 배를 띄워도 이제 탈것 빠르기 그대로 지나가요. 울타리 사이 좁은 개울에서 배가 갇히던 것도 고쳤어요.'],
  ['🔁','귀한 치장은 값을 마음대로','거래 게시판에서 낚시 · 뽑기로만 나오는 치장(염색약 · 뽑기 의자 · 배 · 크리스마스 모자)은 1조 골드까지 원하는 값으로 내놓을 수 있어요. 상점에서 파는 치장은 예전처럼 상점 값까지예요.'],
  ['🎅','산타 썰매','크리스마스 소장품 기간엔 가끔 산타 썰매가 마을 하늘을 지나가요. 마을 모두에게 같은 때 보여요. 지나간 뒤 3분 동안은 손으로 낚을 때 크리스마스 소장품과 트리 장식이 더 잘 걸려요 (하루에 걸리는 개수는 그대로).'],
  ['⚒️','강화하면 값이 얼마나 오르는지','낚싯대 강화에 성공하면 마지막에 낚은 물고기가 얼마에서 얼마로 오르는지 알려 줘요. 낚을 때 뜨는 값에도 강화가 이미 들어가 있어요.'],
