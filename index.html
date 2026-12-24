@@ -7862,7 +7862,7 @@ let LASTF=null;
 function enhGain(f,h){const lv=ENH_LV();if(!lv||h.sh||f.get)return'';const p=sellPrice(f),x=enhSell(lv),g=Math.round(p-p/x);return g>0?'<i class="hpx">낚싯대 +'+lv+' 덕분에 +'+fmt(g)+'</i>':''}
 function enhEx(from,to){const f=FISH[LASTF];if(!f||f.get)return'';const b=sellPrice(f)/enhSell(ENH_LV()),a=Math.round(b*enhSell(from)),c=Math.round(b*enhSell(to));if(c<=a)return'';
   return'<div class="fg-ex">같은 물고기가 '+Math.round((enhSell(to)/enhSell(from)-1)*100)+'% 더 비싸져요 · 「'+esc(f.name)+'」 '+fmt(a)+' → <b>'+fmt(c)+'골드</b></div>'}
-function holdHtml(h){const f=FISH[h.f];if(!f)return'';return(h.vr?'<i class="vr">🏆 마을 신기록!</i><br>':'')+(h.sh?'✨ ':'')+'<b>'+esc(f.name)+'</b> '+h.len+'cm'+(h.x2?' ×'+h.x2:'')+(h.wl?' <i class="rb">월척!</i>':'')+(h.nw?' <i class="nw">NEW</i>':'')+(f.get?'':'<br><b class="hp">'+fmt(h.sh?shSell(h.f):sellPrice(f))+'골드</b>'+enhGain(f,h))+'<br><small>'+(h.vr?'<b style="color:#d0800a">'+esc(h.vr[1])+' 님 '+h.vr[0]+'cm를 이겼어요!</b>':esc(h.ln||''))+'</small>'}
+function holdHtml(h){const f=FISH[h.f];if(!f)return'';return(h.vr?'<i class="vr">🏆 마을 신기록!</i><br>':'')+(h.sh?'✨ ':'')+'<b>'+esc(f.name)+'</b> '+h.len+'cm'+(h.x2?' ×'+h.x2:'')+(h.wl?' <i class="rb">월척!</i>':'')+(h.nw?' <i class="nw">NEW</i>':'')+(f.get?'':'<br><b class="hp">'+fmt(h.sh?shSell(h.f):sellPrice(f))+'골드</b>')+'<br><small>'+(h.vr?'<b style="color:#d0800a">'+esc(h.vr[1])+' 님 '+h.vr[0]+'cm를 이겼어요!</b>':esc(h.ln||''))+'</small>'}
 /* 마을 신기록: 서버의 마을 1등 기록(VREC)보다 크고, 그 주인이 내가 아니면 → 이긴 사람 [cm, 이름] */
 function vrecBeat(id,len){if(!ONLINE||!Net.me||!VREC||!VREC.rec)return null;const me=Net.me.name,cur=VREC.rec[id];if(cur&&len<=cur[0])return null;VREC.rec[id]=[len,me];return cur&&cur[1]!==me?cur:null}
 const holdCls=h=>{const f=FISH[h.f];return'bub cb'+(f&&f.myth?' myth':f&&f.rar>=4?' leg':'')+(h.sh?' sh':'')};
@@ -14457,9 +14457,10 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1224m',PN_L=[
+const PN_V='1224n',PN_L=[
+ ['🔁','귀한 치장은 값을 마음대로','거래 게시판에서 낚시 · 뽑기로만 나오는 치장(염색약 · 뽑기 의자 · 배 · 크리스마스 모자)은 1조 골드까지 원하는 값으로 내놓을 수 있어요. 상점에서 파는 치장은 예전처럼 상점 값까지예요.'],
  ['🎅','산타 썰매','크리스마스 소장품 기간엔 가끔 산타 썰매가 마을 하늘을 지나가요. 마을 모두에게 같은 때 보여요. 지나간 뒤 3분 동안은 손으로 낚을 때 크리스마스 소장품과 트리 장식이 더 잘 걸려요 (하루에 걸리는 개수는 그대로).'],
- ['⚒️','강화한 만큼 바로 보여요','낚은 물고기 말풍선 값 아래에 「낚싯대 +n 덕분에 +골드」가 같이 보여요. 강화에 성공하면 마지막에 낚은 물고기가 얼마에서 얼마로 오르는지도 알려 줘요.'],
+ ['⚒️','강화하면 값이 얼마나 오르는지','낚싯대 강화에 성공하면 마지막에 낚은 물고기가 얼마에서 얼마로 오르는지 알려 줘요. 낚을 때 뜨는 값에도 강화가 이미 들어가 있어요.'],
  ['🌳','마을 나무에도 장식','트리 장식은 이제 마을 어느 나무에든 걸 수 있어요. 나무 곁에서 「나무」를 누르면 누가 무엇을 걸었는지 보이고, 내 장식은 언제든 다시 떼어 갈 수 있어요. 나무 하나에 3개 · 한 사람 하나씩 · 하루 몫은 광장 트리와 같이요. 광장 트리 장식도 기간이 끝난 뒤 떼고 싶을 때 떼어 가요.'],
  ['📦','치장도 창고에','물결 창고 「치장」 칸에서 안 입는 치장을 맡길 수 있어요. 맡겨도 내 것이고, 가방 「꾸미기」 칸에서만 안 보여요. 입고 있는 건 못 맡겨요.'],
  ['🎁','크리스마스 소장품 · 물결 창고','12월 24일부터 1월 7일까지 손으로 낚다 보면 가끔 크리스마스 소장품이 같이 걸려 올라와요 (하루 6개까지 · 모자 넷은 이때만 낚을 수 있어요). 축제 광장 동쪽 「물결 창고」에 가면 소장품 · 트리 장식 · 내 땅 물건을 선반에 맡기고 꺼낼 수 있어요. 트리 창에서 소장품 하나를 포장해 두면 26일 0시에 다른 이웃에게 건너가요.'],
@@ -14823,7 +14824,7 @@ function writeHtml(){
   const cap=bdCap(d);
   let ws='<div class="sec">받을 것</div>'+chips('wt',d.wt,[['f','물고기'],['g','골드'],['n','없음 (선물)']]);
   if(d.wt==='f')ws+=slot('want',d.want,d.wn,'');
-  else if(d.wt==='g')ws+='<div style="display:flex;gap:8px;align-items:center;margin:4px 0 4px"><input class="tin" id="trGold" inputmode="numeric" value="'+(d.wg||'')+'" placeholder="골드" style="flex:1"></div><div class="muted" style="font-size:12px;margin-bottom:10px">'+(cap?'최대 '+fmt(cap)+' 골드 ('+(d.gt==='c'?'상점 값까지':'파는 값의 3배까지')+')':'먼저 줄 것을 골라 주세요')+'</div>';
+  else if(d.wt==='g')ws+='<div style="display:flex;gap:8px;align-items:center;margin:4px 0 4px"><input class="tin" id="trGold" inputmode="numeric" value="'+(d.wg||'')+'" placeholder="골드" style="flex:1"></div><div class="muted" style="font-size:12px;margin-bottom:10px">'+(cap?(d.gt==='c'&&bdFreeC(d.gc)?'낚시 · 뽑기로만 나오는 치장이라 값은 마음대로 (1조까지)':'최대 '+fmt(cap)+' 골드 ('+(d.gt==='c'?'상점 값까지':'파는 값의 3배까지')+')'):'먼저 줄 것을 골라 주세요')+'</div>';
   else ws+='<div class="muted" style="font-size:12px;margin:2px 0 10px">아무나 받아 갈 수 있어요</div>';
   h+=isGive?gs+ws:ws+gs;
   h+='<div class="sec">한마디 (20자)</div><input class="tin" id="trNote" maxlength="20" value="'+esc(d.note||'')+'" placeholder="예: 밤에만 나오는 애예요" style="width:100%;margin:4px 0 12px">';
@@ -14831,7 +14832,8 @@ function writeHtml(){
   h+='<div class="muted" style="font-size:12px;margin-top:8px">글은 3일 뒤 내려가고, 맡긴 것은 그때 돌아와요.</div>';
   return h;
 }
-const bdCap=d=>d.gt==='c'?(d.gc?cosPriceMap()[d.gc]||0:0):d.give>=0?Math.max(3000,(FISH[d.give]?FISH[d.give].price:0)*d.gn*3):0;
+const bdFreeC=id=>{const c=COS_BY[id];return /^(sk_|gb_)/.test(id)||!!(c&&(c.drop||c.cg))};
+const bdCap=d=>d.gt==='c'?(d.gc?(bdFreeC(d.gc)?1e12:cosPriceMap()[d.gc]||0):0):d.give>=0?Math.max(3000,(FISH[d.give]?FISH[d.give].price:0)*d.gn*3):0;
 function cosPickHtml(){const ids=S.cos.own.filter(bdCosOk);
   let h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn ghost sm" data-tr="unpick">◀ 돌아가기</button><div class="muted" style="font-size:13px">맡길 치장 (입고 있으면 벗겨져요)</div></div>';
   if(!ids.length)return h+'<div class="muted" style="text-align:center;padding:16px">올릴 수 있는 치장이 없어요.</div>';

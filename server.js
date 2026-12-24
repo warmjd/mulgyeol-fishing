@@ -1364,7 +1364,10 @@ const bdWant = a => a === null || a === undefined || okPair(a) || bdGold(a);
 /* 🛡️ 12-17 (조돌맹 「교환소 어뷰징?」): ① 게시판에서 받은 치장(s.cbd)은 게시판에 다시 못 올려요 (두 계정이 치장을 주고받으며 골드를 옮기는 고리를 막아요 · 입거나 상점에 반값 되팔기는 돼요 · 상점에서 다시 사면 풀려요) ② 골드를 받는 거래는 한 사람 하루 BD_GDAY번까지 (s.bdg {d, n}) */
 const BD_GDAY = 3;
 const bdgLeft = s => { const t = kstDay(), g = s && s.bdg && s.bdg.d === t ? s.bdg.n | 0 : 0; return BD_GDAY - g; };
-const bdGoldCap = give => !give ? 0 : give[0] === 'c' ? Math.floor(Number(COS_PRICE[give[1]]) || 0) : Math.max(3000, fishPrice(give[0]) * give[1] * 3);
+/* 12-24 조돌맹 「귀한 염색약을 천억에 팔고 싶은데 120만이 끝」: 낚시 · 뽑기로만 나오는 치장(염색약 · 뽑기 의자 · 배 · 크리스마스 모자)은 값을 정해 둔 게 없어서 BD_FREE_CAP 1조까지 · 게시판에서 받은 치장은 다시 못 올려서(s.cbd) 계정끼리 골드를 돌리는 고리는 생기지 않아요 · 상점 치장은 그대로 상점 값까지 */
+const BD_FREE_CAP = 1e12;
+const bdFree = id => /^(sk_|gb_)/.test(id) || (typeof DYE_T !== 'undefined' && DYE_T[id] != null) || (typeof XC_HAT !== 'undefined' && XC_HAT.has(id));
+const bdGoldCap = give => !give ? 0 : give[0] === 'c' ? (bdFree(give[1]) ? BD_FREE_CAP : Math.floor(Number(COS_PRICE[give[1]]) || 0)) : Math.max(3000, fishPrice(give[0]) * give[1] * 3);
 function bdCosTake(key, s, id, why) { const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = (Array.isArray(c.own) ? c.own : []).filter(x => x !== id); s.cosg = (Array.isArray(s.cosg) ? s.cosg : []).filter(x => x !== id);
   const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
   s.rev = (s.rev | 0) + 1; queueSave(key, s); const l = liveByKey(key); if (l) send(l[0], { t: 'cosr', id, gone: why, rev: s.rev }); }
