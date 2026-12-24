@@ -3986,7 +3986,9 @@ function xgDeal(force) {
 setInterval(() => { try { xgDeal(false); } catch (e) { } }, 30000);
 /* 📦 12-24 물결 창고 (조돌맹 「보관함 탭 말고 건물 같은 창고로 직접 가서 넣고 빼게」): s.sto {xc 소장품, xo 트리 장식, dc 내 땅 꾸밈} · 가방(s.xc · s.xto · farmOf(s).inv)과 서로 옮겨요
    'sto_get' · 'sto' {c, k, d 1 맡기기 / -1 꺼내기, n 개수 · k '*' = 그 칸 모두 (dc는 kf 1이면 추억만 · 0이면 추억 빼고)} → 'sto' {wh, xc, xo, inv} */
-const stoOf = s => { const w = s.sto && typeof s.sto === 'object' ? s.sto : (s.sto = {}); for (const c of ['xc', 'xo', 'dc']) if (!w[c] || typeof w[c] !== 'object') w[c] = {}; return w; };
+const stoOf = s => { const w = s.sto && typeof s.sto === 'object' ? s.sto : (s.sto = {}); for (const c of ['xc', 'xo', 'dc', 'cs']) if (!w[c] || typeof w[c] !== 'object') w[c] = {}; return w; };
+/* 🎀 치장(cs)은 가진 채로 창고 선반에만 올려요 (가방 꾸미기 칸에서 안 보여요 · 입고 있는 건 못 맡겨요 · 가진 것 · 되팔기 · 거래는 그대로) */
+const csWorn = (s, id) => !!(s.cos && s.cos.look && Object.values(s.cos.look).includes(id));
 const stoSrc = (s, c) => c === 'xc' ? xcOf(s) : c === 'xo' ? (s.xto && typeof s.xto === 'object' ? s.xto : (s.xto = {})) : farmOf(s).inv;
 const stoOk = (c, k) => c === 'xc' ? XC.some(q => q[0] === k) && !XC_HAT.has(k) : c === 'xo' ? XT_ORN.some(q => q[0] === k) : c === 'dc' ? !!ISL_OBJ[k] && !/^alof/.test(k) : false;
 const stoPub = s => ({ t: 'sto', wh: stoOf(s), xc: xcOf(s), xo: s.xto || {}, inv: farmOf(s).inv });
@@ -3995,6 +3997,15 @@ function stoMsg(ws, me, m) {
   if (m.t === 'sto_get') return send(ws, stoPub(s));
   return withLock(me.key, async () => {
     const now = Date.now(); if (now - (me.stoT || 0) < 150) return; me.stoT = now;
+    if (m.c === 'cs') {
+      const W3 = stoOf(s).cs, d1 = m.d === -1 ? -1 : 1, own = (s.cos && Array.isArray(s.cos.own)) ? s.cos.own : [];
+      for (const k of Object.keys(W3)) if (!own.includes(k)) delete W3[k];
+      const ids = m.k === '*' ? (d1 === 1 ? own.filter(k => !W3[k] && !csWorn(s, k) && !/^hc\d/.test(k)) : Object.keys(W3)) : [String(m.k || '')];
+      let moved = 0;
+      for (const k of ids) { if (!own.includes(k)) continue; if (d1 === 1) { if (W3[k] || csWorn(s, k)) continue; W3[k] = 1; moved++; } else if (W3[k]) { delete W3[k]; moved++; } }
+      if (moved) queueSave(me.key, s);
+      return send(ws, Object.assign(stoPub(s), { moved, d: d1, note: !moved && d1 === 1 && m.k !== '*' && csWorn(s, String(m.k)) ? '입고 있는 건 맡길 수 없어요' : undefined }));
+    }
     const c = String(m.c || ''), d = m.d === -1 ? -1 : 1; if (!['xc', 'xo', 'dc'].includes(c)) return;
     const W2 = stoOf(s)[c], B = stoSrc(s, c), from = d === 1 ? B : W2, to = d === 1 ? W2 : B;
     const keys = m.k === '*' ? Object.keys(from).filter(k => stoOk(c, k) && (c !== 'dc' || (m.kf ? /^kf_/.test(k) : !/^kf_/.test(k)))) : [String(m.k || '')];

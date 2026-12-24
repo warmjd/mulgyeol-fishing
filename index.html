@@ -11698,9 +11698,10 @@ function lookHtml(){
   const sw=(key,list,arr,cur)=>'<div class="sws">'+list.map(i=>{const c=arr[i],col=Array.isArray(c[0])?c[0]:c;return'<button class="sw'+(cur===i?' on':'')+'" data-look="'+key+':'+i+'" style="background:rgb('+col.join(',')+')" aria-label="'+(i+1)+'번 색"></button>'}).join('')+'</div>';
   /* 치장 별 칸 없앰 (2026-12-02 저녁) · 이미 올린 별의 행운 · 판매가는 그대로 */
   h+='<div class="sec">머리색</div>'+sw('h',hairs,HAIRS,L.h|0)+'<div class="sec">피부색</div>'+sw('k',SKINS.map((c,i)=>i),SKINS,L.k|0)+'<div class="sec">옷 색</div>'+sw('s',SHIRTS.map((c,i)=>i),SHIRTS,L.s|0);
+  {const n=Object.keys(stoCs()).filter(id=>owns(id)).length;if(n)h+='<div class="muted" style="font-size:11.5px;margin:4px 0">물결 창고에 맡긴 치장 '+n+'개 · 다시 입으려면 창고에서 꺼내요</div>'}
   if(LOOKF)h+='<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><b style="flex:1">'+(COS_KINDS[LOOKF]||'')+' 고르기</b><button class="btn ghost sm" data-eqs="">전체 보기</button></div>';
   (LOOKF?[LOOKF]:LOOK_KINDS).forEach(k=>{
-    const mine=COS.filter(c=>c.k===k&&owns(c.id)),all=COS.filter(c=>c.k===k).length,opt=['face','back','hstyle','title','frame','foot'].indexOf(k)>=0;if(!mine.length&&!opt)return;
+    const mine=COS.filter(c=>c.k===k&&owns(c.id)&&(!stoCs()[c.id]||cosOn(c))),all=COS.filter(c=>c.k===k).length,opt=['face','back','hstyle','title','frame','foot'].indexOf(k)>=0;if(!mine.length&&!opt)return;
     h+='<div class="sec">'+COS_KINDS[k]+' <span class="cnt">'+mine.length+' / '+all+'</span></div><div class="chips">';
     if(opt)h+='<button class="chip'+((k==='hstyle'?!(L.hs|0):!L[LOOK_KEY[k]])?' on':'')+'" data-eq="'+k+':">'+(k==='hstyle'?'기본':'없음')+'</button>';
     h+=mine.map(c=>{const ic=cosIcon(c.id);return'<button class="chip'+(cosOn(c)?' on':'')+'" data-eq="'+k+':'+c.id+'">'+(ic?'<img src="'+ic+'" alt="">':'')+esc(c.name)+'</button>'}).join('')+'</div>';
@@ -12926,7 +12927,7 @@ $('sheetbody').addEventListener('click',e=>{
   {const b=e.target.closest('[data-cgback]');if(b){openBoutique();btqTab='gacha';renderBoutique();return}}
   {const b=e.target.closest('[data-cgpull]');if(b){if(!ONLINE||!Net.me){toast('마을에 접속해 있을 때 뽑을 수 있어요');return}b.disabled=true;Net.send({t:'cg_pull',n:+b.dataset.cgpull,p:b.dataset.cgp||'c'});return}}
   {const b=e.target.closest('[data-cgtab]');if(b){CG_TAB=b.dataset.cgtab;renderBoutique();return}}
-  {const b=e.target.closest('[data-stoc],[data-sto],[data-stoall]');if(b&&stoClick(b))return}
+  {const b=e.target.closest('[data-stoc],[data-sto],[data-stoall],[data-stoout]');if(b&&stoClick(b))return}
   {const b=e.target.closest('[data-boxf],[data-boxs],[data-boxsnow],[data-xgk],[data-xgc],[data-xgput]');if(b&&xcClick(b))return}
   {const b=e.target.closest('[data-xto]');if(b){XT.sel=XT.sel===b.dataset.xto?'':b.dataset.xto;xtRender(false);return}}
   {const b=e.target.closest('[data-xts]');if(b){const i=+b.dataset.xts,en=XT.o[i];if(en){if(Net.me&&en[1]===Net.me.name&&en[0]!=='star')Net.send({t:'xt_take',s:i});else toast((XT_BY[en[0]]||[0,'장식'])[1]+' · '+en[1]+' 님이 걸었어요');return}if(XT.sel)Net.send({t:'xt_put',s:i,k:XT.sel});return}}
@@ -14405,7 +14406,8 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1224i',PN_L=[
+const PN_V='1224j',PN_L=[
+ ['📦','치장도 창고에','물결 창고 「치장」 칸에서 안 입는 치장을 맡길 수 있어요. 맡겨도 내 것이고, 가방 「꾸미기」 칸에서만 안 보여요. 입고 있는 건 못 맡겨요.'],
  ['🎁','크리스마스 소장품 · 물결 창고','12월 24일부터 1월 7일까지 손으로 낚다 보면 가끔 크리스마스 소장품이 같이 걸려 올라와요 (하루 6개까지 · 모자 넷은 이때만 낚을 수 있어요). 축제 광장 동쪽 「물결 창고」에 가면 소장품 · 트리 장식 · 내 땅 물건을 선반에 맡기고 꺼낼 수 있어요. 트리 창에서 소장품 하나를 포장해 두면 26일 0시에 다른 이웃에게 건너가요.'],
  ['🎄','트리는 하루 2개씩','마을 트리 장식은 이제 한 사람 하루 2개씩 걸어요 (모두 20개까지는 그대로). 이미 걸린 장식은 그대로예요. 장식 100개는 이웃 여럿이 며칠 함께해야 채워져요.'],
  ['💌','가게 주인이 찾는 물고기','가게 주인들이 날마다 오늘 보고 싶은 물고기 한 마리를 넌지시 말해요. 그 물고기를 건네면 훨씬 기뻐하고, 사흘을 채우면 그 주인만의 사진 액자가 「내 땅」 꾸밈(💌 추억)으로 와요. 그날 처음 가져온 이웃의 물고기는 가게 앞 작은 액자에 하루 동안 걸려요.'],
@@ -15930,20 +15932,27 @@ function xcClick(t){if(t.dataset.boxf){BOX_F=t.dataset.boxf;renderBag();return t
 /* ========== 📦 12-24 물결 창고 (조돌맹 「보관함 탭 말고 건물 같은 창고로 직접 가서 넣고 빼게」 · server.js stoMsg)
    축제 광장 동쪽 창고 건물 · 창고지기 곰곰 · 크리스마스 소장품 · 트리 장식 · 내 땅 물건 · 추억을 가방 ↔ 창고로 옮겨요
    창고 선반은 그림으로 · 못 만난 소장품은 그림자 · 누르면 하나씩 · 「가방 것 모두 맡기기」 */
-const STO={wh:{xc:{},xo:{},dc:{}},c:'xc',get:0};
-function stoMsg(m){if(m.wh)STO.wh=m.wh;if(m.xc){XCS.mine=m.xc}if(m.xo){XT.mine=m.xo}if(m.inv&&FARM)FARM.inv=m.inv;
+const STO={wh:{xc:{},xo:{},dc:{},cs:{}},c:'xc',get:0};
+/* 🎀 치장도 창고에 (가진 채로 선반에만 · 가방 꾸미기 칸에서 안 보여요 · 입고 있는 건 못 맡겨요) */
+const stoCs=()=>(STO.wh&&STO.wh.cs)||{};
+const csWornC=id=>!!(S.cos&&S.cos.look&&Object.values(S.cos.look).includes(id));
+const LZ_GIF='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function stoMsg(m){if(m.wh)STO.wh=m.wh;if(m.note)toast(m.note);if(m.xc){XCS.mine=m.xc}if(m.xo){XT.mine=m.xo}if(m.inv&&FARM)FARM.inv=m.inv;
   if(m.moved){try{Snd.sfx('tap')}catch(e){}}if($('sheettitle')&&$('sheettitle').textContent==='물결 창고'&&!$('sheetwrap').hidden)stoRender()}
 function storeSheet(){if(ONLINE&&Net.me){Net.send({t:'sto_get'});if(!FARM)Net.send({t:'farm_get'})}openSheet('물결 창고','');stoRender()}
-const STO_CAT=[['xc','크리스마스'],['xo','트리 장식'],['dc','내 땅 물건'],['mem','추억']];
+const STO_CAT=[['xc','크리스마스'],['cs','치장'],['xo','트리 장식'],['dc','내 땅 물건'],['mem','추억']];
 function stoItems(c){const W0=STO.wh||{},inv=(FARM&&FARM.inv)||{};
+  if(c==='cs'){const own=(S.cos&&S.cos.own)||[],W={},B={},cs=W0.cs||{};const list=COS.filter(q=>own.includes(q.id)&&!/^hc\d/.test(q.id)&&!XC_HAT.has(q.id)).map(q=>{if(cs[q.id])W[q.id]=1;else B[q.id]=1;return{k:q.id,n:q.name,t:tierOfCos(q),lz:1,w:csWornC(q.id)}});return{list,W,B}}
   if(c==='xc')return{list:XC.filter(q=>!XC_HAT.has(q[0])).map(q=>({k:q[0],n:q[1],t:q[2],img:xcURL(q[0])})),W:W0.xc||{},B:XCS.mine||{}};
   if(c==='xo')return{list:XT_ORN.map(q=>({k:q[0],n:q[1],t:q[2],img:xtOrnCan(q[0]).toDataURL()})),W:W0.xo||{},B:XT.mine||{}};
   const isK=c==='mem',W=W0.dc||{},ids=new Set([...Object.keys(W),...Object.keys(inv)].filter(id=>ISL_OBJ[id]&&!/^alof/.test(id)&&(ISL_OBJ[id][5]==='k')===isK));
   return{list:[...ids].map(id=>({k:id,n:ISL_OBJ[id][0],t:null,img:decoIcon(id)})),W,B:inv}}
-function stoTile(e,n,side){const col=e.t!=null&&e.t>=0?TIERS[Math.min(4,e.t)].c:'var(--line)';return'<button class="bxi" data-sto="'+side+'" data-stok="'+e.k+'" style="border-color:'+col+'"><img src="'+e.img+'" alt=""><b>'+esc(e.n)+'</b>'+(n>1?'<i>'+n+'</i>':'')+'</button>'}
+function stoTile(e,n,side){const col=e.t!=null&&e.t>=0?TIERS[Math.min(4,e.t)].c:'var(--line)',img=e.lz?(lookURL[e.k]||LZ_GIF)+'"'+(lookURL[e.k]?'':' data-lzc="'+e.k+'"'):e.img+'"';
+  if(e.w&&side==='b')return'<div class="bxi" style="border-color:'+col+';opacity:.55"><img src="'+img+' alt=""><b>'+esc(e.n)+'</b><small class="bxs">입는 중</small></div>';
+  return'<button class="bxi" data-sto="'+side+'" data-stok="'+e.k+'" style="border-color:'+col+'"><img src="'+img+' alt=""><b>'+esc(e.n)+'</b>'+(n>1?'<i>'+n+'</i>':'')+'</button>'}
 function stoRender(){const c=STO.c,cat=c==='mem'?'dc':c,I=stoItems(c);
   const chips=STO_CAT.map(([k,l])=>'<button class="chip'+(c===k?' on':'')+'" data-stoc="'+k+'">'+l+'</button>').join('');
-  const inW=I.list.filter(e=>(I.W[e.k]|0)>0),inB=I.list.filter(e=>(I.B[e.k]|0)>0);
+  const inW=I.list.filter(e=>(I.W[e.k]|0)>0),inB=I.list.filter(e=>(I.B[e.k]|0)>0);if(c==='cs')inB.sort((x,y)=>(x.w|0)-(y.w|0));
   const srt=a=>a.sort((x,y)=>((y.t==null?-9:y.t)-(x.t==null?-9:x.t)));srt(inW);srt(inB);
   let shelf=inW.map(e=>stoTile(e,I.W[e.k]|0,'w')).join('');
   if(c==='xc'){const own=k=>(I.W[k]|0)+(I.B[k]|0)>0;const miss=XC.filter(q=>!XC_HAT.has(q[0])&&!own(q[0]));shelf+=miss.map(q=>'<div class="bxi dk"><img src="'+xcURL(q[0],1)+'" alt=""><b>?</b></div>').join('');
@@ -15952,11 +15961,12 @@ function stoRender(){const c=STO.c,cat=c==='mem'?'dc':c,I=stoItems(c);
   const h='<div class="stow"><div class="chips boxchips">'+chips+'</div>'+
    '<div class="bxsec"><div class="bxh">창고 선반'+(c==='xc'?'<small>'+got+' / '+XC.length+' 모았어요</small>':'<small>누르면 하나 꺼내요</small>')+'</div><div class="bxshelf sto">'+(shelf||'<span class="muted bxe">아직 맡긴 게 없어요</span>')+'</div></div>'+
    '<div class="bxsec"><div class="bxh">가방에 있는 것<small>누르면 하나 맡겨요</small></div><div class="bxshelf bag">'+(inB.map(e=>stoTile(e,I.B[e.k]|0,'b')).join('')||'<span class="muted bxe">가방에 없어요'+(c==='xc'?' · 손으로 낚다 보면 가끔 걸려 올라와요':'')+'</span>')+'</div>'+
-   (inB.length?'<button class="btn sm" data-stoall="1" style="margin-top:6px;width:100%">가방 것 모두 맡기기</button>':'')+'</div></div>';
-  $('sheetbody').innerHTML=h}
+   (inB.some(e=>!e.w)?'<button class="btn sm" data-stoall="1" style="margin-top:6px;width:100%">가방 것 모두 맡기기'+(c==='cs'?' (입는 것 빼고)':'')+'</button>':'')+(c==='cs'&&inW.length?'<button class="btn ghost sm" data-stoout="1" style="margin-top:6px;width:100%">치장 모두 꺼내기</button>':'')+'</div>'+(c==='cs'?'<div class="muted" style="font-size:11.5px;margin-top:6px">맡긴 치장도 내 것이에요 · 가방 「꾸미기」 칸에서만 안 보여요 · 다시 입으려면 꺼내요</div>':'')+'</div>';
+  $('sheetbody').innerHTML=h;if(c==='cs')lzIcons()}
 function stoClick(b){if(b.dataset.stoc){STO.c=b.dataset.stoc;stoRender();return true}
   const c=STO.c==='mem'?'dc':STO.c;if(!ONLINE||!Net.me){toast('창고는 마을에 접속해 있을 때 써요');return true}
   if(b.dataset.stoall){Net.send({t:'sto',c,k:'*',d:1,kf:STO.c==='mem'?1:0});return true}
+  if(b.dataset.stoout){Net.send({t:'sto',c,k:'*',d:-1});return true}
   if(b.dataset.sto){Net.send({t:'sto',c,k:b.dataset.stok,d:b.dataset.sto==='w'?-1:1,n:1});return true}return false}
 /* 🎒 가방 물건 칸 맨 위: 들고 다니는 소장품 · 트리 장식 (창고에서 정리해요) */
 function stoBagStrip(){const a=XC.filter(q=>!XC_HAT.has(q[0])&&(XCS.mine[q[0]]|0)>0),b=XT_ORN.filter(q=>(XT.mine[q[0]]|0)>0);if(!a.length&&!b.length)return'';
@@ -16250,7 +16260,7 @@ function doLogin(){
 function onLoggedIn(m){
   S=m.save?fromSave(m.save):defaultState();
   if(!m.save||!m.save.cos)S.cos.look.s=(m.color|0)%SHIRTS.length; // 처음엔 서버가 정해 준 옷 색
-  grantRewards();refreshMe();setTimeout(()=>{try{Net.send({t:'bun_get'});Net.send({t:'lan_get'});Net.send({t:'xt_get'});Net.send({t:'xc_get'});lanNow.t=Date.now()}catch(e){}},1500);
+  grantRewards();refreshMe();setTimeout(()=>{try{Net.send({t:'bun_get'});Net.send({t:'lan_get'});Net.send({t:'xt_get'});Net.send({t:'xc_get'});Net.send({t:'sto_get'});lanNow.t=Date.now()}catch(e){}},1500);
   recalc();newPlayer();lastGold=-1;
   $('tStart').disabled=false;startGame();
   /* 12-08 조돌맹 「켜면 나오는 알림 없이 · 조용하게」: 환영 알림 없음 */

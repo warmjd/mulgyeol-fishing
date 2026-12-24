@@ -76,6 +76,29 @@ async def main():
             bad('가방 것 모두 맡기기가 안 돼요 %s' % r6)
         await A.evaluate("Net.send({t:'sto',c:'xc',k:'*',d:-1})")
         await A.wait_for_timeout(1200)
+        # 🎀 치장도 창고에: 입는 건 못 맡기고 · 안 입는 건 맡기면 가방 꾸미기 칸에서 안 보여요
+        await adm.evaluate("Net.send({t:'sto_get'})")
+        await adm.wait_for_timeout(700)
+        cw = await adm.evaluate("(S.cos.own||[]).find(id=>csWornC(id)&&COS_BY[id])||''")
+        if cw:
+            await adm.evaluate("Net.send({t:'sto',c:'cs',k:'%s',d:1})" % cw)
+            await adm.wait_for_timeout(900)
+            if await adm.evaluate("!!stoCs()['%s']" % cw):
+                bad('입고 있는 치장이 창고에 들어갔어요')
+        cu = await adm.evaluate("(S.cos.own||[]).find(id=>!csWornC(id)&&COS_BY[id]&&!/^hc\\d/.test(id)&&!XC_HAT.has(id))||''")
+        if cu:
+            await adm.evaluate("Net.send({t:'sto',c:'cs',k:'%s',d:1})" % cu)
+            await adm.wait_for_timeout(900)
+            r7 = await adm.evaluate("({w:!!stoCs()['%s'],bag:lookHtml().includes('data-eq=\"'+COS_BY['%s'].k+':%s\"')})" % (cu, cu, cu))
+            print('치장 맡기기', cu, r7)
+            if not r7['w'] or r7['bag']:
+                bad('치장 맡기기가 안 돼요 %s' % r7)
+            await adm.evaluate("Net.send({t:'sto',c:'cs',k:'%s',d:-1})" % cu)
+            await adm.wait_for_timeout(900)
+            if await adm.evaluate("!!stoCs()['%s']" % cu):
+                bad('치장 꺼내기가 안 돼요')
+        else:
+            print('안 입은 치장이 없어서 맡기기는 건너뛰어요')
         if await A.evaluate("bagTab"):
             pass
         await A.evaluate("closeSheet()")
