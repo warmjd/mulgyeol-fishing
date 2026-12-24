@@ -88,6 +88,45 @@ async def main():
             print('하루 2개', r3)
             if r3['o'] or r3['td'] != 2:
                 bad('하루 2개를 넘어 걸렸어요 %s' % r3)
+        # 🌳 마을 나무마다 장식: 누가 걸었는지 친구에게 보이고 · 한 나무 한 사람 하나 · 내 것만 떼기
+        C = await login(b, '트리나무%d' % t, errs)
+        await C.evaluate(BOT)
+        for i in range(30):
+            await C.wait_for_timeout(1000)
+            if await C.evaluate("XT_ORN.some(q=>q[0]!=='star'&&(XT.mine[q[0]]|0)>0)"):
+                break
+        await C.evaluate("clearInterval(window.__bot)")
+        await C.wait_for_timeout(1500)
+        ko = await C.evaluate("(XT_ORN.find(q=>q[0]!=='star'&&(XT.mine[q[0]]|0)>0)||[])[0]||''")
+        tk = await C.evaluate("W.trees[0].x+','+W.trees[0].y")
+        tk2 = await C.evaluate("W.trees[1].x+','+W.trees[1].y")
+        if not ko:
+            bad('나무에 걸 장식을 못 낚았어요')
+        else:
+            await C.evaluate("Net.send({t:'tor_put',k:'%s',o:'%s'})" % (tk, ko))
+            await C.wait_for_timeout(1200)
+            seen = await B.evaluate("JSON.stringify(TOR.o['%s']||null)" % tk)
+            print('나무 장식 친구 화면', seen)
+            if ko not in seen or '트리나무' not in seen:
+                bad('나무에 건 장식이 친구에게 안 보여요')
+            await B.evaluate("treeSheet(W.trees[0])")
+            await B.wait_for_timeout(500)
+            hb = await B.evaluate("document.getElementById('sheetbody').innerHTML")
+            if '님이 걸었어요' not in hb or 'data-tortake' in hb:
+                bad('나무 창에 건 사람이 안 보이거나 남의 것 떼기가 보여요')
+            await B.evaluate("TOR.cur=null;closeSheet()")
+            await B.evaluate("Net.send({t:'tor_take',k:'%s'})" % tk)
+            await B.wait_for_timeout(800)
+            if not await C.evaluate("(TOR.o['%s']||[]).length" % tk):
+                bad('남이 내 장식을 뗐어요')
+            n0 = await C.evaluate("XT.mine['%s']|0" % ko)
+            await C.evaluate("Net.send({t:'tor_take',k:'%s'})" % tk)
+            await C.wait_for_timeout(1000)
+            r = await C.evaluate("({n:XT.mine['%s']|0,o:(TOR.o['%s']||[]).length})" % (ko, tk))
+            print('나무 장식 떼기', r)
+            if r['n'] != n0 + 1 or r['o']:
+                bad('나무 장식 떼기가 안 돼요 %s' % r)
+            await C.evaluate("XT.sel=''")
         await B.evaluate("XT.mine={};xtSheet()")
         await B.wait_for_timeout(700)
         if 'xtw' not in await B.evaluate("document.getElementById('sheetbody').innerHTML"):
