@@ -759,7 +759,7 @@ const MP_IDS = ["mp_b_dragon", "mp_b_angel", "mp_b_sun", "mp_b_galaxy", "mp_b_cr
 ITEM_IDS.push('clue', ...MP_IDS, 'b_shine_p', 'charm_p', 'b_legend_p', 'mp_ring_silver', 'mp_ring_pearl', 'mp_ring_dia', 'mp_ring_star', 'mp_ring_rainbow', 'mp_ring_world');   /* 2026-11-30 짝 맞추기 점검: 장인 명품 · 반지가 빠져서 거래 · 우편 · 선물이 안 됐어요 */ ITEM_IDS.push('b_compass', 'b_twin', 'b_hand'); ITEM_IDS.push('sp_dust', 'sp_moon', 'sp_comet'); Object.assign(ITEM_NAME, { sp_dust: '별먼지', sp_moon: '달 조각', sp_comet: '혜성의 꼬리' }); Object.assign(MAKER, { b_twin: 'cra', b_hand: 'cra' }); Object.assign(ITEM_NAME, { b_compass: '길잡이 미끼', b_twin: '쌍둥이 미끼', b_hand: '손맛 미끼' });   /* 🧺 장인 덧미끼 · 💍 반지 공방 (2026-11-16) */
 Object.assign(MAKER, { mp_ring_silver: 'cra', mp_ring_pearl: 'cra', mp_ring_dia: 'cra', mp_ring_star: 'cra', mp_ring_rainbow: 'cra', mp_ring_world: 'cra' }); Object.assign(ITEM_NAME, { mp_ring_silver: '은빛 결혼반지 상자', mp_ring_pearl: '진주 결혼반지 상자', mp_ring_dia: '다이아 결혼반지 상자', mp_ring_star: '별빛 결혼반지 상자', mp_ring_rainbow: '무지개 결혼반지 상자', mp_ring_world: '온 세상의 반지 상자' }); ITEM_IDS.push('snow', 'flake');
 ITEM_IDS.push('log', 'plank', 'wplank', 'dye', 'cloth', 'honey', 'honey_lav', 'honey_rb', 'wildhoney', 'pie', 'apple', 'peach', 'orange', 'cherry', 'fl_tulip', 'fl_sun', 'fl_cosmos', 'fl_lav', 'fl_rose', 'fl_hydr', 'fl_lily', 'fl_rb', 'sap_oak', 'sap_pine', 'sap_apple', 'sap_peach', 'sap_orange', 'sap_cherry');   // 자연 1.0 (index.html ITEMS와 같아요)
-LOOK_IDS.ti.push('t_ny27', 't_spec', 't_xmas', 't_pave', 't_bigcatch', 't_tester', 't_crown2', 't_crown3', 't_fall', 't_enh35', 't_enh40', 't_bking', 't_npc4', 't_npc5', 't_npc6', 't_npc7', 't_npc8'); for (const t of ['dr', 'pi', 'kn', 'st', 'sa', 'cr', 'ga']) { LOOK_IDS.rod.push('thr_' + t, 'thr2_' + t); LOOK_IDS.bob.push('thb_' + t); LOOK_IDS.ft.push('ftt_' + t); LOOK_IDS.tf.push('tft_' + t); LOOK_IDS.ti.push('t_th_' + t); } LOOK_IDS.bob.push('b_bfly'); LOOK_IDS.ti.push('t_bug1', 't_bug2', 't_ark'); LOOK_IDS.ti.push('t_ruby30', 't_litter30', 't_hunt1', 't_hunt2', 't_fs1', 't_fs2', 't_fs3', 't_fs4', 't_fs5', 't_npc1', 't_npc2', 't_npc3');
+LOOK_IDS.ti.push('t_pot', 't_ny27', 't_spec', 't_xmas', 't_pave', 't_bigcatch', 't_tester', 't_crown2', 't_crown3', 't_fall', 't_enh35', 't_enh40', 't_bking', 't_npc4', 't_npc5', 't_npc6', 't_npc7', 't_npc8'); for (const t of ['dr', 'pi', 'kn', 'st', 'sa', 'cr', 'ga']) { LOOK_IDS.rod.push('thr_' + t, 'thr2_' + t); LOOK_IDS.bob.push('thb_' + t); LOOK_IDS.ft.push('ftt_' + t); LOOK_IDS.tf.push('tft_' + t); LOOK_IDS.ti.push('t_th_' + t); } LOOK_IDS.bob.push('b_bfly'); LOOK_IDS.ti.push('t_bug1', 't_bug2', 't_ark'); LOOK_IDS.ti.push('t_ruby30', 't_litter30', 't_hunt1', 't_hunt2', 't_fs1', 't_fs2', 't_fs3', 't_fs4', 't_fs5', 't_npc1', 't_npc2', 't_npc3');
 Object.assign(ITEM_NPC, { snow: 100, flake: 30000, clue: 20000, fl_tulip: 140000, fl_cosmos: 180000, fl_sun: 270000, fl_lav: 450000, fl_rose: 900000, fl_hydr: 1350000, fl_lily: 2200000, fl_rb: 6000000,   /* 2026-11-09: 꽃이 돈이 되게 */ apple: 3000, peach: 4000, orange: 3500, cherry: 8000, honey: 800, wildhoney: 6000, log: 300, plank: 400, wplank: 2500, sap_oak: 1000000, sap_pine: 1000000, sap_apple: 2500000, sap_peach: 4000000, sap_orange: 4000000, sap_cherry: 7500000 }, {"mp_b_dragon": 12500000, "mp_b_angel": 14000000, "mp_b_sun": 15000000, "mp_b_galaxy": 17500000, "mp_b_crown": 20000000, "mp_b_rainbowp": 22500000, "mp_b_hourglass": 50000000, "mp_b_starheart": 75000000, "mp_r_aurora": 12500000, "mp_r_dragon": 15000000, "mp_r_gold2": 25000000, "mp_r_cosmos": 60000000});
 Object.assign(MAKER, { clue: 'sch' }, {"mp_b_dragon": "cra", "mp_b_angel": "cra", "mp_b_sun": "cra", "mp_b_galaxy": "cra", "mp_b_crown": "cra", "mp_b_rainbowp": "cra", "mp_b_hourglass": "cra", "mp_b_starheart": "cra", "mp_r_aurora": "cra", "mp_r_dragon": "cra", "mp_r_gold2": "cra", "mp_r_cosmos": "cra"});
 Object.assign(ITEM_NAME, { clue: '조사 쪽지' }, {"mp_b_dragon": "용의 알 찌 상자", "mp_b_angel": "천사 찌 상자", "mp_b_sun": "태양 찌 상자", "mp_b_galaxy": "은하수 찌 상자", "mp_b_crown": "왕관 찌 상자", "mp_b_rainbowp": "무지개 진주 찌 상자", "mp_b_hourglass": "시간의 모래시계 찌 상자", "mp_b_starheart": "별의 심장 찌 상자", "mp_r_aurora": "오로라 낚싯대 상자", "mp_r_dragon": "용염 낚싯대 상자", "mp_r_gold2": "순금 용왕 낚싯대 상자", "mp_r_cosmos": "우주의 낚싯대 상자"});
@@ -1005,7 +1005,8 @@ wss.on('connection', (ws, req) => {
         broadcast({ t: 'join', id: p.id, name: p.name, color: p.color, look: p.look }, ws);
         send(ws, { t: 'ice', list: icePub().filter(e => e.n !== p.name) }); try { iceBack(ws, p); } catch (e) { } iceOff(p); { const hb = V && V.hb && V.hb[p.name]; if (hb && hb.u > Date.now()) setTimeout(() => send(ws, { t: 'hb_mine', e: hb, old: 1 }), 1500); } send(ws, { t: 'idds', o: iddPub() });   // ❄️ 나간 자리 얼음
         send(ws, { t: 'trc', list: trcPub() });   // 🎣 낚시 자리의 흔적
-        try { if (V && Date.now() < nyAt() + 6 * 3600e3) send(ws, nyPub(p.save)); } catch (e) { }   /* 🎆 12-25 새해 불꽃 */
+        try { if (V && Date.now() < nyAt() + 6 * 3600e3) send(ws, nyPub(p.save)); } catch (e) { }
+        try { if (V) send(ws, potPub(p.save)); } catch (e) { }   /* 🍲 마을 큰 솥 */   /* 🎆 12-25 새해 불꽃 */
         if (p.save && p.save.cpx) { p.save.cpx.on = Date.now(); send(ws, cpxPub(p.save)); }
         try { mvpGift(ws, p, 'day'); } catch (e) { }
         try { const e0 = p.save && p.save.enh; if (e0 && (e0.lv | 0) >= 30 && V && !V.e30) setTimeout(() => enhFirst(p, 29, 30), 3000); } catch (e) { }   /* 이미 +30인 사람이 있으면 문 열기 */
@@ -1084,7 +1085,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['nys', 'nyd', 'sto', 'xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'tsp', 'brp', 'brd', 'mpm', 'mpd', 'mpb', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['potd', 'pote', 'nys', 'nyd', 'sto', 'xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'tsp', 'brp', 'brd', 'mpm', 'mpd', 'mpb', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1276,7 +1277,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look }, bkl: Array.isArray(s.bkl) ? s.bkl.slice(-100) : [] }; }   /* 🧺 12-21 물결 바구니에 두고 온 기록만은 처음부터 해도 남아요 */
-const S2_RESET_V = ['ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['pot', 'ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1764,6 +1765,7 @@ function onMsg(ws, me, m) {
     case 'trc_note': try { trcNote(ws, me, m); } catch (e) { } break;
     case 'race_get': case 'race_go': case 'race_end': case 'race_quit': try { raceMsg(ws, me, m); } catch (e) { console.error('race', e.message); } break;
     case 'brg_get': case 'brg_put': try { brgMsg(ws, me, m); } catch (e) { console.error('brg', e.message); } break;
+    case 'pot_get': case 'pot_put': case 'pot_eat': try { potMsg(ws, me, m); } catch (e) { console.error('pot', e.message); } break;
     case 'ny_get': case 'ny_put': try { nyMsg(ws, me, m); } catch (e) { console.error('ny', e.message); } break;
     case 'xt_get': case 'xt_put': case 'xt_take': try { xtMsg(ws, me, m); } catch (e) { console.error('xt', e.message); } break;   /* 🎄 12-23 */
     case 'keep_gift': keepGift(ws, me, m); break;
@@ -2164,6 +2166,7 @@ function onMsg(ws, me, m) {
       if (m.op === 'use') { const r = useRep(m.days); return send(ws, { t: 'use_rep', days: m.days | 0 || 7, ...r }); }
       if (m.op === 'mp') return mpAdm(m, ok);
       if (m.op === 'ny') return nyAdm(m, ok);
+      if (m.op === 'pot') return potAdm(m, ok);
       if (m.op === 'brg') { const b = brgOf(); if (!b) return ok('마을 기록을 아직 못 읽었어요'); if (m.reset) { b.st = 0; b.c = 0; b.w = {}; b.all = []; b.done = 0; } if (m.on != null) b.on = !!m.on; if (m.st != null) { b.st = Math.max(0, Math.min(BRG_ST.length, m.st | 0)); b.c = 0; b.w = {}; } vMark(); for (const [w2, o] of players) if (o.save) send(w2, brgPub(o.save)); return ok('🌉 물결 큰 다리 · ' + (b.on ? '공사 중' : '꺼짐') + ' · ' + b.st + '단계'); }
       if (m.op === 'f5') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.f5o = m.on ? Date.now() : 0; vMark(); broadcast({ t: 'f5', o: f5Open() ? 1 : 0 }); return ok(m.on ? '🌫️ 처음 샘 너머 안개를 걷었어요' : '🌫️ 안개를 다시 덮었어요 (처음 샘을 연 이웃이 ' + F5_NEED + '명이 되면 저절로 걷혀요)'); }
       if (m.op === 'pk_set') { const p = pkOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.v === 'open') { p.l = p.d = PK_GOAL; p.op = 1; } else { V.pk = null; pkOf(); } vMark(); celCast({ t: 'pk', pk: pkPub() }); return ok(m.v === 'open' ? '⛰️ 가장 높은 곳 문을 열었어요 (이번 주)' : '⛰️ 이번 주 가장 높은 곳을 처음 상태로 돌렸어요'); }   // 🧪 2026-11-17 시험용
@@ -4293,6 +4296,35 @@ function torMsg(ws, me, m) {
     broadcast({ t: 'toru', k, v: L }); send(ws, Object.assign(torPub(s), { ok: k }));
   }).catch(e => console.error('tor', e.message));
 }
+/* ---------- 🍲 12-25 마을 큰 솥 (조돌맹 「진행」 · 함께하는 것): 축제 광장 솥에 이웃들이 가방 물고기를 한 마리씩 (한 사람 하루 POT_DAY)
+   POT_N 마리 · 서로 다른 이웃 POT_P명이 모이면 국이 끓어요 → POT_FEAST 동안 곁에 온 이웃 누구나 한 그릇 · 넣은 물고기 종류 · 귀함에 따라 국 이름이 달라요
+   돈 · 뽑기권 없음 · 다섯 번 먹으면 칭호 t_pot 「마을 솥 단골」 · V.pot {r, f:[[id, 이름]], st, fe, e:[이름], nm, h:[[r, 이름, 넣은 이웃, 먹은 수, 때]]} ---------- */
+const POT_N = 12, POT_P = 3, POT_DAY = 2, POT_FEAST = 2 * 3600e3, POT_TI = 5;
+function potOf() { if (!V) return null; V.pot = V.pot && typeof V.pot === 'object' ? V.pot : {}; const p = V.pot; p.r = p.r | 0 || 1; p.f = Array.isArray(p.f) ? p.f : []; p.e = Array.isArray(p.e) ? p.e : []; p.h = Array.isArray(p.h) ? p.h : []; p.st = p.st === 'feast' ? 'feast' : 'fill';
+  if (p.st === 'feast' && Date.now() > (p.fe || 0)) { p.h.unshift([p.r, p.nm || '', [...new Set(p.f.map(q => q[1]))], p.e.length, p.fe]); p.h = p.h.slice(0, 6); p.r++; p.f = []; p.e = []; p.st = 'fill'; p.nm = ''; p.fe = 0; vMark(); }
+  return p; }
+function potName(f) { const ids = [...new Set(f.map(q => q[0]))], k = ids.length, top = Math.max(...f.map(q => fishRar(q[0]))); const base = k >= 10 ? '물결마을 잔치 국' : k >= 7 ? '알록달록 어죽' : k >= 4 ? '얼큰한 매운탕' : '맑은 생선국'; return (top >= 4 ? '전설 한 숟갈 ' : top >= 3 ? '귀한 ' : '') + base; }
+function potPub(s) { const p = potOf(); const d = kstDay(), td = s && s.potd && s.potd.d === d ? s.potd.n | 0 : 0; return { t: 'pot', r: p.r, f: p.f, st: p.st, fe: p.fe || 0, now: Date.now(), e: p.e, nm: p.nm || '', h: p.h, n: POT_N, pp: POT_P, td, tdm: POT_DAY, eat: s ? s.pote | 0 : 0 }; }
+function potBroadcast() { for (const [w2, o] of players) if (o.save && w2.readyState === 1) send(w2, potPub(o.save)); }
+function potMsg(ws, me, m) {
+  if (!V) return; const s = me.save; if (!s) return; const p = potOf(); if (!p) return;
+  if (m.t === 'pot_get') return send(ws, potPub(s));
+  const now = Date.now(); if (now - (me.potT || 0) < 800) return; me.potT = now; const no = w => send(ws, Object.assign(potPub(s), { note: w }));
+  if (m.t === 'pot_eat') { if (p.st !== 'feast') return no('아직 국이 안 끓었어요'); if (p.e.includes(me.name)) return no('오늘 국은 벌써 한 그릇 먹었어요');
+    p.e.push(me.name); s.pote = (s.pote | 0) + 1; let ti = null; if (s.pote >= POT_TI && !ownsCos(s, 't_pot')) { const got = giveCos(s, ['t_pot']); if (got.length) ti = 't_pot'; } queueSave(me.key, s); vMark();
+    send(ws, Object.assign(potPub(s), { ate: 1, ti })); for (const [w2, o] of players) if (w2 !== ws && o.save && w2.readyState === 1) send(w2, Object.assign(potPub(o.save), { upd: 1 })); return; }
+  if (m.t !== 'pot_put') return;
+  return withLock(me.key, async () => {
+    if (p.st !== 'fill') return no('국이 끓고 있어요 · 다 먹고 나면 다시 채워요'); const id = m.f | 0; if (!validFish(id)) return;
+    const d = kstDay(); s.potd = s.potd && s.potd.d === d ? s.potd : { d, n: 0 }; if (s.potd.n >= POT_DAY && !me.admin) return no('오늘은 솥에 ' + POT_DAY + '마리 넣었어요 · 내일 또 넣어요');
+    if (((s.inv || {})[id] | 0) < 1) return no('가방에 그 물고기가 없어요');
+    const ppl = new Set(p.f.map(q => q[1])); if (p.f.length >= POT_N - 1 && ppl.size + (ppl.has(me.name) ? 0 : 1) < POT_P) return no('솥은 거의 찼어요 · 다른 이웃의 물고기가 더 필요해요');
+    s.potd.n++; p.f.push([id, me.name]); await changeBag(me.key, { [id]: -1 }, null); queueSave(me.key, s);
+    let done = false; if (p.f.length >= POT_N && new Set(p.f.map(q => q[1])).size >= POT_P) { p.st = 'feast'; p.fe = Date.now() + POT_FEAST; p.nm = potName(p.f); done = true; broadcast({ t: 'big', g: 2, text: '🍲 축제 광장 마을 솥에 ' + p.nm + '이(가) 끓었어요 · 두 시간 동안 누구나 한 그릇' }); }
+    vMark(); send(ws, Object.assign(potPub(s), { put: id })); for (const [w2, o] of players) if (w2 !== ws && o.save && w2.readyState === 1) send(w2, Object.assign(potPub(o.save), { upd: 1, done: done ? 1 : 0 }));
+  }).catch(e => console.error('pot', e.message));
+}
+function potAdm(m, ok) { const p = potOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.fill) { while (p.f.length < POT_N) p.f.push([1 + (p.f.length % 5), ['시험이웃1', '시험이웃2', '시험이웃3'][p.f.length % 3]]); p.st = 'feast'; p.fe = Date.now() + POT_FEAST; p.nm = potName(p.f); } if (m.end) p.fe = 1; if (m.reset) V.pot = null; potOf(); vMark(); potBroadcast(); return ok('🍲 마을 솥 · ' + (V.pot ? (V.pot.st === 'feast' ? '끓는 중 · ' + V.pot.nm : '채우는 중 ' + V.pot.f.length + '/' + POT_N) : '')); }
 function bunMsg(ws, me, m) {
   if (!V) return; if (m.t === 'bun_get') return send(ws, bunPub(me.key));
   return withLock(me.key, async () => {
