@@ -1,6 +1,6 @@
 """🪣 우물 물고기 · 🎀 탈것 꾸미기 · ❄️ 겨울 탈것 점검 (2026-12-15)
 - 우물(zone 30)에서 손으로 낚으면 우물 물고기(f.well)가 잡혀요 · 서버가 저장을 받아요
-- 마구간 「탈것 꾸미기」에서 사면 서버가 골드를 빼고, 끼면 친구 화면에도 look.rg로 보여요
+- 탈것 꾸미기는 12-25부터 팔지 않아요 (마구간 사기 줄 없음 · 서버도 거절)
 - 탈것 22종 · 겨울 탈것은 RIDE_WINTER
 로컬: INVITE_OFF=1 PORT=8790 서버  CHROME=/usr/bin/google-chrome python3 tests/well_gear_check.py
 """
@@ -38,7 +38,7 @@ async def main():
         ad = await login(b, '조돌맹')
         n = await pg.evaluate("[RIDES.length,[...RIDE_WINTER].length,WELL_IDS.length,W.Z[WELL[1]][WELL[0]]]")
         print('탈것 · 겨울 · 우물 물고기 · 우물 물', n)
-        if n[0] != 22 or n[1] != 3 or n[2] != 5 or n[3] != 30:
+        if n[0] < 22 or n[1] != 3 or n[2] != 5 or n[3] != 30:
             bad('표가 이상해요 %s' % n)
         # 🪣 우물 앞에 서서 낚기
         ok = await pg.evaluate("""(()=>{const[wx,wy]=WELL;for(const[dx,dy,d] of [[0,1,'up'],[-1,0,'right'],[1,0,'left'],[0,-1,'down']]){const x=wx+dx,y=wy+dy;if(isSolid(x,y))continue;P.x=x*TS+8;P.y=y*TS+12;P.dir=d;const a=nearAction();if(a&&a.type==='fish'&&a.cast&&W.Z[a.cast.y][a.cast.x]===30)return d}return null})()""")
@@ -62,28 +62,21 @@ async def main():
         rej = await pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
         if '되돌' in rej or '거절' in rej:
             bad('서버가 우물 물고기 저장을 거절했어요: ' + rej)
-        # 🎀 탈것 꾸미기 사기 · 끼기 · 친구 화면
+        # 🎀 탈것 꾸미기는 12-25부터 안 팔아요 (가진 사람만 끼고 빼요)
         await ad.evaluate("Net.send({t:'adm',op:'give',to:%s,k:'g',n:5000000})" % json.dumps(name))
         await pg.wait_for_timeout(2500)
         await pg.evaluate("rideShop(1)")
         await pg.wait_for_timeout(500)
         nrow = await pg.evaluate("document.querySelectorAll('[data-rgbuy]').length")
-        if nrow < 10:
-            bad('마구간에 탈것 꾸미기 줄이 없어요 (%s)' % nrow)
+        if nrow:
+            bad('마구간에 아직 탈것 꾸미기 사기 줄이 있어요 (%s)' % nrow)
         g0 = await pg.evaluate("S.gold")
-        await pg.evaluate("document.querySelector('[data-rgbuy=\"rg_check\"]').click()")
-        await pg.wait_for_timeout(1200)
-        await pg.evaluate("(()=>{const b=document.getElementById('askOk');if(b&&b.offsetParent)b.click()})()")
+        await pg.evaluate("Net.send({t:'cos_buy',id:'rg_check'})")
         await pg.wait_for_timeout(2000)
-        st = await pg.evaluate("[owns('rg_check'),S.cos.look.rg,S.gold]")
-        print('산 뒤', st, '처음 골드', g0)
-        if not st[0] or st[1] != 'rg_check' or st[2] >= g0:
-            bad('탈것 꾸미기를 사도 안 끼워지거나 골드가 안 빠졌어요 %s' % st)
-        await pg.wait_for_timeout(2500)
-        seen = await ad.evaluate("(()=>{const o=[...others.values()].find(o=>o.name===%s);return o&&o.look?o.look.rg:null})()" % json.dumps(name))
-        print('친구 화면 rg', seen)
-        if seen != 'rg_check':
-            bad('친구 화면에 탈것 꾸미기가 안 보여요 (%s)' % seen)
+        st = await pg.evaluate("[owns('rg_check'),S.gold]")
+        print('사기 시도 뒤', st, '처음 골드', g0)
+        if st[0] or st[1] < g0:
+            bad('서버가 탈것 꾸미기를 아직 팔아요 %s' % st)
         await pg.screenshot(path='/tmp/rgshop.png')
         for q in (pg, ad):
             if q.errs:

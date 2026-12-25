@@ -84,6 +84,23 @@ async def main():
         print('고급 의자', r2, g2 - r2['g'])
         if not r2['own'] or g2 - r2['g'] != 1e8:
             bad('고급 의자 뽑기가 이상해요 (%s)' % (g2 - r2['g']))
+        # 🐾 반려동물 꾸밈 뽑기
+        g3 = await pg.evaluate("S.gold")
+        await pg.evaluate("Net.send({t:'cg_pull',n:10,p:'p'})")
+        await pg.wait_for_timeout(1800)
+        r3 = await pg.evaluate("({g:S.gold,own:S.cos.own.filter(x=>x.startsWith('pg_'))})")
+        print('반려 꾸밈', r3['own'][:5], g3 - r3['g'])
+        if not r3['own'] or g3 - r3['g'] > 9e6 or g3 - r3['g'] < 9e6 * .3:
+            bad('반려동물 꾸밈 뽑기가 이상해요 (%s)' % (g3 - r3['g']))
+        await pg.evaluate("try{closeSheet()}catch(e){};if(!S.cp||!S.cp.k)S.cp={k:'cat',c:1,name:'나비',xp:0,born:Date.now(),acc:'',own:[]};openGacha();CG_TAB='p';renderBoutique()")
+        await pg.wait_for_timeout(800)
+        await pg.evaluate("(()=>{const b=document.querySelector('[data-pgw]:not([data-pgw=\"\"])');if(b)b.click()})()")
+        await pg.wait_for_timeout(500)
+        acc = await pg.evaluate("[S.cp.acc,cpLookStr()]")
+        print('반려 꾸밈 끼기', acc)
+        if not str(acc[0]).startswith('pg_') or acc[0] not in acc[1]:
+            bad('뽑은 꾸밈을 반려동물에게 못 씌워요')
+        await pg.screenshot(path='/tmp/pgshop.png')
         # 이웃 프로필
         nb = await login(b, '구경%d' % (int(time.time()) % 10000), errs)
         await nb.wait_for_timeout(1500)
