@@ -3705,13 +3705,15 @@ function treeShake(ws, me, m) {
   if (now - (me.tsT || 0) < 3000) return; me.tsT = now; me.tsk = me.tsk || {}; if (now - (me.tsk[k] || 0) < 30 * 60e3) return; me.tsk[k] = now;
   const d = kstDay(); s.tsd = s.tsd && s.tsd.d === d ? s.tsd : { d, n: 0 }; s.tsp = s.tsp && typeof s.tsp === 'object' ? s.tsp : {};
   const kd = TS_KD[String(m.kd || '')] || 'o';
-  let id = null; if (s.tsd.n < TS_DAY) { let x = Math.random() * 100; for (const [w, L] of TS_DROP) { if (x < w) { id = L[(Math.random() * L.length) | 0]; break; } x -= w; } if (id && !ISL_OBJ[id]) id = null; }
+  let id = null; if (s.tsd.n < TS_DAY && !(m.tr && !s.tsd.tr)) { let x = Math.random() * 100; for (const [w, L] of TS_DROP) { if (x < w) { id = L[(Math.random() * L.length) | 0]; break; } x -= w; } if (id && !ISL_OBJ[id]) id = null; }
   if (id) { withLock(me.key, async () => { const F = farmOf(s); F.inv[id] = Math.min(999, (F.inv[id] | 0) + 1); s.tsd.n++; queueSave(me.key, s); send(ws, { t: 'farm', d: { inv: F.inv } }); send(ws, { t: 'tshk', id, k }); }).catch(() => { }); return; }
   const sn = (s.tsd.sp | 0); let sp = null;
-  if (sn < TSP_DAY && Math.random() < .62) sp = specRoll(kd);
+  /* 🌟 12-25 오늘의 보물 나무 (화면이 날짜 씨앗으로 마을 모두 같은 나무 하나를 골라요) · 한 사람 하루 한 번 · 드문 · 귀한 표본 중 하나 (돈 아님) */
+  if (m.tr && !s.tsd.tr) { s.tsd.tr = 1; const ok = SPEC.filter(x => x[1] >= 2 && !x[3] && !x[4]); sp = ok[(Math.random() * ok.length) | 0][0]; }
+  else if (sn < TSP_DAY && Math.random() < .62) sp = specRoll(kd);
   if (sp) { withLock(me.key, async () => { const nw = !s.tsp[sp]; s.tsp[sp] = Math.min(9999, (s.tsp[sp] | 0) + 1); s.tsd.sp = sn + 1;
       let ti = null; if (nw && SPEC.every(x => s.tsp[x[0]]) && !ownsCos(s, 't_spec')) { const got = giveCos(s, ['t_spec']); if (got.length) ti = 't_spec'; }
-      queueSave(me.key, s); send(ws, { t: 'tshk', sp, k, nw: nw ? 1 : 0, n: Object.keys(s.tsp).length, tsp: s.tsp }); if (ti) send(ws, { t: 'cos_got', ids: [ti] }); }).catch(() => { }); return; }
+      queueSave(me.key, s); send(ws, { t: 'tshk', sp, k, tr: m.tr && s.tsd.tr === 1 ? (s.tsd.tr = 2, 1) : 0, nw: nw ? 1 : 0, n: Object.keys(s.tsp).length, tsp: s.tsp }); if (ti) send(ws, { t: 'cos_got', ids: [ti] }); }).catch(() => { }); return; }
   if (Math.random() < .3) send(ws, { t: 'tshk', fun: TS_FUN[(Math.random() * TS_FUN.length) | 0], k });
 }
 function specGet(ws, me) { const s = me.save; if (!s) return; send(ws, { t: 'tspk', tsp: s.tsp && typeof s.tsp === 'object' ? s.tsp : {} }); }

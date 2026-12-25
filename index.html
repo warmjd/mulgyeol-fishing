@@ -10709,6 +10709,9 @@ const SPEC=[['oakleaf','떡갈나무 잎',0,'g','',0,'초록 나무'],['acorn','
 const SPEC_BY=Object.fromEntries(SPEC.map(q=>[q[0],q])),SPEC_RN=['흔한','보통','드문','귀한'],SPEC_RC=['#8a7a62','#4f8a5a','#3f74b8','#c08a1e'];
 const SPEC_NOTE=['물고기도 나뭇잎도, 서두르면 안 와요. — 할아버지','오늘은 연못에서 장화를 낚았다. 내일은 짝을 낚아야지.','이 나무 아래서 낮잠 잔 거 비밀이다.','찌가 움직이면 숨을 참는 버릇, 아직도 못 고쳤다.'];
 let TSP=null;
+/* 🌟 12-25 오늘의 보물 나무: 날짜 씨앗으로 마을 모두 같은 나무 하나 (예전 마을 땅 안 · 천상계 빼고) · 잎 사이 금빛 잎 몇 장(가만히) · 흔들면 하루 한 번 드문 · 귀한 표본 */
+const trTree=()=>{const d=Math.floor((Date.now()+9*3600e3)/864e5);if(trTree.d===d)return trTree.t;const L=W.trees.filter(t=>t.y<VMH&&t.x<OLDW&&!(t.kind||'').startsWith('ed_'));trTree.d=d;trTree.t=L.length?L[((d*2654435761)>>>0)%L.length]:null;return trTree.t};
+function trTreeDraw(t){if(t!==trTree())return;const X=t.x*TS+8,Y=t.y*TS+16-33;cx.fillStyle='#ffd34d';for(const[a,b]of[[-6,6],[4,4],[-2,12],[7,11],[1,8]]){cx.fillRect(X+a,Y+b,2,2)}cx.fillStyle='#fff6c0';cx.fillRect(X-6,Y+6,1,1);cx.fillRect(X+4,Y+4,1,1)}
 const spKind=t=>t&&(isAutumn()&&ginkgoTree(t)?'ginkgo':t.kind)||'';
 function spIcon(id){const C=spIcon.c||(spIcon.c={});if(C[id])return C[id];const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),P=(x,y,col,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   const leaf=(a,b,cc,vein,stem)=>{for(let y=2;y<14;y++){const t=(y-2)/11,w=Math.round(Math.sin(t*Math.PI)*4.6);for(let x=8-w;x<=8+w;x++)P(x,y,(x<8&&y<8)?b:a)}for(let y=3;y<13;y++)P(8,y,vein);for(let y=4;y<12;y+=3){P(7,y+1,vein);P(9,y+1,vein)}P(8,14,stem);P(8,15,stem);for(let y=2;y<14;y++){const t=(y-2)/11,w=Math.round(Math.sin(t*Math.PI)*4.6);P(8+w,y,cc)}};
@@ -10752,7 +10755,7 @@ function treeFunDraw(dt){for(let i=TFUN.length-1;i>=0;i--){const f=TFUN[i];f.t+=
    else if(f.k==='kite'){const x=f.x+f.dir*t*40+Math.sin(t*3)*6,y=f.y-6-t*38;R(x-2,y,'#ff7a9a',5,1);R(x-1,y-1,'#ff7a9a',3,3);R(x,y-2,'#ffd04a');R(x,y+2,'#ffd04a');for(let j=0;j<5;j++)R(x+Math.sin(t*6+j)*1.5,y+3+j*2,j%2?'#7ac0ff':'#fff',1,1)}}}
 function onSpec(m){TSP=m.tsp||TSP;if(m.t==='tspk'){if($('sheet').classList.contains('open')&&renderSpecBook.on)renderSpecBook();return}
   const[x,y]=String(m.k).split(',').map(Number),X=x*TS+8,Y=y*TS-6,q=SPEC_BY[m.sp];if(!q)return;TDROP.push({sp:m.sp,x:X+(Math.random()<.5?-1:1)*(10+Math.random()*6),y:Y,y0:Y,vy:-40,gy:y*TS+14,t:0});
-  Snd.sfx('pop');toast('표본 「'+q[1]+'」'+(m.nw?' · 표본첩에 새로 끼웠어요 ('+m.n+' / '+SPEC.length+')':''))}
+  Snd.sfx('pop');if(m.tr)for(let i=0;i<18;i++)parts.push({x:X+(Math.random()-.5)*20,y:Y-6,vx:(Math.random()-.5)*40,vy:-20-Math.random()*20,life:1,t:0,c:i%2?'#ffd34d':'#fff6c0',g:30,s:1});toast((m.tr?'오늘의 보물 나무 · ':'')+'표본 「'+q[1]+'」'+(m.nw?' · 표본첩에 새로 끼웠어요 ('+m.n+' / '+SPEC.length+')':''))}
 function openSpecBook(){if(!ONLINE||!Net.me){toast('표본첩은 온라인에서 열려요');return}Net.send({t:'spec_get'});renderSpecBook()}
 function renderSpecBook(sel){renderSpecBook.on=1;const T=TSP||{},got=SPEC.filter(q=>T[q[0]]).length;let h='<div class="parch" data-bk="one" style="padding:14px 12px 16px">';
   h+='<div style="text-align:center;font-weight:800;color:#5a4030;font-size:15px">나무 표본첩</div><div style="text-align:center;font-size:12px;color:#8a6e52;margin:2px 0 10px">'+got+' / '+SPEC.length+' · 나무를 흔들면 가끔 떨어져요</div>';
@@ -10768,7 +10771,7 @@ function shakeTree(t){if(isAutumn()&&ginkgoTree(t)){const X=t.x*TS+8,Y=t.y*TS-14
   const k=t.x+','+t.y;shaking={t:t,time:0};Snd.sfx('step');
   for(let i=0;i<10;i++)parts.push({x:t.x*TS+8+(Math.random()-.5)*20,y:t.y*TS-14+(Math.random()-.5)*10,vx:(Math.random()-.5)*20,vy:-10,life:1.2,t:0,c:t.kind==='sakura'?'#ffc4d6':'#9ad8a0',g:40,s:1});
   if(shakeT[k]&&Date.now()-shakeT[k]<30*60000){toast('나뭇잎만 떨어졌어요. 조금 뒤에 다시 흔들어 봐요');return}
-  shakeT[k]=Date.now();if(ONLINE&&Net.me)Net.send({t:'tree_shake',k,kd:spKind(t)});
+  shakeT[k]=Date.now();if(ONLINE&&Net.me)Net.send({t:'tree_shake',k,kd:spKind(t),tr:t===trTree()?1:0});
 }
 /* 고양이 화장실: 2시간마다 더러워져요 */
 let LIT=null;   /* 🐱 12-19 온라인이면 마을에 하나 (server V.lit {t, by}) */
@@ -11172,7 +11175,7 @@ function render(dt){
     if(d.k==='flower')drawables.push({y:d.y*TS+1,fn:()=>{const im=SP.flower[d.c][d.v],o=windAt(d.x,d.y);if(!o){cx.drawImage(im,d.x*TS,d.y*TS);return}cx.drawImage(im,0,9,16,7,d.x*TS,d.y*TS+9,16,7);cx.drawImage(im,0,4,16,5,d.x*TS+Math.round(o*.5),d.y*TS+4,16,5);cx.drawImage(im,0,0,16,4,d.x*TS+o,d.y*TS,16,4)}});
     else drawables.push({y:d.y*TS+12,fn:()=>cx.drawImage(SP.reed[d.v],d.x*TS+Math.round(Math.sin(wt*1.5+d.x)*.8)+windAt(d.x,d.y),d.y*TS)})});
   if(shaking){shaking.time+=dt;if(shaking.time>.9)shaking=null}
-  W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*11)*2*(1-shaking.time/.9)):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>{hdTree(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height,t.x*3+t.y);torDraw(t,wob)}})}});
+  W.trees.forEach(t=>{if(t.x>=x0-2&&t.x<=x1+2&&t.y>=y0-2&&t.y<=y1+3){if(treeCut(t)){drawables.push({y:t.y*TS+15,fn:()=>{cx.fillStyle='#7a5636';cx.fillRect(t.x*TS+4,t.y*TS+9,8,5);cx.fillStyle='#c89a6a';cx.beginPath();cx.ellipse(t.x*TS+8,t.y*TS+9,4,1.6,0,0,6.28);cx.fill()}});return}const s=treeSpr(t),wob=shaking&&shaking.t===t?Math.round(Math.sin(shaking.time*11)*2*(1-shaking.time/.9)):0;hdCast(s,t.x*TS+8-(s.width>>1),t.y*TS+17-s.height,t.x*TS+8,t.y*TS+15);drawables.push({y:t.y*TS+15,fn:()=>{hdTree(s,t.x*TS+8-(s.width>>1)+wob,t.y*TS+17-s.height,t.x*3+t.y);trTreeDraw(t);torDraw(t,wob)}})}});
   drawFishBoat(drawables);realmFieldTick(dt);vfTick(dt);farmTick();if(RLM){realmDraws(drawables,x0,x1,y0,y1);realmHoldDraw(drawables);realmFieldDraws(drawables)}else if(VFX.f)realmFieldDraws(drawables);
   W.buildings.forEach(b=>(b.x+b.w<x0-2||b.x>x1+2||b.y<y0-2||b.y>y1+6)?0:(hdCast(SP.house[b.id],b.x*TS+(b.w*TS-48)/2,(b.y+1)*TS-50,b.x*TS+b.w*TS/2,(b.y+1)*TS-2,.8),drawables.push({y:(b.y+1)*TS,fn:()=>{const hx=b.x*TS+(b.w*TS-48)/2,hy=(b.y+1)*TS-50;cx.drawImage(isXmas()?xmasCan(snowCap(SP.house[b.id])):isWinterS()?snowCap(SP.house[b.id]):SP.house[b.id],hx,hy);houseLife(b,hx,hy);bSignDraw(b,hx,hy)}})));
   drawables.push({y:1e8,fn:rideShowDraw});if(TDROP.length)drawables.push({y:1e7,fn:()=>treeDropDraw(1/60)});if(TFUN.length)drawables.push({y:1e7+1,fn:()=>treeFunDraw(1/60)});
@@ -14785,7 +14788,8 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1225d',PN_L=[
+const PN_V='1225e',PN_L=[
+ ['🌟','오늘의 보물 나무','날마다 마을 나무 하나 잎 사이에 금빛 잎이 몇 장 보여요. 그 나무를 흔들면 하루 한 번 드물고 귀한 표본이 떨어져요.'],
  ['🐉','용의 비늘','안개 용이 하늘을 지나간 뒤 3분 동안 손으로 낚으면 물속 옛 찌 · 염색약이 세 배쯤 잘 걸려요. 왼쪽 위에 남은 시간이 보여요.'],
  ['🐠','수족관의 금테','물고기마다 ★3 금테를 채운 종은 걸어 들어가는 수족관에서 금빛 테를 두르고 헤엄쳐요.'],
  ['📷','탈것 사진','사진작가에게 「탈것 · 드라이브 · 질주」 같은 컨셉을 말하면 탈것에 올라탄 모습으로 찍어 줘요.'],
