@@ -126,6 +126,7 @@ body.hunting #bTalk{display:none!important}
 /* 🎨 12-25 손 그림 아이콘 (이모지 대신) */
 .pxe{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;font-style:normal;margin:0 .06em;flex:none}
 #mpBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:6;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:94vw;padding:6px;border-radius:14px;background:rgba(244,250,246,.96);border:1px solid #cfe3d6;font-size:12px}#mpBar[hidden]{display:none}#mpBar button{border:1px solid #cfe3d6;background:#fff;border-radius:9px;padding:3px 7px;font:inherit;color:#3f5a48}#mpBar button.on{background:#bfe8cf;border-color:#7ac08a;font-weight:700}#mpBar small{color:#7a9a84}#mpBar span{align-self:center;color:#6a8072;padding:0 4px}
+#rideTrick{position:fixed;left:calc(50% + 70px);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;border:2px solid #fff;border-radius:999px;background:rgba(255,169,77,.85);color:#fff;font:inherit;font-size:12px;font-weight:700;padding:6px 11px}#rideTrick[hidden]{display:none}
 </style></head><body>
 <title>물결마을</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -7444,14 +7445,19 @@ const RIDES=[['snail','달팽이 껍질차','🐌',0,'느릿느릿 · 그래도 
  ['swan','은빛 백조','🦢',4,'물 위를 미끄러지듯 우아하게'],
  /* ✦ 12-21 천상 탈것 10 (조돌맹 「신화 위로 · 점진적으로 빠르게 · 진짜 엄청 비싸게」) · 마구간에서 골드로만 · 앞 것부터 차례로 · ★ 없음 · 모두 날아요 · server RIDES 끝 · RIDE_SKY와 같은 순서 */
  ['moonstag','달빛 사슴','🦌',6,'초승달 뿔에 달빛이 고여요'],['flamehorse','불꽃 갈기 말','🐎',6,'갈기가 불꽃처럼 일렁여요'],['frostwolf','서리 늑대','🐺',6,'등에 얼음 결정이 돋았어요'],['griffin','폭풍 그리폰','🦅',6,'날개 한 번에 바람이 일어요'],['starfox','별빛 여우','🦊',6,'꼬리 셋에 별가루가 묻어 있어요'],
- ['rainbowuni','무지개 유니콘','🦄',6,'갈기마다 무지개 한 줄'],['cloudturtle','구름 거북','🐢',6,'등껍질이 구름이에요 · 하늘을 헤엄쳐요'],['skywhale','하늘 고래','🐋',6,'별을 머금고 하늘을 헤엄쳐요'],['phoenix','오로라 봉황','🪶',6,'꼬리깃에 오로라가 흘러요'],['galaxydragon','은하 용','🐉',6,'몸에 은하수가 흘러요 · 물결마을 끝의 탈것']];
+ ['rainbowuni','무지개 유니콘','🦄',6,'갈기마다 무지개 한 줄'],['cloudturtle','구름 거북','🐢',6,'등껍질이 구름이에요 · 하늘을 헤엄쳐요'],['skywhale','하늘 고래','🐋',6,'별을 머금고 하늘을 헤엄쳐요'],['phoenix','오로라 봉황','🪶',6,'꼬리깃에 오로라가 흘러요'],['galaxydragon','은하 용','🐉',6,'몸에 은하수가 흘러요 · 물결마을 끝의 탈것'],
+ ['ducks','오리 가족','🦆',2,'아기 오리 넷이 줄줄이 따라와요'],['tandem','꽃 자전거','🚲',3,'둘이 타요 · 같이 걷는 친구가 뒷자리에'],
+ /* 🌙 12-25 꿈결 탈것 8 · 움직이는 방식이 달라요 (RMOVE) · server RIDES 끝과 같은 순서 */
+ ['crane','구름 학','🕊️',7,'하늘 높이 날아 지붕 위를 지나가요'],['moonhare','달토끼','🐇',7,'한 번에 두세 칸씩 깡충깡충'],['glidepeng','눈꽃 펭귄 썰매','🐧',7,'배로 미끄러져요 · 눈 위에선 더 멀리'],['dreamwhale','꿈 고래','🐋',7,'물에 들어가면 물 아래로 잠수해요'],
+ ['cloudlamb','구름 양','🐑',7,'지나간 자리에 작은 구름이 남아요'],['shadowcat','그림자 고양이','🐈',7,'몇 칸씩 깜빡 사라졌다 나타나요'],['dandelion','민들레 씨앗','🌼',7,'오늘의 바람을 타고 둥실'],['snowroll','굴러가는 눈덩이','⛄',7,'구를수록 커지고 빨라져요']];
 /* 값 · 빠르기 (server.js RIDE_SKY와 같아요) · 신화 ★5가 ×2.9 */
 const RIDE_SKY=[['moonstag',30e8,3.0],['flamehorse',60e8,3.15],['frostwolf',120e8,3.3],['griffin',250e8,3.45],['starfox',500e8,3.6],['rainbowuni',1000e8,3.75],['cloudturtle',2000e8,3.9],['skywhale',3500e8,4.05],['phoenix',6000e8,4.2],['galaxydragon',10000e8,4.5]];
 const rideSky=id=>RIDE_SKY.find(q=>q[0]===id);
 const RIDE_WINTER=new Set(['penguin','sled','reindeer']),RIDE_WET=new Set(['whale','turtle','duck','penguin','otter','swan']);   /* 겨울 손님 · 헤엄치는 탈것 */
-const RIDE_TIER=[['느긋','#9aa3ad'],['일반','#6fae5f'],['희귀','#4f8fe0'],['영웅','#a35ee0'],['전설','#f0a020'],['신화','#ff5fa8'],['천상','#2fc6d8']];
-const RIDE_SPD=[.7,1.2,1.45,1.75,2.1,2.5],RIDE_RATE=[78,18,3.5,.45,.05,0,.0133],RIDE_PRICE=200000,RIDE_PITY=150;   /* 12-01 희소성: 신화는 뽑기로 안 나와요 (☁️ 구름 도감 48 · 🐉 등불 열두 빛) · 천장은 영웅까지 (server.js와 같아요) */
+const RIDE_TIER=[['느긋','#9aa3ad'],['일반','#6fae5f'],['희귀','#4f8fe0'],['영웅','#a35ee0'],['전설','#f0a020'],['신화','#ff5fa8'],['천상','#2fc6d8'],['꿈결','#ffa94d']];
+const RIDE_SPD=[.7,1.2,1.45,1.75,2.1,2.5,3,3.2],RIDE_RATE=[78,18,3.5,.45,.05,0,.0133,.006],RIDE_PRICE=200000,RIDE_PITY=150;   /* 12-01 희소성: 신화는 뽑기로 안 나와요 (☁️ 구름 도감 48 · 🐉 등불 열두 빛) · 천장은 영웅까지 (server.js와 같아요) */
 const RIDE_WHERE={moonstag:'✦ 마구간 뽑기에서 아주 드물게',flamehorse:'✦ 마구간 뽑기에서 아주 드물게',frostwolf:'✦ 마구간 뽑기에서 아주 드물게',griffin:'✦ 마구간 뽑기에서 아주 드물게',starfox:'✦ 마구간 뽑기에서 아주 드물게',rainbowuni:'✦ 마구간 뽑기에서 아주 드물게',cloudturtle:'✦ 마구간 뽑기에서 아주 드물게',skywhale:'✦ 마구간 뽑기에서 아주 드물게',phoenix:'✦ 마구간 뽑기에서 아주 드물게',galaxydragon:'✦ 마구간 뽑기에서 아주 드물게',cloudw:'☁️ 천상계 구름 도감 48종을 모두 채우면',dragon:'📒 할아버지의 낚시 일지를 끝까지 채우면',penguin:'❄️ 겨울(12~2월)에만 마구간에서 만나요',sled:'❄️ 겨울(12~2월)에만 마구간에서 만나요',reindeer:'❄️ 겨울(12~2월)에만 마구간에서 만나요'};
+for(const id of ['crane','moonhare','glidepeng','dreamwhale','cloudlamb','shadowcat','dandelion','snowroll'])RIDE_WHERE[id]='꿈결 · 마구간 뽑기에서 꿈처럼 드물게';
 let RIDE={own:{},on:'',tk:0,p:0,g:{},last:'',fav:''};
 const rideDef=id=>RIDES.find(q=>q[0]===id);
 const rideMine=()=>RIDE.on&&RIDE.own[RIDE.on]?RIDE.on:'';
@@ -7602,6 +7608,58 @@ function vfDown(){const q=EAST.VF[VFX.f]||[P.x/TS,EAST.road];VFX.f='';CEL.fieldF
 const rideOnNow=()=>!!(rideMine()&&P&&!P.swing&&P.aboard==null&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL)&&!P.onBoat&&!(typeof WK!=='undefined'&&WK)&&!VFX.f);
 /* ⛵ 12-25 (조돌맹 「배를 사면 물가를 지날 때 엄청 느려져 · 리치맨이 시냇가에서 낀대」): 배에 올라도 타던 탈것의 빠르기 · 울타리 넘기는 그대로 (예전엔 배에 오르면 탈것이 꺼져 느려지고 · 울타리 사이 개울에서 못 나왔어요) */
 const rideHeld=()=>!!(rideMine()&&P&&!P.swing&&P.aboard==null&&!(typeof HUNT!=='undefined'&&HUNT.on)&&!(typeof SAIL!=='undefined'&&SAIL)&&!(typeof WK!=='undefined'&&WK)&&!VFX.f);
+/* 🌙 12-25 움직임이 다른 탈것 (조돌맹 「직선 빠르기 말고 새처럼 날거나 토끼처럼 뛰거나 · 다양하게」)
+   RMOVE 탈것 → 움직임 · 내 움직임은 rideMoveK(빠르기 배율) · slideCoast(미끄럼) · rideBlink(깜빡) · 그림은 rideLift(높이) · 구름 자국 · 아기 오리 · 잠수 · 뒷자리(tandem)
+   친구 화면도 같은 식으로 그려요 (자리 · 움직임만 보고 계산 · 서버 데이터 없음) · 재주 버튼은 감정표현 'trick' */
+const RMOVE={crane:'fly',moonhare:'hop',glidepeng:'slide',dreamwhale:'dive',cloudlamb:'cloud',shadowcat:'blink',dandelion:'wind',snowroll:'roll',tandem:'tandem',ducks:'family'};
+const RMOVE_TX={fly:'건물과 나무 위를 날아가요',hop:'한 번에 두세 칸씩 깡충',slide:'손을 떼도 한참 미끄러져요 · 눈 · 얼음에선 더 빨라요',dive:'물에 들어가면 물 아래로 잠수해요',cloud:'지나간 자리에 구름이 1분 남아요 · 이웃이 밟으면 폭신',blink:'몇 칸씩 깜빡 사라졌다 나타나요',wind:'오늘 부는 바람을 타면 빨라지고 거스르면 느려져요',roll:'오래 구를수록 커지고 빨라져요',tandem:'같이 걷는 친구가 뒷자리에 타요',family:'아기 오리들이 줄줄이 따라와요'};
+const RIDE_TAME=[[1800,'손에 익은 '],[3*3600,'단짝 '],[10*3600,'오랜 친구 '],[30*3600,'바람을 아는 ']];
+const rideTame=id=>{const s=(S.rideT&&S.rideT[id])||0;let p='';for(const[t,n]of RIDE_TAME)if(s>=t)p=n;return p};
+let ROLL_CUR=0;const RST=new WeakMap();const rst=o=>{let r=RST.get(o);if(!r){r={hop:0,roll:0,bl:0,hist:[],lx:null,ly:null,vx:0,vy:0,tk:-9,bo:-9};RST.set(o,r)}return r};
+const rideMoveOf=id=>RMOVE[id]||'';const myMove=()=>rideOnNow()?rideMoveOf(rideMine()):'';
+const windAng=()=>{const d=Math.floor((Date.now()+9*3600e3)/864e5);return(((d*2654435761)>>>0)/4294967296)*6.283};
+const snowyHere=()=>{try{const t=W.T[(P.y/TS)|0][(P.x/TS)|0];return t==='n'||onWinter()}catch(e){return false}};
+function rideMoveK(dt,mx,my,m){const mv=myMove(),r=rst(ME);if(!mv)return 1;
+  if(mv==='hop'){r.hop+=dt*2.1;const ph=r.hop%1;return ph<.62?1.6:.3}
+  if(mv==='roll'){r.roll=Math.min(1,r.roll+dt/4);return .65+r.roll*.95}
+  if(mv==='wind'){const a=windAng(),c=(mx*Math.cos(a)+my*Math.sin(a))/(m||1);return 1+.45*c}
+  if(mv==='slide')return snowyHere()?1.25:1;return 1}
+function rideStillTick(dt){const r=rst(ME);r.roll=Math.max(0,r.roll-dt*2);r.hop=0}
+function slideVel(vx,vy,dt){if(myMove()!=='slide')return[vx,vy];const r=rst(ME),a=Math.min(1,dt*2.4);r.vx+=(vx-r.vx)*a;r.vy+=(vy-r.vy)*a;return[r.vx,r.vy]}
+function slideCoast(dt){const r=rst(ME);if(myMove()!=='slide'||Math.hypot(r.vx,r.vy)<4){r.vx=r.vy=0;return false}const k=snowyHere()?1.3:2.6,f=Math.max(0,1-dt*k);r.vx*=f;r.vy*=f;
+  const nx=P.x+r.vx*dt,ny=P.y+r.vy*dt;if(passAt(nx,P.y))P.x=nx;else r.vx=0;if(passAt(P.x,ny))P.y=ny;else r.vy=0;P.moving=true;P.anim+=dt*.6;return true}
+function rideBlink(dt,mx,my,m){if(myMove()!=='blink')return;const r=rst(ME);r.bl+=dt;if(r.bl<1.15)return;r.bl=0;const ux=mx/m,uy=my/m;let bx=P.x,by=P.y;
+  for(let s=4;s<=50;s+=4){const x=P.x+ux*s,y=P.y+uy*s;if(passAt(x,y)){bx=x;by=y}else break}if(Math.hypot(bx-P.x,by-P.y)<20)return;
+  const burst=(x,y)=>{for(let i=0;i<12;i++)parts.push({x,y:y-8,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,life:.7,t:0,c:i%2?'#9a7ae0':'#ffe066',g:20,s:1})};burst(P.x,P.y);P.x=bx;P.y=by;burst(P.x,P.y);Snd.sfx('pop')}
+/* 그리기 높이: 날기 · 깡충 · 재주 · 구름 폭신 */
+function rideLift(id,o,moving){const r=rst(o),mv=rideMoveOf(id);let L=0;
+  if(o!==ME){if(moving){if(mv==='hop')r.hop+=FXDT*2.1;if(mv==='roll')r.roll=Math.min(1,r.roll+FXDT/4)}else{r.hop=0;r.roll=Math.max(0,r.roll-FXDT*2)}}
+  if(mv==='fly')L=14+Math.sin(wt*2)*1.5;else if(mv==='hop'&&moving){const ph=r.hop%1;if(ph<.62)L=Math.sin(ph/.62*Math.PI)*9}
+  const tk=wt-r.tk;if(tk>=0&&tk<.7)L+=Math.sin(tk/.7*Math.PI)*10;return L}
+const bounceLift=o=>{const t=wt-rst(o).bo;return t>=0&&t<.45?Math.sin(t/.45*Math.PI)*5:0};
+/* ☁️ 구름 자국 · 🦆 아기 오리 (나 · 친구 모두 · 자리만 보고) */
+const CLOUD_P=[];
+function rideTrail(o,id,x,y,moving,who){const r=rst(o),mv=rideMoveOf(id);if(r.lx==null){r.lx=x;r.ly=y}const d=Math.hypot(x-r.lx,y-r.ly);if(d<3)return;r.lx=x;r.ly=y;
+  if(mv==='family'){r.hist.unshift([x,y]);if(r.hist.length>40)r.hist.length=40}
+  if(mv==='cloud'){r.cd=(r.cd||0)+d;if(r.cd>12){r.cd=0;CLOUD_P.push({x,y,t:wt,w:who});if(CLOUD_P.length>260)CLOUD_P.shift()}}}
+function cloudGround(x0,x1,y0,y1){for(let i=CLOUD_P.length-1;i>=0;i--){const c=CLOUD_P[i],age=wt-c.t;if(age>60||age<0){CLOUD_P.splice(i,1);continue}if(c.x<x0*TS-20||c.x>x1*TS+36||c.y<y0*TS-20||c.y>y1*TS+36)continue;
+  const a=Math.min(1,(60-age)/8)*.85;cx.globalAlpha=a;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(c.x-3,c.y-1,3.5,0,6.28);cx.arc(c.x+2,c.y-2,4,0,6.28);cx.arc(c.x+5,c.y,3,0,6.28);cx.fill();cx.fillStyle='#e4ecfa';cx.fillRect(Math.round(c.x-5),Math.round(c.y+1),11,1);cx.globalAlpha=1}
+  if(P&&Net.me&&!(myMove()==='cloud')&&wt-rst(ME).bo>.6)for(const c of CLOUD_P)if(c.w!==Net.me.name&&wt-c.t>.5&&Math.hypot(c.x-P.x,c.y-P.y)<7){rst(ME).bo=wt;Snd.sfx('pop');break}}
+function ducklings(list,o,id){if(rideMoveOf(id)!=='family')return;const h=rst(o).hist;for(let k=0;k<4;k++){const q=h[7+k*6];if(!q)break;const[x,y]=q,b=Math.round(Math.sin(wt*8+k)*1);
+  list.push({y,fn:()=>{const X=Math.round(x),Y=Math.round(y)+b;cx.fillStyle='rgba(60,50,100,.15)';cx.fillRect(X-3,Y-1,6,1);cx.fillStyle='#ffe066';cx.fillRect(X-3,Y-5,6,4);cx.fillRect(X,Y-8,4,3);cx.fillStyle='#f08a24';cx.fillRect(X+4,Y-7,2,1);cx.fillStyle='#222';cx.fillRect(X+2,Y-7,1,1)}})}}
+/* 🐋 잠수: 물 위에선 등과 머리만 · 화면이 푸르게 */
+const diving=(id,x,y)=>rideMoveOf(id)==='dive'&&isWaterT((x/TS)|0,((y-2)/TS)|0);
+function diveDraw(spr,x,y,dir){const X=Math.round(x),Y=Math.round(y);cx.globalAlpha=.4;cx.fillStyle='#1a2a6a';cx.beginPath();cx.ellipse(X,Y+1,12,4,0,0,6.28);cx.fill();cx.globalAlpha=1;
+  cx.drawImage(spr,0,0,16,12,X-8,Y-12,16,12);cx.fillStyle='rgba(120,180,255,.55)';cx.fillRect(X-9,Y-1,18,2);if(Math.random()<FXDT*3)parts.push({x:X+(Math.random()-.5)*10,y:Y-2,vx:0,vy:-12,life:.8,t:0,c:'#dff4ff',g:-4,s:1})}
+function diveTint(){if(!P||!rideOnNow()||!diving(rideMine(),P.x,P.y))return;cx.save();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='rgba(40,90,180,.16)';cx.fillRect(0,0,cv.width,cv.height);cx.restore()}
+/* 💞 둘이 타는 꽃 자전거: 같이 걷는 사이에서 앞장선 사람이 탔으면 따라가는 사람은 뒷자리 */
+function rideOfId(id){if(Net.me&&id===Net.me.id)return rideOnNow()?rideMine():'';const o=others.get(id);const q=o&&o.look&&o.look.rd?rideParse(o.look.rd):null;return q?q.id:''}
+function pillionOf(id){if(!ONLINE||!DUO.p.size)return null;const mt=duoMate(id);if(!mt||mt[1])return null;if(rideOfId(mt[0])!=='tandem')return null;const q=duoPos(mt[0]);if(!q)return null;
+  const lo=Net.me&&mt[0]===Net.me.id?ME:others.get(mt[0]);return{x:q.x,y:q.y,h:(lo&&lo._rh)||10,dir:Net.me&&mt[0]===Net.me.id?P.dir:(lo&&lo.d)||'down',lead:mt[0]}}
+function tandemFollow(){if(!Net.me)return false;const pl=pillionOf(Net.me.id);if(!pl)return false;const back={left:6,right:-6,up:0,down:0}[pl.dir]||0;P.x=pl.x+back;P.y=pl.y+(pl.dir==='up'?3:pl.dir==='down'?-3:0);P.dir=pl.dir;P.moving=false;return true}
+/* 🎪 재주 버튼 (탈 때만) */
+function rideTrick(o,id){const r=rst(o);r.tk=wt;const T=RIDE_TIER[(rideDef(id)||[])[3]|0]||RIDE_TIER[0],x=o===ME?P.x:o.x,y=o===ME?P.y:o.y;for(let i=0;i<16;i++)parts.push({x:x+(Math.random()-.5)*16,y:y-10,vx:(Math.random()-.5)*50,vy:-20-Math.random()*30,life:.9,t:0,c:i%3?T[1]:'#ffffff',g:40,s:Math.random()<.4?2:1})}
+setInterval(()=>{let b=$('rideTrick');const on=rideMine(),rb=$('rideBtn'),show=!!on&&rb&&!rb.hidden&&!(P&&P.onBoat);if(!b){if(!show)return;b=document.createElement('button');b.id='rideTrick';b.textContent='재주';b.onclick=e=>{e.stopPropagation();const id=rideMine();if(!id)return;rideTrick(ME,id);Net.send({t:'emo',k:'trick'});Snd.sfx('pop')};document.body.appendChild(b)}b.hidden=!show},300);
 const rideSpdOf=(id,n)=>{const d=rideDef(id);if(!d)return 1;const q=rideSky(id);return q?q[2]:RIDE_SPD[d[3]]*(1+.04*Math.max(0,(n|0)-1))};
 const rideSpd=()=>{if(!(rideOnNow()||P&&P.onBoat&&rideHeld()))return 1;const d=rideDef(rideMine());if(rideSky(d[0]))return rideSky(d[0])[2]*(ENH_LV()>=35?1.1:1);return RIDE_SPD[d[3]]*(1+.04*Math.max(0,(RIDE.own[RIDE.on]|0)-1))*(ENH_LV()>=35?1.1:1)};
 let FENCE_SET=null;
@@ -7632,7 +7690,7 @@ function ridePass(x,y){if(!(rideOnNow()||P&&P.onBoat&&rideHeld()))return false;c
 /* 그리기: 옆모습 픽셀 (왼쪽을 볼 땐 뒤집어요) · 돌려주는 값 = 탄 사람을 올릴 높이 */
 const RIDE_PAL={snail:['#e8c47a','#a8763a','#f4e6c8'],turtle:['#7fbf6a','#3f7f3a','#d8c890'],sheep:['#fbfbf4','#5a5050','#e0d8d0'],pig:['#f7b8c4','#d07888','#fde0e6'],deer:['#c8894a','#7a4a24','#f4e0c0'],frog:['#7ccf5a','#3e8f2e','#e8f8c8'],
  fox:['#f2883a','#fff4e8','#3a2a20'],wolf:['#d8e4f4','#7a8ca8','#ffffff'],whale:['#6cb8f0','#2f6fb8','#e8f6ff'],tiger:['#ff9a3a','#2a1a14','#fff0dc'],dragon:['#5a6af0','#ffd34d','#c8d0ff'],cloudw:['#ffffff','#c8d8f0','#ffe8f4'],moonstag:['#cfd8f4','#7a86b8','#fff6c8'],flamehorse:['#8a2a26','#4a1414','#ffb02e'],frostwolf:['#e8f4ff','#8ab0d8','#bfe8ff'],griffin:['#e8b84a','#f4f0e8','#ffe08a'],starfox:['#2a3478','#1a2050','#ffe08a'],rainbowuni:['#ffffff','#e0d8f0','#ffd34d'],cloudturtle:['#ffffff','#6ab88a','#d8ecff'],skywhale:['#3a4ab0','#24307a','#bfd4ff'],phoenix:['#ff8a3a','#ffd34d','#ffb0d8'],galaxydragon:['#3a2a78','#8a6af0','#c8b8ff'],
- duck:['#ffe066','#f08a24','#fff6c8'],penguin:['#3a4058','#f0a030','#ffffff'],cat:['#f6c27a','#d08a40','#fff4e4'],rabbit:['#fbf6f0','#c8a0a8','#ffc8d8'],sled:['#c8784a','#7a4a2a','#e84a5a'],alpaca:['#f4ead8','#b09070','#ffffff'],otter:['#9a6a48','#6a442c','#e8d0b0'],bear:['#8a5a3a','#5a3820','#d8b890'],reindeer:['#b07a4a','#6a4428','#f4e4cc'],swan:['#ffffff','#f08a24','#dfe6f4']};
+ duck:['#ffe066','#f08a24','#fff6c8'],penguin:['#3a4058','#f0a030','#ffffff'],cat:['#f6c27a','#d08a40','#fff4e4'],rabbit:['#fbf6f0','#c8a0a8','#ffc8d8'],sled:['#c8784a','#7a4a2a','#e84a5a'],alpaca:['#f4ead8','#b09070','#ffffff'],otter:['#9a6a48','#6a442c','#e8d0b0'],bear:['#8a5a3a','#5a3820','#d8b890'],reindeer:['#b07a4a','#6a4428','#f4e4cc'],swan:['#ffffff','#f08a24','#dfe6f4'],ducks:['#fbf8ee','#f08a24','#e8e0c8'],tandem:['#5ac0d8','#3a3a4a','#ff8ab8'],crane:['#ffffff','#2a2a3a','#e0303a'],moonhare:['#f4f0ff','#dcd4f4','#ffe08a'],glidepeng:['#2a3050','#ffffff','#6ec3ff'],dreamwhale:['#3a3f8f','#9ab0ff','#ffe066'],cloudlamb:['#ffffff','#e8eefa','#ffe0ea'],shadowcat:['#3a2f5a','#2a2240','#ffe066'],dandelion:['#ffffff','#8ac070','#c8a060'],snowroll:['#ffffff','#dfe9f6','#b8c8e0']};
 /* 🎀 12-15 탈것 꾸미기 (조돌맹 「탈것에 대한 치장」): 한 칸(look.rg) · 마구간에서 사요 · 모든 탈것에 같이 어울려요 · 다른 사람에게도 보여요 · 빠르기와는 상관없어요 (모습만) */
 const RGEAR={rg_check:['체크 안장포',200000,'bl',['#e8505a','#ffffff']],rg_flower:['꽃무늬 안장포',500000,'bl',['#9ad0a0','#ff8ab0']],rg_snow:['눈꽃 담요',1000000,'bl',['#cfe4ff','#ffffff']],rg_bell:['방울 고삐',2000000,'bell',['#7a5ab0','#ffd34d']],
  rg_lamp:['등불 깃대',4000000,'lamp',['#ffd34d','#5a4030']],rg_flag:['물결 깃발',6000000,'flag',['#6cc0e8','#ffffff']],rg_balloon:['물고기 풍선',10000000,'balloon',['#ff8ab0','#ffffff']],rg_pin:['무지개 바람개비',20000000,'pin',['#ff7a8a','#ffd34d','#7ad08a','#7ab0ff']],
@@ -7666,7 +7724,7 @@ function rideDraw0(id,x,y,dir,moving,st,ctx_,rg){const d=rideDef(id);if(!d)retur
   c.save();c.translate(Math.round(x),Math.round(y));if(dir==='left')c.scale(-1,1);
   const R=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(a,b,w,h)},leg=(a,ph)=>{const u=moving?Math.round(Math.sin(t+ph)*1.5):0;R(a,-4+Math.min(0,u),2,4-Math.abs(u)*.5|0||3,P_[1])};
   let h=6;c.fillStyle='rgba(60,50,100,.18)';c.beginPath();c.ellipse(0,0,10,2.6,0,0,6.28);c.fill();
-  if(k>=4){c.globalAlpha=.35+.15*Math.sin(wt*3);c.fillStyle=k>=6?'#bff4ff':k>=5?'#ffd6f0':'#ffe7a8';c.beginPath();c.ellipse(0,-5,13,7,0,0,6.28);c.fill();c.globalAlpha=1}
+  if(k>=4){c.globalAlpha=.35+.15*Math.sin(wt*3);c.fillStyle=k>=7?'#fff0c8':k>=6?'#bff4ff':k>=5?'#ffd6f0':'#ffe7a8';c.beginPath();c.ellipse(0,-5,13,7,0,0,6.28);c.fill();c.globalAlpha=1}
   if(id==='snail'){R(-8,-4,13,4,P_[2]);R(4,-7,4,3,P_[2]);R(6,-9,1,2,P_[1]);R(-7,-11,9,8,P_[0]);R(-5,-9,5,4,P_[1]);R(-4,-8,3,2,P_[0]);h=5}
   else if(id==='turtle'){R(-7,-7,12,5,P_[0]);R(-5,-9,8,2,P_[0]);R(-4,-8,2,2,P_[1]);R(0,-8,2,2,P_[1]);R(5,-6,4,3,P_[2]);leg(-6,0);leg(3,3);h=5}
   else if(id==='duck'||id==='swan'){const f=Math.sin(wt*3)*.7;c.translate(0,f);R(-8,-8,14,5,P_[0]);R(-6,-10,10,2,P_[0]);R(-5,-4,10,1,P_[2]);R(-10,-10,3,2,P_[0]);
@@ -7680,6 +7738,27 @@ function rideDraw0(id,x,y,dir,moving,st,ctx_,rg){const d=rideDef(id);if(!d)retur
     if(id==='cloudw'){for(const[a,b,rr]of[[-6,-7,5],[0,-9,6],[6,-7,5],[-2,-4,6]]){c.fillStyle=P_[0];c.beginPath();c.arc(a,b,rr,0,6.28);c.fill()}R(-12,-10,4,3,P_[1]);R(-14,-12,3,3,P_[1]);R(5,-9,1,1,'#556')}
     else{c.fillStyle=P_[0];c.beginPath();c.ellipse(0,-6,10,5,0,0,6.28);c.fill();R(-6,-4,12,3,P_[2]);R(-13,-9,4,3,P_[1]);R(-15,-11,3,3,P_[1]);R(6,-8,1,1,'#123');if(Math.sin(wt*1.7)>.6)R(2,-16,1,4,'#bfe6ff')}
     h=10+f*.5}
+  else if(id==='ducks'){const f=Math.sin(wt*3)*.7;c.translate(0,f);R(-8,-8,14,5,P_[0]);R(-6,-10,10,2,P_[0]);R(-5,-4,10,1,P_[2]);R(-10,-10,3,2,P_[0]);R(4,-13,5,5,P_[0]);R(9,-11,3,2,P_[1]);R(6,-12,1,1,'#222');R(4,-14,4,1,'#8ad0ff');R(-3,-11,6,1,'#e8e0c8');if(moving){R(-3,-2,2,2,P_[1]);R(2,-2,2,2,P_[1])}h=7+f*.5}
+  else if(id==='tandem'){const sp=moving?wt*14:0,wh=(a)=>{c.strokeStyle='#3a3a4a';c.lineWidth=1;c.beginPath();c.arc(a,-4,4,0,6.28);c.stroke();R(a,-4,1,1,'#c8c8d0');for(let i=0;i<3;i++){const an=sp+i*2.09;R(Math.round(a+Math.cos(an)*2.5),Math.round(-4+Math.sin(an)*2.5),1,1,'#9a9aa8')}};wh(-8);wh(8);
+    R(-8,-8,16,1,P_[0]);R(-5,-11,1,4,P_[0]);R(4,-11,1,4,P_[0]);R(-7,-12,4,1,'#5a3a2a');R(2,-12,4,1,'#5a3a2a');R(8,-12,1,8,P_[0]);R(7,-13,4,1,'#3a3a4a');R(9,-11,4,3,'#c8935a');R(9,-12,1,1,'#ff8ab8');R(11,-12,1,1,'#ffe066');R(12,-13,1,1,'#ff8ab8');R(-12,-8,4,1,'#ff8ab8');h=11}
+  else if(k===7){/* 🌙 12-25 꿈결 탈것 (움직이는 방식이 달라요) · 손으로 한 칸씩 */
+    if(id==='crane'){const up=moving?Math.sin(wt*8)>0:Math.sin(wt*2)>.6;R(-8,-10,13,5,'#ffffff');R(-7,-6,11,1,'#e4e8f4');R(-11,-10,3,3,'#2a2a3a');R(4,-17,2,8,'#ffffff');R(4,-19,5,3,'#ffffff');R(5,-20,2,1,'#e0303a');R(9,-18,3,1,'#c8b060');R(7,-18,1,1,'#222');
+      if(up){R(-6,-16,10,4,'#f6f8ff');R(-7,-17,4,2,'#2a2a3a');R(-5,-13,8,1,'#dde4f4')}else{R(-6,-7,10,3,'#f6f8ff');R(-7,-5,4,2,'#2a2a3a')}if(!moving){R(-1,-5,1,5,'#c8a060');R(2,-5,1,5,'#c8a060')}h=10}
+    else if(id==='moonhare'){R(-7,-10,13,7,'#f4f0ff');R(-6,-4,11,1,'#dcd4f4');R(4,-15,6,6,'#f4f0ff');R(5,-23,2,8,'#f4f0ff');R(8,-22,2,7,'#f4f0ff');R(5,-22,1,6,'#ffc8e0');R(8,-21,1,5,'#ffc8e0');R(8,-13,1,1,'#3a3060');R(10,-12,1,1,'#ffb0d0');R(-9,-9,3,3,'#ffffff');
+      R(-3,-9,3,1,'#ffe08a');R(-4,-8,1,2,'#ffe08a');R(-3,-6,2,1,'#ffe08a');R(-6,-3,3,3,'#e8e0f8');R(3,-3,3,3,'#e8e0f8');h=10}
+    else if(id==='glidepeng'){R(-9,-7,17,5,'#2a3050');R(-8,-3,15,1,'#ffffff');R(-7,-2,14,1,'#cfe4ff');R(7,-9,5,5,'#2a3050');R(9,-8,2,2,'#ffffff');R(12,-7,2,1,'#f0a030');R(10,-8,1,1,'#222');R(4,-8,2,4,'#6ec3ff');R(5,-5,1,2,'#bfe8ff');R(-2,-9,4,1,'#2a3050');R(-11,-6,2,3,'#2a3050');
+      if(moving&&Math.random()<FXDT*10)parts.push({x:x+(dir==='left'?9:-9),y:y-1,vx:0,vy:-4,life:.6,t:0,c:Math.random()<.5?'#ffffff':'#bfe8ff',g:0,s:1});h=6}
+    else if(id==='dreamwhale'){const f=Math.sin(wt*2.4)*1;c.translate(0,f);c.fillStyle='#3a3f8f';c.beginPath();c.ellipse(0,-7,11,5.5,0,0,6.28);c.fill();R(-7,-4,13,2,'#9ab0ff');R(-14,-10,4,3,'#3a3f8f');R(-16,-12,3,3,'#3a3f8f');R(-16,-8,3,2,'#3a3f8f');R(7,-9,1,1,'#ffe066');
+      for(const[a,b]of[[-5,-10],[-1,-8],[3,-11],[-7,-7]])R(a,b,1,1,'#ffffff');R(-2,-12,4,1,'#5a60b8');h=11+f*.5}
+    else if(id==='cloudlamb'){const f=Math.sin(wt*2)*1.5-3;c.translate(0,f);for(const[a,b,rr]of[[-5,-8,4],[0,-10,5],[5,-8,4],[-1,-6,5],[-7,-6,3]]){c.fillStyle='#ffffff';c.beginPath();c.arc(a,b,rr,0,6.28);c.fill()}c.fillStyle='#e8eefa';c.beginPath();c.arc(1,-5,4,0,3.14);c.fill();
+      R(7,-12,5,5,'#ffe0ea');R(10,-11,1,1,'#3a3040');R(8,-13,1,1,'#ffd34d');R(11,-13,1,1,'#ffd34d');R(11,-9,1,1,'#ff9ab8');h=12+f*.5}
+    else if(id==='shadowcat'){R(-7,-8,13,5,'#3a2f5a');R(-6,-4,11,1,'#2a2240');R(4,-12,6,5,'#3a2f5a');R(4,-14,2,2,'#3a2f5a');R(8,-14,2,2,'#3a2f5a');R(6,-10,1,1,'#ffe066');R(8,-10,1,1,'#ffe066');for(let i=0;i<5;i++){const w=Math.round(Math.sin(wt*3+i*.8));R(-9-i+w,-9-i*2,2,2,i<2?'#3a2f5a':'rgba(90,70,140,'+(0.8-i*.15)+')')}
+      leg(-5,0);leg(-1,2);leg(2,3);leg(5,1);c.globalAlpha=.35;R(-7,-9,13,1,'#9a7ae0');c.globalAlpha=1;h=8}
+    else if(id==='dandelion'){const f=Math.sin(wt*1.6)*2-6;c.translate(0,f);R(0,-22,1,18,'#8ac070');c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(0,-26,7,0,6.28);c.fill();c.strokeStyle='#dfe8f0';c.lineWidth=1;for(let i=0;i<8;i++){const a=i*.785;c.beginPath();c.moveTo(0,-26);c.lineTo(Math.cos(a)*6,-26+Math.sin(a)*6);c.stroke()}R(-1,-27,3,3,'#c8a060');R(-3,-5,7,2,'#8ac070');
+      if(Math.random()<FXDT*(moving?5:1.5))parts.push({x:x+(Math.random()-.5)*10,y:y-26+f,vx:(dir==='left'?8:-8)+(Math.random()-.5)*6,vy:-6-Math.random()*4,life:1.8,t:0,c:'#ffffff',g:-1,s:1});h=6+f*.5}
+    else if(id==='snowroll'){const rr=Math.round(6+(ROLL_CUR||0)*3.5),sp=(moving?wt*(5+(ROLL_CUR||0)*8):0);c.fillStyle='#ffffff';c.beginPath();c.arc(0,-rr,rr,0,6.28);c.fill();c.fillStyle='#dfe9f6';c.beginPath();c.arc(1,-rr+2,rr-1,.2,2.9);c.fill();
+      for(let i=0;i<4;i++){const a=sp+i*1.57;R(Math.round(Math.cos(a)*(rr-2)),Math.round(-rr+Math.sin(a)*(rr-2)),1,1,'#b8c8e0')}R(-rr+2,-rr-2,2,2,'#ffffff');h=rr*2-1}
+  }
   else if(k>=6){/* ✦ 12-21 천상 탈것 10 (조돌맹 「신화 위로 열 가지 · 점진적으로 빠르게 · 엄청 비싸게」) · 손으로 한 칸씩 */
     const q4=(BL,BW,c0,c1,c2,hy)=>{R(BL,-11-hy,BW,7,c0);R(BL+1,-11-hy,BW-2,1,c2);R(BL+1,-5-hy,BW-2,1,c1);const L=(a,ph)=>{const u=moving?Math.round(Math.sin(t+ph)*1.6):0;R(a,-4-hy+Math.min(0,u),2,4+hy-(Math.abs(u)>1?1:0),c1);R(a,-1,2,1,c1)};L(BL+1,0);L(BL+4,3);L(BL+BW-6,1.5);L(BL+BW-3,4.5)};
     if(id==='moonstag'){q4(-9,16,P_[0],P_[1],P_[2],1);R(6,-17,6,6,P_[0]);R(7,-17,4,1,P_[2]);R(11,-15,2,2,P_[2]);R(9,-15,1,1,'#2a3050');R(8,-13,2,1,P_[1]);
@@ -7732,7 +7811,7 @@ function rideSit(spr,x,y,h,moving,dir){const X=Math.round(x-8),b=moving?Math.rou
   else{R(sd>0?-1:-3,0,4,2,cl[0]);R(sd>0?2:-3,1,2,4,cl[0]);R(sd>0?2:-4,5,3,1,cl[1])}
   if(dir==='down')rideHeadFront()}   /* 옆에서 보면 허벅지 앞으로 · 종아리는 옆구리로 */
 /* 🐾 마구간 창 (메뉴 → 🐾 탈것) */
-const rideCard=q=>{const n=RIDE.own[q[0]]|0,tr=RIDE_TIER[q[3]],mine=rideMine();return'<div class="row" style="'+(n?'':'opacity:.45')+'"><div class="nm"><div><b>'+q[2]+' '+q[1]+'</b> <span style="color:'+tr[1]+';font-weight:700;font-size:12px">'+tr[0]+'</span>'+(n&&q[3]<6?' '+'★'.repeat(n):'')+'</div><div class="muted" style="font-size:12px">'+q[4]+' · 빠르기 ×'+(Math.round(rideSpdOf(q[0],n)*100)/100)+'</div>'+(RIDE_WHERE[q[0]]&&!n?'<div style="font-size:11.5px;color:#c0508a">🔒 '+RIDE_WHERE[q[0]]+'</div>':'')+'</div>'+(n?'<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm'+(mine===q[0]?' ghost':'')+'" data-ride="'+(mine===q[0]?'':q[0])+'">'+(mine===q[0]?'내리기':'타기')+'</button><button class="btn sm ghost" style="font-size:11px;padding:3px 8px" data-ridefav="'+(RIDE.fav===q[0]?'':q[0])+'">'+(RIDE.fav===q[0]?'⭐ 기본':'☆ 기본으로')+'</button></div>':'')+'</div>'};
+const rideCard=q=>{const n=RIDE.own[q[0]]|0,tr=RIDE_TIER[q[3]],mine=rideMine();return'<div class="row" style="'+(n?'':'opacity:.45')+'"><div class="nm"><div><b>'+q[2]+' '+(n?rideTame(q[0]):'')+q[1]+'</b> <span style="color:'+tr[1]+';font-weight:700;font-size:12px">'+tr[0]+'</span>'+(n&&q[3]<6?' '+'★'.repeat(n):'')+'</div><div class="muted" style="font-size:12px">'+q[4]+' · 빠르기 ×'+(Math.round(rideSpdOf(q[0],n)*100)/100)+'</div>'+(RMOVE[q[0]]?'<div style="font-size:11.5px;color:#c07a1a">움직임 · '+RMOVE_TX[RMOVE[q[0]]]+'</div>':'')+(RIDE_WHERE[q[0]]&&!n?'<div style="font-size:11.5px;color:#c0508a">🔒 '+RIDE_WHERE[q[0]]+'</div>':'')+'</div>'+(n?'<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm'+(mine===q[0]?' ghost':'')+'" data-ride="'+(mine===q[0]?'':q[0])+'">'+(mine===q[0]?'내리기':'타기')+'</button><button class="btn sm ghost" style="font-size:11px;padding:3px 8px" data-ridefav="'+(RIDE.fav===q[0]?'':q[0])+'">'+(RIDE.fav===q[0]?'⭐ 기본':'☆ 기본으로')+'</button></div>':'')+'</div>'};
 /* 🎒 가방 「탈것」 칸: 가진 탈것 · 타기/내리기 (2026-12-02 저녁 · 메뉴 간소화) */
 function rideOwnHtml(){const own=RIDES.filter(q=>RIDE.own[q[0]]),no=RIDES.filter(q=>!RIDE.own[q[0]]);
   return'<div class="muted" style="font-size:12px;margin:-2px 0 8px">탈것을 타면 건물 · 나무 · 바위를 넘어 다녀요 · 화면 아래 「타기」 버튼은 ⭐ 기본 탈것 → 최근 탄 것 → 가장 좋은 것 순서로 태워 줘요 · 새 탈것은 「탈것 마구간」에서 만나요</div>'+(own.length?own.map(rideCard).join(''):'<div class="muted" style="text-align:center;padding:14px">아직 탈것이 없어요 · 손맛 도감 30종이면 첫 탈것이 찾아와요</div>')+(no.length?'<div class="sec">아직 못 만난 탈것 <span class="cnt">'+(RIDES.length-own.length)+'</span></div>'+no.map(rideCard).join(''):'')}
@@ -10490,10 +10569,12 @@ function drawPlayer(){if(P.swing)return;   /* 🪑 흔들의자에 앉으면 의
   if(!P.sit){cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(Math.round(P.x),Math.round(P.y)-1,6,2.5,0,0,6.28);cx.fill()}
   if(!fishing&&d!=='up')carryRod(P.x,P.y-(P.sit?-1:0),d,S.cos.look.rod);
   if(P.onBoat){gbDraw(cx,P.x,P.y+Math.round(Math.sin(wt*2.2+P.x*.01)),boatMine(),P.moving);bob=Math.round(Math.sin(wt*2.2+P.x*.01))-3}
-  const rh=!P.onBoat&&!P.sit&&!fishing&&rideOnNow()?rideDraw(rideMine(),P.x,P.y,P.dir,P.moving,RIDE.own[RIDE.on]|0,undefined,S.cos.look.rg):0;ME._rh=rh;   /* 🐾 탈것 위에 */
-  if(P.sit){sitDraw(cx,SP.pl[d][0],P.x,P.y)}   /* 🪑 2026-12-02 저녁: 벤치에 앉으면 엉덩이가 앉는 판에 · 다리는 짧게 앞으로 (예전엔 벤치 위에 서 있는 것처럼 보였어요) */
-  else if(rh)rideSit(spr,P.x,P.y,rh,P.moving,d);
-  else if(!PHG.hide){const LN=reelLean();cx.drawImage(P.onBoat?SP.pl[d][0]:spr,Math.round(P.x-8+LN[0]),Math.round(P.y-21+bob-rh+LN[1]))}
+  const pl=ONLINE&&Net.me?pillionOf(Net.me.id):null,rid=!P.onBoat&&!P.sit&&!fishing&&!pl&&rideOnNow()?rideMine():'',dv=rid&&diving(rid,P.x,P.y),RL=rid?rideLift(rid,ME,P.moving):0;if(rid)rideTrail(ME,rid,P.x,P.y,P.moving,Net.me&&Net.me.name);ROLL_CUR=rst(ME).roll;
+  if(RL>2){cx.fillStyle='rgba(60,50,100,.14)';cx.beginPath();cx.ellipse(Math.round(P.x),Math.round(P.y),8,2.6,0,0,6.28);cx.fill()}
+  const rh=rid&&!dv?rideDraw(rid,P.x,P.y-RL,P.dir,P.moving,RIDE.own[RIDE.on]|0,undefined,S.cos.look.rg)+RL:0;ME._rh=rh;   /* 🐾 탈것 위에 */
+  if(dv){diveDraw(spr,P.x,P.y,d)}else if(pl){rideSit(spr,P.x,P.y,pl.h,false,d)}else if(P.sit){sitDraw(cx,SP.pl[d][0],P.x,P.y)}   /* 🪑 2026-12-02 저녁: 벤치에 앉으면 엉덩이가 앉는 판에 · 다리는 짧게 앞으로 (예전엔 벤치 위에 서 있는 것처럼 보였어요) */
+  else if(rh)rideSit(spr,P.x,P.y-RL,rh-RL,P.moving,d);
+  else if(!PHG.hide){const LN=reelLean();cx.drawImage(P.onBoat?SP.pl[d][0]:spr,Math.round(P.x-8+LN[0]),Math.round(P.y-21+bob-rh+LN[1]-bounceLift(ME)))}
   if(!fishing)snapDraw(d);
   if(hotOn()&&d!=='up'&&!P.sit){const X=Math.round(P.x-8),Y=Math.round(P.y-21+(rh?0:bob)-rh);cx.fillStyle='rgba(236,70,70,.75)';if(d==='down'){cx.fillRect(X+4,Y+HOT_CY,2,1);cx.fillRect(X+10,Y+HOT_CY,2,1)}else cx.fillRect(X+(d==='left'?5:9),Y+HOT_CY,2,1)}   /* 🔥 달아오른 볼 (가만히) */
   if(!fishing&&d==='up')carryRod(P.x,P.y-(P.sit?-1:0),d,S.cos.look.rod);
@@ -10817,7 +10898,7 @@ function duoPos(id){if(Net.me&&id===Net.me.id)return P?{x:P.x,y:P.y,sit:!!P.sit,
 function duoNear(){if(!ONLINE||!Net.me||!P||P.sit||P.swing||P.onBoat||P.aboard!=null||inRealm()||F.mode!=='idle')return null;const mt=duoMate(Net.me.id);
   if(mt){const q=duoPos(mt[0]);if(q&&!P.moving&&Math.abs(q.x-P.x)<TS*1.5&&Math.abs(q.y-P.y)<TS*1.2)return{type:'duo',end:1,label:'혼자 걷기'};return null}
   let best=null,bd=TS*1.3;try{for(const o of others.values()){if(!o.seen||o.cel||o.sit||o.boat||duoMate(o.id))continue;const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;best=o}}}catch(e){}
-  return best?{type:'duo',id:best.id,n:best.name,label:'같이 걷기'}:null}
+  return best?{type:'duo',id:best.id,n:best.name,label:rideOfId(best.id)==='tandem'?'같이 타기':'같이 걷기'}:null}
 function onDuoMsg(m){const me=Net.me&&Net.me.id;const nm=id=>{if(id===me)return'나';const o=others.get(id);return o?o.name:''};
   if(m.t==='duos'){DUO.p.clear();(m.p||[]).forEach(x=>DUO.p.set(x[0],x[1]));return true}
   if(m.t==='duo'){DUO.p.set(m.a,m.b);if(m.a===me||m.b===me){toast((m.a===me?nm(m.b):nm(m.a))+' 님과 같이 걸어요'+(m.b===me?' · 가만히 있으면 곁을 따라가요':''));DUO.still=0}return true}
@@ -11065,7 +11146,7 @@ function render(dt){
   render.cX=cX;render.cY=cY;cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);brgGround(x0,x1,y0,y1);springGround(x0,x1,y0,y1);medGround();mpFogDraw(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);brgGround(x0,x1,y0,y1);cloudGround(x0,x1,y0,y1);springGround(x0,x1,y0,y1);medGround();mpFogDraw(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -11088,7 +11169,7 @@ function render(dt){
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='wfall'||p.kind==='mill'||p.kind==='volc'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);keepDrawables(drawables,x0,x1,y0,y1);phDrawables(drawables,x0,x1,y0,y1);sstDrawables(drawables,x0,x1,y0,y1);f5Fog(drawables,x0,x1,y0,y1);wellDrawables(drawables,x0,x1,y0,y1);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   if(!P.sit&&!P.onBoat)try{hdCast(SP.pl[P.dir][0],P.x-8,P.y-21,P.x,P.y-1,.7)}catch(e){}
-  drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});if(P.sit&&P.sit.mate){const m=P.sit.mate;drawables.push({y:P.y+6,fn:()=>heartAt((P.x+m.x)/2,P.y-34)})}try{duoDraws(drawables,dt)}catch(e){}try{eaveDraws(drawables,dt)}catch(e){}try{gtrDraws(drawables)}catch(e){}try{xtDraws(drawables)}catch(e){}try{brgDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mpDraws(drawables,x0,x1,y0,y1)}catch(e){}try{campDraws(drawables,x0,x1,y0,y1)}catch(e){}drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
+  drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});if(P.sit&&P.sit.mate){const m=P.sit.mate;drawables.push({y:P.y+6,fn:()=>heartAt((P.x+m.x)/2,P.y-34)})}try{duoDraws(drawables,dt)}catch(e){}try{eaveDraws(drawables,dt)}catch(e){}try{gtrDraws(drawables)}catch(e){}try{xtDraws(drawables)}catch(e){}try{brgDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mpDraws(drawables,x0,x1,y0,y1)}catch(e){}try{if(rideOnNow())ducklings(drawables,ME,rideMine());for(const o of others.values()){const q=o.look&&o.look.rd?rideParse(o.look.rd):null;if(q)ducklings(drawables,o,q.id)}}catch(e){}try{campDraws(drawables,x0,x1,y0,y1)}catch(e){}drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
   updatePets(dt);updateSparks(dt);
   drawables.push({y:-1e9,fn:hsDraw});drawables.push({y:1e7-2,fn:chgDraw});
@@ -11127,7 +11208,7 @@ function render(dt){
   shFoot();honFoot();kingFoot();thAura();enhStarFx();placeTags(cX,cY);shipTags(cX,cY);trapTags(cX,cY);smTags(cX,cY);npcTags(cX,cY);critTags(cX,cY);
   // 하루 색조
   const c=RLM?dtn.c.map(v=>Math.round(v+(255-v)*.65)):dtn.c;if(c[0]<255||c[1]<255||c[2]<255){cx.globalCompositeOperation='multiply';cx.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';cx.fillRect(0,0,VW,VH);cx.globalCompositeOperation='source-over'}
-  if(!RLM){stormGrade(dt);try{goldGrade(cX,cY,dtn)}catch(e){}}
+  if(!RLM){stormGrade(dt);try{goldGrade(cX,cY,dtn)}catch(e){}try{diveTint()}catch(e){}}
   // 밤 가로등 불빛
   if(night||dtn.ph>.62&&dtn.ph<.76||STORM>.25){cx.globalCompositeOperation='lighter';
     W.props.forEach(p=>{if(p.kind!=='lamp')return;const sx=p.x*TS+8-cX,sy=p.y*TS-6-cY;if(sx<-40||sx>VW+40||sy<-40||sy>VH+40)return;
@@ -11536,14 +11617,16 @@ function update(dt){
   if(P.aboard!=null){hbStep();const k=kbVec(),mm=Math.hypot(k[0]||inp.x,k[1]||inp.y);if(mm>.5&&!uiOpen&&!(SAIL&&SAIL.me))hbLeave()}
   if(F.mode==='idle'&&!uiOpen&&!P.sit&&!P.swing&&P.aboard==null&&!(inRealm()&&(RC.stop>0||RC.dash>0))){
     let mx=inp.x,my=inp.y;const k=kbVec();if(k[0]||k[1]){mx=k[0];my=k[1]}
-    const m=Math.hypot(mx,my);P.moving=false;
-    if(m<=.12&&duoFollow(dt)){}
+    const m=Math.hypot(mx,my);P.moving=false;if(m<=.12)rideStillTick(dt);
+    if(m<=.12&&tandemFollow()){}
+    else if(m<=.12&&duoFollow(dt)){}
+    else if(m<=.12&&slideCoast(dt)){}
     else if(m>.12){
       P.boatK=(P.boatK==null?1:P.boatK)+((P.onBoat&&!rideHeld()?.85:1)-(P.boatK==null?1:P.boatK))*Math.min(1,dt*3);   /* 2026-11-18 ⛵ 꽃배는 물 위에서 천천히 (땅의 절반 · 부드럽게 바뀌어요) */
-      const sp=62*walkSpeed()*enhSpeed(S.enh.lv)*rideSpd()*Math.min(1,m)*P.boatK*(hotOn()?.85:1);
+      const sp=62*walkSpeed()*enhSpeed(S.enh.lv)*rideSpd()*Math.min(1,m)*P.boatK*(hotOn()?.85:1)*rideMoveK(dt,mx,my,m);
       if(Math.abs(mx)>Math.abs(my))P.dir=mx>0?'right':'left';else P.dir=my>0?'down':'up';
-      const nx=P.x+mx/m*sp*dt,ny=P.y+my/m*sp*dt;
-      if(passAt(nx,P.y)){P.x=nx;P.moving=true}if(passAt(P.x,ny)){P.y=ny;P.moving=true}
+      const sv=slideVel(mx/m*sp,my/m*sp,dt),nx=P.x+sv[0]*dt,ny=P.y+sv[1]*dt;
+      if(passAt(nx,P.y)){P.x=nx;P.moving=true}if(passAt(P.x,ny)){P.y=ny;P.moving=true}rideBlink(dt,mx,my,m);if(P.moving&&rideOnNow()){const ri=rideMine();S.rideT=S.rideT||{};S.rideT[ri]=(S.rideT[ri]||0)+dt}
       {const was=P.onBoat;P.onBoat=onBoatNow();if(P.onBoat&&!was){Snd.sfx('splash');if(!S.boatTip2){S.boatTip2=1;toast('내 배를 띄웠어요 · 물 위에서 바로 낚시해요 (내가 연 낚시터 물만)')}}}
       if(P.moving){const i0=((P.anim*8)|0)%4;P.anim+=dt*Math.min(1.7,Math.max(.75,sp/62));const i1=((P.anim*8)|0)%4;   // 빨라지면 걸음도 빨라져요
         if(i1!==i0&&!(i1&1)){Snd.sfx('step',stepKind());stepDust(P.x,P.y,P.dir)}}   // 발이 땅에 닿을 때 발소리 · 흙먼지
@@ -14689,7 +14772,10 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1225b',PN_L=[
+const PN_V='1225c',PN_L=[
+ ['🌙','꿈결 탈것','천상보다 드문 꿈결 탈것 여덟 가지가 마구간 뽑기에 들어왔어요. 구름 학은 지붕 위를 날고, 달토끼는 깡충 뛰고, 눈꽃 펭귄 썰매는 미끄러지고, 꿈 고래는 물 아래로 잠수해요. 구름 양 · 그림자 고양이 · 민들레 씨앗 · 굴러가는 눈덩이도 저마다 움직임이 달라요.'],
+ ['🚲','꽃 자전거 · 오리 가족','꽃 자전거를 타고 친구와 같이 걸으면 친구가 뒷자리에 타요. 오리 가족은 아기 오리 넷이 줄줄이 따라와요.'],
+ ['🎪','재주 · 길들이기','탈것을 타면 「재주」 버튼으로 한 번 뛰어오르며 반짝여요 (이웃에게도 보여요). 같은 탈것을 오래 타면 이름 앞에 「손에 익은 · 단짝 · 오랜 친구 · 바람을 아는」이 붙어요.'],
  ['🎨','손으로 그린 아이콘','화면 곳곳의 이모지를 물결마을만의 손 그림 아이콘으로 바꿨어요. 이름표 · 칭호 · 알림 · 창 제목 · 버튼 모두요.'],
  ['🍂','나무 표본첩','나무를 흔들면 가끔 그 나무의 잎 · 열매 · 깃털 같은 표본이 떨어져요. 나무마다 · 계절마다 · 밤에만 나오는 것도 있어요. 도감관 「표본첩」에서 모아 봐요. 가끔 우스운 일도 생겨요.'],
  ['⛵','배를 띄워도 빠르게','탈것을 탄 채 물에 들어가 배를 띄워도 이제 탈것 빠르기 그대로 지나가요. 울타리 사이 좁은 개울에서 배가 갇히던 것도 고쳤어요.'],
@@ -15325,7 +15411,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='medit'){const ok=medApply(m.x|0,m.y|0,m.k||'');if(MEDT.on&&Net.me&&Net.me.admin&&ok)toast('🗺️ '+(MED_K[m.k||'']||'')+' · '+m.x+','+m.y)}
     else if(m.t==='hide'){HIDE=new Set(m.n||[]);for(const [id,o] of [...others])if(HIDE.has(o.name)){if(o.tag)o.tag.remove();others.delete(id)}}
     else if(m.t==='say'){const o=others.get(m.id);if(o)showSay(o,cleanText(m.text))}
-    else if(m.t==='emo'){const o=others.get(m.id);if(o&&SP.emo[m.k])o.emo={k:m.k,at:performance.now()}}
+    else if(m.t==='emo'){const o=others.get(m.id);if(o&&m.k==='trick'){const q=o.look&&o.look.rd?rideParse(o.look.rd):null;if(q)rideTrick(o,q.id)}else if(o&&SP.emo[m.k])o.emo={k:m.k,at:performance.now()}}
     /* 4단계: 교환 · 가방 동기화 */
     else if(m.t==='delta'){if(m.shd&&typeof m.shd==='object')S.shd=m.shd;applyDelta(m.d,m.rev,m.why)}
     else if(m.t==='gift')onGift(m);
@@ -16497,7 +16583,7 @@ function drawOthers(dt,list){
     list.push({y:o.y,fn:()=>{auraUnder(o,o.x,o.y,olv);cx.fillStyle='rgba(60,50,100,.16)';cx.beginPath();cx.ellipse(Math.round(o.x),Math.round(o.y)-1,6,2.5,0,0,6.28);cx.fill();
       const ht=o.hold&&!mv?(performance.now()-o.hold.at)/1000:99;
       if(ht<(o.hold&&o.hold.miss?1.5:4.2)){if(o.hold.miss)drawFlopAt(o.x,o.y,spr,ht);else drawHoldAt(o.x,o.y,lookSprites(o.look).down[0],o.hold,ht,o.look&&o.look.k);return}
-      const ofish=o.b>0&&!mv;if(!ofish&&o.d!=='up')carryRod(o.x,o.y,o.d,o.look.rod);if(o.boat){gbDraw(cx,o.x,o.y+Math.round(Math.sin(wt*2.2+o.x*.01)),o.look&&o.look.gb,mv);cx.drawImage(lookSprites(o.look)[o.d][0],Math.round(o.x-8),Math.round(o.y-24+Math.sin(wt*2.2+o.x*.01)))}else{const rq=o.look&&o.look.rd&&!ofish&&!inRealm()&&!HUNT.on?rideParse(o.look.rd):null,orh=rq?rideDraw(rq.id,o.x,o.y,o.d,mv,rq.st,undefined,o.look.rg):0;o._rh=orh;if(orh)rideSit(spr,o.x,o.y,orh,mv,o.d);else{const ov=(o.b>0&&!mv&&(o.fs|0)===3)?(DIRV[o.d]||[0,0]):[0,0];cx.drawImage(spr,Math.round(o.x-8-ov[0]),Math.round(o.y-21+owp.bob-orh-ov[1]))}}if(!ofish&&o.d==='up')carryRod(o.x,o.y,o.d,o.look.rod);bigCosDraw(cx,o.look,o.x,o.y,o.d,mv);auraOver(o,o.x,o.y,olv);try{eggFx(o.look,o.x,o.y-(o._rh|0),mv,o.name,o.d)}catch(e){}xkFx(o.name,o.x,o.y);if(isKingName(o.name))kingFx(o.x,o.y);
+      const ofish=o.b>0&&!mv;if(!ofish&&o.d!=='up')carryRod(o.x,o.y,o.d,o.look.rod);if(o.boat){gbDraw(cx,o.x,o.y+Math.round(Math.sin(wt*2.2+o.x*.01)),o.look&&o.look.gb,mv);cx.drawImage(lookSprites(o.look)[o.d][0],Math.round(o.x-8),Math.round(o.y-24+Math.sin(wt*2.2+o.x*.01)))}else{const rq=o.look&&o.look.rd&&!ofish&&!inRealm()&&!HUNT.on?rideParse(o.look.rd):null,opl=pillionOf(o.id),orq=opl?null:rq,odv=orq&&diving(orq.id,o.x,o.y),oRL=orq?rideLift(orq.id,o,mv):0;if(orq){rideTrail(o,orq.id,o.x,o.y,mv,o.name);ROLL_CUR=rst(o).roll}if(oRL>2){cx.fillStyle='rgba(60,50,100,.14)';cx.beginPath();cx.ellipse(Math.round(o.x),Math.round(o.y),8,2.6,0,0,6.28);cx.fill()}const orh=orq&&!odv?rideDraw(orq.id,o.x,o.y-oRL,o.d,mv,orq.st,undefined,o.look.rg)+oRL:0;o._rh=orh;if(odv)diveDraw(spr,o.x,o.y,o.d);else if(opl)rideSit(spr,o.x,o.y,opl.h,false,o.d);else if(orh)rideSit(spr,o.x,o.y-oRL,orh-oRL,mv,o.d);else{const ov=(o.b>0&&!mv&&(o.fs|0)===3)?(DIRV[o.d]||[0,0]):[0,0];cx.drawImage(spr,Math.round(o.x-8-ov[0]),Math.round(o.y-21+owp.bob-orh-ov[1]))}}if(!ofish&&o.d==='up')carryRod(o.x,o.y,o.d,o.look.rod);bigCosDraw(cx,o.look,o.x,o.y,o.d,mv);auraOver(o,o.x,o.y,olv);try{eggFx(o.look,o.x,o.y-(o._rh|0),mv,o.name,o.d)}catch(e){}xkFx(o.name,o.x,o.y);if(isKingName(o.name))kingFx(o.x,o.y);
       // 친구가 낚시 중이면 그 친구의 낚싯대 · 찌 스킨으로
       if(o.b>0&&!mv){const bx=((o.b-1)%MW)*TS+8,by=Math.floor((o.b-1)/MW)*TS+8,off={right:[13,-21],left:[-13,-21],up:[6,-25],down:[9,-11]}[o.d]||[9,-11],tip=[o.x+off[0],o.y+off[1]];
         let otip=tip;{const ohx=o.x+({right:4,left:-4,up:3,down:3}[o.d]||3),ohy=o.y-12;if((o.fs|0)===3){const vx=bx-tip[0],vy=by-tip[1],L_=Math.hypot(vx,vy)||1,len=Math.hypot(tip[0]-ohx,tip[1]-ohy)||1,bk=.55+.15*Math.sin(performance.now()/90);otip=rodBendTip(ohx,ohy,tip,[bx,by],bk);ROD_BEND=[ohx+(tip[0]-ohx)*.6,ohy+(tip[1]-ohy)*.6]}   /* 🎣 12-22 친구 낚싯대도 휘어요 */

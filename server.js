@@ -798,10 +798,12 @@ const sdN = s => { const d = (s && s.sdex) || {}; let n = 0; for (const k in d) 
    index.html RIDES와 같은 순서 · [id, 등급 0~5] · 등급별 속도는 화면이 RIDE_SPD로 · 같은 탈것을 또 뽑으면 ★ (최대 5 · ★마다 +4%) */
 const RIDES = [['snail', 0], ['turtle', 0], ['sheep', 1], ['pig', 1], ['deer', 2], ['frog', 2], ['fox', 3], ['wolf', 3], ['whale', 4], ['tiger', 4], ['dragon', 5], ['cloudw', 5],
   ['duck', 0], ['penguin', 0], ['cat', 1], ['rabbit', 1], ['sled', 1], ['alpaca', 2], ['otter', 2], ['bear', 3], ['reindeer', 3], ['swan', 4],
-  ['moonstag', 6], ['flamehorse', 6], ['frostwolf', 6], ['griffin', 6], ['starfox', 6], ['rainbowuni', 6], ['cloudturtle', 6], ['skywhale', 6], ['phoenix', 6], ['galaxydragon', 6]];   /* ✦ 12-21 천상 탈것 10 (조돌맹 「신화 위로 · 점진적으로 빠르게 · 진짜 엄청 비싸게」) · 뽑기로는 안 나와요 (rideRoll은 0~4등급만) · 골드로 앞 것부터 차례로 */
+  ['moonstag', 6], ['flamehorse', 6], ['frostwolf', 6], ['griffin', 6], ['starfox', 6], ['rainbowuni', 6], ['cloudturtle', 6], ['skywhale', 6], ['phoenix', 6], ['galaxydragon', 6],
+  ['ducks', 2], ['tandem', 3],   /* 💞 12-25 줄줄이 오리 가족 · 둘이 타는 꽃 자전거 */
+  ['crane', 7], ['moonhare', 7], ['glidepeng', 7], ['dreamwhale', 7], ['cloudlamb', 7], ['shadowcat', 7], ['dandelion', 7], ['snowroll', 7]];   /* 🌙 12-25 꿈결 탈것 8 (조돌맹 「직선 빠르기 말고 움직이는 방식이 다른 것 · 천상보다 위」) · 뽑기 RIDE_RATE[7] · 날기 · 깡충 · 미끄럼 · 잠수 · 구름 · 깜빡 · 바람 · 굴러가기 */   /* ✦ 12-21 천상 탈것 10 (조돌맹 「신화 위로 · 점진적으로 빠르게 · 진짜 엄청 비싸게」) · 뽑기로는 안 나와요 (rideRoll은 0~4등급만) · 골드로 앞 것부터 차례로 */
 const RIDE_SKY = [['moonstag', 30e8, 3.0], ['flamehorse', 60e8, 3.15], ['frostwolf', 120e8, 3.3], ['griffin', 250e8, 3.45], ['starfox', 500e8, 3.6], ['rainbowuni', 1000e8, 3.75], ['cloudturtle', 2000e8, 3.9], ['skywhale', 3500e8, 4.05], ['phoenix', 6000e8, 4.2], ['galaxydragon', 10000e8, 4.5]];   /* [id, 골드, 빠르기] · client RIDE_SKY와 같아요 */   /* 🐴 12-15 새 탈것 10 · 등급은 6단계 그대로 */
 const RIDE_WINTER = new Set(['penguin', 'sled', 'reindeer']), rideWinter = () => { const m = new Date(Date.now() + 9 * 3600e3).getUTCMonth(); return m === 11 || m <= 1; };   /* ❄️ 겨울 손님은 12~2월(한국 시간)에만 뽑기에 나와요 */
-const RIDE_RATE = [78, 18, 3.5, 0.45, 0.05, 0, 0.0133],   /* 12-21 밤 조돌맹 「천상 탈것도 뽑기로」: [6] = 천상 0.0133% (약 7,500번에 한 번) · 그 안에서는 RIDE_SKY 값이 클수록 드물게 (무게 = 첫 값 / 그 값) → 첫 천상은 약 30억어치 · 은하 용은 약 1조어치 뽑기 */   /* 12-02 밤 조돌맹 「너무 쉬워 · 확률 낮추고 천장 없애」 */ RIDE_PRICE = 200000, RIDE_PITY = 150,   /* 12-01 조돌맹 「100번도 너무 쉬워 · 희소성」: 영웅 1.4% · 전설 0.2% (500번에 하나쯤) · 천장 150번은 영웅까지만 · 신화는 뽑기로 안 나와요 */
+const RIDE_RATE = [78, 18, 3.5, 0.45, 0.05, 0, 0.0133, 0.006],   /* 12-21 밤 조돌맹 「천상 탈것도 뽑기로」: [6] = 천상 0.0133% (약 7,500번에 한 번) · 그 안에서는 RIDE_SKY 값이 클수록 드물게 (무게 = 첫 값 / 그 값) → 첫 천상은 약 30억어치 · 은하 용은 약 1조어치 뽑기 */   /* 12-02 밤 조돌맹 「너무 쉬워 · 확률 낮추고 천장 없애」 */ RIDE_PRICE = 200000, RIDE_PITY = 150,   /* 12-01 조돌맹 「100번도 너무 쉬워 · 희소성」: 영웅 1.4% · 전설 0.2% (500번에 하나쯤) · 천장 150번은 영웅까지만 · 신화는 뽑기로 안 나와요 */
   RIDE_GIFT = { 30: 'snail', 100: 'tk', 200: 'tk', 400: 'tk3' };   /* 손맛 도감 30종이면 달팽이 · 100 · 200 · 400종 뽑기권 */
 /* 🌌 신화 탈것은 이야기 끝에서만: ☁️ 구름 고래 = 구름 도감 48종 모두 (천상계) · 🐉 별빛 용 = 🏮 물빛 등불 열두 빛 (샘이 다시 흘러요) · 구름 도감 16 · 32종은 뽑기권 */
 const RIDE_CEL = { 16: 2, 32: 3 }, RIDE_CEL_ALL = 48;
@@ -809,6 +811,7 @@ const rideOf = s => { const r = s.ride && typeof s.ride === 'object' ? s.ride : 
 const RLOG = [];   /* 🐴 마구간 최근 뽑기 (메모리 · 다시 켜면 비어요) */
 function rideRoll(r) {
   let t; r.p++;
+  if (Math.random() * 100 < RIDE_RATE[7]) { const pool = RIDES.filter(q => q[1] === 7), id = pool[(Math.random() * pool.length) | 0][0], had = r.own[id] | 0; r.own[id] = Math.min(5, had + 1); return { id, t: 7, dup: had > 0, st: r.own[id] }; }
   if (Math.random() * 100 < RIDE_RATE[6]) { const W = RIDE_SKY.map(q => RIDE_SKY[0][1] / q[1]); let x = Math.random() * W.reduce((a, b) => a + b, 0), i = 0; for (; i < W.length - 1; i++) { if (x < W[i]) break; x -= W[i]; } const id = RIDE_SKY[i][0], had = r.own[id] | 0; r.own[id] = Math.min(5, had + 1); return { id, t: 6, dup: had > 0, st: r.own[id] }; }
   { let x = Math.random() * 100; t = 0; for (; t < 4; t++) { if (x < RIDE_RATE[t]) break; x -= RIDE_RATE[t]; } }
   if (t >= 3) r.p = 0;
@@ -1343,7 +1346,7 @@ function flagPay(ws, me) { if (V && V.fgpend && V.fgpend[me.key]) { delete V.fgp
 function flagBoard() { const F = flagOf(), out = {}; if (!F) return out; for (const z in F.z) out[z] = Object.values(F.z[z]).sort((a, b) => b.c - a.c).slice(0, 3).map(e => [e.n, e.c]); return out; }
 
 /* ---------- 3·4단계 메시지: 외형 · 말 · 감정표현 · 교환소 ---------- */
-const EMOTES = ['heart', 'laugh', 'sweat', 'sleepy', 'sparkle', 'clap'];
+const EMOTES = ['heart', 'laugh', 'sweat', 'sleepy', 'sparkle', 'clap', 'trick'];
 const POST_DAYS = 3, POST_MAX_EACH = 3, POST_MAX_ALL = 80;
 let posts = [];                 // 게시판 (DB와 같은 내용을 메모리에도)
 const mail = new Map();         // key -> [{at,text}]
@@ -1812,7 +1815,8 @@ function onMsg(ws, me, m) {
         const got = []; for (let i = 0; i < n; i++) got.push(rideRoll(r));
         queueSave(me.key, s); await flushSave(me.key);
         const best = got.reduce((a, b) => b.t > a.t ? b : a, got[0]);
-        if (best.t >= 6) { broadcast({ t: 'big', text: '✦ ' + me.name + ' 님이 뽑기에서 천상 탈것을 만났어요!' }); celeb(me, '✦ ' + me.name + ' 님이 천상 탈것을 만났어요', ws); }
+        if (best.t >= 7) { broadcast({ t: 'big', text: '🌙 ' + me.name + ' 님이 뽑기에서 꿈결 탈것을 만났어요!' }); celeb(me, '🌙 ' + me.name + ' 님이 꿈결 탈것을 만났어요', ws); }
+        else if (best.t >= 6) { broadcast({ t: 'big', text: '✦ ' + me.name + ' 님이 뽑기에서 천상 탈것을 만났어요!' }); celeb(me, '✦ ' + me.name + ' 님이 천상 탈것을 만났어요', ws); }
         else if (best.t >= 4) broadcast({ t: 'news', text: (best.t >= 5 ? '🌌 ' : '✨ ') + me.name + ' 님이 ' + (best.t >= 5 ? '신화' : '전설') + ' 탈것을 만났어요!' });
         { const ev = { n: me.name, g: (n > 10 ? got.slice().sort((a, b) => b.t - a.t).slice(0, 10) : got).map(x => [x.id, x.t]), c: n, at: Date.now() }; RLOG.unshift(ev); if (RLOG.length > 12) RLOG.pop(); broadcast(Object.assign({ t: 'ride_show' }, ev), ws); }
         return send(ws, { t: 'ride', ride: r, got, dgold: -cost, rev: s.rev, log: RLOG });
