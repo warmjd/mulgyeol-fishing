@@ -82,8 +82,8 @@ async def main():
             bad('멀리서 축하 줄이 안 떠요')
         await B.evaluate("document.querySelector('#celeb [data-clap=\"1\"]').click()")
         await A.wait_for_timeout(2600)
-        tA = await A.evaluate("document.getElementById('toast').textContent")
-        print('A 알림', tA)
+        tA = await A.evaluate("(()=>{const e=document.getElementById('clpill');return e&&!e.hidden?e.textContent:''})()")
+        print('A 박수 줄', tA)
         if '박수' not in tA:
             bad('축하받은 사람에게 「축하해요」가 안 떠요')
         await B.evaluate("Net.send({t:'clap',to:CEL_Q.cur&&CEL_Q.cur.who||''})")

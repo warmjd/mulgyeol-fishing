@@ -63,6 +63,7 @@ async def main():
         await A.evaluate("shdBook()"); await A.wait_for_timeout(700); await A.screenshot(path='/tmp/shd2.png')
         if '그림자' not in await A.evaluate("document.getElementById('sheet').innerText"): bad('그림자 표식 창이 안 열려요')
         if not await A.evaluate("(()=>{const id=+Object.keys(SHD.d)[0];return dexCell(id).includes('shdm')})()"): bad('도감 칸에 그림자 표식이 없어요')
+        if '어둠 표식' not in await A.evaluate("(()=>{openGoal();const t=document.getElementById('sheetbody').innerText;closeSheet();return t})()"): bad('물결 끝판에 어둠 표식 칸이 없어요')
         await A.evaluate("try{closeSheet()}catch(e){};dexSel=-1;openDex&&openDex()"); await A.wait_for_timeout(1200); await A.screenshot(path='/tmp/shd3.png')
         # 🐾 내 반려동물을 누르면 정보 카드
         await A.evaluate("try{closeSheet()}catch(e){};S.cp={k:'cat',c:1,name:'몽실',xp:CP_CUM[12],born:Date.now(),acc:'',own:[],md:60}"); await A.wait_for_timeout(2000)
