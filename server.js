@@ -1191,7 +1191,7 @@ function iceBack(ws, p) { if (!V || !V.ice) return; const e = V.ice[p.key]; if (
   if (Array.isArray(e.hd) && e.hd.length) { const l = e.hd.slice(0, 5), bh = bkBehind(p.key) > 0; V.hb = V.hb || {}; V.hb[p.name] = { l, n: l.length, u: now + l.length * HB_MS * (bh ? 2 : 1), bh: bh ? 1 : 0 }; vMark(); send(ws, { t: 'hb_mine', e: V.hb[p.name] }); } }
 const HB_MS = 30 * 60e3;
 /* 🎟️ 12-23 조돌맹 「구름 이야기를 밀어도 득이 없어」: 나그네의 구름 길 한 땅마다 탈것 뽑기권 (한 번씩 · 이미 연 땅은 나그네에게 말을 걸면) */
-function alSgTk(ws, s, a) { const sg = Math.min(4, a.sg | 0), got = a.sgt | 0; if (sg <= got) return false; let t = 0; const nm = []; for (let i = got + 1; i <= sg; i++) { t += AL_SG_TK[i] || 0; nm.push(AL_SG_NM[i]); } a.sgt = sg; if (t > 0) { rideOf(s).tk = (rideOf(s).tk | 0) + t; send(ws, { t: 'news', text: '나그네의 구름 길 · ' + nm.join(' · ') + ' · 탈것 뽑기권 +' + t + '장' }); } return true; }
+function alSgTk(ws, s, a) { const sg = Math.min(4, a.sg | 0), got = a.sgt | 0; if (sg <= got) return false; let t = 0; const nm = []; for (let i = got + 1; i <= sg; i++) { t += AL_SG_TK[i] || 0; nm.push(AL_SG_NM[i]); } a.sgt = sg; if (t > 0) { const key = (players.get(ws) || {}).key; for (let i = got + 1; i <= sg; i++) if (key) setTimeout(() => tdGift(key, [0, 1, 2, 2, 3][i], '☁️ 나그네의 구름 길 · ' + AL_SG_NM[i]), 400 * i); } return true; }   /* 12-25 뽑기권 대신 물결 보물 */
 const AL_SG_TK = [0, 100, 200, 300, 600], AL_SG_NM = ['', '크리스탈 골짜기', '얼음 성', '별바다', '마지막 조각'];
 function iceHold(ws, me, m) { if (!V || !V.ice || !me.here) return; const now = Date.now(); if (now - (me.ihT || 0) < 2500) return; me.ihT = now;
   let k0 = null, e = null; for (const k in V.ice) if (V.ice[k] && V.ice[k].n === String(m.n || '')) { k0 = k; e = V.ice[k]; }
@@ -1898,11 +1898,11 @@ function onMsg(ws, me, m) {
       if (m.t === 'ride_fav') { const id = String(m.id || ''); r.fav = id && r.own[id] ? id : ''; queueSave(me.key, s); return send(ws, { t: 'ride', ride: r }); }
       if (m.t === 'ride_gift') {   /* 손맛 도감 30 · 100 · 200 · 400종 선물 (한 번씩) */
         const fl = s.farm ? s.farm.lv | 0 : 0, hl = s.hu ? s.hu.lv | 0 : 0, n = sdN(s);   /* 🌾 농장 Lv6 · ⚔️ 용사 Lv8도 첫 탈것 (낚시만 길이 아니에요 · 2026-12-01) */ for (const k of Object.keys(RIDE_GIFT)) { if (n < +k || r.g[k]) continue; r.g[k] = 1; const v = RIDE_GIFT[k];
-          if (v === 'tk') { r.tk++; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +1'); } else if (v === 'tk3') { r.tk += 3; out.push('🎟️ 손맛 도감 ' + k + '종! 탈것 뽑기권 +3'); }
+          if (v === 'tk' || v === 'tk3') { const kk = me.key, mt = v === 'tk3' ? 2 : 1, kn = k; setTimeout(() => tdGift(kk, mt, '📖 손맛 도감 ' + kn + '종'), 500); }
           else { r.own[v] = Math.max(1, r.own[v] | 0); out.push('🐌 손맛 도감 ' + k + '종! 첫 탈것 「달팽이 껍질차」가 찾아왔어요 · 느리지만 건물도 넘어가요'); } }
         if (n >= 10 && !r.g.b1) { r.g.b1 = 1; const got = giveCos(s, ['b_pebble']); if (got.length) { send(ws, { t: 'cos_got', ids: got, quiet: 1 }); out.push('🎣 손맛 도감 10종! 첫 레어 찌 「조약돌 찌」가 왔어요 · 치장 상점 찌 칸에서 끼워 봐요'); } }   /* 첫 찌 선물 (2026-12-08) */
         const cn = Object.keys(s.celd || {}).filter(k => s.celd[k] > 0).length;
-        for (const k of Object.keys(RIDE_CEL)) { const g = 'c' + k; if (cn < +k || r.g[g]) continue; r.g[g] = 1; r.tk += RIDE_CEL[k]; out.push('☁️ 구름 도감 ' + k + '종! 탈것 뽑기권 +' + RIDE_CEL[k]); }
+        for (const k of Object.keys(RIDE_CEL)) { const g = 'c' + k; if (cn < +k || r.g[g]) continue; r.g[g] = 1; { const kk = me.key, kn = k; setTimeout(() => tdGift(kk, 2, '☁️ 구름 도감 ' + kn + '종'), 700); } }
         if (cn >= RIDE_CEL_ALL && !r.g.cw) { r.g.cw = 1; r.own.cloudw = Math.max(1, r.own.cloudw | 0); out.push('☁️ 구름 도감을 모두 채웠어요! 구름 고래가 노래하며 내려왔어요 · 신화 탈것 「구름 고래」'); broadcast({ t: 'big', text: '☁️🐋 ' + me.name + ' 님의 구름 도감이 가득 찼어요 · 구름 고래가 마을로 내려왔어요' }); }
         if (V && V.wend && V.wend[me.key] && !r.g.dr) { r.g.dr = 1; r.own.dragon = Math.max(1, r.own.dragon | 0); out.push('🐉 할아버지의 일지를 끝까지 채웠어요 · 정원 위로 별빛 용이 날아올랐어요 · 신화 탈것 「별빛 용」'); broadcast({ t: 'big', text: '🐉 ' + me.name + ' 님의 등불 곁으로 별빛 용이 날아왔어요' }); }
         if (out.length) queueSave(me.key, s); return send(ws, { t: 'ride', ride: r, note: out });
@@ -4695,8 +4695,8 @@ async function ptBossWin() {
   broadcast({ t: 'news', text: '🎉 ' + mem.map(k => party.names[k]).join(', ') + ' 님이 다 같이 ' + BOSS_NAMES[b.k] + '(을)를 낚았어요!' });
   for (const k of mem) await withLock(k, async () => {
     await changeBag(k, { [id]: 1 }, '🎉 다 같이 ' + BOSS_NAMES[b.k] + '(을)를 낚았어요!');
-    const s = await loadSave(k); if (!s) return; const sd = sdexOf(s); sd[id] = (sd[id] | 0) + 1; const r = rideOf(s); r.tk = (r.tk | 0) + 1; queueSave(k, s);   // 다 같이 당긴 것도 손맛 · 🎟️ 탈것 뽑기권 +1 (12-21 · 예전 꿈의 정수)
-    const l = liveByKey(k); if (l) { send(l[0], { t: 'sdex', sdex: sd }); send(l[0], { t: 'news', text: '🎟️ 탈것 뽑기권 +1' }); }
+    const s = await loadSave(k); if (!s) return; const sd = sdexOf(s); sd[id] = (sd[id] | 0) + 1; queueSave(k, s); setTimeout(() => tdGift(k, 1, '🎉 다 같이 ' + BOSS_NAMES[b.k] + ' 낚기'), 600);   // 다 같이 당긴 것도 손맛 · 🎟️ 탈것 뽑기권 +1 (12-21 · 예전 꿈의 정수)
+    const l = liveByKey(k); if (l) { send(l[0], { t: 'sdex', sdex: sd }); }
   }).catch(e => console.error('boss', e.message));
 }
 function ptRemove(key) {
@@ -4718,14 +4718,14 @@ async function ptEnd() {
   for (const k of P.members) {
     await withLock(k, async () => {
       const s = await loadSave(k); if (!s) return;
-      const r = rideOf(s), rt = tkOf(k); r.tk = (r.tk | 0) + rt;
+      const rt = tkOf(k); setTimeout(() => tdGift(k, rt >= 4 ? 2 : rt >= 2 ? 1 : 0, '⚓ 함께 배낚시'), 800);
       const own = (s.cos && s.cos.own) || [], drop = [];
       if (full && !own.includes('lifejacket') && Math.random() < (big ? .5 : .3)) drop.push('lifejacket');
       if (full && !own.includes('pirate') && Math.random() < (big ? .12 : .06)) drop.push('pirate');
       if (big) drop.push('t_bigcatch');   /* 🏆 대만선을 한 번이라도 함께하면 칭호 */
       const got = giveCos(s, drop);
       await changeBag(k, { g }, null);
-      const msg = '⚓ 귀항! 어창 ' + P.hold + '/' + P.need + (big ? ' 대만선!!' : full ? ' 만선!' : '') + ' · 골드 +' + g + ' · 🎟️ 탈것 뽑기권 +' + rt + (got.length ? ' · 새 치장!' : '') + (P.bossWin ? ' · 보스 ' + P.bossWin + '마리 🎉' : '');
+      const msg = '⚓ 귀항! 어창 ' + P.hold + '/' + P.need + (big ? ' 대만선!!' : full ? ' 만선!' : '') + ' · 골드 +' + g + ' · 🎁 물결 보물 하나' + (got.length ? ' · 새 치장!' : '') + (P.bossWin ? ' · 보스 ' + P.bossWin + '마리 🎉' : '');
       const l = liveByKey(k);
       if (l) { if (got.length) send(l[0], { t: 'cos_got', ids: got }); send(l[0], { t: 'pt', p: null, end: msg }); }
       else addMail(k, msg);
