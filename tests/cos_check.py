@@ -51,10 +51,10 @@ async def main():
                     bad('안 가진 찌를 또 팔 수 있어요: %s' % r)
                 # 다시 사기 → 서버가 골드를 빼요
                 r = await pg.evaluate("(async()=>{Net.send({t:'cos_sell',id:'b2_cork'});await new Promise(r=>setTimeout(r,1200));const g0=S.gold,p=cosPriceMap().b2_cork;buyCos('b2_cork',true);await new Promise(r=>setTimeout(r,1500));return{d:g0-S.gold,p,own:owns('b2_cork')}})()")
-                if r['d'] != r['p'] or not r['own']:
+                if r['d'] != 0 or not r['own']:   # 12-25: 운영자는 골드 없이 바로 받아요
                     bad('다시 사기가 이상해요: %s' % r)
                 else:
-                    print('✅ 다시 사기 · 서버가 %s 골드를 빼요' % r['d'])
+                    print('✅ 다시 사기 · 운영자는 골드 없이 받아요')
             await pg.close()
         pg = await login(b, '치장%d' % (int(time.time()) % 10000), errs)
         r = await pg.evaluate("(async()=>{Net.send({t:'cos_buy',id:'b2_cork'});await new Promise(r=>setTimeout(r,1200));return{n:(window.__cr.pop()||{}).note||'',own:owns('b2_cork')}})()")

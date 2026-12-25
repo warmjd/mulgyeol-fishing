@@ -45,10 +45,13 @@ async def main():
             bad('뽑은 낚시 자리가 내 것이 안 됐어요')
         if g0 - r['g'] < 2700000 - 3000000 * 0 - 900000 or g0 - r['g'] > 2700000:
             bad('뽑기 골드가 이상해요 (%s)' % (g0 - r['g']))
-        await pg.evaluate("Net.send({t:'cos_buy',id:'sk_throne'})")
-        await pg.wait_for_timeout(800)
-        if 'sk_throne' not in r['own'] and await pg.evaluate("owns('sk_throne')"):
+        # 12-25: 운영자는 뽑기 치장도 바로 받을 수 있어요 → 보통 이웃으로 확인
+        nb0 = await login(b, '뽑점%d' % (int(time.time()) % 10000), errs)
+        await nb0.evaluate("Net.send({t:'cos_buy',id:'sk_throne'})")
+        await nb0.wait_for_timeout(800)
+        if await nb0.evaluate("owns('sk_throne')"):
             bad('뽑기 치장을 상점에서 샀어요')
+        await nb0.close()
         sk = r['own'][0] if r['own'] else 'sk_camp'
         await pg.evaluate("openGacha()")
         await pg.wait_for_timeout(400)

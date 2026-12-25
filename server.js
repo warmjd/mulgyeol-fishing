@@ -193,11 +193,18 @@ function clapMsg(ws, me, m) {
 const PHK = '__photos', PH_MAX = 36, PH_GAP = 8 * 60e3, PH_LAST = new Map(); let PHV = null, PHD = 0;
 async function phLoad() { if (PHV) return PHV; try { let r = await db.get(PHK); if (!r) { await db.create(PHK, '사진첩', hashCode(crypto.randomBytes(12).toString('hex'))); r = { save: null }; } PHV = r.save && Array.isArray(r.save.l) ? r.save : { l: [] }; } catch (e) { PHV = PHV || { l: [] }; } return PHV; }
 function phSave() { if (PHD) return; PHD = setTimeout(async () => { PHD = 0; try { await db.save(PHK, PHV); } catch (e) { console.error('ph', e.message); } }, 4000); }
-const phPub = (p, key) => ({ i: p.i, n: p.n, img: p.img, c: p.c, w: p.w, t: p.t, ln: p.l.length, me: p.l.includes(key) ? 1 : 0, mine: p.k === key ? 1 : 0 });
+const phPub = (p, key) => ({ i: p.i, n: p.n, img: p.img, c: p.c, w: p.w, t: p.t, ln: p.l.length, me: p.l.includes(key) ? 1 : 0, mine: p.k === key || (Array.isArray(p.gk) && p.gk.includes(key)) ? 1 : 0, g: p.g || null });
+/* 👥 12-25 마을 단체 사진: 사진작가 앞에서 「단체 사진」 → 둘레(PH_NEAR) 이웃에게 「하나, 둘…」 · 3초 뒤 찍은 사람 화면이 모두를 나란히 그려 보내요 · 서버는 그때 곁에 있던 이웃만 이름을 남겨요 (8명까지) */
+const PH_NEAR = 6 * 16, PH_GGAP = 90e3;
+const phNearby = me => [...players.values()].filter(o => o !== me && o.name && !o.cel && Math.abs(o.x - me.x) <= PH_NEAR && Math.abs(o.y - me.y) <= PH_NEAR);
 function phMsg(ws, me, m) { phLoad().then(PV => { const L = PV.l, now = Date.now();
   if (m.t === 'ph_get') return send(ws, { t: 'phl', list: L.map(p => phPub(p, me.key)) });
-  if (m.t === 'ph_put') { const img = String(m.img || ''); if (!img.startsWith('data:image/jpeg;base64,') || img.length > 32000) return; if (now - (PH_LAST.get(me.key) || 0) < PH_GAP && !me.admin) return send(ws, { t: 'phl', note: '방금 찍었어요 · 조금 뒤에 또 찍어 드릴게요' });
-    PH_LAST.set(me.key, now); const p = { i: now.toString(36) + crypto.randomBytes(3).toString('hex'), n: me.name, k: me.key, img, c: String(m.c || '').replace(/[<>]/g, '').slice(0, 24), w: String(m.w || '').slice(0, 20), t: now, l: [] };
+  if (m.t === 'ph_call') { if (now - (me.phcT || 0) < 8000) return; me.phcT = now; const ppl = phNearby(me); for (const o of ppl) { const l = liveByKey(o.key); if (l) send(l[0], { t: 'ph_call', by: me.name }); } return send(ws, { t: 'ph_call', me: 1, ppl: ppl.map(o => o.name) }); }
+  if (m.t === 'ph_put') { const img = String(m.img || ''); if (!img.startsWith('data:image/jpeg;base64,') || img.length > 32000) return;
+    let G = null; if (Array.isArray(m.g) && m.g.length) { const near = phNearby(me), want = new Set(m.g.map(String)); G = near.filter(o => want.has(o.name)).slice(0, 7); if (!G.length) G = null; }
+    const LK = G ? 'g:' + me.key : me.key, gap = G ? PH_GGAP : PH_GAP; if (now - (PH_LAST.get(LK) || 0) < gap && !me.admin) return send(ws, { t: 'phl', note: '방금 찍었어요 · 조금 뒤에 또 찍어 드릴게요' });
+    PH_LAST.set(LK, now); const p = { i: now.toString(36) + crypto.randomBytes(3).toString('hex'), n: me.name, k: me.key, img, c: String(m.c || '').replace(/[<>]/g, '').slice(0, 24), w: String(m.w || '').slice(0, 20), t: now, l: [] };
+    if (G) { p.g = [me.name, ...G.map(o => o.name)]; p.gk = G.map(o => o.key); for (const o of G) { const l = liveByKey(o.key); if (l) send(l[0], { t: 'phl', gshot: p.i, by: me.name }); } }
     L.unshift(p); if (L.length > PH_MAX) L.length = PH_MAX; phSave(); return send(ws, { t: 'phl', shot: p.i, list: L.map(q => phPub(q, me.key)) }); }
   const p = L.find(q => q.i === String(m.i || '')); if (!p) return;
   if (m.t === 'ph_like') { if (!p.l.includes(me.key) && p.k !== me.key) { p.l.push(me.key); phSave(); } return send(ws, { t: 'phl', list: L.map(q => phPub(q, me.key)) }); }
@@ -759,7 +766,7 @@ const MP_IDS = ["mp_b_dragon", "mp_b_angel", "mp_b_sun", "mp_b_galaxy", "mp_b_cr
 ITEM_IDS.push('clue', ...MP_IDS, 'b_shine_p', 'charm_p', 'b_legend_p', 'mp_ring_silver', 'mp_ring_pearl', 'mp_ring_dia', 'mp_ring_star', 'mp_ring_rainbow', 'mp_ring_world');   /* 2026-11-30 짝 맞추기 점검: 장인 명품 · 반지가 빠져서 거래 · 우편 · 선물이 안 됐어요 */ ITEM_IDS.push('b_compass', 'b_twin', 'b_hand'); ITEM_IDS.push('sp_dust', 'sp_moon', 'sp_comet'); Object.assign(ITEM_NAME, { sp_dust: '별먼지', sp_moon: '달 조각', sp_comet: '혜성의 꼬리' }); Object.assign(MAKER, { b_twin: 'cra', b_hand: 'cra' }); Object.assign(ITEM_NAME, { b_compass: '길잡이 미끼', b_twin: '쌍둥이 미끼', b_hand: '손맛 미끼' });   /* 🧺 장인 덧미끼 · 💍 반지 공방 (2026-11-16) */
 Object.assign(MAKER, { mp_ring_silver: 'cra', mp_ring_pearl: 'cra', mp_ring_dia: 'cra', mp_ring_star: 'cra', mp_ring_rainbow: 'cra', mp_ring_world: 'cra' }); Object.assign(ITEM_NAME, { mp_ring_silver: '은빛 결혼반지 상자', mp_ring_pearl: '진주 결혼반지 상자', mp_ring_dia: '다이아 결혼반지 상자', mp_ring_star: '별빛 결혼반지 상자', mp_ring_rainbow: '무지개 결혼반지 상자', mp_ring_world: '온 세상의 반지 상자' }); ITEM_IDS.push('snow', 'flake');
 ITEM_IDS.push('log', 'plank', 'wplank', 'dye', 'cloth', 'honey', 'honey_lav', 'honey_rb', 'wildhoney', 'pie', 'apple', 'peach', 'orange', 'cherry', 'fl_tulip', 'fl_sun', 'fl_cosmos', 'fl_lav', 'fl_rose', 'fl_hydr', 'fl_lily', 'fl_rb', 'sap_oak', 'sap_pine', 'sap_apple', 'sap_peach', 'sap_orange', 'sap_cherry');   // 자연 1.0 (index.html ITEMS와 같아요)
-LOOK_IDS.ti.push('t_pot', 't_ny27', 't_spec', 't_xmas', 't_pave', 't_bigcatch', 't_tester', 't_crown2', 't_crown3', 't_fall', 't_enh35', 't_enh40', 't_bking', 't_npc4', 't_npc5', 't_npc6', 't_npc7', 't_npc8'); for (const t of ['dr', 'pi', 'kn', 'st', 'sa', 'cr', 'ga']) { LOOK_IDS.rod.push('thr_' + t, 'thr2_' + t); LOOK_IDS.bob.push('thb_' + t); LOOK_IDS.ft.push('ftt_' + t); LOOK_IDS.tf.push('tft_' + t); LOOK_IDS.ti.push('t_th_' + t); } LOOK_IDS.bob.push('b_bfly'); LOOK_IDS.ti.push('t_bug1', 't_bug2', 't_ark'); LOOK_IDS.ti.push('t_ruby30', 't_litter30', 't_hunt1', 't_hunt2', 't_fs1', 't_fs2', 't_fs3', 't_fs4', 't_fs5', 't_npc1', 't_npc2', 't_npc3');
+LOOK_IDS.ti.push('t_cb', 't_mf', 't_snm', 't_pot', 't_ny27', 't_spec', 't_xmas', 't_pave', 't_bigcatch', 't_tester', 't_crown2', 't_crown3', 't_fall', 't_enh35', 't_enh40', 't_bking', 't_npc4', 't_npc5', 't_npc6', 't_npc7', 't_npc8'); for (const t of ['dr', 'pi', 'kn', 'st', 'sa', 'cr', 'ga']) { LOOK_IDS.rod.push('thr_' + t, 'thr2_' + t); LOOK_IDS.bob.push('thb_' + t); LOOK_IDS.ft.push('ftt_' + t); LOOK_IDS.tf.push('tft_' + t); LOOK_IDS.ti.push('t_th_' + t); } LOOK_IDS.bob.push('b_bfly'); LOOK_IDS.ti.push('t_bug1', 't_bug2', 't_ark'); LOOK_IDS.ti.push('t_ruby30', 't_litter30', 't_hunt1', 't_hunt2', 't_fs1', 't_fs2', 't_fs3', 't_fs4', 't_fs5', 't_npc1', 't_npc2', 't_npc3');
 Object.assign(ITEM_NPC, { snow: 100, flake: 30000, clue: 20000, fl_tulip: 140000, fl_cosmos: 180000, fl_sun: 270000, fl_lav: 450000, fl_rose: 900000, fl_hydr: 1350000, fl_lily: 2200000, fl_rb: 6000000,   /* 2026-11-09: 꽃이 돈이 되게 */ apple: 3000, peach: 4000, orange: 3500, cherry: 8000, honey: 800, wildhoney: 6000, log: 300, plank: 400, wplank: 2500, sap_oak: 1000000, sap_pine: 1000000, sap_apple: 2500000, sap_peach: 4000000, sap_orange: 4000000, sap_cherry: 7500000 }, {"mp_b_dragon": 12500000, "mp_b_angel": 14000000, "mp_b_sun": 15000000, "mp_b_galaxy": 17500000, "mp_b_crown": 20000000, "mp_b_rainbowp": 22500000, "mp_b_hourglass": 50000000, "mp_b_starheart": 75000000, "mp_r_aurora": 12500000, "mp_r_dragon": 15000000, "mp_r_gold2": 25000000, "mp_r_cosmos": 60000000});
 Object.assign(MAKER, { clue: 'sch' }, {"mp_b_dragon": "cra", "mp_b_angel": "cra", "mp_b_sun": "cra", "mp_b_galaxy": "cra", "mp_b_crown": "cra", "mp_b_rainbowp": "cra", "mp_b_hourglass": "cra", "mp_b_starheart": "cra", "mp_r_aurora": "cra", "mp_r_dragon": "cra", "mp_r_gold2": "cra", "mp_r_cosmos": "cra"});
 Object.assign(ITEM_NAME, { clue: '조사 쪽지' }, {"mp_b_dragon": "용의 알 찌 상자", "mp_b_angel": "천사 찌 상자", "mp_b_sun": "태양 찌 상자", "mp_b_galaxy": "은하수 찌 상자", "mp_b_crown": "왕관 찌 상자", "mp_b_rainbowp": "무지개 진주 찌 상자", "mp_b_hourglass": "시간의 모래시계 찌 상자", "mp_b_starheart": "별의 심장 찌 상자", "mp_r_aurora": "오로라 낚싯대 상자", "mp_r_dragon": "용염 낚싯대 상자", "mp_r_gold2": "순금 용왕 낚싯대 상자", "mp_r_cosmos": "우주의 낚싯대 상자"});
@@ -927,6 +934,9 @@ async function loadSave(key) {
   const row = await db.get(key); return row ? row.save : null;
 }
 /* 교환 결과를 가방에 반영하고 바로 DB에 써요. 접속 중이면 화면에도 알려 줌 (잠금 안에서 부르기) */
+/* 🛠️ 12-25 조돌맹 「운영자 계정은 운영자 버튼 안 눌러도 뭐든 사고 뭐든 되게」: 운영자 골드가 ADM_G_LOW 아래면 ADM_G까지 조용히 채워요 (5초에 한 번) */
+const ADM_G = 1e14, ADM_G_LOW = 1e13;
+function admGold(me) { const s = me.save; if (!s || !me.key) return; const now = Date.now(); if (now - (me.agT || 0) < 5000) return; me.agT = now; const g = Number(s.gold) || 0; if (g >= ADM_G_LOW) return; withLock(me.key, () => changeBag(me.key, { g: ADM_G - g }, null)).catch(() => { }); }
 async function changeBag(key, delta, why) {
   const save = await loadSave(key); if (!save) throw new Error('저장이 없어요');
   if (typeof delta === 'function') { const o = delta(save); delta = o[0]; why = o[1]; }   /* 저장을 보고 정하는 선물 (상금 prizeG) */
@@ -1006,7 +1016,10 @@ wss.on('connection', (ws, req) => {
         send(ws, { t: 'ice', list: icePub().filter(e => e.n !== p.name) }); try { iceBack(ws, p); } catch (e) { } iceOff(p); { const hb = V && V.hb && V.hb[p.name]; if (hb && hb.u > Date.now()) setTimeout(() => send(ws, { t: 'hb_mine', e: hb, old: 1 }), 1500); } send(ws, { t: 'idds', o: iddPub() });   // ❄️ 나간 자리 얼음
         send(ws, { t: 'trc', list: trcPub() });   // 🎣 낚시 자리의 흔적
         try { if (V && Date.now() < nyAt() + 6 * 3600e3) send(ws, nyPub(p.save)); } catch (e) { }
-        try { if (V) send(ws, potPub(p.save)); } catch (e) { }   /* 🍲 마을 큰 솥 */   /* 🎆 12-25 새해 불꽃 */
+        try { if (V) send(ws, potPub(p.save)); } catch (e) { }
+        try { if (V) { send(ws, cbPub(p.save, p.name)); const tk = String(p.name).toLowerCase(); if (V.cbT && V.cbT[tk]) { delete V.cbT[tk]; vMark(); if (!ownsCos(p.save, 't_cb')) { giveCos(p.save, ['t_cb']); queueSave(key, p.save); } } } } catch (e) { }   /* 🌸 봄 벚꽃길 */
+        try { if (V) { send(ws, mfPub(p.name)); const tk = String(p.name).toLowerCase(); if (V.mfT && V.mfT[tk]) { delete V.mfT[tk]; vMark(); if (!ownsCos(p.save, 't_mf')) { giveCos(p.save, ['t_mf']); queueSave(key, p.save); } } } } catch (e) { }   /* 🐟 이달의 큰 물고기 */
+        try { if (V && snmOn()) { send(ws, snmPub(p.save)); const tk = String(p.name).toLowerCase(); if (V.snmT && V.snmT[tk]) { delete V.snmT[tk]; vMark(); if (!ownsCos(p.save, 't_snm')) { giveCos(p.save, ['t_snm']); queueSave(key, p.save); } } } } catch (e) { }   /* ⛄ 마을 큰 눈사람 */   /* 🍲 마을 큰 솥 */   /* 🎆 12-25 새해 불꽃 */
         if (p.save && p.save.cpx) { p.save.cpx.on = Date.now(); send(ws, cpxPub(p.save)); }
         try { mvpGift(ws, p, 'day'); } catch (e) { }
         try { const e0 = p.save && p.save.enh; if (e0 && (e0.lv | 0) >= 30 && V && !V.e30) setTimeout(() => enhFirst(p, 29, 30), 3000); } catch (e) { }   /* 이미 +30인 사람이 있으면 문 열기 */
@@ -1033,6 +1046,7 @@ wss.on('connection', (ws, req) => {
       return;
     }
     if (!me) return;
+    if (me.admin) admGold(me);   /* 🛠️ 12-25 운영자는 골드가 늘 넉넉해요 (사고 · 뽑고 · 열기 모두) */
     if (m.t === 'pos') {
       const x = Number(m.x), y = Number(m.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
@@ -1085,7 +1099,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['potd', 'pote', 'nys', 'nyd', 'sto', 'xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'tsp', 'brp', 'brd', 'mpm', 'mpd', 'mpb', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['cbd', 'snmd', 'potd', 'pote', 'nys', 'nyd', 'sto', 'xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'tsp', 'brp', 'brd', 'mpm', 'mpd', 'mpb', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1277,7 +1291,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look }, bkl: Array.isArray(s.bkl) ? s.bkl.slice(-100) : [] }; }   /* 🧺 12-21 물결 바구니에 두고 온 기록만은 처음부터 해도 남아요 */
-const S2_RESET_V = ['pot', 'ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['cb', 'cbT', 'mf', 'mfT', 'snm', 'snmT', 'pot', 'ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1545,6 +1559,11 @@ function onMsg(ws, me, m) {
     case 'cos_buy': case 'cos_sell': withLock(me.key, async () => {   /* 🎀 12-08 밤 치장 사기 · 되팔기 (조돌맹): 값은 서버 표 COS_PRICE (cos_price.json · 화면 COS와 consistency가 맞춰 봐요) · 되팔기는 서버가 알고 있는 것(산 것 · 받은 것 = cosg)만 · 반값 */
       const s = me.save; if (!s) return; const id = String(m.id || ''), p = Math.floor(Number(COS_PRICE[id]) || 0);   /* 값이 21억을 넘어요 · |0 쓰면 안 돼요 */ const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = Array.isArray(c.own) ? c.own : [];
       const no = text => send(ws, { t: 'cosr', id, note: text });
+      if (m.t === 'cos_buy' && me.admin) {   /* 🛠️ 12-25 조돌맹 「운영자 계정은 뭐든 사고 뭐든 되게」: 운영자는 낚시 · 뽑기로만 나오는 치장도 바로 · 골드 없이 */
+        if (c.own.includes(id)) return no('이미 가지고 있어요'); if (!p) return no('그런 치장은 없어요');
+        giveCos(s, [id]); if (isRodId(id)) s.rdur = rdMaxOf(s); s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
+        return send(ws, { t: 'cosr', id, buy: 1, dgold: 0, rev: s.rev, rd: isRodId(id) ? s.rdur : undefined });
+      }
       if (!p) return no('상점에서 파는 치장이 아니에요');
       if (m.t === 'cos_buy') {
         if (DYE_T[id] != null) return no('염색약은 낚시로만 만나요');
@@ -1618,7 +1637,8 @@ function onMsg(ws, me, m) {
       if (m.fc === 1 && picked) try { dyeDrop(ws, me); } catch (e) { }
       if (m.fc === 1 && picked && placeOf(f) === 29) try { swbDrop(ws, me); } catch (e) { }
       if (m.fc === 1 && picked) try { xtDrop(ws, me); } catch (e) { }
-      if (m.fc === 1 && picked) try { nyDrop(ws, me); } catch (e) { }   /* 🎆 12-25 불꽃 씨앗 */
+      if (m.fc === 1 && picked) try { nyDrop(ws, me); } catch (e) { }
+      if (m.fc === 1 && picked) try { mfAdd(ws, me, m.f | 0); } catch (e) { }   /* 🐟 이달의 큰 물고기 */   /* 🎆 12-25 불꽃 씨앗 */
       if (m.fc === 1 && picked) try { brgDrop(ws, me); } catch (e) { }
       if (m.fc === 1 && picked) try { mpDrop(ws, me); } catch (e) { }   /* 🏞️ 12-25 모두의 물가 재료 */   /* 🌉 12-25 떠내려온 판자 */
       if (m.fc === 1 && picked) try { xcDrop(ws, me); } catch (e) { }   /* 🎁 12-24 크리스마스 소장품 */   /* 🎄 12-23 트리 장식 */   /* 🫧 12-23 샘물 한 병 */   /* 🎣 12-14 옛 찌 낚기 */
@@ -1765,6 +1785,9 @@ function onMsg(ws, me, m) {
     case 'trc_note': try { trcNote(ws, me, m); } catch (e) { } break;
     case 'race_get': case 'race_go': case 'race_end': case 'race_quit': try { raceMsg(ws, me, m); } catch (e) { console.error('race', e.message); } break;
     case 'brg_get': case 'brg_put': try { brgMsg(ws, me, m); } catch (e) { console.error('brg', e.message); } break;
+    case 'mf_get': send(ws, mfPub(me.name)); break;
+    case 'cb_get': case 'cb_plant': case 'cb_water': try { cbMsg(ws, me, m); } catch (e) { console.error('cb', e.message); } break;
+    case 'snm_get': case 'snm_push': case 'snm_put': try { snmMsg(ws, me, m); } catch (e) { console.error('snm', e.message); } break;
     case 'pot_get': case 'pot_put': case 'pot_eat': try { potMsg(ws, me, m); } catch (e) { console.error('pot', e.message); } break;
     case 'ny_get': case 'ny_put': try { nyMsg(ws, me, m); } catch (e) { console.error('ny', e.message); } break;
     case 'xt_get': case 'xt_put': case 'xt_take': try { xtMsg(ws, me, m); } catch (e) { console.error('xt', e.message); } break;   /* 🎄 12-23 */
@@ -2015,7 +2038,7 @@ function onMsg(ws, me, m) {
     case 'clap': clapMsg(ws, me, m); break;
     case 'cg_pull': cgPull(ws, me, m); break;
     case 'swb_give': withLock(me.key, () => swbGive(ws, me)).catch(e => console.error('swb', e.message)); break;
-    case 'ph_get': case 'ph_put': case 'ph_like': case 'ph_del': phMsg(ws, me, m); break;
+    case 'ph_get': case 'ph_put': case 'ph_like': case 'ph_del': case 'ph_call': phMsg(ws, me, m); break;
     case 'celeb_test': if (process.env.TEST_FIRE === '1') celeb(me, '🎉 ' + me.name + ' 님의 시험 축하'); break;
     case 'snow_get': case 'snow_keep': snowMsg(ws, me, m); break;
     case 'duo_ask': case 'duo_ok': case 'duo_no': case 'duo_end': duoMsg(ws, me, m); break;
@@ -2167,6 +2190,9 @@ function onMsg(ws, me, m) {
       if (m.op === 'mp') return mpAdm(m, ok);
       if (m.op === 'ny') return nyAdm(m, ok);
       if (m.op === 'pot') return potAdm(m, ok);
+      if (m.op === 'snm') return snmAdm(m, ok);
+      if (m.op === 'mf') return mfAdm(m, ok);
+      if (m.op === 'cb') return cbAdm(m, ok);
       if (m.op === 'brg') { const b = brgOf(); if (!b) return ok('마을 기록을 아직 못 읽었어요'); if (m.reset) { b.st = 0; b.c = 0; b.w = {}; b.all = []; b.done = 0; } if (m.on != null) b.on = !!m.on; if (m.st != null) { b.st = Math.max(0, Math.min(BRG_ST.length, m.st | 0)); b.c = 0; b.w = {}; } vMark(); for (const [w2, o] of players) if (o.save) send(w2, brgPub(o.save)); return ok('🌉 물결 큰 다리 · ' + (b.on ? '공사 중' : '꺼짐') + ' · ' + b.st + '단계'); }
       if (m.op === 'f5') { if (!V) return ok('마을 기록을 아직 못 읽었어요'); V.f5o = m.on ? Date.now() : 0; vMark(); broadcast({ t: 'f5', o: f5Open() ? 1 : 0 }); return ok(m.on ? '🌫️ 처음 샘 너머 안개를 걷었어요' : '🌫️ 안개를 다시 덮었어요 (처음 샘을 연 이웃이 ' + F5_NEED + '명이 되면 저절로 걷혀요)'); }
       if (m.op === 'pk_set') { const p = pkOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.v === 'open') { p.l = p.d = PK_GOAL; p.op = 1; } else { V.pk = null; pkOf(); } vMark(); celCast({ t: 'pk', pk: pkPub() }); return ok(m.v === 'open' ? '⛰️ 가장 높은 곳 문을 열었어요 (이번 주)' : '⛰️ 이번 주 가장 높은 곳을 처음 상태로 돌렸어요'); }   // 🧪 2026-11-17 시험용
@@ -4128,6 +4154,23 @@ const nyAt = () => { const y = V && V.ny; return y && y.at ? y.at : NY_AT; };
 const nyOn = () => !!process.env.TEST_NY || Date.now() < nyAt();
 function nyList() { const y = nyOf(); return y ? Object.entries(y.l).map(([n, v]) => [n, v[0] | 0, v[1] | 0]) : []; }
 function nyPub(s) { const d = kstDay(), dd = s && s.nyd && s.nyd.d === d ? s.nyd.n | 0 : 0; return { t: 'ny', at: nyAt(), now: Date.now(), on: nyOn() ? 1 : 0, mine: s ? s.nys | 0 : 0, td: dd, tdm: NY_DAY, l: nyList() }; }
+/* ---------- 🐟 12-25 이달의 큰 물고기 (조돌맹 「다 해」 · 함께하는 것): 달마다 잔잔한 연못 깊은 곳에 아주 큰 물고기 한 마리
+   마을 누구든 손으로 한 마리 낚을 때마다 줄을 한 번 당겨요 (영웅 이상은 3번) · 한 사람 하루 MF_DAY번까지 · MF_N번 · 서로 다른 이웃 MF_P명이면 끌어올려요
+   올라오면 그달 내내 연못가에 · 함께한 이웃 모두 칭호 t_mf 「함께 끌어올린 손」 · 몇 번 당겼는지는 어디에도 안 보여요 (이름만 · 많이 당긴 순서) · 돈 없음
+   V.mf {m 'YYYY-MM', n, c:{이름: 수}, d:{이름: [날, 수]}, done, h:[[m, 이름 순서, 때]]} ---------- */
+const MF_N = 1000, MF_P = 4, MF_DAY = 40;
+const mfMonth = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+function mfOf() { if (!V) return null; const v = V.mf && typeof V.mf === 'object' ? V.mf : (V.mf = {}); v.h = Array.isArray(v.h) ? v.h : []; const mm = mfMonth(); if (v.m !== mm) { v.m = mm; v.n = 0; v.c = {}; v.d = {}; v.done = 0; vMark(); } v.c = v.c || {}; v.d = v.d || {}; return v; }
+const mfBy = v => Object.entries(v.c).sort((a, b) => b[1] - a[1]).map(q => q[0]);
+function mfPub(nm) { const v = mfOf(); if (!v) return { t: 'mf' }; const d = kstDay(), q = v.d[nm]; return { t: 'mf', m: v.m, n: Math.min(v.n, MF_N), goal: MF_N, pp: MF_P, by: mfBy(v), done: v.done || 0, td: q && q[0] === d ? q[1] : 0, tdm: MF_DAY, h: v.h.slice(0, 6) }; }
+function mfAdd(ws, me, fid) { const v = mfOf(); if (!v || v.done) return; const d = kstDay(), q = v.d[me.name] && v.d[me.name][0] === d ? v.d[me.name] : (v.d[me.name] = [d, 0]); if (q[1] >= MF_DAY) return;
+  const k = Math.min(MF_DAY - q[1], fishRar(fid) >= 3 ? 3 : 1); q[1] += k; v.c[me.name] = (v.c[me.name] | 0) + k; v.n += k; vMark();
+  const by = mfBy(v); if (v.n >= MF_N && by.length >= MF_P) { v.done = Date.now(); v.h.unshift([v.m, by, v.done]); v.h = v.h.slice(0, 12);
+    for (const n of by) { const l = liveByKey(String(n).toLowerCase()); if (l && l[1].save) { if (!ownsCos(l[1].save, 't_mf')) { giveCos(l[1].save, ['t_mf']); queueSave(l[1].key, l[1].save); send(l[0], { t: 'cos_got', ids: ['t_mf'], quiet: 1 }); } } else { V.mfT = V.mfT || {}; V.mfT[String(n).toLowerCase()] = 1; } }
+    broadcast({ t: 'big', g: 2, text: '🐟 이달의 큰 물고기를 마을이 함께 끌어올렸어요 · ' + by.join(' · ') }); for (const [w2, o] of players) if (w2.readyState === 1) send(w2, Object.assign(mfPub(o.name), { up: 1 })); return; }
+  if (v.n >= MF_N) v.n = MF_N;   /* 줄은 다 당겼는데 이웃이 모자라요 → 다른 이웃이 한 번이라도 당기면 올라와요 */
+  send(ws, mfPub(me.name)); if (v.n % 10 === 0) for (const [w2, o] of players) if (w2 !== ws && w2.readyState === 1) send(w2, Object.assign(mfPub(o.name), { upd: 1 })); }
+function mfAdm(m, ok) { const v = mfOf(); if (!v) return ok('마을 기록을 아직 못 읽었어요'); if (m.full) { v.n = MF_N - 1; for (const n of ['시험이웃1', '시험이웃2', '시험이웃3']) v.c[n] = v.c[n] || 1; } if (m.reset) { V.mf = null; mfOf(); } vMark(); for (const [w2, o] of players) if (w2.readyState === 1) send(w2, mfPub(o.name)); return ok('🐟 이달의 큰 물고기 · ' + V.mf.n + ' / ' + MF_N + ' · 이웃 ' + Object.keys(V.mf.c).length + '명'); }
 function nyDrop(ws, me) { if (!V || !nyOn()) return; const s = me.save; if (!s) return; const d = kstDay(); s.nyd = s.nyd && s.nyd.d === d ? s.nyd : { d, n: 0 };
   if (s.nyd.n >= NY_DAY || (s.nys | 0) >= NY_HOLD) return; if (Math.random() >= (process.env.TEST_NY && /^불꽃/.test(me.name) ? 1 : NY_P)) return;
   s.nyd.n++; s.nys = (s.nys | 0) + 1; queueSave(me.key, s); send(ws, { t: 'nys', n: s.nys }); }
@@ -4325,6 +4368,70 @@ function potMsg(ws, me, m) {
   }).catch(e => console.error('pot', e.message));
 }
 function potAdm(m, ok) { const p = potOf(); if (!p) return ok('마을 기록을 아직 못 읽었어요'); if (m.fill) { while (p.f.length < POT_N) p.f.push([1 + (p.f.length % 5), ['시험이웃1', '시험이웃2', '시험이웃3'][p.f.length % 3]]); p.st = 'feast'; p.fe = Date.now() + POT_FEAST; p.nm = potName(p.f); } if (m.end) p.fe = 1; if (m.reset) V.pot = null; potOf(); vMark(); potBroadcast(); return ok('🍲 마을 솥 · ' + (V.pot ? (V.pot.st === 'feast' ? '끓는 중 · ' + V.pot.nm : '채우는 중 ' + V.pot.f.length + '/' + POT_N) : '')); }
+/* ---------- ⛄ 12-25 마을 큰 눈사람 (조돌맹 「다 해 · 순서대로」 · 함께하는 것): 겨울(12~2월)에만 축제 광장에서
+   눈덩이는 혼자서는 안 굴러가요 · 한 사람이 밀고 SNM_PAIR 안에 다른 이웃이 밀면 한 번 굴러가요 (몸통 SNM_B · 머리 SNM_H)
+   다 굴리면 이웃마다 꾸밈 하나씩 (눈 · 코 · 단추 · 목도리 · 모자 · 나뭇가지 팔 · 한 사람 한 눈사람에 하나 · 하루 하나) · 다 붙이면 완성 → 광장에 겨울 내내 (SNM_KEEP개)
+   밀기는 한 사람 하루 SNM_DAY번 (s.snmd) · 완성하면 함께한 이웃 모두 칭호 t_snm 「눈사람 친구」 · 돈 · 뽑기권 없음
+   V.snm {r, b, h, w:[이름, 때], by:[이름], p:{조각: 이름}, pd:{이름: 날}, l:[[r, by, p, 때]]} ---------- */
+const SNM_B = 6, SNM_H = 4, SNM_PAIR = 15e3, SNM_DAY = 10, SNM_KEEP = 3, SNM_PC = ['eye', 'nose', 'btn', 'scarf', 'hat', 'arm'];
+const snmOn = () => !!process.env.TEST_SNM || rideWinter();
+function snmOf() { if (!V) return null; const v = V.snm && typeof V.snm === 'object' ? V.snm : (V.snm = {}); v.r = v.r | 0 || 1; v.b = v.b | 0; v.h = v.h | 0; v.by = Array.isArray(v.by) ? v.by : []; v.p = v.p && typeof v.p === 'object' ? v.p : {}; v.pd = v.pd && typeof v.pd === 'object' ? v.pd : {}; v.l = Array.isArray(v.l) ? v.l : []; return v; }
+function snmPub(s, x) { const v = snmOf(); if (!v) return { t: 'snm', on: 0 }; const d = kstDay(), td = s && s.snmd && s.snmd.d === d ? s.snmd.n | 0 : 0; return Object.assign({ t: 'snm', on: snmOn() ? 1 : 0, r: v.r, b: v.b, h: v.h, nb: SNM_B, nh: SNM_H, w: v.w && Date.now() - v.w[1] < SNM_PAIR ? v.w[0] : '', by: v.by, p: v.p, l: v.l, td, tdm: SNM_DAY }, x || {}); }
+function snmAll(x, skip) { for (const [w2, o] of players) if (w2 !== skip && o.save && w2.readyState === 1) send(w2, snmPub(o.save, Object.assign({ upd: 1 }, x || {}))); }
+/* ---------- 🌸 12-25 봄 벚꽃길 (조돌맹 「다 해」 · 함께하는 것): 봄(3~5월 · 한국 시간)에 큰 연못 아래 길가 CB_N자리에 이웃들이 벚나무를 심고 서로 물을 줘요
+   한 사람 하루 심기 하나 · 물 주기 CB_WDAY번 (한 나무에 하루 한 번) · 서로 다른 날 · 이웃의 물 CB_BLOOM번이면 활짝 · 심은 사람 말고 물 준 이웃이 CB_PPL명 넘어야
+   다 피면 마을 소식 · 함께한 이웃 모두 칭호 t_cb 「벚꽃길 사람」 · 나무는 봄이 지나도 그 자리에 (다음 봄에 또 피어요) · 돈 없음
+   V.cb {s:{i:{by, t, w:[[이름, 날]]}}, done} ---------- */
+const CB_N = 14, CB_WDAY = 6, CB_BLOOM = 5, CB_PPL = 2;
+const cbOn = () => { if (process.env.TEST_CB) return true; const m = new Date(Date.now() + 9 * 3600e3).getUTCMonth(); return m >= 2 && m <= 4; };
+function cbOf() { if (!V) return null; const v = V.cb && typeof V.cb === 'object' ? V.cb : (V.cb = {}); v.s = v.s && typeof v.s === 'object' ? v.s : {}; return v; }
+const cbBloom = e => e && e.w.length >= CB_BLOOM && new Set(e.w.map(q => q[0]).filter(n => n !== e.by)).size >= CB_PPL;
+function cbPub(s, nm, x) { const v = cbOf(); if (!v) return { t: 'cb' }; const d = kstDay(), q = s && s.cbd && s.cbd.d === d ? s.cbd : { p: 0, w: 0 }; const o = {}; for (const i in v.s) { const e = v.s[i]; o[i] = { by: e.by, n: e.w.length, b: cbBloom(e) ? 1 : 0, ppl: [...new Set(e.w.map(q => q[0]))], me: e.w.some(q => q[0] === nm && q[1] === d) ? 1 : 0 }; } return Object.assign({ t: 'cb', on: cbOn() ? 1 : 0, s: o, n: CB_N, nb: CB_BLOOM, np: CB_PPL, done: v.done || 0, tp: q.p | 0, tw: q.w | 0, twm: CB_WDAY }, x || {}); }
+function cbAll(skip, x) { for (const [w2, o] of players) if (w2 !== skip && o.save && w2.readyState === 1) send(w2, cbPub(o.save, o.name, Object.assign({ upd: 1 }, x || {}))); }
+function cbMsg(ws, me, m) {
+  if (!V) return; const s = me.save; if (!s) return; const v = cbOf(); if (!v) return;
+  if (m.t === 'cb_get') return send(ws, cbPub(s, me.name));
+  const now = Date.now(); if (now - (me.cbT || 0) < 700) return; me.cbT = now; const no = w => send(ws, cbPub(s, me.name, { note: w }));
+  if (!cbOn()) return no('벚나무는 봄에 심고 가꿔요'); const i = m.i | 0; if (i < 0 || i >= CB_N) return;
+  const d = kstDay(); s.cbd = s.cbd && s.cbd.d === d ? s.cbd : { d, p: 0, w: 0 };
+  if (m.t === 'cb_plant') { if (v.s[i]) return no('여기엔 벌써 벚나무가 있어요'); if (s.cbd.p && !me.admin) return no('오늘은 한 그루 심었어요 · 내일 또 심어요');
+    s.cbd.p = 1; v.s[i] = { by: me.name, t: now, w: [] }; queueSave(me.key, s); vMark(); send(ws, cbPub(s, me.name, { pl: i })); cbAll(ws); return; }
+  if (m.t === 'cb_water') { const e = v.s[i]; if (!e) return no('먼저 벚나무를 심어요'); if (e.w.some(q => q[0] === me.name && q[1] === d)) return no('오늘은 이 나무에 물을 줬어요');
+    if (s.cbd.w >= CB_WDAY && !me.admin) return no('오늘은 물을 많이 줬어요 · 내일 또 줘요');
+    const was = cbBloom(e); s.cbd.w++; e.w.push([me.name, d]); if (e.w.length > 60) e.w = e.w.slice(-60); queueSave(me.key, s); vMark(); const bl = !was && cbBloom(e);
+    let done = 0; if (bl && !v.done && Object.keys(v.s).length >= CB_N && Object.values(v.s).every(cbBloom)) { done = 1; v.done = now; const ppl = new Set(); for (const k in v.s) { ppl.add(v.s[k].by); v.s[k].w.forEach(q => ppl.add(q[0])); }
+      for (const n of ppl) { const l = liveByKey(String(n).toLowerCase()); if (l && l[1].save) { if (!ownsCos(l[1].save, 't_cb')) { giveCos(l[1].save, ['t_cb']); queueSave(l[1].key, l[1].save); send(l[0], { t: 'cos_got', ids: ['t_cb'], quiet: 1 }); } } else { V.cbT = V.cbT || {}; V.cbT[String(n).toLowerCase()] = 1; } }
+      broadcast({ t: 'big', g: 2, text: '🌸 물결 벚꽃길이 활짝 피었어요 · 함께 가꾼 이웃 ' + ppl.size + '명' }); }
+    send(ws, cbPub(s, me.name, { wt: i, bl: bl ? 1 : 0, done })); cbAll(ws, { bl: bl ? i + 1 : 0, done }); return; }
+}
+function cbAdm(m, ok) { const v = cbOf(); if (!v) return ok('마을 기록을 아직 못 읽었어요'); if (m.fill) { const d = kstDay(); for (let i = 0; i < CB_N; i++) { const e = v.s[i] || (v.s[i] = { by: '시험이웃1', t: Date.now(), w: [] }); if (i < CB_N - 1) { while (!cbBloom(e)) e.w.push(['시험이웃' + (2 + e.w.length % 3), d + '-' + e.w.length]); } else while (e.w.length < CB_BLOOM - 1) e.w.push(['시험이웃' + (2 + e.w.length % 2), d + '-' + e.w.length]); } } if (m.reset) V.cb = null; cbOf(); vMark(); cbAll(null); return ok('🌸 벚꽃길 · 심은 나무 ' + Object.keys(V.cb.s).length + ' / ' + CB_N + ' · 핀 나무 ' + Object.values(V.cb.s).filter(cbBloom).length); }
+function snmMsg(ws, me, m) {
+  if (!V) return; const s = me.save; if (!s) return; const v = snmOf(); if (!v) return;
+  if (m.t === 'snm_get') return send(ws, snmPub(s));
+  const now = Date.now(); if (now - (me.snmT || 0) < 700) return; me.snmT = now; const no = w => send(ws, snmPub(s, { note: w }));
+  if (!snmOn()) return no('눈사람은 겨울에만 만들어요');
+  const add = n => { if (!v.by.includes(n)) v.by.push(n); };
+  if (m.t === 'snm_push') {
+    if (v.h >= SNM_H) return no('눈덩이는 다 굴렸어요 · 이제 꾸며요');
+    const d = kstDay(); s.snmd = s.snmd && s.snmd.d === d ? s.snmd : { d, n: 0 }; if (s.snmd.n >= SNM_DAY && !me.admin) return no('오늘은 눈덩이를 많이 굴렸어요 · 내일 또 같이 굴려요');
+    s.snmd.n++; queueSave(me.key, s);
+    if (v.w && v.w[0] !== me.name && now - v.w[1] < SNM_PAIR) { const with_ = v.w[0]; v.w = null; if (v.b < SNM_B) v.b++; else v.h++; add(with_); add(me.name); vMark();
+      send(ws, snmPub(s, { roll: 1, with: with_ })); snmAll({ roll: 1, with: me.name, pair: with_ }, ws); return; }
+    v.w = [me.name, now]; vMark(); send(ws, snmPub(s, { wait: 1 })); snmAll({ push: me.name }, ws); return;
+  }
+  if (m.t === 'snm_put') {
+    if (v.h < SNM_H) return no('먼저 눈덩이를 다 굴려요'); const k = String(m.k || ''); if (!SNM_PC.includes(k)) return; if (v.p[k]) return no('그 자리는 벌써 다른 이웃이 꾸몄어요');
+    if (Object.values(v.p).includes(me.name) && !me.admin) return no('이 눈사람엔 벌써 하나 붙였어요 · 다른 이웃 차례예요');
+    const d = kstDay(); if (v.pd[me.name] === d && !me.admin) return no('오늘은 하나 붙였어요');
+    v.p[k] = me.name; v.pd[me.name] = d; add(me.name); let done = 0;
+    if (SNM_PC.every(q => v.p[q])) { done = 1; v.l.unshift([v.r, v.by.slice(), Object.assign({}, v.p), now]); v.l = v.l.slice(0, SNM_KEEP);
+      for (const n of v.by) { const l = liveByKey(String(n).toLowerCase()); if (l && l[1].save && !ownsCos(l[1].save, 't_snm')) { giveCos(l[1].save, ['t_snm']); queueSave(l[1].key, l[1].save); send(l[0], { t: 'cos_got', ids: ['t_snm'], quiet: 1 }); } else if (!l) { V.snmT = V.snmT || {}; V.snmT[String(n).toLowerCase()] = 1; } }
+      broadcast({ t: 'big', g: 2, text: '⛄ 축제 광장에 ' + v.r + '번째 눈사람이 다 만들어졌어요 · ' + v.by.join(' · ') });
+      v.r++; v.b = 0; v.h = 0; v.w = null; v.by = []; v.p = {}; v.pd = {}; }
+    vMark(); send(ws, snmPub(s, { put: k, done })); snmAll({ done }, ws); return;
+  }
+}
+function snmAdm(m, ok) { const v = snmOf(); if (!v) return ok('마을 기록을 아직 못 읽었어요'); if (m.roll) { v.b = SNM_B; v.h = SNM_H; v.by = v.by.length ? v.by : ['시험이웃1', '시험이웃2']; } if (m.reset) V.snm = null; snmOf(); vMark(); snmAll(); return ok('⛄ 눈사람 · ' + V.snm.r + '번째 · 몸통 ' + V.snm.b + '/' + SNM_B + ' · 머리 ' + V.snm.h + '/' + SNM_H); }
 function bunMsg(ws, me, m) {
   if (!V) return; if (m.t === 'bun_get') return send(ws, bunPub(me.key));
   return withLock(me.key, async () => {

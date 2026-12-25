@@ -27,7 +27,7 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: 서버 켜기 (메모리 저장 · Supabase 없이)
         run: |
-          TEST_FARM=1 TEST_BK=1 TEST_SKY=1 TEST_FIRE=1 TEST_OLDBOB=1 TEST_DYE=1 TEST_SNOW=1 TEST_LAN=1 TEST_SWB=1 TEST_XT=1 TEST_GATH=1 TEST_BRG=1 TEST_MP=1 TEST_NY=1 INVITE_OFF=1 PORT=8790 node server.js > server.log 2>&1 &
+          TEST_FARM=1 TEST_BK=1 TEST_SKY=1 TEST_FIRE=1 TEST_OLDBOB=1 TEST_DYE=1 TEST_SNOW=1 TEST_LAN=1 TEST_SWB=1 TEST_XT=1 TEST_GATH=1 TEST_BRG=1 TEST_MP=1 TEST_NY=1 TEST_SNM=1 TEST_CB=1 INVITE_OFF=1 PORT=8790 node server.js > server.log 2>&1 &
           python3 -m http.server 8811 > /dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:8790/health && break; sleep 1; done
       - name: 봇 점검 (낚시 · 강화 · 문 · 메뉴 · 저장 거절)
@@ -88,6 +88,16 @@ jobs:
         run: python3 tests/ny_check.py
       - name: 🍲 마을 큰 솥
         run: python3 tests/pot_check.py
+      - name: ⛄ 마을 큰 눈사람
+        run: python3 tests/snm_check.py
+      - name: 👥 마을 단체 사진
+        run: python3 tests/grp_photo_check.py
+      - name: 🐟 이달의 큰 물고기
+        run: python3 tests/mf_check.py
+      - name: 🌸 봄 벚꽃길
+        run: python3 tests/cb_check.py
+      - name: 🛠️ 운영자 계정
+        run: python3 tests/admin_check.py
       - name: 🌈 모임 물때 점검
         run: python3 tests/gath_check.py
       - name: 💌 가게 주인이 찾는 물고기 점검
