@@ -31,7 +31,7 @@ CLIENT = """(()=>{const o={};o.SELL=[SELL_X,SELL_MX];o.G3=FISH.map(f=>!f?0:NEED[
  o.BAIT_SHOP=Object.fromEntries(BAIT_SHOP);o.PETS=PETS.map(p=>p.id);o.ITEMS=Object.keys(ITEMS);o.SKY_PRICE=SKY_PRICE;
  o.CP_RW=CP_RW.map(r=>r[0]);o.CEL_FISH=CEL_FISH.map(f=>f[0]);
  o.ZRW=ZRW;o.SPEC=SPEC.map(q=>[q[0],q[2],q[3],q[4],q[5]].join('|'));o.RIDES=RIDES.map(q=>[q[0],q[3]]);o.RIDE_RATE=RIDE_RATE;o.RIDE_SKY=RIDE_SKY;o.RACE_G=RACE_G;o.DYE_T=DYE_T;o.CG_POOL=SEAT2.map(q=>['sk_'+q[0],q[2]]);o.CG_W=CG_W;o.CG_PRICE=CG_PRICE;o.GB_POOL=GBOAT.map(q=>['gb_'+q[0],q[2]]);o.PG_POOL=PGEAR.map(q=>['pg_'+q[0],q[2]]);o.XT_ORN=XT_ORN.map(q=>[q[0],q[2]]);o.XC=XC.map(q=>[q[0],q[2]]);o.XC_DAY=XCS.tdm;o.XT_MAX=XT_MAX;o.CG_BOXP=Object.fromEntries(Object.entries(CG_BOX).map(([k,v])=>[k,v.price]));o.HAIR_N=HAIRS.length;o.HS_N=HSTYLES.length;o.RIDE_PRICE=RIDE_PRICE;o.STAMP_TK=STAMP_TK;o.STAMP_MYTH=STAMP_MYTH;o.ENH_S=ENH.S;o.ENH_GOLD=ENH.P.map((q,i)=>ENH_GOLD(i));o.ENH_P=ENH.P;o.ENH_DAILY=ENH.DAILY;o.ENH_FISH=[ENH.FISH_CAP,ENH.FISH_PER];
- o.COS=COS.filter(c=>c&&c.id).map(c=>[c.id,c.k]);o.COS_PRICE=cosPriceMap();o.FPOOL=fishPoolMap();o.HST=hsTileMap();o.PAGES=pageMap();o.FLEN=fishLenMap();
+ o.COS=COS.filter(c=>c&&c.id).map(c=>[c.id,c.k]);o.COS_PRICE=cosPriceMap();o.FPOOL=fishPoolMap();o.HST=hsTileMap();o.PAGES=pageMap();o.FLEN=fishLenMap();o.DROPS=dropMap();
  return o})()"""
 
 # 화면 치장 종류 → 서버 LOOK_IDS 칸
@@ -102,6 +102,7 @@ async def main():
     same('치장 값 표 (화면 COS ↔ cos_price.json · python3 tests/tables.py --write)', C['COS_PRICE'], S['COS_PRICE'])
     same('물고기 표 (화면 POOL ↔ fish_pool.json · python3 tests/tables.py --write)', C['FPOOL'], S['FPOOL'])
     same('도감 쪽 (화면 PAGE_IDS ↔ pages.json · python3 tests/tables.py --write)', C['PAGES'], S['PAGES'])
+    same('물결 보물 (화면 TD_ALL ↔ drops.json · python3 tests/tables.py --write)', C['DROPS'], S['DROPS'])
     same('물고기 길이 (화면 f.len ↔ fish_len.json · python3 tests/tables.py --write)', {str(k): v for k, v in C['FLEN'].items()}, {str(k): v for k, v in S['FLEN'].items()})
     same('물빛 포인트 자리 (화면 지도 ↔ hs_tiles.json · python3 tests/tables.py --write)', C['HST'], S['HST'])
     L = S['LOOK_IDS']
