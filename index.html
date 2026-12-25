@@ -127,6 +127,7 @@ body.hunting #bTalk{display:none!important}
 .pxe{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;font-style:normal;margin:0 .06em;flex:none}
 #mpBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:6;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:94vw;padding:6px;border-radius:14px;background:rgba(244,250,246,.96);border:1px solid #cfe3d6;font-size:12px}#mpBar[hidden]{display:none}#mpBar button{border:1px solid #cfe3d6;background:#fff;border-radius:9px;padding:3px 7px;font:inherit;color:#3f5a48}#mpBar button.on{background:#bfe8cf;border-color:#7ac08a;font-weight:700}#mpBar small{color:#7a9a84}#mpBar span{align-self:center;color:#6a8072;padding:0 4px}
 #rideTrick{position:fixed;left:calc(50% + 70px);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;border:2px solid #fff;border-radius:999px;background:rgba(255,169,77,.85);color:#fff;font:inherit;font-size:12px;font-weight:700;padding:6px 11px}#rideTrick[hidden]{display:none}
+#rcpill{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));z-index:4;border:2px solid #e0b070;border-radius:999px;background:rgba(255,248,232,.97);color:#7a4a1a;font:inherit;font-size:12px;font-weight:700;padding:3px 11px;font-variant-numeric:tabular-nums}#rcpill[hidden],#rcbig[hidden]{display:none}#rcbig{position:fixed;left:0;right:0;top:28%;text-align:center;z-index:6;pointer-events:none;font-size:64px;font-weight:900;color:#fff8e8;-webkit-text-stroke:3px #7a4a1a;paint-order:stroke;text-shadow:0 4px 0 rgba(122,74,26,.35)}
 #drpill{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));z-index:4;border:2px solid #8ad0c0;border-radius:999px;background:rgba(236,250,246,.96);color:#1f6a5a;font:inherit;font-size:11.5px;padding:2px 10px 2px 7px;display:flex;align-items:center;gap:5px}#drpill[hidden]{display:none}#drpill span{font-variant-numeric:tabular-nums;color:#3a8a7a}
 </style></head><body>
 <title>물결마을</title>
@@ -4207,6 +4208,7 @@ const EAST={x0:200,road:58,lane:76,coast:x=>Math.round(100+3*Math.sin(x/23)+2*Ma
 const inPlot=(x,y)=>{for(let i=0;i<EAST.VPLOT.length;i++){const[a,b]=EAST.VPLOT[i];if(x>=a&&x<a+EAST.VPW&&y>=b&&y<b+EAST.VPH)return i}return -1};
 /* 🗺️ 12-21 먼 동쪽 (조돌맹 「처음 샘 앞 최후반부 · 맵 넓히기」): MW 400 → 700 · 🍂 단풍 협곡 400~500 · 🌾 바람 들판 500~600 · 🌋 먼바다 600~700 (걸어서는 못 가요 · 나는 · 헤엄치는 탈것)
    물 zone 31 협곡 강 · 소 / 32 바람 길 호수 / 33 먼바다 섬 석호와 둘레 · ez 14 · 15 · 16 (ezPrev) · 지역 이름은 EAST.R2 (ezReg는 EAST.R만 봐요) */
+const RACE_G=[[530,62],[542,61],[554,61],[566,62],[572,66],[570,72],[558,75],[546,75],[534,75],[524,71],[524,65]],RACE_R=32,RC_SIGN=[527,60];   /* 🏁 12-25 경주 트랙 깃발 · server RACE_G와 같아요 */
 const FAR={sx:y=>600+Math.round(2*Math.sin(y/7)+1.5*Math.sin(y/3.1)),
   river:[[430,9],[436,22],[426,36],[440,50],[452,62],[444,76],[458,90],[461,100]],POOLS:[[430,13,6,3.6],[472,30,7,4.6]],
   LAKE:[552,30,33,3.4],POND:[578,80,6,3.6],ISLE:[652,42,17,12],LAG:[646,46,6,3],ISLES2:[[628,84,6,4],[684,94,5,4]],
@@ -4691,6 +4693,11 @@ function genWorld(){
    for(const[x,y]of E.trees){for(let j=-1;j<=0;j++)for(let i=-1;i<=1;i++)SOL[y+j][x+i]=true}
    SOL[E.cy][E.x0]=false;SOL[E.cy+1][E.x0]=false}
   eastDecor(T,SOL,trees,deco,prop);
+  /* 🏁 12-25 경주 트랙 (바람 들판 남쪽): 깃발 사이를 두 칸 흙길로 이어요 · 길 위 나무 · 꽃은 치워요 (RACE_G = server RACE_G) */
+  {const G=RACE_G;for(let i=0;i<G.length;i++){const a=G[i],b=G[(i+1)%G.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*3);for(let k=0;k<=n;k++){const px=a[0]+(b[0]-a[0])*k/n,py=a[1]+(b[1]-a[1])*k/n;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(Math.hypot(dx,dy)>1.05)continue;const x=Math.round(px+dx),y=Math.round(py+dy);if(!T[y]||T[y][x]==null||T[y][x]==='w')continue;T[y][x]='p';SOL[y][x]=false;
+      for(let q=trees.length-1;q>=0;q--)if(trees[q].x===x&&(trees[q].y===y||trees[q].y===y+1)){SOL[trees[q].y][x]=false;trees.splice(q,1)}for(let q=deco.length-1;q>=0;q--)if(deco[q].x===x&&deco[q].y===y)deco.splice(q,1)}}}
+   {const[x,y]=RC_SIGN;for(let q=trees.length-1;q>=0;q--)if(Math.abs(trees[q].x-x)<=1&&Math.abs(trees[q].y-y)<=1){SOL[trees[q].y][trees[q].x]=false;trees.splice(q,1)}}}
   /* 🚧 정식 오픈 울타리 (2026-11-26 · 조돌맹 「시냇가도 그냥 뚫려 있음」): 땅을 덧붙이며 생긴 빈틈을 막아요
      시냇가(2)는 우리 집 쪽 · 무지개 다리 쪽 · 축제 광장 쪽을 막고 문(27,22)으로만 · 달빛 호수(5) · 노을 바닷가(3)는 34칸 줄로 동쪽과 나눠요 */
   {const fk=(x,y,k)=>{if(!inb(x,y)||T[y][x]==='w'||gates.some(g=>g.x===x&&g.y===y))return;for(let i=trees.length-1;i>=0;i--)if(trees[i].x===x&&trees[i].y===y)trees.splice(i,1);for(let i=deco.length-1;i>=0;i--)if(deco[i].x===x&&deco[i].y===y)deco.splice(i,1);if(!fences.some(f=>f.x===x&&f.y===y))fences.push({x,y,k});SOL[y][x]=true;if(T[y][x]==='p')T[y][x]='g'};
@@ -5175,7 +5182,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   if(EAST.SCOPE&&Math.abs(tx-EAST.SCOPE[0])<=1&&Math.abs(ty-EAST.SCOPE[1])<=1)return{type:'x',fn:openWorldMap,label:'🔭 전망대'};
   if(Math.abs(tx-295)<=2&&ty>=EAST.road-3&&ty<=EAST.road)return{type:'x',fn:fountWish,label:'⛲ 소원<br>동전'};
   {const sw=swNear();if(sw)return sw}
-  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const um=ultmNear();if(um)return um}{const bk=bkNear();if(bk)return bk}{const pv=pavNear();if(pv)return pv}{const ln=lanNear();if(ln)return ln}{const ic=iceNear();if(ic)return ic}{const dn=doorNear();if(dn)return dn}
+  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const um=ultmNear();if(um)return um}{const bk=bkNear();if(bk)return bk}{const pv=pavNear();if(pv)return pv}{const ln=lanNear();if(ln)return ln}{const ic=iceNear();if(ic)return ic}{const ch=chairNear();if(ch)return ch}{const rn=raceNear();if(rn)return rn}{const dn=doorNear();if(dn)return dn}
   if(WK){const w=walkAct();if(w)return w;const pt=nearPet();if(pt&&pt.p.id==='ruby'&&wishReady())return{type:'wish',label:'냄새<br>맡게 하기'};if(pt)return{type:'pet',pet:pt,label:'쓰다듬기'};return null}
   if(P.aboard!=null){if(SAIL&&SAIL.me)return null;if(PTY&&PTY.isLeader&&PTY.state==='lobby'&&PTY.members.length>=PT_MIN)return{type:'sail',label:'출항!'};/* 12-07 조돌맹: 항구에 떠 있는 어선 위에선 낚시 안 돼요 (출항한 뒤 바다에서만) */return{type:'unboard',label:'내리기'}}
   if(P.y>=100*TS&&P.y<RY0*TS){const c=findCast();if(c)return{type:'fish',label:'낚시',cast:c}}   // 배 위에선 낚시가 먼저 (펫 산책 버튼이 낚시를 가리지 않게)
@@ -11183,7 +11190,7 @@ function render(dt){
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='wfall'||p.kind==='mill'||p.kind==='volc'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);keepDrawables(drawables,x0,x1,y0,y1);phDrawables(drawables,x0,x1,y0,y1);sstDrawables(drawables,x0,x1,y0,y1);f5Fog(drawables,x0,x1,y0,y1);wellDrawables(drawables,x0,x1,y0,y1);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   if(!P.sit&&!P.onBoat)try{hdCast(SP.pl[P.dir][0],P.x-8,P.y-21,P.x,P.y-1,.7)}catch(e){}
-  drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});if(P.sit&&P.sit.mate){const m=P.sit.mate;drawables.push({y:P.y+6,fn:()=>heartAt((P.x+m.x)/2,P.y-34)})}try{duoDraws(drawables,dt)}catch(e){}try{eaveDraws(drawables,dt)}catch(e){}try{gtrDraws(drawables)}catch(e){}try{xtDraws(drawables)}catch(e){}try{brgDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mpDraws(drawables,x0,x1,y0,y1)}catch(e){}try{if(rideOnNow())ducklings(drawables,ME,rideMine());for(const o of others.values()){const q=o.look&&o.look.rd?rideParse(o.look.rd):null;if(q)ducklings(drawables,o,q.id)}}catch(e){}try{campDraws(drawables,x0,x1,y0,y1)}catch(e){}drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
+  drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});if(P.sit&&P.sit.mate){const m=P.sit.mate;drawables.push({y:P.y+6,fn:()=>heartAt((P.x+m.x)/2,P.y-34)})}try{duoDraws(drawables,dt)}catch(e){}try{eaveDraws(drawables,dt)}catch(e){}try{gtrDraws(drawables)}catch(e){}try{xtDraws(drawables)}catch(e){}try{brgDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mpDraws(drawables,x0,x1,y0,y1)}catch(e){}try{raceDraws(drawables,x0,x1,y0,y1)}catch(e){}try{if(rideOnNow())ducklings(drawables,ME,rideMine());for(const o of others.values()){const q=o.look&&o.look.rd?rideParse(o.look.rd):null;if(q)ducklings(drawables,o,q.id)}}catch(e){}try{campDraws(drawables,x0,x1,y0,y1)}catch(e){}drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
   updatePets(dt);updateSparks(dt);
   drawables.push({y:-1e9,fn:hsDraw});drawables.push({y:1e7-2,fn:chgDraw});
@@ -14773,7 +14780,7 @@ function questTick(){let el=$('qpanel');const n=knN(),done=n>=KN.length,np=needP
 setInterval(questTick,1000);
 /* 📐 12-19 조돌맹 「왼쪽 위 빈칸 · 빈틈없게」: 왼쪽 위 알림들(소식 띠 · 낚시왕 · 월척 · 다음 안내)을 위 줄 바로 아래부터 차곡차곡 (예전엔 칸마다 정해 둔 높이라 안 보이는 칸 자리가 비었어요) */
 function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return;let y=Math.round(hud.getBoundingClientRect().bottom)+8;
-  for(const id of ['verpill','megapill','ticker','hbpill','sapill','drpill','dkpill','wfpill','celeb','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
+  for(const id of ['verpill','rcpill','megapill','ticker','hbpill','sapill','drpill','dkpill','wfpill','celeb','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
 /* 🎉 12-22 멀리서 축하 (조돌맹): 마을 누군가 신화 · 초월 · 반짝 · 천상 탈것 · 아주 귀한 옛 찌 → 왼쪽 위 작은 줄 10초 (소리 · 창 없음) · 👏 누르면 서버 'clap' → 상대 머리 위 꽃가루 · 상대에겐 「n명이 축하해요」 한 줄로 묶어서 · 보상 · 숫자 없음 · 설정 「멀리서 축하」(S.celOff) */
 const CEL_Q={cur:null,t:0,got:[],gt:0};
@@ -14788,7 +14795,9 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1225e',PN_L=[
+const PN_V='1225f',PN_L=[
+ ['🏁','바람 들판 경주 트랙','바람 들판 남쪽에 깃발 트랙이 생겼어요. 출발선 팻말에서 출발해 깃발을 차례로 지나 돌아오면 기록이 남아요. 탈것마다 따로 1등이 있고 걸어서도 달려요. 누가 출발하면 곁에 있던 이웃도 4초 안에 같이 출발할 수 있어요.'],
+ ['🪑','의자 한마디','한자리에서 오래 낚아 생긴 의자에 한 줄을 남길 수 있어요. 이웃의 의자 곁에서 낚으면 다녀감과 작은 꽃이 남고, 한 줄도 같이 적을 수 있어요. 하루 지나면 의자와 같이 사라져요.'],
  ['🌟','오늘의 보물 나무','날마다 마을 나무 하나 잎 사이에 금빛 잎이 몇 장 보여요. 그 나무를 흔들면 하루 한 번 드물고 귀한 표본이 떨어져요.'],
  ['🐉','용의 비늘','안개 용이 하늘을 지나간 뒤 3분 동안 손으로 낚으면 물속 옛 찌 · 염색약이 세 배쯤 잘 걸려요. 왼쪽 위에 남은 시간이 보여요.'],
  ['🐠','수족관의 금테','물고기마다 ★3 금테를 채운 종은 걸어 들어가는 수족관에서 금빛 테를 두르고 헤엄쳐요.'],
@@ -15397,6 +15406,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='mega'||m.t==='mega_ok')megaMsg(m);
     else if(m.t==='xt'||m.t==='xt_got')xtMsg(m);
     else if(m.t==='brg'||m.t==='brp')onBrg(m);
+    else if(/^race/.test(m.t))onRace(m);
     else if(m.t==='mp'||m.t==='mpm')onMp(m);
     else if(m.t==='tor'||m.t==='toru')onTor(m);
     else if(m.t==='xc')xcMsg(m);
@@ -15412,7 +15422,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='wb'){wbBloom(m.n|0,m.d|0)}
     else if(m.t==='hof'){MMH={f:m.f||[],wf:m.wf||[]};if(!$('sheetwrap').hidden&&/물결마을의 기억/.test(sheetTT()))mmSheet()}
     else if(m.t==='flags'||m.t==='flag'||m.t==='flagc'){flagMsg(m);if(m.t==='flags'&&S.sflag&&!flagMsg.sent){flagMsg.sent=1;Net.send({t:'sflag',id:S.sflag})}}
-    else if(m.t==='trc'){TRC.clear();(m.list||[]).forEach(e=>TRC.set(e.n+e.k,e))}else if(m.t==='trc_add'){if(m.e)TRC.set(m.e.n+m.e.k,m.e)}
+    else if(m.t==='trc'){TRC.clear();(m.list||[]).forEach(e=>TRC.set(e.n+e.k,e))}else if(m.t==='trc_add'){if(m.e)TRC.set(m.e.n+m.e.k,m.e);try{if(chairOpen()&&m.e&&m.e.k==='s'&&m.e.n===CHS&&!(document.activeElement&&document.activeElement.id==='tnW'))chairSheet(m.e.n)}catch(x){}}
     else if(m.t==='leave'){const o=others.get(m.id);if(o){o.tag.remove();if(o.bub)o.bub.remove();others.delete(m.id)}if(TR.asking===m.id)TR.asking=0;if(tradeOpen())renderTrade()}
     else if(m.t==='s')m.p.forEach(a=>{const o=others.get(a[0]);if(!o)return;o.tx=a[1];o.ty=a[2];o.d=a[3];o.m=a[4]&1;o.boat=(a[4]&2)>0;o.cel=(a[4]&4)>0;o.sit=(a[4]&8)>0;{const nb=a[5]|0;if(nb!==o.b&&nb>0){o.castAt=performance.now();o.landed=0;o._b=nb}o.b=nb;const nf=a[6]|0;if(nf!==o.fs){if(nf===4||(o.fs===3&&nf===0&&nb===0))o.yankAt=performance.now();if(nf===2)o.biteAt=performance.now();o.fs=nf}}if(!o.seen){o.x=o.tx;o.y=o.ty;o.seen=true}});
     /* 3단계: 친구의 외형 · 말 · 감정표현 */
@@ -16054,13 +16064,85 @@ function drawTrc(list,x0,x1,y0,y1){if(!TRC.size||HUNT.on||CEL.on)return;const no
         c.fillStyle='#5d9be8';c.fillRect(X+7,Y-6,6,6);c.fillStyle='#3a6ab0';c.fillRect(X+7,Y-6,6,1);c.fillStyle='#d8d8e8';c.fillRect(X+8,Y-8,4,1);c.fillStyle='#e07a8a';c.fillRect(X+9,Y-7,1,1);c.fillRect(X+11,Y-7,1,1);   // 미끼통
         c.fillStyle='#fff6ec';c.fillRect(X-10,Y-3,3,3);c.fillStyle='#a87040';c.fillRect(X-10,Y-3,3,1);   // 컵
         if(age<20*60e3&&((wt*2)%3)<1){c.fillStyle='rgba(255,255,255,.5)';c.fillRect(X-9,Y-6-Math.round(((wt*2)%1)*3),1,2)}}   // 따뜻한 김
-        c.globalAlpha=1;if(near)worldTag([['🎣 '+e.n+' ','#3a6a9a'],[e.c+'마리 · '+ago(e.t),'#7d70a0',true]],X,Y-14)}})}
+        if(e.w){c.fillStyle='#fffaf0';c.fillRect(X-2,Y-13,6,5);c.fillStyle='#c8b090';c.fillRect(X-2,Y-13,6,1);c.fillStyle='#8a7a9a';c.fillRect(X-1,Y-11,4,1);c.fillRect(X-1,Y-10,3,1)}   /* 🪑 주인 한마디 쪽지 */
+        const V2=e.v||[];for(let i=0;i<V2.length&&i<8;i++){const fx=X-12+(i%4)*3+(i>3?1:0),fy=Y+2+(i>3?2:0);c.fillStyle='#5a9a48';c.fillRect(fx,fy-2,1,2);c.fillStyle=['#f29ab0','#ffd36a','#b9a4f0','#8fd0f0'][i%4];c.fillRect(fx-1,fy-3,3,1);c.fillRect(fx,fy-4,1,1)}   /* 다녀간 이웃마다 작은 꽃 */
+        c.globalAlpha=1;if(near){const tg=[['🎣 '+e.n+' ','#3a6a9a'],[e.c+'마리 · '+ago(e.t)+(V2.length?' · 다녀감 '+V2.length:''),'#7d70a0',true]];worldTag(tg,X,Y-14);if(e.w)worldTag([['「'+e.w+'」','#6a5a8a',true]],X,Y-26)}}})}
     else{const F0=FISH[e.f];if(!F0)return;const X=Math.round(e.x+12),Y=Math.round(e.y+2);
       list.push({y:Y,fn:()=>{const c=cx;c.globalAlpha=a;c.fillStyle='rgba(60,50,100,.18)';c.fillRect(X-4,Y-1,9,2);c.fillStyle='#8a5a30';c.fillRect(X,Y-14,2,14);
         if(e.sk&&TH[e.sk])thTrcSign(c,X,Y,e.sk);else{c.fillStyle='#e8d0a8';c.fillRect(X-8,Y-22,18,10);c.fillStyle='#a87a4a';c.fillRect(X-8,Y-22,18,1);c.fillRect(X-8,Y-13,18,1)}
         c.fillStyle=(F0.spec&&F0.spec.c)||'#5d9be8';c.beginPath();c.ellipse(X,Y-17,5,2.5,0,0,6.283);c.fill();c.beginPath();c.moveTo(X+4,Y-17);c.lineTo(X+8,Y-20);c.lineTo(X+8,Y-14);c.closePath();c.fill();c.fillStyle='#2a2430';c.fillRect(X-3,Y-18,1,1);
         if(e.sh){const ph=(wt*1.5)%2;if(ph<.8){c.fillStyle='rgba(255,255,255,'+Math.sin(ph/.8*Math.PI)+')';c.fillRect(X+5,Y-24,1,3);c.fillRect(X+4,Y-23,3,1)}}
         c.globalAlpha=1;if(near)worldTag([['🐟 '+e.n+' · '+(e.sh?'✨':'')+F0.name+' ','#3a6a9a'],[ago(e.t),'#7d70a0',true]],X+1,Y-26)}})}})}
+/* 🪑 12-25 의자 한마디 (조돌맹 「의자 한마디도 좋다」 · server trcNote): 낚시 자리 의자에 주인이 한 줄 · 이웃은 곁에서 낚으면 저절로 「다녀감」 + 한 줄 · 하루 뒤 의자와 함께 사라져요 */
+function chairAt(e){const sd={left:[10,2],right:[-10,2],up:[0,8],down:[0,-6]}[e.d]||[0,-6];return[e.x+sd[0],e.y+sd[1]]}
+function chairNear(){if(!TRC.size||!P||F.mode!=='idle'||P.sit||inRealm()||HUNT.on||CEL.on)return null;{const c=findCast();if(c&&c.dir===P.dir)return null}let b=null,bd=TS*1.7;const now=Date.now();
+  TRC.forEach(e=>{if(e.k!=='s'||now-e.t>864e5||HIDE.has(e.n))return;const[X,Y]=chairAt(e),d=Math.hypot(X-P.x,Y-P.y);if(d<bd){bd=d;b=e}});if(!b)return null;return{type:'x',label:'의자 ·<br>한마디',fn:()=>chairSheet(b.n)}}
+const chairOpen=()=>!$('sheetwrap').hidden&&/낚시 자리$/.test(sheetTT());
+let CHS='';
+function chairSheet(n){CHS=n;const e=TRC.get(n+'s');if(!e){if(chairOpen())closeSheet();return}const me=Net.me&&Net.me.name===n,L=e.v||[],mine=L.find(q=>Net.me&&q[0]===Net.me.name);
+  let h='<div class="parch" data-bk="one" style="padding:14px 22px 18px;color:#5a4030">';
+  h+='<div style="text-align:center;font-weight:800;font-size:15px">'+esc(n)+' 님의 낚시 자리</div><div style="text-align:center;font-size:12px;color:#8a6e52;margin:2px 0 10px">'+e.c+'마리 · '+(e.m|0)+'분 · '+ago(e.t)+' · 하루 지나면 의자와 같이 사라져요</div>';
+  h+='<div style="background:#fffaf0;border:1px dashed #d8c49a;border-radius:10px;padding:10px;text-align:center;font-size:14px;min-height:20px">'+(e.w?'「'+esc(e.w)+'」':'<span style="color:#a89478;font-size:12.5px">'+(me?'의자에 한마디를 남겨 보세요':'아직 한마디가 없어요')+'</span>')+'</div>';
+  if(ONLINE&&Net.me){h+='<input id="tnW" maxlength="20" placeholder="'+(me?'내 의자에 한 줄':'다녀감 · 한 줄 (비워도 돼요)')+'" value="'+esc(me?(e.w||''):(mine?mine[1]:''))+'" style="width:100%;box-sizing:border-box;margin-top:10px;padding:8px;border-radius:10px;border:2px solid var(--line);font:inherit">';
+    h+='<button class="btn" data-tnset="'+esc(n)+'" style="margin-top:8px;width:100%">'+(me?'의자에 남기기':mine?'한 줄 고치기':'다녀감 남기기')+'</button>'}
+  h+='<div style="margin-top:12px;font-size:12.5px;font-weight:700">다녀간 이웃'+(L.length?' '+L.length:'')+'</div>';
+  h+=L.length?L.map(q=>'<div style="display:flex;gap:6px;font-size:13px;padding:5px 4px;border-bottom:1px dashed #e2d2b0"><span style="flex:1;min-width:0">'+esc(q[0])+(q[1]?' <span style="color:#7a6a9a">「'+esc(q[1])+'」</span>':'')+'</span><span style="font-size:11px;color:#9a8468">'+(q[2]?ago(q[2]):'')+'</span></div>').join(''):'<div class="muted" style="font-size:12px">이 의자 곁에서 손으로 낚으면 저절로 다녀감이 남아요</div>';
+  h+='</div>';if(chairOpen()){$('sheetbody').innerHTML=h}else openSheet('🪑 낚시 자리',h)}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-tnset]');if(!t)return;ev.stopPropagation();const w=($('tnW')||{}).value||'';Net.send({t:'trc_note',n:t.dataset.tnset,w});toast('남겼어요');t.disabled=true});
+/* 🏁 12-25 탈것 경주 트랙 (조돌맹 「탈것 경주 재밌겠네」 · server raceMsg): 바람 들판 남쪽 · 팻말에서 출발 → 깃발을 차례로 지나 다시 출발선 · 기록은 모두 · 탈것마다 1등 · 걸어서도 · 4초 안에 누르면 같이 출발 */
+const RCE={on:0,g:'',at:0,i:1,id:'',go:0},RCO={g:'',n:'',until:0};let RCB={a:[],r:{},my:null},RC_TAB='a';
+const rcFmt=ms=>(ms/1000).toFixed(2)+'초',rcRide=id=>{if(!id||id==='walk')return'걸어서';const d=rideDef(id);return d?d[1]:id};
+const rcG=i=>{const g=RACE_G[i%RACE_G.length];return[g[0]*TS+8,g[1]*TS+8]};
+const rcNearStart=k=>{if(!P)return false;const[x,y]=rcG(0);return Math.hypot(P.x-x,P.y-y)<TS*(k||7)};
+function raceNear(){if(!P||F.mode!=='idle'||P.sit||inRealm())return null;const[x,y]=RC_SIGN;if(Math.hypot(P.x-(x*TS+8),P.y-(y*TS+12))<TS*1.8)return{type:'x',label:'경주<br>트랙',fn:()=>raceSheet()};return null}
+const raceOpen=()=>!$('sheetwrap').hidden&&/경주 트랙$/.test(sheetTT());
+function raceSheet(){if(ONLINE&&Net.me)Net.send({t:'race_get'});raceRender()}
+function raceRender(){const B=RCB,cur=rideOnNow()?rideMine():'';let h='<div class="parch" data-bk="one" style="padding:14px 22px 18px;color:#5a4030">';
+  h+='<div style="text-align:center;font-weight:800;font-size:15px">바람 들판 경주 트랙</div><div style="text-align:center;font-size:12px;color:#8a6e52;margin:2px 0 10px;line-height:1.55">출발선 깃발에서 시작해 깃발 '+(RACE_G.length-1)+'개를 차례로 지나 다시 출발선으로<br>탈것마다 따로 1등이 있어요 · 걸어서도 달려요</div>';
+  h+='<div style="display:flex;align-items:center;gap:8px;background:#fffaf0;border:1px dashed #d8c49a;border-radius:10px;padding:8px 10px;margin-bottom:8px"><div style="flex:1;font-size:13px">지금 <b>'+esc(rcRide(cur))+'</b>'+(B.my?'<div style="font-size:11.5px;color:#8a6e52">내 기록 '+rcFmt(B.my[0])+' · '+esc(rcRide(B.my[1]))+'</div>':'')+'</div>'+
+    '<button class="btn" data-rcgo="1"'+(RCE.on?' disabled':'')+'>'+(RCO.until>Date.now()?'같이 출발':'출발')+'</button></div>';
+  h+='<div style="display:flex;gap:6px;margin:6px 0">'+[['a','모두'],['r','탈것마다']].map(([k,n])=>'<button class="btn sm'+(RC_TAB===k?'':' ghost')+'" data-rctab="'+k+'" style="flex:1">'+n+'</button>').join('')+'</div>';
+  if(RC_TAB==='a'){h+=B.a.length?B.a.map((q,i)=>'<div style="display:flex;align-items:center;gap:6px;font-size:13px;padding:5px 4px;border-bottom:1px dashed #e2d2b0"><span style="width:20px;font-weight:800;color:'+(i<3?'#c8935a':'#a89478')+'">'+(i+1)+'</span><span style="flex:1;min-width:0">'+esc(q[0])+' <span style="font-size:11px;color:#9a8468">'+esc(rcRide(q[2]))+'</span></span><b>'+rcFmt(q[1])+'</b></div>').join(''):'<div class="muted" style="font-size:12.5px;text-align:center;padding:8px">아직 아무도 안 달렸어요 · 첫 기록을 남겨 보세요</div>'}
+  else{const ids=['walk'].concat(RIDES.map(r=>r[0])),has=ids.filter(k=>B.r[k]);h+=has.length?has.map(k=>{const q=B.r[k];return'<div style="display:flex;align-items:center;gap:6px;font-size:13px;padding:5px 4px;border-bottom:1px dashed #e2d2b0"><span style="flex:1;min-width:0">'+esc(rcRide(k))+' <span style="font-size:11px;color:#9a8468">'+esc(q[0])+'</span></span><b>'+rcFmt(q[1])+'</b></div>'}).join(''):'';
+    h+='<div class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">아직 1등이 없는 탈것 '+(ids.length-has.length)+'가지</div>'}
+  h+='</div>';if(raceOpen()){$('sheetbody').innerHTML=h}else openSheet('🏁 경주 트랙',h)}
+function raceGo(){if(!ONLINE||!Net.me){toast('경주 기록은 온라인에서 남아요');return}if(RCE.on)return;if(!rcNearStart(7)){toast('출발선 깃발 곁에서 출발해요');return}Net.send({t:'race_go',id:rideOnNow()?rideMine():''})}
+function raceStop(w){if(!RCE.on)return;RCE.on=0;Net.send({t:'race_quit'});if(w)toast(w);rcHud()}
+function onRace(m){
+  if(m.t==='race'){RCB={a:m.a||[],r:m.r||{},my:m.my||null};if(raceOpen())raceRender();return}
+  if(m.t==='race_no'){if(RCE.on&&!RCE.go)RCE.on=0;toast(m.w||'안 돼요');rcHud();return}
+  if(m.t==='race_at'){Object.assign(RCE,{on:1,g:m.g,at:Date.now()+(m.in|0),i:1,id:m.id||'',go:0});RCO.until=0;if(raceOpen())closeSheet();rcHud();return}
+  if(m.t==='race_open'){if(RCE.on||!rcNearStart(12))return;Object.assign(RCO,{g:m.g,n:m.n,until:Date.now()+(m.in|0)-300});rcHud();return}
+  if(m.t==='race_done'){RCB={a:m.a||[],r:m.r||{},my:m.my||null};const t=['들어왔어요 · '+rcFmt(m.ms)];if(m.pb)t.push('내 새 기록');if(m.rr)t.push(rcRide(m.id)+' 1등');if(m.rank)t.push('모두 중 '+m.rank+'등');showBanner(t.join(' · '));Snd.sfx('pop');return}
+  if(m.t==='race_res'){if((m.L||[]).length<2)return;toast('같이 달린 순위 · '+m.L.slice(0,6).map((q,i)=>(i+1)+' '+q[0]).join(' · '))}}
+function raceTick(){if(!RCE.on||!P)return;const now=Date.now();
+  if(now<RCE.at){rcHud();return}
+  if(!RCE.go){RCE.go=1;if(!rcNearStart(7)){raceStop('출발선에서 멀어서 멈췄어요');return}Snd.sfx('bite');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+  const cur=rideOnNow()?rideMine():'';if(cur!==RCE.id){raceStop(RCE.id?'탈것에서 내려서 멈췄어요':'탈것에 올라서 멈췄어요 · 걸어서 시작한 경주예요');return}
+  if(now-RCE.at>3e5||inRealm()){raceStop('경주를 멈췄어요');return}
+  const[cxm,cym]=[548*TS,68*TS];if(Math.hypot(P.x-cxm,P.y-cym)>TS*45){raceStop('트랙에서 너무 멀어져서 멈췄어요');return}
+  const[gx,gy]=rcG(RCE.i);if(Math.hypot(P.x-gx,P.y-gy)<RACE_R){if(RCE.i<RACE_G.length){RCE.i++;Snd.sfx('pop')}else{RCE.on=0;const ms=now-RCE.at,g=RCE.g;setTimeout(()=>Net.send({t:'race_end',g,ms}),350)}}
+  rcHud()}
+function rcHud(){let el=$('rcpill'),bg=$('rcbig');const now=Date.now(),inv=!RCE.on&&RCO.until>now&&rcNearStart(12);
+  const vis=(RCE.on||inv)&&!!P&&$('title').hidden;
+  if(!el){if(!vis)return;el=document.createElement('button');el.id='rcpill';el.onclick=()=>{if(RCE.on)return;if(RCO.until>Date.now())raceGo()};document.body.appendChild(el)}
+  if(!bg){bg=document.createElement('div');bg.id='rcbig';document.body.appendChild(bg)}
+  el.hidden=!vis;const cd=RCE.on&&now<RCE.at,go=RCE.on&&!cd&&now-RCE.at<900;bg.hidden=!(cd||go);if(cd||go){const n=Math.ceil((RCE.at-now)/1000);bg.textContent=go?'출발!':String(Math.max(1,n))}
+  if(!vis)return;const t=RCE.on?(cd?'곧 출발 · '+Math.ceil((RCE.at-now)/1000)+'초':'경주 '+((now-RCE.at)/1000).toFixed(1)+'초 · 깃발 '+Math.min(RCE.i-1,RACE_G.length-1)+' / '+(RACE_G.length-1)):RCO.n+' 님이 '+Math.max(1,Math.ceil((RCO.until-now)/1000))+'초 뒤 출발 · 같이 달리기';
+  if(el._rw!==(el._rw=t))el.textContent=t}
+setInterval(()=>{if(!RCE.on)rcHud()},500);
+function raceDraws(list,x0,x1,y0,y1){raceTick();if(inRealm())return;const nG=RACE_G.length;
+  for(let i=0;i<nG;i++){const g=RACE_G[i];if(g[0]<x0-3||g[0]>x1+3||g[1]<y0-3||g[1]>y1+3)continue;const a=RACE_G[(i-1+nG)%nG],b=RACE_G[(i+1)%nG],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl,[X,Y]=rcG(i),o=RACE_R*.8;
+    const tgt=RCE.on&&RCE.go&&(RCE.i<nG?RCE.i:0)===i,poles=[[Math.round(X+nx*o),Math.round(Y+ny*o)],[Math.round(X-nx*o),Math.round(Y-ny*o)]];
+    if(tgt)list.push({y:Y-40,fn:()=>{cx.strokeStyle='rgba(255,214,90,.85)';cx.lineWidth=2;cx.beginPath();cx.ellipse(X,Y,RACE_R*.9,RACE_R*.45,0,0,6.283);cx.stroke();cx.lineWidth=1}});
+    poles.forEach(([px,py],j)=>list.push({y:py,fn:()=>{const c=cx;c.fillStyle='rgba(40,40,60,.2)';c.fillRect(px-2,py,5,2);c.fillStyle='#7a5230';c.fillRect(px,py-16,2,16);c.fillStyle='#a8784a';c.fillRect(px,py-16,1,16);
+      if(i===0){for(let r=0;r<2;r++)for(let q=0;q<3;q++){c.fillStyle=(r+q)%2?'#2a2a3a':'#fafafa';c.fillRect(px+2+q*2,py-16+r*2,2,2)}}else{c.fillStyle=['#f2788a','#ffc94a','#6ac0e8','#8ad07a','#b48af0'][i%5];c.fillRect(px+2,py-16,5,3);c.fillRect(px+2,py-13,3,1)}
+      if(tgt&&j===0){c.fillStyle='#ffe27a';c.fillRect(px-1,py-19,4,2)}}}));
+    if(i===0)list.push({y:Y-17,fn:()=>{const c=cx,[ax,ay]=poles[0],[bx,by]=poles[1],n=Math.max(2,Math.round(Math.hypot(bx-ax,by-ay)/3));for(let k=0;k<n;k++){const px=Math.round(ax+(bx-ax)*k/n),py=Math.round(ay+(by-ay)*k/n)-15;c.fillStyle=k%2?'#2a2a3a':'#fafafa';c.fillRect(px,py,3,2)}}})}
+  const[sx,sy]=RC_SIGN;if(sx>=x0-2&&sx<=x1+2&&sy>=y0-2&&sy<=y1+2)list.push({y:sy*TS+14,fn:()=>{const X=sx*TS,Y=sy*TS,c=cx;c.fillStyle='rgba(40,40,60,.2)';c.fillRect(X+3,Y+14,10,2);c.fillStyle='#6a4224';c.fillRect(X+3,Y+4,2,11);c.fillRect(X+11,Y+4,2,11);c.fillStyle='#d8b07a';c.fillRect(X,Y-4,16,9);c.fillStyle='#8a5a32';c.fillRect(X,Y-4,16,1);c.fillRect(X,Y+4,16,1);
+    for(let r=0;r<2;r++)for(let q=0;q<4;q++){c.fillStyle=(r+q)%2?'#2a2a3a':'#fafafa';c.fillRect(X+2+q*2,Y-2+r*2,2,2)}c.fillStyle='#7a4e2a';c.fillRect(X+11,Y-1,3,1);c.fillRect(X+11,Y+1,2,1);
+    if(P&&Math.hypot(P.x-(X+8),P.y-(Y+12))<TS*3){const t=RCB.a[0];worldTag([['경주 트랙'+(t?' · 1등 '+t[0]+' '+rcFmt(t[1]):''),null,1]],X+8,Y-8)}}})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rcgo],[data-rctab]');if(!b)return;e.stopPropagation();if(b.dataset.rctab){RC_TAB=b.dataset.rctab;raceRender();return}raceGo()});
 /* 🚩 낚시터 깃발 (2026-11-17): 이번 주 그 낚시터에서 손으로 가장 많이 낚은 친구의 깃발이 펄럭여요 · 월요일에 새로 */
 const FLAGS={},FLAG_T={},FLAGSF={},FLAGT={};let FLAG_GZ=0,FLAGRV=[];
 /* 🏰 오래 지킨 깃발이 자라요 (숨김 · 안내 안 해요): 1일 풀 · 3일 꽃 · 5일 돌담 · 7일 작은 성 · 14일 빛나는 성 */

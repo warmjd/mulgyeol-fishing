@@ -1180,9 +1180,18 @@ const SPOT_N = 1000;
 function spotCatch(me) { const s = me.save; if (!s || !V || !me.here || (me.m & 4) || !(me.x > 0) || me.y >= 100 * 16) return; const k = Math.round(me.x / 48) + ',' + Math.round(me.y / 48);
   const C = s.spc = s.spc && typeof s.spc === 'object' ? s.spc : {}; C[k] = (C[k] | 0) + 1; const ks = Object.keys(C); if (ks.length > 60) { ks.sort((a, b) => C[a] - C[b]); for (const q of ks.slice(0, ks.length - 60)) delete C[q]; }
   if (C[k] === SPOT_N) { V.plq = V.plq || {}; const id = me.key + ':' + k; if (!V.plq[id]) { const e = { n: me.name, x: Math.round(me.x), y: Math.round(me.y), d: me.d, t: Date.now() }; V.plq[id] = e; vMark(); broadcast({ t: 'plq', a: e }); } } }
+/* 🪑 12-25 의자 한마디 ('trc_note' {n 의자 주인, w 한 줄}): 주인은 의자에 한 줄 · 이웃은 곁(4칸)에서 「다녀감」 한 줄 (20자) · 하루 지나면 의자와 같이 사라져요 */
+function trcNote(ws, me, m) { if (!V || !V.trc) return; const now = Date.now(); if (now - (me.tnT || 0) < 2500) return; me.tnT = now;
+  const w = String(m.w || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20); let e = null; for (const k in V.trc) { const q = V.trc[k]; if (q && q.k === 's' && q.n === m.n && now - q.t < TRC_MS) { e = q; break; } } if (!e) return;
+  if (Math.hypot(e.x - me.x, e.y - me.y) > 16 * 4.5) return send(ws, { t: 'race_no', w: '의자 곁에서 남겨요' });
+  if (e.n === me.name) e.w = w; else { e.v = Array.isArray(e.v) ? e.v : []; const i = e.v.findIndex(q => q[0] === me.name); if (i >= 0) e.v[i] = [me.name, w, now]; else { if (e.v.length >= 8) e.v.shift(); e.v.push([me.name, w, now]); } }
+  vMark(); broadcast({ t: 'trc_add', e }); }
 function trcCatch(me, f, c, sh) { if (!V || !me.here || (me.m & 4) || !(me.x > 0) || me.y >= 100 * 16) return; const now = Date.now();
   const sp = me.spot; if (!sp || Math.hypot(me.x - sp.x, me.y - sp.y) > 48) me.spot = { x: me.x, y: me.y, d: me.d, n: 0, t0: now }; const S2 = me.spot; S2.n++; S2.x = me.x; S2.y = me.y; S2.d = me.d;
-  if (S2.n >= TRC_SIT && (S2.n === TRC_SIT || S2.n % 5 === 0)) trcPut(me.key + ':s', { k: 's', n: me.name, x: S2.x, y: S2.y, d: S2.d, c: S2.n, m: Math.round((now - S2.t0) / 60000), t: now, sk: trsKey(trsOf(me.save)) });
+  if (S2.n >= TRC_SIT && (S2.n === TRC_SIT || S2.n % 5 === 0)) { const o0 = V.trc && V.trc[me.key + ':s'], same = o0 && Math.hypot(o0.x - S2.x, o0.y - S2.y) < 48 && now - o0.t < TRC_MS;
+    trcPut(me.key + ':s', Object.assign({ k: 's', n: me.name, x: S2.x, y: S2.y, d: S2.d, c: S2.n, m: Math.round((now - S2.t0) / 60000), t: now, sk: trsKey(trsOf(me.save)) }, same ? { w: o0.w || '', v: o0.v || [] } : {})); }
+  /* 🪑 12-25 의자 한마디: 이웃의 의자 곁(3칸)에서 손으로 낚으면 「다녀감」 · 한 의자에 8명까지 · 한 사람 한 번 */
+  if (V.trc) for (const k in V.trc) { const e = V.trc[k]; if (!e || e.k !== 's' || e.n === me.name || now - e.t > TRC_MS || Math.hypot(e.x - me.x, e.y - me.y) > 48) continue; e.v = Array.isArray(e.v) ? e.v : []; if (e.v.some(q => q[0] === me.name) || e.v.length >= 8) continue; e.v.push([me.name, '', now]); vMark(); broadcast({ t: 'trc_add', e }); }
   const r = fishRar(f); if (sh || r >= 3 || c === 'giant') { const old = V.trc && V.trc[me.key + ':b']; const sc = (sh ? 10 : 0) + r + (c === 'giant' ? 1 : 0);
     if (!old || now - old.t > 3 * 3600e3 || sc >= (old.sc | 0)) trcPut(me.key + ':b', { k: 'b', n: me.name, x: me.x, y: me.y, f, sh: sh ? 1 : 0, sc, t: now, sk: trsKey(trsOf(me.save)) }); } }
 
@@ -1266,7 +1275,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look }, bkl: Array.isArray(s.bkl) ? s.bkl.slice(-100) : [] }; }   /* 🧺 12-21 물결 바구니에 두고 온 기록만은 처음부터 해도 남아요 */
-const S2_RESET_V = ['mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1750,6 +1759,8 @@ function onMsg(ws, me, m) {
     case 'bk_get': case 'bk_put': bkMsg(ws, me, m); break;
     case 'bun_get': case 'bun_put': bunMsg(ws, me, m); break;
     case 'mp_get': case 'mp_put': case 'mp_undo': case 'mp_fish': case 'mp_fdel': case 'mp_name': case 'mp_vote': try { mpMsg(ws, me, m); } catch (e) { console.error('mp', e.message); } break;
+    case 'trc_note': try { trcNote(ws, me, m); } catch (e) { } break;
+    case 'race_get': case 'race_go': case 'race_end': case 'race_quit': try { raceMsg(ws, me, m); } catch (e) { console.error('race', e.message); } break;
     case 'brg_get': case 'brg_put': try { brgMsg(ws, me, m); } catch (e) { console.error('brg', e.message); } break;
     case 'xt_get': case 'xt_put': case 'xt_take': try { xtMsg(ws, me, m); } catch (e) { console.error('xt', e.message); } break;   /* 🎄 12-23 */
     case 'keep_gift': keepGift(ws, me, m); break;
@@ -3986,6 +3997,37 @@ function brgDrop(ws, me) {
   if (Math.random() >= (process.env.TEST_BRG && /^다리/.test(me.name) ? 1 : BRG_P)) return;
   s.brp = (s.brp | 0) + 1; queueSave(me.key, s); send(ws, { t: 'brp', p: s.brp, hold: BRG_HOLD });
 }
+/* ---------- 🏁 12-25 탈것 경주 트랙 (조돌맹 「탈것 경주 재밌겠네」): 바람 들판 남쪽 · 출발선 → 깃발 차례로 → 다시 출발선
+   기록은 모두 · 탈것마다 1등 · 걸어서도 · 돈 · 뽑기권 없음 · 같이 출발(4초 안에 누르면 한 묶음) · client RACE_G와 같은 자리 ---------- */
+const RACE_G = [[530, 62], [542, 61], [554, 61], [566, 62], [572, 66], [570, 72], [558, 75], [546, 75], [534, 75], [524, 71], [524, 65]], RACE_R = 32;
+const RACE_PATH = (() => { let L = 0; for (let i = 0; i < RACE_G.length; i++) { const a = RACE_G[i], b = RACE_G[(i + 1) % RACE_G.length]; L += Math.hypot(a[0] - b[0], a[1] - b[1]) * 16; } return Math.max(200, L - RACE_G.length * RACE_R * 1.6); })();
+const RACE_SPD = [.7, 1.2, 1.45, 1.75, 2.1, 2.5, 3, 3.2], RACE_WAIT = 4000, RACE_TOP = 30;
+const RACEG = new Map();
+function raceOf() { if (!V) return null; V.race = V.race && typeof V.race === 'object' ? V.race : {}; const R = V.race; R.a = R.a && typeof R.a === 'object' ? R.a : {}; R.r = R.r && typeof R.r === 'object' ? R.r : {}; return R; }
+function raceSpd(s, id) { if (!id) return 1; const r = rideOf(s); if (!r.own[id]) return 0; const sk = RIDE_SKY.find(q => q[0] === id); if (sk) return sk[2]; const d = RIDES.find(q => q[0] === id); if (!d) return 0; return (RACE_SPD[d[1]] || 1) * (1 + .04 * Math.max(0, (r.own[id] | 0) - 1)); }
+function racePub(s, nm) { const R = raceOf(); if (!R) return { t: 'race', a: [], r: {} }; const a = Object.entries(R.a).map(([n, v]) => [n, v[0], v[1]]).sort((x, y) => x[1] - y[1]).slice(0, RACE_TOP); return { t: 'race', a, r: R.r, my: R.a[nm] || null }; }
+function raceMsg(ws, me, m) {
+  const s = me.save; if (!s || !V) return; const now = Date.now(), R = raceOf();
+  if (m.t === 'race_get') return send(ws, racePub(s, me.name));
+  if (m.t === 'race_go') { if (now - (me.rcT || 0) < 1500) return; me.rcT = now;
+    const id = typeof m.id === 'string' ? m.id.slice(0, 20) : ''; if (id && !raceSpd(s, id)) return send(ws, { t: 'race_no', w: '그 탈것이 없어요' });
+    const [gx, gy] = RACE_G[0]; if (Math.hypot(me.x - (gx * 16 + 8), me.y - (gy * 16 + 8)) > 16 * 7) return send(ws, { t: 'race_no', w: '출발선 곁에서 출발해요' });
+    let g = null; for (const [k, v] of RACEG) { if (now - v.at > 6e5) RACEG.delete(k); else if (v.at > now + 600 && !g) g = v; }
+    if (!g) { g = { id: (now % 1e8).toString(36) + Math.random().toString(36).slice(2, 5), at: now + RACE_WAIT, n: me.name, mem: new Set(), L: [] }; RACEG.set(g.id, g); broadcast({ t: 'race_open', g: g.id, n: me.name, in: RACE_WAIT }, ws); }
+    g.mem.add(me.key); me.rc = { g: g.id, at: g.at, id };
+    return send(ws, { t: 'race_at', g: g.id, in: g.at - now, id, n: g.mem.size }); }
+  if (m.t === 'race_end') { const rc = me.rc; me.rc = null; if (!rc || rc.g !== m.g) return; const g = RACEG.get(rc.g), el = now - rc.at, ms = Math.round(Number(m.ms) || 0);
+    if (!(ms > 0) || Math.abs(ms - el) > 2500 || el > 6e5) return send(ws, { t: 'race_no', w: '기록이 맞지 않아요' });
+    const [gx, gy] = RACE_G[0]; if (Math.hypot(me.x - (gx * 16 + 8), me.y - (gy * 16 + 8)) > 16 * 8) return send(ws, { t: 'race_no', w: '출발선으로 돌아와야 끝나요' });
+    const sp = raceSpd(s, rc.id), min = RACE_PATH / (62 * Math.max(1, sp) * 1.9 * 1.1 + 80) * 1000; if (sp <= 0 || ms < min) { susNote(me, '경주 기록이 너무 빨라요 ' + ms + 'ms · ' + (rc.id || '걸어서')); return send(ws, { t: 'race_no', w: '기록이 맞지 않아요' }); }
+    const res = { t: 'race_done', ms, id: rc.id }, my = R.a[me.name]; if (!my || ms < my[0]) { R.a[me.name] = [ms, rc.id, now]; res.pb = 1; }
+    const rk = rc.id || 'walk', rr = R.r[rk]; if (!rr || ms < rr[1]) { R.r[rk] = [me.name, ms, now]; res.rr = 1; }
+    const all = Object.values(R.a).map(v => v[0]).sort((a, b) => a - b); res.rank = all.indexOf(R.a[me.name][0]) + 1; res.of = all.length; vMark();
+    if (g) { g.L.push([me.name, ms, rc.id]); if (g.L.length > 1 || g.mem.size > 1) { const o = { t: 'race_res', g: g.id, L: g.L, n: g.mem.size }; for (const [w2, p2] of players) if (g.mem.has(p2.key)) send(w2, o); } }
+    if (res.rank === 1 && res.pb) { broadcast({ t: 'big', g: 2, text: '🏁 ' + me.name + ' 님이 경주 트랙 새 기록 · ' + (ms / 1000).toFixed(2) + '초' }); }
+    return send(ws, Object.assign(res, racePub(s, me.name), { t: 'race_done' })); }
+  if (m.t === 'race_quit') { const rc = me.rc; me.rc = null; const g = rc && RACEG.get(rc.g); if (g) g.mem.delete(me.key); }
+}
 function brgMsg(ws, me, m) {
   const s = me.save; if (!s) return; const b = brgOf(); if (!b) return;
   if (m.t === 'brg_get') { send(ws, brgPub(s)); return; }
@@ -5063,7 +5105,7 @@ process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
 /* 🧪 tests/consistency.py: 화면(index.html)과 같아야 하는 값을 꺼내 보여요 (DUMP_CONSTS=1이면 서버를 켜지 않고 끝) */
-if (process.env.DUMP_CONSTS) { lookFlat(); process.stdout.write('@@' + JSON.stringify({ SPEC: SPEC.map(q => q.join('|')), XC: XC.map(q => [q[0], q[1]]), XC_DAY, G3: Array.from({ length: FISH_MAX }, (_, i) => g3Need(i)).join(','), HON_G3, XT_ORN, XT_MAX, RIDE_SKY, DYE_T, CG_POOL, CG_W, CG_PRICE, GB_POOL, CG_BOXP: Object.fromEntries(Object.entries(CG_BOX).map(([k, v]) => [k, v.price])), HAIR_N, HS_N, BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, PAGES: PAGES_J, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES }) + '\n', () => process.exit(0)); }   /* 12-24: 64KB 넘으면 console.log + exit가 잘려서 다 쓴 뒤에 끝내요 */
+if (process.env.DUMP_CONSTS) { lookFlat(); process.stdout.write('@@' + JSON.stringify({ RACE_G, SPEC: SPEC.map(q => q.join('|')), XC: XC.map(q => [q[0], q[1]]), XC_DAY, G3: Array.from({ length: FISH_MAX }, (_, i) => g3Need(i)).join(','), HON_G3, XT_ORN, XT_MAX, RIDE_SKY, DYE_T, CG_POOL, CG_W, CG_PRICE, GB_POOL, CG_BOXP: Object.fromEntries(Object.entries(CG_BOX).map(([k, v]) => [k, v.price])), HAIR_N, HS_N, BUN: BUN.map(b => [b[0], b[1]]), KEEP_FAV, KP_LV, RF: [RD_MAX, RF_EZ], EZ_SD, FPOOL, HST: HS_TILES, PAGES: PAGES_J, COS_PRICE, COS_RESELL, HF_T, GATE_PRICE, GATE_SD, ZONE_PRICE, RAR_MULT, MYTH_PRICE, ULT_PRICE, ULT_G, GDN_R, SEA2_R, FARM_C, VFK: Object.fromEntries(VF_KEYS.map(k => [k, CF_KINDS[k].map(r => r.slice(0, 3))])), BAIT_SHOP, PET_IDS, ITEM_IDS, LOOK_IDS, SKY_GOLD, CP_RWS: CP_RWS.map(r => r[0]), ZRW, PACK, STAMP_TK, STAMP_MYTH, RIDES, RIDE_RATE, RIDE_PRICE, EZ_G, CEL_FISH: CEL_FISH.map(f => f[0]), FISH_MAX, ENH_S: ENH.S, ENH_GOLD: ENH.P.map((q, i) => ENH_GOLD(i)), ENH_P: ENH.P, ENH_DAILY: ENH.DAILY, ENH_FISH: [ENH.FISH_CAP, ENH.FISH_PER], SKY_R, SKY_GOLD, RTC: Array.from({ length: FISH_MAX }, (_, i) => rtCls(i)).join(','), PLACE: Array.from({ length: FISH_MAX }, (_, i) => placeOf(i)), SELL: [SELL_X, SELL_MX], EZ_ZONES }) + '\n', () => process.exit(0)); }   /* 12-24: 64KB 넘으면 console.log + exit가 잘려서 다 쓴 뒤에 끝내요 */
 server.listen(PORT, IS_CHILD ? '127.0.0.1' : undefined, () => { console.log('물결마을 서버 시작: ' + VILLAGE + '번 마을 · 포트 ' + PORT); if (IS_CHILD && process.send) { const go = () => V ? process.send({ op: 'ready' }) : setTimeout(go, 200); go(); } });
 /* 🏘️ 문(gateway)과 이야기 (IPC): 이 아이디 있어요? · 1번 마을 비밀번호 확인 · 마을 목록 · 초대 코드 */
 if (IS_CHILD && process.send) {
