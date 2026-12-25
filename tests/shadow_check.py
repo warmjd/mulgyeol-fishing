@@ -61,7 +61,9 @@ async def main():
         await A.evaluate("nearAction().fn()"); await A.wait_for_timeout(2200)
         if await A.evaluate("SHD.on"): bad('불빛을 켜도 안 돌아와요')
         await A.evaluate("shdBook()"); await A.wait_for_timeout(700); await A.screenshot(path='/tmp/shd2.png')
-        if '그림자 도감' not in await A.evaluate("document.getElementById('sheet').innerText"): bad('그림자 도감 창이 안 열려요')
+        if '그림자' not in await A.evaluate("document.getElementById('sheet').innerText"): bad('그림자 표식 창이 안 열려요')
+        if not await A.evaluate("(()=>{const id=+Object.keys(SHD.d)[0];return dexCell(id).includes('shdm')})()"): bad('도감 칸에 그림자 표식이 없어요')
+        await A.evaluate("try{closeSheet()}catch(e){};dexSel=-1;openDex&&openDex()"); await A.wait_for_timeout(1200); await A.screenshot(path='/tmp/shd3.png')
         # 🐾 내 반려동물을 누르면 정보 카드
         await A.evaluate("try{closeSheet()}catch(e){};S.cp={k:'cat',c:1,name:'몽실',xp:CP_CUM[12],born:Date.now(),acc:'',own:[],md:60}"); await A.wait_for_timeout(2000)
         await A.evaluate("(()=>{const a=CPA.me,ox=(innerWidth-VW*SC)/2;document.getElementById('cv').dispatchEvent(new PointerEvent('pointerdown',{clientX:ox+(a.x-lastCX)*SC,clientY:(a.y-6-lastCY)*SC,bubbles:true}))})()"); await A.wait_for_timeout(700)
