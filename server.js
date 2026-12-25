@@ -1007,7 +1007,7 @@ wss.on('connection', (ws, req) => {
         const p = { id: nextId++, key, name: row.name, color, admin: ADMINS.has(key), x: 0, y: 0, d: 'down', m: 0, b: 0, here: false,
           save: row.save, look: cleanLook(row.save && row.save.cos && row.save.cos.look, row.save, color), tr: null, sayT: 0, emoT: 0 };
         players.set(ws, p);
-        send(ws, { t: 'login_ok', vn: VILLAGE, id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0, pave: paveCounts(), pf: paveFirst(), f5: f5Open() ? 1 : 0, sst: V && Array.isArray(V.sst) ? V.sst : [], lit: V && V.lit || 0, brg: brgPub(row.save), mp: mpPub(row.save, p.key, p.admin ? 'adm' : 1) }); try { mpSeen(key); } catch (e) { }
+        send(ws, { t: 'login_ok', vn: VILLAGE, id: p.id, name: p.name, color: p.color, save: row.save, isNew, admin: p.admin, reset: sreset ? 1 : 0, season: V ? V.season | 0 : 0, ln: V && (V.season | 0) < 4 ? launchAt() : 0, tn: V && V.tnOn ? 1 : 0, mapm: V && V.med || 0, pave: paveCounts(), pf: paveFirst(), f5: f5Open() ? 1 : 0, sst: V && Array.isArray(V.sst) ? V.sst : [], lit: V && V.lit || 0, brg: brgPub(row.save), mp: mpPub(row.save, p.key, p.admin ? 'adm' : 1) }); try { mpSeen(key); } catch (e) { } try { bhIn(p, isNew); } catch (e) { }
         if (admBob.length) setTimeout(() => send(ws, { t: 'cos_got', ids: admBob, quiet: 1 }), 3000);
         if (p.admin && V) { const d = Math.floor((Date.now() - (V.bkAt || 0)) / 864e5); if (d >= 7) setTimeout(() => send(ws, { t: 'news', text: '💾 ' + (V.bkAt ? '백업한 지 ' + d + '일 됐어요' : '아직 백업을 안 했어요') + ' · 메뉴 → 운영자 → 시험 탭 「모든 저장 내려받기」' }), 8000); }
         // 지금 있는 친구들 알려 주기 / 내가 왔다고 알리기 (외형 포함)
@@ -1140,6 +1140,7 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     const p = players.get(ws); if (!p) return;
     try { iceSet(p); } catch (e) { }
+    try { bhOut(p); } catch (e) { }
     if (p.save && !p.admin) { p.save.lo = Date.now(); queueSave(p.key, p.save); }
     if (p.save && p.save.cpx && p.save.cpx.on) { const x = p.save.cpx; x.got = (x.got | 0) + Math.max(0, Date.now() - x.on); x.on = 0; queueSave(p.key, p.save); }   /* 🎒 펫 탐험: 끄면 멈춰요 */   /* 🌸 오래 떠났다 돌아오면 (숨김) */
     endTrade(p, p.name + ' 님이 마을을 떠났어요');
@@ -1461,6 +1462,33 @@ function bdCosGive(key, s, id, why) { const got = giveCos(s, [id]); s.rev = (s.r
 async function bdBack(p, why) { if (!p.give) return; if (p.give[0] === 'c') { const s = await loadSave(p.by_key); if (s) bdCosGive(p.by_key, s, p.give[1], why); } else await changeBag(p.by_key, { [p.give[0]]: p.give[1] }, why); }
 const fishSpec = a => a ? [a[0], a[1]] : null;
 
+/* 🧭 12-25 플레이 기록 (조돌맹 「유저들의 행동 패턴을 기록하고 데이터를 쌓자 · 더 나은 게임을 위해」): DB 줄 '__behav' (V와 따로 · 사진첩처럼) · 운영자는 안 세요
+   1분마다 접속한 이웃마다 하루 기록 {n 이름, m 켜 둔 분, h[24] 시간대, a 낚시 중 분, w 걸은 분, i 가만히 분, s 들어온 번, ss 머문 분들, c 손으로 낚은 수, z {낚시터: 수}, g+ 늘어난 골드, g- 줄어든 골드}
+   + 처음 기록 ms {키: {n, t0, e {일: 때}}} (z2… 문 · e0… 동쪽 물가 · L5… 강화 · sd10… 손맛 도감 · c1/100/1000… 낚은 수 · r 첫 탈것) · 45일만
+   ⚠️ 대화 글 · 기기 정보는 안 남겨요 · 게임 안 행동만 · 운영자 🏠 운영 「🧭 플레이 기록」에서만 봐요 ---------- */
+const BHK = '__behav', BH_DAYS = 45; let BHV = null, BHD = 0;
+async function bhLoad() { if (BHV) return BHV; try { let r = await db.get(BHK); if (!r) { await db.create(BHK, '플레이 기록', hashCode(crypto.randomBytes(12).toString('hex'))); r = { save: null }; } BHV = r.save && r.save.d ? r.save : { d: {}, ms: {} }; } catch (e) { BHV = BHV || { d: {}, ms: {} }; } BHV.ms = BHV.ms || {}; return BHV; }
+function bhSave() { if (BHD) return; BHD = setTimeout(async () => { BHD = 0; try { const ks = Object.keys(BHV.d).sort(); while (ks.length > BH_DAYS) delete BHV.d[ks.shift()]; await db.save(BHK, BHV); } catch (e) { console.error('bh', e.message); } }, 20000); }
+const bhOk = p => p && p.key && p.save && !p.admin && !ADMINS.has(p.key) && !String(p.key).startsWith('__');
+function bhRec(p) { const d = kstDay(), D = BHV.d[d] || (BHV.d[d] = {}); const r = D[p.key] || (D[p.key] = { n: p.name, m: 0, h: Array(24).fill(0), a: 0, w: 0, i: 0, s: 0, ss: [], c: 0, z: {}, gp: 0, gm: 0 }); r.n = p.name; return r; }
+function bhEv(p, k) { const M = BHV.ms[p.key] || (BHV.ms[p.key] = { n: p.name, t0: Date.now(), e: {} }); M.n = p.name; if (!M.e[k]) { M.e[k] = Date.now(); bhSave(); } }
+function bhIn(p, isNew) { if (!p || !p.key || p.admin || ADMINS.has(p.key) || String(p.key).startsWith('__')) return; bhLoad().then(() => { const r = bhRec(p); r.s++; p.bhIn = Date.now(); if (isNew) { const M = BHV.ms[p.key] || (BHV.ms[p.key] = { n: p.name, t0: Date.now(), e: {} }); M.t0 = Date.now(); } bhSave(); }).catch(() => { }); }
+function bhOut(p) { if (!bhOk(p) || !BHV || !p.bhIn) return; const r = bhRec(p); if (r.ss.length < 30) r.ss.push(Math.round((Date.now() - p.bhIn) / 6e4)); p.bhIn = 0; bhSave(); }
+function bhHold(p, f) { if (!bhOk(p) || !BHV) return; const r = bhRec(p), z = placeOf(f); r.c++; r.z[z] = (r.z[z] | 0) + 1; p.bhH = Date.now(); const n = Object.values(BHV.d).reduce((a, D) => a + ((D[p.key] && D[p.key].c) | 0), 0); for (const t of [1, 10, 100, 500, 1000, 3000, 10000]) if (n >= t) bhEv(p, 'c' + t); }
+function bhTick() { if (!BHV) return; const now = Date.now(), hr = new Date(now + 9 * 3600e3).getUTCHours(); let any = 0;
+  for (const p of players.values()) { if (!bhOk(p)) continue; any = 1; const r = bhRec(p), s = p.save; r.m++; r.h[hr]++;
+    const mv = p.bhX != null && Math.hypot(p.x - p.bhX, p.y - p.bhY) > 24; if (now - (p.bhH || 0) < 90e3) r.a++; else if (mv) r.w++; else r.i++; p.bhX = p.x; p.bhY = p.y;
+    const g = Number(s.gold) || 0; if (p.bhG != null) { if (g > p.bhG) r.gp += g - p.bhG; else r.gm += p.bhG - g; } p.bhG = g;
+    for (const z of zonesOf(s)) if (z > 1) bhEv(p, 'z' + z); if (Array.isArray(s.ez)) for (const e of s.ez) bhEv(p, 'e' + e);
+    const L = (s.enh && s.enh.max) | 0; for (let k = 5; k <= L; k += 5) bhEv(p, 'L' + k); const sd = s.sdex ? Object.keys(s.sdex).length : 0; for (let k = 10; k <= sd; k += k < 100 ? 10 : 50) bhEv(p, 'sd' + k);
+    if (s.ride && s.ride.own && Object.keys(s.ride.own).length) bhEv(p, 'r'); }
+  if (any) bhSave(); }
+setInterval(() => { bhLoad().then(bhTick).catch(() => { }); }, process.env.TEST_BH ? 5e3 : 60e3);   /* 시험 서버 TEST_BH=1은 5초마다 */
+function bhRep(days) { const B = BHV || { d: {}, ms: {} }, ks = Object.keys(B.d).sort().slice(-Math.max(1, Math.min(BH_DAYS, days | 0 || 7))), P = {}, H = Array(24).fill(0), Z = {}, DAY = [];
+  for (const d of ks) { let dm = 0, du = 0; for (const [k, r] of Object.entries(B.d[d] || {})) { const q = P[k] || (P[k] = { n: r.n, m: 0, a: 0, w: 0, i: 0, s: 0, ss: [], c: 0, gp: 0, gm: 0, days: 0, last: d, z: {} }); q.n = r.n; q.m += r.m; q.a += r.a; q.w += r.w; q.i += r.i; q.s += r.s; q.ss.push(...(r.ss || [])); q.c += r.c; q.gp += r.gp; q.gm += r.gm; q.days++; q.last = d; for (const z in r.z) { q.z[z] = (q.z[z] | 0) + r.z[z]; Z[z] = (Z[z] | 0) + r.z[z]; } (r.h || []).forEach((v, i) => H[i] += v); dm += r.m; du++; } DAY.push([d, du, dm]); }
+  const people = Object.entries(P).map(([k, q]) => { const ss = q.ss.slice().sort((a, b) => a - b); const fz = Object.entries(q.z).sort((a, b) => b[1] - a[1])[0]; const M = B.ms[k]; return { n: q.n, m: q.m, a: q.a, w: q.w, i: q.i, s: q.s, med: ss.length ? ss[ss.length >> 1] : 0, c: q.c, gp: q.gp, gm: q.gm, days: q.days, last: q.last, fz: fz ? +fz[0] : 0, t0: M ? M.t0 : 0 }; }).sort((a, b) => b.m - a.m);
+  const ms = Object.values(B.ms).map(M => ({ n: M.n, t0: M.t0, e: M.e })).sort((a, b) => (a.t0 || 0) - (b.t0 || 0));
+  return { from: ks[0] || '', to: ks[ks.length - 1] || '', people, hours: H, zones: Z, days: DAY, ms }; }
 /* 📊 12-23 쓰임 기록 (조돌맹 「기록만 일단 · 나중에 전체적으로 보게」): V.use {날짜: {키: [횟수, [사람 키]]}} · 30일만 · 운영자는 안 세요
    키: m:메시지(서버가 받은 행동) · w:창 제목 · p:장소 칩 (화면이 1분마다 'use'로 모아 보내요) · 운영자 op 'use' {days} → 'use_rep' */
 const USE_SKIP = new Set(['pos', 'ping', 'hpos', 'save', 'use', 'cfh', 'hs_hit', 'cel_t', 'rt', 'skt']);
@@ -1638,7 +1666,8 @@ function onMsg(ws, me, m) {
       if (m.fc === 1 && picked && placeOf(f) === 29) try { swbDrop(ws, me); } catch (e) { }
       if (m.fc === 1 && picked) try { xtDrop(ws, me); } catch (e) { }
       if (m.fc === 1 && picked) try { nyDrop(ws, me); } catch (e) { }
-      if (m.fc === 1 && picked) try { mfAdd(ws, me, m.f | 0); } catch (e) { }   /* 🐟 이달의 큰 물고기 */   /* 🎆 12-25 불꽃 씨앗 */
+      if (m.fc === 1 && picked) try { mfAdd(ws, me, m.f | 0); } catch (e) { }
+      if (m.fc === 1) try { bhHold(me, m.f | 0); } catch (e) { }   /* 🧭 플레이 기록 */   /* 🐟 이달의 큰 물고기 */   /* 🎆 12-25 불꽃 씨앗 */
       if (m.fc === 1 && picked) try { brgDrop(ws, me); } catch (e) { }
       if (m.fc === 1 && picked) try { mpDrop(ws, me); } catch (e) { }   /* 🏞️ 12-25 모두의 물가 재료 */   /* 🌉 12-25 떠내려온 판자 */
       if (m.fc === 1 && picked) try { xcDrop(ws, me); } catch (e) { }   /* 🎁 12-24 크리스마스 소장품 */   /* 🎄 12-23 트리 장식 */   /* 🫧 12-23 샘물 한 병 */   /* 🎣 12-14 옛 찌 낚기 */
@@ -2187,6 +2216,7 @@ function onMsg(ws, me, m) {
         if (v === 'now') V.go.at = Date.now(); else if (v === 'def') V.go.at = GO_AT0; else if (v === 'reset') { V.gf = {}; V.gr = {}; V.gse = 0; } else { const t = Date.parse(v); if (!t) return ok('날짜를 못 읽었어요'); V.go.at = t; }
         if (v !== 'reset') V.gann = goOpen() ? (v === 'now' ? 0 : 1) : 0; vMark(); broadcast(goPub()); return ok('☁️ 그랜드 오픈: ' + new Date(goAt()).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + (v === 'reset' ? ' · 최초 기록 · 순위를 지웠어요' : '')); }
       if (m.op === 'use') { const r = useRep(m.days); return send(ws, { t: 'use_rep', days: m.days | 0 || 7, ...r }); }
+      if (m.op === 'bh') { bhLoad().then(() => send(ws, Object.assign({ t: 'bh_rep', dd: m.days | 0 || 7 }, bhRep(m.days)))).catch(() => { }); return; }
       if (m.op === 'mp') return mpAdm(m, ok);
       if (m.op === 'ny') return nyAdm(m, ok);
       if (m.op === 'pot') return potAdm(m, ok);
