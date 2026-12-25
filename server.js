@@ -2647,7 +2647,7 @@ const DK_TK = [100, 50, 30], WK_TK = [1000, 500, 300];
 function tkKeyOf(name) { for (const [k, r] of rosterCache) if (r && r.name === name) return k; return null; }
 /* 🎁 12-25 조돌맹 「보상을 돈이나 탈것 말고 감성적으로 · 다른 아이디어」: 예전 뽑기권 · 강화 상자 보상은 모두 「물결 보물」 하나로 (돈으로 못 사는 것 · 처음 찾으면 보물관에 이름) · 많이 받던 보상일수록 높은 등급 이상 */
 const tkToT = n => n >= 1000 ? 4 : n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0;
-function tdGift(key, minT, why) { if (!key) return Promise.resolve(); return withLock(key, async () => { const s = await loadSave(key); if (!s) return; let q = null; for (let t = minT | 0; t >= 0 && !q; t--) q = tdRoll(s, t);
+function tdGift(key, minT, why) { minT = 0;   /* 12-25 밤 조돌맹 「주간 1등도 똑같이 랜덤으로 · 늘 헤비 유저라」: 보상 보물도 등급은 낚을 때와 같은 운 (minT는 안 써요) */ if (!key) return Promise.resolve(); return withLock(key, async () => { const s = await loadSave(key); if (!s) return; let q = null; for (let t = minT | 0; t >= 0 && !q; t--) q = tdRoll(s, t);
   if (!q) { addMail(key, why + ' · 물결 보물을 이미 모두 모았어요'); return; } giveCos(s, [q.id]); s.rev = (s.rev | 0) + 1; queueSave(key, s); const nm = (rosterCache.get(key) || {}).name || key, first = tdxMark({ name: nm }, q.id);
   const l = liveByKey(key); if (l && l[1].save === s) send(l[0], { t: 'td', id: q.id, T: q.T, rev: s.rev, first: first ? 1 : 0, why }); addMail(key, why + ' · 🎁 ' + TD_TN[q.T] + ' 보물 하나 (가방 · 보물관에서 봐요)');
   if (q.T >= 4) broadcast({ t: 'big', g: 3, text: '🎁 ' + nm + ' 님이 ' + TD_TN[q.T] + ' 보물을 받았어요' }); }).catch(e => console.error('tdGift', e.message)); }
