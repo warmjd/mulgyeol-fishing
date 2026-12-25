@@ -1349,7 +1349,7 @@ function skyWmax(s) { const lv = (s && s.enh && s.enh.lv) | 0, g = Math.min(5, 1
   for (const id in SKY_R) { const [r, k, c] = SKY_R[id]; if (c === 'wish') continue; let wt = SKY_RW[r] * (r >= 2 ? lk : 1) * (r >= 3 && lv >= 37 ? 1.5 : 1); if (k === 'c') wt = 3; if (id === 'rabbit') wt = .06; else if (id === 'moonp') wt = .5; else if (id === 'promise') wt = .25; w[r] += wt; }
   w.lk = lk; w.lv = lv; return w; }   /* index.html SKY_PRICE와 같아요 */
 /* 🚩 12-23 조돌맹 「깃발이 사람 수보다 많아 모두 우승 같아 · 보상도 적고 경쟁도 사라짐」: 한 사람 깃발 제한 없음 · 주말에 깃발 수 1~3등만 뽑기권 FLAG_RK (같으면 그 주 깃발 점수 합) · 황금 깃발 FLAG_GZ_TK */
-const FLAG_RK = [500, 250, 120], FLAG_GZ_TK = 300;
+const FLAG_RK = [500, 250, 120], FLAG_GZ_TK = 300, RANK_RW_OFF = 1;   /* 12-25 밤 조돌맹 「유저가 적어 낚시왕 · 깃발 경쟁이 없어 · 늘 같은 사람」: 순위 보상(하루 낚시왕 · 주간 대회 · 깃발 · 황금 깃발)은 안 줘요 · 기록 · 칭호만 */
 const FLAG_CAP = Infinity, FLAG_TK = 3, FLAG_G = 5e5,   /* 2026-11-30: 500만 → 50만 */ SFLAGS = ["sft_dr", "sft_pi", "sft_kn", "sft_st", "sft_sa", "sft_cr", "sft_ga", "sf_star", "sf_heart", "sf_fish", "sf_wave", "sf_rainbow", "sf_moon", "sf_sun", "sf_flower", "sf_clover", "sf_check", "sf_straw", "sf_anchor", "sf_cat", "sf_paw", "sf_snow", "sf_leaf", "sf_cloud", "sf_carp", "sf_fire", "sf_lantern", "sf_galaxy", "sf_crown", "sf_dragon", "sf_aurora"];   /* 🎨 깃발 치장 (index.html SFLAG와 같아요) */
 const sfOf = s => s && SFLAGS.includes(s.sflag) && ownsCos(s, s.sflag) ? s.sflag : '';
 /* 🌟 황금 깃발 (2026-11-18): 매주 낚시터 한 곳 · 그 주 깃발 주인은 강화 상자(특) + 2억 더 (지난주 사람들이 낚은 곳 중에서 뽑아요) */
@@ -1381,8 +1381,8 @@ function flagCatch(me, f, sh) { const F = flagOf(); if (!F || !me.here) return; 
 /* 🌊 이번 주 응원 상자 (2026-11-18): 월요일부터 첫 접속 때 · 전투력 1위의 절반이 안 되면 강화 상자(대) · 3/4이 안 되면 (중) · 1위 이름으로 */
 function supBox(ws, p) { return;   /* 2026-12-02: 1위 대비 응원 상자 없앰 */ const s = p.save; if (!s || p.admin) return; const w = wkId(); if (s.wsp === w) return; const K = xKing.hl, top = K ? K.n | 0 : 0; if (!top || K.key === p.key) return; s.wsp = w; queueSave(p.key, s);
   const r = cpOf(s) / top; if (r >= .75) return; enhPack(p.key, r < .5 ? 'A' : 'B', '⚔️ 전투력 1위 ' + K.name + ' 님의 응원 상자 (이번 주)'); }
-function flagPay(ws, me) { if (V && V.fgpend && V.fgpend[me.key]) { delete V.fgpend[me.key]; vMark(); tkGift(me.key, FLAG_GZ_TK, '🌟 지난주 황금 깃발'); }
-  if (V && V.fpend2 && V.fpend2[me.key]) { const [t, r, c] = V.fpend2[me.key]; delete V.fpend2[me.key]; vMark(); tkGift(me.key, t, '🚩 지난주 깃발 ' + r + '등 (' + c + '개)'); }
+function flagPay(ws, me) { if (V && V.fgpend && V.fgpend[me.key]) { delete V.fgpend[me.key]; vMark(); if (!RANK_RW_OFF) tkGift(me.key, FLAG_GZ_TK, '🌟 지난주 황금 깃발'); }
+  if (V && V.fpend2 && V.fpend2[me.key]) { const [t, r, c] = V.fpend2[me.key]; delete V.fpend2[me.key]; vMark(); if (!RANK_RW_OFF) tkGift(me.key, t, '🚩 지난주 깃발 ' + r + '등 (' + c + '개)'); }
   if (!V || !V.fpend || !V.fpend[me.key]) return; const n = V.fpend[me.key] | 0; delete V.fpend[me.key]; vMark();
   enhPack(me.key, 'B', '🚩 지난주 낚시터 깃발 ' + n + '개 강화 상자', n); }
 function flagBoard() { const F = flagOf(), out = {}; if (!F) return out; for (const z in F.z) out[z] = Object.values(F.z[z]).sort((a, b) => b.c - a.c).slice(0, 3).map(e => [e.n, e.c]); return out; }
@@ -3004,7 +3004,7 @@ function vMark() { vDirty = true; }
 const WF_IDS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97];   // index.html과 같아요
 const wfWeek = () => Math.floor((Date.now() + 9 * 3600e3 - Date.UTC(2026, 0, 5)) / (7 * 864e5)), wfId = w => WF_IDS[((w % WF_IDS.length) + WF_IDS.length) % WF_IDS.length];
 function wfState() { const w = wfWeek(); V.wf = V.wf && typeof V.wf === 'object' ? V.wf : { w, top: {} }; V.wfHist = Array.isArray(V.wfHist) ? V.wfHist : [];
-  if (V.wf.w !== w) { const prevW = V.wfHist[0] && V.wfHist[0].n, tops = Object.entries(V.wf.top || {}).sort((a, b) => b[1] - a[1]), win = tops.filter(t => t[0] !== prevW);   /* 🏅 2026-12-02: 지난주 우승자는 한 주 쉬어요 (기록 순위엔 그대로) */ if (win.length) V.wfHist.unshift({ w: V.wf.w, id: wfId(V.wf.w), n: win[0][0], len: win[0][1], top3: tops.slice(0, 3) }); win.slice(0, 3).forEach((t, i) => tkGift(tkKeyOf(t[0]), WK_TK[i], '🏅 주간 낚시 대회 ' + (i + 1) + '등 (' + t[1] + 'cm)')); if (V.wfHist.length > 30) V.wfHist.length = 30; V.wf = { w, top: {} }; vMark(); }
+  if (V.wf.w !== w) { const prevW = V.wfHist[0] && V.wfHist[0].n, tops = Object.entries(V.wf.top || {}).sort((a, b) => b[1] - a[1]), win = tops.filter(t => t[0] !== prevW);   /* 🏅 2026-12-02: 지난주 우승자는 한 주 쉬어요 (기록 순위엔 그대로) */ if (win.length) V.wfHist.unshift({ w: V.wf.w, id: wfId(V.wf.w), n: win[0][0], len: win[0][1], top3: tops.slice(0, 3) }); if (!RANK_RW_OFF) win.slice(0, 3).forEach((t, i) => tkGift(tkKeyOf(t[0]), WK_TK[i], '🏅 주간 낚시 대회 ' + (i + 1) + '등 (' + t[1] + 'cm)')); if (V.wfHist.length > 30) V.wfHist.length = 30; V.wf = { w, top: {} }; vMark(); }
   return V.wf; }
 const wfPub = () => { const S = wfState(); return { w: S.w, id: wfId(S.w), top: Object.entries(S.top).sort((a, b) => b[1] - a[1]).slice(0, 10), hist: V.wfHist.slice(0, 10), ends: Date.UTC(2026, 0, 5) + (S.w + 1) * 7 * 864e5 - 9 * 3600e3 }; };
 async function socMsg(ws, me, m) {
@@ -5208,7 +5208,7 @@ function cmpGet(ws, me) { withLock(me.key, async () => { const s = me.save; if (
 function dayPts(me, s, oldSd) { const nsd = s.sdex || {}; let pts = 0; for (const k in nsd) { const dn = Math.max(0, (nsd[k] | 0) - (oldSd[k] | 0)); if (dn) pts += dn * (isMyth(+k) ? 100 : 1); } pts = Math.round(pts * (1 - .95 * (me.arx || 0))); return pts; }
 function dayAdd(key, name, n) { if (!V || !n) return; const d = kstDay(); if (!V.dk || V.dk.d !== d) { dayClose(); V.dk = { d, p: {} }; } const p = V.dk.p; p[key] = p[key] || { n: 0, name }; p[key].n += n; p[key].name = name; vMark(); dkSoon(); }
 function dayClose() { if (!V || !V.dk || V.dk.paid) return; const arr = Object.entries(V.dk.p).sort((a, b) => b[1].n - a[1].n); V.dk.paid = 1; const prevK = V.dkLast && V.dkLast.k, arr2 = arr.filter(e => e[0] !== prevK); if (!arr2.length || V.dk.d === kstDay()) return; const [k, r] = arr2[0];   /* 🎣 2026-12-02: 어제 낚시왕은 하루 쉬어요 */
-  arr2.slice(0, 3).forEach(([k2, r2], i) => tkGift(k2, DK_TK[i], '🎣 ' + V.dk.d + ' 하루 낚시왕 ' + (i + 1) + '등 (' + r2.n + '마리)'));   /* 12-23: 1~3등 100 · 50 · 30장 */
+  if (!RANK_RW_OFF) arr2.slice(0, 3).forEach(([k2, r2], i) => tkGift(k2, DK_TK[i], '🎣 ' + V.dk.d + ' 하루 낚시왕 ' + (i + 1) + '등 (' + r2.n + '마리)'));   /* 12-23: 1~3등 100 · 50 · 30장 */
   broadcast({ t: 'news', text: '🎣 어제의 낚시왕은 ' + r.name + ' 님! (' + r.n + '마리) 탈것 뽑기권을 받았어요' }); V.dkLast = { d: V.dk.d, name: r.name, n: r.n, k }; }
 const dkPub = () => { const d = kstDay(), dk = V && V.dk && V.dk.d === d ? V.dk : null; return { t: 'dayk', d, list: dk ? Object.values(dk.p).sort((a, b) => b.n - a.n).slice(0, 10) : [], last: V && V.dkLast || null, g: DAYK_G }; };
 let dkT = 0; function dkSoon() { if (dkT) return; dkT = setTimeout(() => { dkT = 0; broadcast(dkPub()); }, 1500); }
