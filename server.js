@@ -1202,9 +1202,9 @@ function iceOff(p) { if (V && V.ice && V.ice[p.key]) { delete V.ice[p.key]; vMar
 
 /* ---------- 🎣 낚시 자리의 흔적 (2026-11-17): 한자리에서 오래 낚으면 의자 · 미끼통이 남고, 큰 걸 낚은 자리엔 물고기 팻말 · 하루 동안
    한 사람에 의자 하나 · 팻말 하나 (가장 최근) · V.trc에 저장 · 바뀔 때만 작은 메시지 ---------- */
-const TRC_MS = 864e5, TRC_SIT = 5;   // 같은 자리(3칸 안)에서 5마리부터 의자
-function trcPub() { if (!V || !V.trc) return []; const now = Date.now(), out = []; for (const k in V.trc) { const e = V.trc[k]; if (!e || now - e.t > TRC_MS) { delete V.trc[k]; vMark(); continue; } out.push(e); } return out; }
-function trcPut(key, e) { V.trc = V.trc || {}; V.trc[key] = e; vMark(); broadcast({ t: 'trc_add', e }); }
+const TRC_MS = 864e5, TRC_SIT = 5, TRC_PZ = 2, TRC_ALL = 12;   // 같은 자리(3칸 안)에서 5마리부터 의자
+function trcPub() { if (!V || !V.trc) return []; const now = Date.now(), out = []; for (const k in V.trc) { const e = V.trc[k]; if (!e || now - e.t > TRC_MS) { delete V.trc[k]; vMark(); continue; } if (!e.id) e.id = k; out.push(e); } return out; }
+function trcPut(key, e) { V.trc = V.trc || {}; e.id = key; V.trc[key] = e; vMark(); broadcast({ t: 'trc_add', e }); }
 /* 🪧 같은 자리에서 손으로 1,000마리 → 그 자리에 내 이름 팻말이 영원히 (숨김 · 3칸 묶음) */
 const SPOT_N = 1000;
 function spotCatch(me) { const s = me.save; if (!s || !V || !me.here || (me.m & 4) || !(me.x > 0) || me.y >= 100 * 16) return; const k = Math.round(me.x / 48) + ',' + Math.round(me.y / 48);
@@ -1218,8 +1218,16 @@ function trcNote(ws, me, m) { if (!V || !V.trc) return; const now = Date.now(); 
   vMark(); broadcast({ t: 'trc_add', e }); }
 function trcCatch(me, f, c, sh) { if (!V || !me.here || (me.m & 4) || !(me.x > 0) || me.y >= 100 * 16) return; const now = Date.now();
   const sp = me.spot; if (!sp || Math.hypot(me.x - sp.x, me.y - sp.y) > 48) me.spot = { x: me.x, y: me.y, d: me.d, n: 0, t0: now }; const S2 = me.spot; S2.n++; S2.x = me.x; S2.y = me.y; S2.d = me.d;
-  if (S2.n >= TRC_SIT && (S2.n === TRC_SIT || S2.n % 5 === 0)) { const o0 = V.trc && V.trc[me.key + ':s'], same = o0 && Math.hypot(o0.x - S2.x, o0.y - S2.y) < 48 && now - o0.t < TRC_MS;
-    trcPut(me.key + ':s', Object.assign({ k: 's', n: me.name, x: S2.x, y: S2.y, d: S2.d, c: S2.n, m: Math.round((now - S2.t0) / 60000), t: now, sk: trsKey(trsOf(me.save)) }, same ? { w: o0.w || '', v: o0.v || [] } : {})); }
+  if (S2.n >= TRC_SIT && (S2.n === TRC_SIT || S2.n % 5 === 0)) {   /* 🪑 12-25 밤: 의자는 여러 개 · 같은 물가(낚시터)에 TRC_PZ 2개까지 · 모두 TRC_ALL 12개 · 넘으면 가장 오래된 것부터 사라져요 */
+    V.trc = V.trc || {}; const z = (() => { try { return placeOf(f) | 0; } catch (e) { return 0; } })(), mine = [];
+    for (const k in V.trc) { const q = V.trc[k]; if (q && q.k === 's' && q.n === me.name && now - q.t < TRC_MS) mine.push([k, q]); }
+    let hit = mine.find(([, q]) => Math.hypot(q.x - S2.x, q.y - S2.y) < 48), key = hit && hit[0];
+    if (!key) { const sameZ = mine.filter(([, q]) => (q.z | 0) === z).sort((a, b) => a[1].t - b[1].t), drop = [];
+      if (sameZ.length >= TRC_PZ) drop.push(sameZ[0]); else if (mine.length >= TRC_ALL) drop.push(mine.slice().sort((a, b) => a[1].t - b[1].t)[0]);
+      for (const [k] of drop) { delete V.trc[k]; broadcast({ t: 'trc_del', id: k }); }
+      key = me.key + ':s:' + z + ':' + now.toString(36); }
+    const o0 = hit && hit[1];
+    trcPut(key, Object.assign({ id: key, k: 's', z, n: me.name, x: S2.x, y: S2.y, d: S2.d, c: S2.n, m: Math.round((now - S2.t0) / 60000), t: now, sk: trsKey(trsOf(me.save)) }, o0 ? { w: o0.w || '', v: o0.v || [] } : {})); }
   /* 🪑 12-25 의자 한마디: 이웃의 의자 곁(3칸)에서 손으로 낚으면 「다녀감」 · 한 의자에 8명까지 · 한 사람 한 번 */
   if (V.trc) for (const k in V.trc) { const e = V.trc[k]; if (!e || e.k !== 's' || e.n === me.name || now - e.t > TRC_MS || Math.hypot(e.x - me.x, e.y - me.y) > 48) continue; e.v = Array.isArray(e.v) ? e.v : []; if (e.v.some(q => q[0] === me.name) || e.v.length >= 8) continue; e.v.push([me.name, '', now]); vMark(); broadcast({ t: 'trc_add', e }); }
   const r = fishRar(f); if (sh || r >= 3 || c === 'giant') { const old = V.trc && V.trc[me.key + ':b']; const sc = (sh ? 10 : 0) + r + (c === 'giant' ? 1 : 0);

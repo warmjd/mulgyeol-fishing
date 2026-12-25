@@ -15017,7 +15017,7 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1225o',PN_L=[
+const PN_V='1225p',PN_L=[['🪑','낚시 자리 의자 여러 개','같은 자리에서 다섯 마리 낚으면 생기는 의자가 이제 여러 개 남아요. 같은 물가에는 두 개까지, 새로 생기면 가장 오래된 것이 사라져요.'],
  ['🎁','물결 보물','손으로 낚다 보면 아주 가끔 보물이 함께 걸려 올라와요. 찌 210 · 낚싯대 210 · 염색약 36 · 머리 10 · 얼굴 장식 48 · 이름표 30 · 발자국 30 · 칭호 60가지, 소박부터 미스틱까지 6단계예요. 상점에서는 살 수 없고, 거래 게시판에서 이웃과 바꿀 수 있어요.'],
  ['💎','물결 보물관','축제 광장 동쪽 끝에 보물관이 생겼어요. 마을 누군가 처음 찾은 보물은 칸이 채워지고 처음 찾은 이웃의 이름이 남아요. 아직 아무도 못 찾은 칸은 비어 있어요.'],
  ['🏅','보상이 보물로','트리 · 반려동물 레벨 · 손맛 도감 · 구름 도감 · 배낚시 같은 보상은 이제 뽑기권 대신 물결 보물이에요 (등급은 낚을 때처럼 운). 낚시왕 · 주간 대회 · 깃발은 순위 보상 없이 기록과 칭호만 남아요.'],
@@ -15660,7 +15660,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(m.t==='wb'){wbBloom(m.n|0,m.d|0)}
     else if(m.t==='hof'){MMH={f:m.f||[],wf:m.wf||[]};if(!$('sheetwrap').hidden&&/물결마을의 기억/.test(sheetTT()))mmSheet()}
     else if(m.t==='flags'||m.t==='flag'||m.t==='flagc'){flagMsg(m);if(m.t==='flags'&&S.sflag&&!flagMsg.sent){flagMsg.sent=1;Net.send({t:'sflag',id:S.sflag})}}
-    else if(m.t==='trc'){TRC.clear();(m.list||[]).forEach(e=>TRC.set(e.n+e.k,e))}else if(m.t==='trc_add'){if(m.e)TRC.set(m.e.n+m.e.k,m.e);try{if(chairOpen()&&m.e&&m.e.k==='s'&&m.e.n===CHS&&!(document.activeElement&&document.activeElement.id==='tnW'))chairSheet(m.e.n)}catch(x){}}
+    else if(m.t==='trc'){TRC.clear();(m.list||[]).forEach(e=>TRC.set(e.id||e.n+e.k,e))}else if(m.t==='trc_del'){TRC.delete(m.id)}else if(m.t==='trc_add'){if(m.e){if(m.e.id&&m.e.k==='b')TRC.delete(m.e.n+m.e.k);TRC.set(m.e.id||m.e.n+m.e.k,m.e)}try{if(chairOpen()&&m.e&&m.e.k==='s'&&m.e.n===CHS&&!(document.activeElement&&document.activeElement.id==='tnW'))chairSheet(m.e.n)}catch(x){}}
     else if(m.t==='leave'){const o=others.get(m.id);if(o){o.tag.remove();if(o.bub)o.bub.remove();others.delete(m.id)}if(TR.asking===m.id)TR.asking=0;if(tradeOpen())renderTrade()}
     else if(m.t==='s')m.p.forEach(a=>{const o=others.get(a[0]);if(!o)return;o.tx=a[1];o.ty=a[2];o.d=a[3];o.m=a[4]&1;o.boat=(a[4]&2)>0;o.cel=(a[4]&4)>0;o.sit=(a[4]&8)>0;{const nb=a[5]|0;if(nb!==o.b&&nb>0){o.castAt=performance.now();o.landed=0;o._b=nb}o.b=nb;const nf=a[6]|0;if(nf!==o.fs){if(nf===4||(o.fs===3&&nf===0&&nb===0))o.yankAt=performance.now();if(nf===2)o.biteAt=performance.now();o.fs=nf}}if(!o.seen){o.x=o.tx;o.y=o.ty;o.seen=true}});
     /* 3단계: 친구의 외형 · 말 · 감정표현 */
@@ -16323,7 +16323,7 @@ if(!TRC.size||!P||F.mode!=='idle'||P.sit||inRealm()||HUNT.on||CEL.on)return null
   TRC.forEach(e=>{if(e.k!=='s'||now-e.t>864e5||HIDE.has(e.n))return;const[X,Y]=chairAt(e),d=Math.hypot(X-P.x,Y-P.y);if(d<bd){bd=d;b=e}});if(!b)return null;return{type:'x',label:'의자 ·<br>한마디',fn:()=>chairSheet(b.n)}}
 const chairOpen=()=>!$('sheetwrap').hidden&&/낚시 자리$/.test(sheetTT());
 let CHS='';
-function chairSheet(n){CHS=n;const e=TRC.get(n+'s');if(!e){if(chairOpen())closeSheet();return}const me=Net.me&&Net.me.name===n,L=e.v||[],mine=L.find(q=>Net.me&&q[0]===Net.me.name);
+function chairSheet(n){CHS=n;let e=null,bd=1e9;TRC.forEach(q=>{if(q.k!=='s'||q.n!==n||!P)return;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;e=q}});if(!e){if(chairOpen())closeSheet();return}const me=Net.me&&Net.me.name===n,L=e.v||[],mine=L.find(q=>Net.me&&q[0]===Net.me.name);
   let h='<div class="parch" data-bk="one" style="padding:14px 22px 18px;color:#5a4030">';
   h+='<div style="text-align:center;font-weight:800;font-size:15px">'+esc(n)+' 님의 낚시 자리</div><div style="text-align:center;font-size:12px;color:#8a6e52;margin:2px 0 10px">'+e.c+'마리 · '+(e.m|0)+'분 · '+ago(e.t)+' · 하루 지나면 의자와 같이 사라져요</div>';
   h+='<div style="background:#fffaf0;border:1px dashed #d8c49a;border-radius:10px;padding:10px;text-align:center;font-size:14px;min-height:20px">'+(e.w?'「'+esc(e.w)+'」':'<span style="color:#a89478;font-size:12.5px">'+(me?'의자에 한마디를 남겨 보세요':'아직 한마디가 없어요')+'</span>')+'</div>';
