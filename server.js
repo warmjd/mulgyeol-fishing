@@ -433,6 +433,7 @@ function cleanLook(l, save, color) {
   const n = (v, max, d) => Number.isInteger(v) && v >= 0 && v < max ? v : d;
   const o = { h: 0, k: n(l.k, 5, 0), s: n(l.s, 10, color | 0) };
   for (const k in LOOK_IDS) { const v = l[k]; o[k] = LOOK_IDS[k].includes(v) && (FREE.has(v) || own.has(v)) ? v : LOOK_IDS[k][0]; }
+  if (typeof l.bob === 'string' && /^cb_\d+$/.test(l.bob) && own.has(l.bob) && V && V.diy && V.diy[l.bob] && !V.diy[l.bob].h) o.bob = l.bob;   /* 🎨 나만의 찌 */
   o.h = n(l.h, HAIR_N, 0); if (o.h >= HAIR_FREE && !own.has('hc' + o.h)) o.h = 0;   // 8번부터는 염색약
   o.hs = n(l.hs, HS_N, 0); if (o.hs && !own.has('hs' + o.hs)) o.hs = 0;   // 헤어스타일
   const enh = save && save.enh;
@@ -1112,7 +1113,7 @@ wss.on('connection', (ws, req) => {
         m.data.help = me.save && me.save.help ? me.save.help : null;   // 덕분에 받은 횟수
         m.data.eb = me.save && me.save.eb ? me.save.eb : null;   // 은비랜드 칩 (서버만)
         m.data.trust = 0;   // 신뢰는 도토리로 합쳤어요
-        for (const k of ['vrt', 'urt', 'cbd', 'bthl', 'snmd', 'potd', 'pote', 'nys', 'nyd', 'sto', 'xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'tsp', 'brp', 'brd', 'shdx', 'shdv', 'mpm', 'mpd', 'mpb', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
+        for (const k of ['diyd', 'vrt', 'urt', 'cbd', 'bthl', 'snmd', 'potd', 'pote', 'nys', 'nyd', 'sto', 'xc', 'xcd', 'xgr', 'xtd', 'xto', 'mgd', 'swb', 'swr', 'dvt', 'kp', 'bkl', 'bkr', 'cpr2', 'cpv', 'rdur', 'rdb', 'rdc', 'admb', 'rtk', 'wfx', 'wsd', 'ez', 'tst', 'fortd', 'farm', 'npcd', 'mar', 'rpg', 'wfc', 'hunt', 'acm', 'vday', 'blessT', 'med', 'evtk', 'wkc', 'medw', 'shiny', 'aq', 'aql', 'aqlg', 'lsd', 'mnt', 'ride', 'sdtk', 'shtk', 'shb', 'stv', 'skc', 'aqx', 'aqd', 'aqon', 'cup', 'home', 'hml', 'hmlg', 'isl', 'isll', 'islg', 'islw', 'isf', 'hbd', 'cmp1112', 'dropx', 'huntx', 'fort', 'wh', 'esc', 'hexd', 'taxD', 'taxN', 'al', 'cel', 'celd', 'celc', 'cprw', 'clv', 'gin', 'gpre', 'wsp', 'shc', 'shcx', 'fall', 'spc', 'lo', 'cpx', 'cpxd', 'cpst', 'cmp', 'cst', 'trs', 'dg', 'sfsk', 'rn', 'vg', 'vgt', 'vgb', 'vgw', 'tsd', 'tsp', 'brp', 'brd', 'shdx', 'shdv', 'mpm', 'mpd', 'mpb', 'gpa', 'snf', 'cbd', 'bdg']) m.data[k] = me.save && me.save[k] ? me.save[k] : null;   // 도토리 · 행사 강화권 · 주간 보상 받은 기록
         if (V && (V.season | 0) >= 2) { m.data.season = V.season; m.data.s1 = me.save && me.save.s1 || null; }   /* 🌱 시즌 2 도장 */
         for (const k of ['skyd', 'skyn']) if (me.save && me.save[k] != null) m.data[k] = me.save[k];   /* ☁️ 하늘 도감은 서버가 적어요 (서버에 아직 없으면 화면 것을 받아요) */
         if (!m.data.lsd) m.data.lsd = kstDay();
@@ -1313,7 +1314,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look }, bkl: Array.isArray(s.bkl) ? s.bkl.slice(-100) : [] }; }   /* 🧺 12-21 물결 바구니에 두고 온 기록만은 처음부터 해도 남아요 */
-const S2_RESET_V = ['bth', 'tdx', 'cb', 'cbT', 'mf', 'mfT', 'snm', 'snmT', 'pot', 'ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['diy', 'diyN', 'bth', 'tdx', 'cb', 'cbT', 'mf', 'mfT', 'snm', 'snmT', 'pot', 'ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1410,7 +1411,7 @@ function addMail(key, text) {
 const okPair = a => a === null || a === undefined || (Array.isArray(a) && a.length === 2 && validFish(a[0]) && Number.isInteger(a[1]) && a[1] >= 1 && a[1] <= 99);
 /* 🔁 12-09 거래 게시판 하나로 (조돌맹 「교환소 아무도 안 써 · 치장도 유저끼리 · 게시판 1개로」): 줄 것 = 물고기 [id, n] 또는 치장 ['c', id] (상점 치장 · 서버가 아는 것 cosg만 · 칭호 빼고) · 받을 것 = 물고기 · 골드 ['g', n] · 없음.
    골드 상한: 치장은 상점 값까지 · 물고기는 파는 값 3배(최소 3천) — 골드를 몰래 옮기는 길이 되지 않게 */
-const bdCos = a => Array.isArray(a) && a.length === 2 && a[0] === 'c' && typeof a[1] === 'string' && Math.floor(Number(COS_PRICE[a[1]]) || 0) > 0 && !a[1].startsWith('t_');
+const bdCos = a => { if (Array.isArray(a) && typeof a[1] === 'string' && a[1].startsWith('cb_')) diySync(); return Array.isArray(a) && a.length === 2 && a[0] === 'c' && typeof a[1] === 'string' && Math.floor(Number(COS_PRICE[a[1]]) || 0) > 0 && !a[1].startsWith('t_'); };
 const bdGold = a => Array.isArray(a) && a.length === 2 && a[0] === 'g' && Number.isInteger(a[1]) && a[1] >= 1 && a[1] <= 1e12;
 const bdGive = a => a === null || a === undefined || okPair(a) || bdCos(a);
 const bdWant = a => a === null || a === undefined || okPair(a) || bdGold(a);
@@ -1419,7 +1420,7 @@ const BD_GDAY = 3;
 const bdgLeft = s => { const t = kstDay(), g = s && s.bdg && s.bdg.d === t ? s.bdg.n | 0 : 0; return BD_GDAY - g; };
 /* 12-24 조돌맹 「귀한 염색약을 천억에 팔고 싶은데 120만이 끝」: 낚시 · 뽑기로만 나오는 치장(염색약 · 뽑기 의자 · 배 · 크리스마스 모자)은 값을 정해 둔 게 없어서 BD_FREE_CAP 1조까지 · 게시판에서 받은 치장은 다시 못 올려서(s.cbd) 계정끼리 골드를 돌리는 고리는 생기지 않아요 · 상점 치장은 그대로 상점 값까지 */
 const BD_FREE_CAP = 1e12;
-const bdFree = id => /^(sk_|gb_|pg_)/.test(id) || !!DROP_BY[id] || (typeof DYE_T !== 'undefined' && DYE_T[id] != null) || (typeof XC_HAT !== 'undefined' && XC_HAT.has(id));
+const bdFree = id => /^(sk_|gb_|pg_|cb_)/.test(id) || !!DROP_BY[id] || (typeof DYE_T !== 'undefined' && DYE_T[id] != null) || (typeof XC_HAT !== 'undefined' && XC_HAT.has(id));
 const bdGoldCap = give => !give ? 0 : give[0] === 'c' ? (bdFree(give[1]) ? BD_FREE_CAP : Math.floor(Number(COS_PRICE[give[1]]) || 0)) : Math.max(3000, fishPrice(give[0]) * give[1] * 3);
 function bdCosTake(key, s, id, why) { const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = (Array.isArray(c.own) ? c.own : []).filter(x => x !== id); s.cosg = (Array.isArray(s.cosg) ? s.cosg : []).filter(x => x !== id);
   const L = c.look || {}; for (const k in L) if (L[k] === id) L[k] = k === 'hat' ? 'nohat' : k === 'o' ? 'tee' : k === 'rod' ? 'bamboo' : k === 'bob' ? 'basicbob' : '';
@@ -1428,6 +1429,41 @@ function bdCosTake(key, s, id, why) { const c = s.cos && typeof s.cos === 'objec
    한 사람 부스 하나 · 내가 선 마을 땅에 (다른 부스와 BTH_GAP px 떨어져서) · 칸 BTH_SLOT 6 · 물고기 묶음(수 · 한 마리 값) 또는 치장 하나 · 올리면 가방에서 빠져 부스에 맡겨져요
    값 상한은 게시판과 같아요 (물고기 한 마리 파는 값 3배 · 최소 3천 / 상점 치장은 상점 값 / 낚시 · 뽑기로만 나오는 치장 1조) · 부스에서 산 치장은 s.cbd (게시판 · 부스에 다시 못 올려요)
    사 가면 판 사람 골드는 changeBag (접속 안 해도 저장에 바로) · s.bthl 판매 기록 → 다음 접속 때 'bth_log' 한 번 · BTH_DAYS 지나면 남은 것은 가방으로 돌아와요 · 운영자도 같은 규칙 */
+/* 🎨 12-26 나만의 찌 공방 (조돌맹 「직접 도트 찍어 세상에 하나뿐인 찌 · 효과 · 빛은 천문학적인 돈」) · 대장간 칩 「찌 공방」 · 9×11칸 · 16빛깔 · 같은 그림은 다시 못 만들어요
+   V.diy {id: {p 그림(99자 0~f . ), f 효과 목록, n 이름, by 만든 이, t, h 숨김}} · id 'cb_'+번호 · 만들면 giveCos (가진 사람 = 주인 · 게시판 · 부스에서 팔 수 있어요 · 값 상한 1조) */
+const DIY_W = 9, DIY_H = 11, DIY_BASE = 1e6, DIY_FX = { glow: 1e10, ring: 5e10, spark: 1e11, rb: 1e12, aura: 3e12 }, DIY_DAY = 3, DIY_MAX = 3000;
+const diyAll = () => (V.diy && typeof V.diy === 'object') ? V.diy : (V.diy = {});
+const diyCost = f => DIY_BASE + f.reduce((a, k) => a + (DIY_FX[k] || 0), 0);
+let DIY_SYNC = -1;
+function diySync() { if (!V) return; const D = diyAll(), n = Object.keys(D).length; if (n === DIY_SYNC) return; DIY_SYNC = n; for (const id in D) COS_PRICE[id] = diyCost(D[id].f || []); }
+const diyView = (id, d) => ({ id, p: d.p, f: d.f || [], n: d.n, by: d.by, t: d.t, h: d.h ? 1 : 0 });
+function diyMsg(ws, me, m) {
+  const err = text => send(ws, { t: 'diy_err', text });
+  if (!V) return err('마을 기록을 아직 못 읽었어요');
+  diySync();
+  if (m.t === 'diy_get') { const D = diyAll(); return send(ws, { t: 'diy', l: Object.keys(D).map(id => diyView(id, D[id])), fx: DIY_FX, base: DIY_BASE }); }
+  if (m.t === 'diy_hide') { if (!me.admin) return; const d = diyAll()[String(m.id || '')]; if (!d) return; d.h = m.on ? 1 : 0; vMark(); broadcast({ t: 'diy_new', d: diyView(String(m.id), d) }); return; }
+  if (m.t !== 'diy_make') return;
+  withLock(me.key, async () => {
+    const s = me.save; if (!s) return;
+    const p = String(m.p || ''); if (p.length !== DIY_W * DIY_H || !/^[0-9a-f.]+$/.test(p)) return err('그림을 다시 그려 주세요');
+    if (p.replace(/\./g, '').length < 8) return err('점을 8개 넘게 찍어 주세요');
+    const f = [...new Set((Array.isArray(m.f) ? m.f : []).filter(k => DIY_FX[k]))];
+    const n = String(m.n || '').replace(/[<>&"'\n\r\t]/g, '').trim().slice(0, 10); if (n.length < 1) return err('찌 이름을 지어 주세요');
+    const D = diyAll(); if (Object.keys(D).length >= DIY_MAX) return err('공방 선반이 가득 찼어요');
+    for (const id in D) if (D[id].p === p) return err('똑같은 그림의 찌가 이미 있어요 · 세상에 하나뿐이라 조금 바꿔 주세요');
+    const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); const q = s.diyd && s.diyd.d === day ? s.diyd : { d: day, n: 0 };
+    if (!me.admin && q.n >= DIY_DAY) return err('오늘은 ' + DIY_DAY + '개까지 만들 수 있어요 · 내일 또 와요');
+    const cost = diyCost(f), have = +s.gold || 0; if (!me.admin && have < cost) return err('골드가 모자라요 · ' + Math.ceil(cost).toLocaleString() + '골드');
+    V.diyN = (V.diyN | 0) + 1; const id = 'cb_' + V.diyN;
+    D[id] = { p, f, n, by: me.name, t: Date.now() }; COS_PRICE[id] = cost; DIY_SYNC = -1; vMark();
+    if (!me.admin) s.gold = have - cost; q.n++; s.diyd = q; giveCos(s, [id]); s.cosg = Array.isArray(s.cosg) ? s.cosg : []; if (!s.cosg.includes(id)) s.cosg.push(id);
+    s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
+    broadcast({ t: 'diy_new', d: diyView(id, D[id]) });
+    if (f.length >= 2) broadcast({ t: 'news', text: '🎨 ' + me.name + ' 님이 세상에 하나뿐인 찌 「' + n + '」을(를) 만들었어요' });
+    send(ws, { t: 'diy_ok', id, dgold: me.admin ? 0 : -cost, rev: s.rev, td: q.n, tdm: DIY_DAY });
+  }).catch(e => { console.error('diy', e.message); err('처리하지 못했어요'); });
+}
 const BTH_SLOT = 6, BTH_GAP = 40, BTH_DAYS = 7, BTH_TITLE = 16;
 const bthAll = () => (V.bth && typeof V.bth === 'object') ? V.bth : (V.bth = {});
 const bthView = (k, b) => ({ k, n: b.n, x: b.x, y: b.y, w: b.w || '', c: b.c | 0, it: b.it.map(q => [q[0], q[1], q[2] | 0, q[3]]) });
@@ -1707,6 +1743,7 @@ function onMsg(ws, me, m) {
     case 'cos_buy': case 'cos_sell': withLock(me.key, async () => {   /* 🎀 12-08 밤 치장 사기 · 되팔기 (조돌맹): 값은 서버 표 COS_PRICE (cos_price.json · 화면 COS와 consistency가 맞춰 봐요) · 되팔기는 서버가 알고 있는 것(산 것 · 받은 것 = cosg)만 · 반값 */
       const s = me.save; if (!s) return; const id = String(m.id || ''), p = Math.floor(Number(COS_PRICE[id]) || 0);   /* 값이 21억을 넘어요 · |0 쓰면 안 돼요 */ const c = s.cos && typeof s.cos === 'object' ? s.cos : (s.cos = {}); c.own = Array.isArray(c.own) ? c.own : [];
       const no = text => send(ws, { t: 'cosr', id, note: text });
+      if (id.startsWith('cb_')) return no(m.t === 'cos_buy' ? '나만의 찌는 대장간 찌 공방에서 만들어요' : '세상에 하나뿐인 찌라 상점엔 못 팔아요 · 게시판이나 판매 부스에서 이웃에게 팔 수 있어요');
       if (m.t === 'cos_buy' && me.admin) {   /* 🛠️ 12-25 조돌맹 「운영자 계정은 뭐든 사고 뭐든 되게」: 운영자는 낚시 · 뽑기로만 나오는 치장도 바로 · 골드 없이 */
         if (c.own.includes(id)) return no('이미 가지고 있어요'); if (!p) return no('그런 치장은 없어요');
         giveCos(s, [id]); if (isRodId(id)) s.rdur = rdMaxOf(s); s.rev = (s.rev | 0) + 1; queueSave(me.key, s);
@@ -1925,6 +1962,7 @@ function onMsg(ws, me, m) {
       if (m.rn != null) { const v = cl(m.rn, 10); if (v.length < 2) return send(ws, { t: 'news', text: '실명은 두 글자 이상 적어 주세요' }); if (s.rn && !me.admin) return send(ws, { t: 'news', text: '실명은 한 번 정하면 운영자만 바꿀 수 있어요' }); s.rn = v; out.push('👤 실명을 「' + v + '」(으)로 정했어요'); }
       if (m.vg != null) { const v = cl(m.vg, 8); if (s.vgt && Date.now() - s.vgt < 3600e3 && !me.admin) return send(ws, { t: 'news', text: '🏘️ 이웃 마을은 1시간에 한 번 바꿀 수 있어요' }); s.vg = v; s.vgt = Date.now(); out.push(v ? '🏘️ 이웃 마을: ' + v : '🏘️ 이웃 마을을 비웠어요'); }
       s.rev = (s.rev | 0) + 1; queueSave(me.key, s); send(ws, { t: 'prof_ok', rn: s.rn || '', vg: s.vg || '', rev: s.rev, note: out }); break; }
+    case 'diy_get': case 'diy_make': case 'diy_hide': diyMsg(ws, me, m); break;
     case 'vrt_get': { const s = me.save || {}; send(ws, { t: 'vrt', n: s.vrt | 0 }); break; }
     case 'upd_rw': {   /* 🏠 12-26 조돌맹 「게임하다 갑자기 업데이트 눌러야 하면 보상으로 마을 귀환권 1개」 · 예전 버전에서 새로고침한 화면만 · 새 버전마다 한 번 */
       const s = me.save; if (!s) break; const v = String(m.v || '').slice(0, 20);
