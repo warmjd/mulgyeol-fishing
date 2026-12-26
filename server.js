@@ -4226,7 +4226,14 @@ const XT_W = [58, 28, 10, 3, .9, .1], XT_P = 1 / 40, XT_STAR_P = 1 / 120000, XT_
 const XT_FROM = Date.UTC(2026, 11, 23, 9), XT_TO = Date.UTC(2027, 0, 20, 15);
 const xtOn = () => !!process.env.TEST_XT || (Date.now() >= XT_FROM && Date.now() < XT_TO);
 const xtOf = () => { const x = V.xt && typeof V.xt === 'object' ? V.xt : (V.xt = {}); if (!x.o || typeof x.o !== 'object') x.o = {}; return x; };
-const xtPub = (s) => { const x = xtOf(); return { t: 'xt', on: xtOn() ? 1 : 0, o: x.o, sd: x.sd || '', done: x.done ? 1 : 0, mine: s && s.xto && typeof s.xto === 'object' ? s.xto : {}, td: s && s.xtd && s.xtd.d === kstDay() ? s.xtd.n | 0 : 0, tdm: XT_DAY }; };
+/* 🎄 12-26 조돌맹 「은비땅 아이디는 트리 치장 걸고 떼고 하루 제한 없게」 · 이름으로 (XT_FREE) · 화면엔 「하루 제한 없음」 */
+const XT_FREE0 = new Set(['은비땅']), XT_FS = new WeakSet();
+const XT_FREE = { has: n => XT_FREE0.has(n) || !!(process.env.TEST_XT_FREE && String(n || '').startsWith(process.env.TEST_XT_FREE)) };
+const xtFree = (me) => !!(me && (me.admin || XT_FREE.has(me.name)));
+/* 🎄 12-26 「가진 장식이 다 안 떠서 못 걸어요」: 창고(s.sto.xo)에 맡긴 장식도 트리 창에 같이 보여요 · 걸 때 가방에 없으면 창고에서 하나 꺼내 걸어요 */
+const xtMine = s => { const o = Object.assign({}, s && s.xto && typeof s.xto === 'object' ? s.xto : {}); const w = s && s.sto && s.sto.xo && typeof s.sto.xo === 'object' ? s.sto.xo : {}; for (const k in w) if ((w[k] | 0) > 0) o[k] = (o[k] | 0) + (w[k] | 0); return o; };
+function xtPull(s, o, k) { if ((o[k] | 0) > 0) return; const w = stoOf(s).xo; if ((w[k] | 0) < 1) return; w[k]--; if (!w[k]) delete w[k]; o[k] = 1; }
+const xtPub = (s) => { const x = xtOf(); return { t: 'xt', on: xtOn() ? 1 : 0, o: x.o, sd: x.sd || '', done: x.done ? 1 : 0, mine: xtMine(s), td: s && s.xtd && s.xtd.d === kstDay() ? s.xtd.n | 0 : 0, tdm: XT_FS.has(s) ? 0 : XT_DAY }; };
 /* 🎅 12-24 산타 썰매 (client santaSlot 같은 식 · H2 같은 해시): 소장품 기간에 20분마다 60% · 지나간 뒤 3분 동안 소장품 ×4 · 트리 장식 ×2 (하루 몫은 그대로) */
 const SANTA_SL = 20 * 60e3, SANTA_B = 3 * 60e3, SANTA_XC = 4, SANTA_XT = 2;
 /* 🐉 12-25 안개 용이 지나간 뒤 3분 (조돌맹 「용이 지나가면 뭔가 효과」 · 화면 surpTick과 같은 시각 씨앗 · DRG_SL 30분 · 55%) · 옛 찌 · 염색약이 DRG_X배 잘 걸려요 · 시험 서버 TEST_DRG=1이면 늘 */
@@ -4504,7 +4511,7 @@ function xcMsg(ws, me, m) {
   }).catch(e => console.error('xc', e.message));
 }
 function xtMsg(ws, me, m) {
-  if (!V) return; const s = me.save; if (m.t === 'xt_get') return send(ws, xtPub(s));
+  if (!V) return; const s = me.save; if (s && XT_FREE.has(me.name)) XT_FS.add(s); if (m.t === 'xt_get') return send(ws, xtPub(s));
   return withLock(me.key, async () => {
     if (!s) return; const now = Date.now(); if (now - (me.xtT || 0) < 500) return; me.xtT = now; const x = xtOf(), no = n => send(ws, Object.assign(xtPub(s), { note: n }));
     const i = m.s | 0; if (i < 0 || i >= XT_SLOTS) return;
@@ -4512,11 +4519,12 @@ function xtMsg(ws, me, m) {
     if (m.t === 'xt_take') { const e = x.o[i]; if (!e || e[1] !== me.name) return no('내가 건 장식만 뗄 수 있어요'); if (e[0] === 'star' && xtOn()) return no('꼭대기 별은 그대로 두어요'); delete x.o[i]; const o = s.xto || (s.xto = {}); o[e[0]] = Math.min(99, (o[e[0]] | 0) + 1); queueSave(me.key, s); vMark(); for (const [w2, p] of players) if (w2.readyState === 1) send(w2, xtPub(p.save)); return; }
     if (!xtOn()) return no('트리는 지금 쉬고 있어요');
     const k = String(m.k || ''), o = s.xto && typeof s.xto === 'object' ? s.xto : (s.xto = {});
+    if (XT_ORN.some(q => q[0] === k)) xtPull(s, o, k);
     if (!XT_ORN.some(q => q[0] === k) || (o[k] | 0) < 1) return no('가방에 그 장식이 없어요');
     if (x.o[i]) return no('누가 먼저 걸었어요 · 다른 자리에');
     if ((k === 'star') !== (i === 0)) return no(k === 'star' ? '별은 꼭대기에만 올려요' : '꼭대기는 별 자리예요');
     if (Object.values(x.o).filter(e => e[1] === me.name).length >= XT_MAX) return no('한 사람은 ' + XT_MAX + '개까지 걸어요 · 이웃 자리도 남겨 둬요');
-    const dd = kstDay(); if (!s.xtd || s.xtd.d !== dd) s.xtd = { d: dd, n: 0 }; if (!me.admin && (s.xtd.n | 0) >= XT_DAY) return no('오늘은 ' + XT_DAY + '개를 걸었어요 · 내일 또 걸어요 (이웃 자리도 남겨 둬요)');
+    const dd = kstDay(); if (!s.xtd || s.xtd.d !== dd) s.xtd = { d: dd, n: 0 }; if (!xtFree(me) && (s.xtd.n | 0) >= XT_DAY) return no('오늘은 ' + XT_DAY + '개를 걸었어요 · 내일 또 걸어요 (이웃 자리도 남겨 둬요)');
     s.xtd.n = (s.xtd.n | 0) + 1;
     o[k]--; if (!o[k]) delete o[k]; x.o[i] = [k, me.name, now]; queueSave(me.key, s); vMark();
     const n = Object.keys(x.o).length;
@@ -4533,9 +4541,9 @@ function xtMsg(ws, me, m) {
    'tor_get' → 'tor' {o, td, tdm, mine} · 'tor_put' {k, o} · 'tor_take' {k} → 모두에게 'toru' {k, v} · 떼기는 언제든 */
 const TOR_N = 3, TOR_MAX = 40, TOR_CAP = 4000;
 const torOf = () => (V.tor && typeof V.tor === 'object') ? V.tor : (V.tor = {});
-const torPub = s => ({ t: 'tor', o: torOf(), td: s && s.xtd && s.xtd.d === kstDay() ? s.xtd.n | 0 : 0, tdm: XT_DAY, mine: s && s.xto && typeof s.xto === 'object' ? s.xto : {} });
+const torPub = s => ({ t: 'tor', o: torOf(), td: s && s.xtd && s.xtd.d === kstDay() ? s.xtd.n | 0 : 0, tdm: XT_FS.has(s) ? 0 : XT_DAY, mine: xtMine(s) });
 function torMsg(ws, me, m) {
-  if (!V) return; const s = me.save; if (m.t === 'tor_get') return send(ws, torPub(s));
+  if (!V) return; const s = me.save; if (s && XT_FREE.has(me.name)) XT_FS.add(s); if (m.t === 'tor_get') return send(ws, torPub(s));
   return withLock(me.key, async () => {
     if (!s) return; const now = Date.now(); if (now - (me.torT || 0) < 400) return; me.torT = now;
     const T = torOf(), k = String(m.k || ''), no = n => send(ws, Object.assign(torPub(s), { note: n })); if (!/^\d{1,3},\d{1,3}$/.test(k)) return;
@@ -4544,12 +4552,13 @@ function torMsg(ws, me, m) {
       o[e[0]] = Math.min(99, (o[e[0]] | 0) + 1); queueSave(me.key, s); vMark(); broadcast({ t: 'toru', k, v: T[k] || [] }); return send(ws, Object.assign(torPub(s), { took: e[0] })); }
     if (m.t !== 'tor_put') return; const id = String(m.o || '');
     if (!XT_ORN.some(q => q[0] === id) || id === 'star') return no('나무엔 트리 장식을 걸어요 · 별은 광장 트리 꼭대기에');
+    xtPull(s, o, id);
     if ((o[id] | 0) < 1) return no('가방에 그 장식이 없어요');
     if (L.some(e => e[1] === me.name)) return no('이 나무엔 벌써 하나 걸었어요 · 다른 나무에도 걸어 봐요');
     if (L.length >= TOR_N) return no('이 나무엔 장식이 가득해요');
     if (!T[k] && Object.keys(T).length >= TOR_CAP) return no('마을 나무가 장식으로 가득해요');
     let mineN = 0; for (const v of Object.values(T)) if (Array.isArray(v) && v.some(e => e[1] === me.name)) mineN++; if (mineN >= TOR_MAX) return no('장식은 나무 ' + TOR_MAX + '그루까지 걸어요');
-    const dd = kstDay(); if (!s.xtd || s.xtd.d !== dd) s.xtd = { d: dd, n: 0 }; if (!me.admin && (s.xtd.n | 0) >= XT_DAY) return no('오늘은 장식을 ' + XT_DAY + '개 걸었어요 · 내일 또 걸어요');
+    const dd = kstDay(); if (!s.xtd || s.xtd.d !== dd) s.xtd = { d: dd, n: 0 }; if (!xtFree(me) && (s.xtd.n | 0) >= XT_DAY) return no('오늘은 장식을 ' + XT_DAY + '개 걸었어요 · 내일 또 걸어요');
     s.xtd.n = (s.xtd.n | 0) + 1; o[id]--; if (!o[id]) delete o[id]; L.push([id, me.name, now]); T[k] = L; queueSave(me.key, s); vMark();
     broadcast({ t: 'toru', k, v: L }); send(ws, Object.assign(torPub(s), { ok: k }));
   }).catch(e => console.error('tor', e.message));

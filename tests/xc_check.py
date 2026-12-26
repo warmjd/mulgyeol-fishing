@@ -111,7 +111,9 @@ async def main():
             await A.wait_for_timeout(1200)
             r2 = await A.evaluate("({my:XCS.my,n:XCS.mine['%s']|0,g:XCS.xg.n})" % k)
             print('포장', r2)
-            if not r2['my'] or r2['my'][0] != k or r2['n'] != before - 1 or r2['g'] < 1:
+            if time.time() >= 1798210800:   # 선물 교환은 12-26 0시(KST)에 끝났어요
+                print('선물 교환 기간이 끝나 포장 점검은 건너뛰어요')
+            elif not r2['my'] or r2['my'][0] != k or r2['n'] != before - 1 or r2['g'] < 1:
                 bad('선물 포장이 안 됐어요 %s' % r2)
             await A.evaluate("xtSheet()")
             await A.wait_for_timeout(900)

@@ -1,7 +1,7 @@
 """🎄 마을 트리 점검 (2026-12-23 · 서버 TEST_XT=1)
 - 「트리」로 시작하는 이름은 손으로 낚을 때마다 장식이 걸려요 · 「트리별」은 꼭대기 별
 - 장식을 걸면 친구 화면에도 보이고 · 떼면 가방으로 · 별은 꼭대기에만 · 별은 마을에 하나뿐
-로컬: 서버 TEST_XT=1 INVITE_OFF=1 PORT=8790 켜고 CHROME=/usr/bin/google-chrome python3 tests/xmas_check.py
+로컬: 서버 TEST_XT=1 TEST_XT_FREE=트리나무 INVITE_OFF=1 PORT=8790 켜고 CHROME=/usr/bin/google-chrome python3 tests/xmas_check.py
 """
 import asyncio, os, sys, time, re
 from playwright.async_api import async_playwright
@@ -127,6 +127,23 @@ async def main():
             if r['n'] != n0 + 1 or r['o']:
                 bad('나무 장식 떼기가 안 돼요 %s' % r)
             await C.evaluate("XT.sel=''")
+            # 🎄 12-26 창고에 맡긴 장식도 트리 창에 보이고 걸 수 있어요 · 은비땅(시험: TEST_XT_FREE=트리나무)은 하루 제한 없음
+            await C.wait_for_timeout(600)
+            await C.evaluate("Net.send({t:'sto',c:'xo',k:'%s',d:1,n:99})" % ko)
+            await C.wait_for_timeout(1000)
+            await C.evaluate("Net.send({t:'xt_get'})")
+            await C.wait_for_timeout(900)
+            r = await C.evaluate("({m:XT.mine['%s']|0,tdm:XT.tdm})" % ko)
+            print('창고 장식 · 하루 제한', r)
+            if r['m'] < 1:
+                bad('창고에 맡긴 장식이 트리 창에 안 보여요')
+            await C.wait_for_timeout(600)
+            await C.evaluate("Net.send({t:'xt_put',s:9,k:'%s'})" % ko)
+            await C.wait_for_timeout(1000)
+            if await C.evaluate("(XT.o[9]||[])[0]") != ko:
+                bad('창고에 맡긴 장식을 트리에 못 걸었어요')
+            if r['tdm'] != 0:
+                bad('하루 제한 없는 이웃인데 제한이 보여요')
         await B.evaluate("XT.mine={};xtSheet()")
         await B.wait_for_timeout(700)
         if 'xtw' not in await B.evaluate("document.getElementById('sheetbody').innerHTML"):
