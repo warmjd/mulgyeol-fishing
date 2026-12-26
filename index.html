@@ -4051,6 +4051,10 @@ const Snd=(()=>{
     jelly(){const t=ctx.currentTime;glide(sfxBus,200,85,t,.28,.17,'sine');glide(sfxBus,300,130,t+.06,.24,.08,'triangle');glide(sfxBus,140,260,t+.2,.12,.05,'sine')},
     drip(){const t=ctx.currentTime;glide(sfxBus,800,1600,t,.08,.1,'sine');glide(sfxBus,650,1300,t+.15,.08,.08,'sine');glide(sfxBus,900,1800,t+.32,.07,.05,'sine');nz(sfxBus,t,.4,'lowpass',700,250,.05,.7)},
     pflip(){const t=ctx.currentTime;nz(sfxBus,t,.16,'bandpass',2600,1500,.03,.8);nz(sfxBus,t+.12,.32,'bandpass',1500,3800,.045,.6);nz(sfxBus,t+.4,.12,'lowpass',700,260,.035,1)},   /* 12-21 도감 쪽 넘기는 종이 소리 (스윽 · 사락 · 툭) */
+    boing(){const t=ctx.currentTime;glide(sfxBus,220,640,t,.16,.09,'sine');glide(sfxBus,640,380,t+.15,.12,.05,'sine')},   /* 12-26 꽝 친구 */
+    croak(){const t=ctx.currentTime;glide(sfxBus,170,120,t,.13,.11,'square');glide(sfxBus,190,130,t+.2,.15,.1,'square')},
+    squeak(){const t=ctx.currentTime;glide(sfxBus,1300,1900,t,.09,.07,'triangle');glide(sfxBus,1900,1500,t+.09,.1,.05,'triangle')},
+    clack(){const t=ctx.currentTime;nz(sfxBus,t,.04,'highpass',3200,2400,.06,1);nz(sfxBus,t+.08,.04,'highpass',3000,2200,.05,1)},
     shutter(){const t=ctx.currentTime;nz(sfxBus,t,.05,'highpass',2500,1800,.05,1);nz(sfxBus,t+.07,.06,'bandpass',1800,1200,.04,1)},   /* 12-22 📷 찰칵 */
     creak(){const t=ctx.currentTime;glide(sfxBus,180,120,t,.16,.022,'triangle');nz(sfxBus,t,.12,'bandpass',1400,900,.012,1)},   /* 12-22 팽팽한 낚싯대가 끼익 */
     drip(){const t=ctx.currentTime;glide(sfxBus,900,1500,t,.05,.02,'sine')},   /* 12-22 물방울 똑 */
@@ -5192,7 +5196,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   if(EAST.SCOPE&&Math.abs(tx-EAST.SCOPE[0])<=1&&Math.abs(ty-EAST.SCOPE[1])<=1)return{type:'x',fn:openWorldMap,label:'🔭 전망대'};
   if(Math.abs(tx-295)<=2&&ty>=EAST.road-3&&ty<=EAST.road)return{type:'x',fn:fountWish,label:'⛲ 소원<br>동전'};
   {const sw=swNear();if(sw)return sw}
-  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const um=ultmNear();if(um)return um}{const bk=bkNear();if(bk)return bk}{const pv=pavNear();if(pv)return pv}{const ln=lanNear();if(ln)return ln}{const bt=bthNear();if(bt)return bt}{const ic=iceNear();if(ic)return ic}{const ch=chairNear();if(ch)return ch}{const ny=nyNear();if(ny)return ny}{const pt=potNear();if(pt)return pt}{const sn=snmNear();if(sn)return sn}{const mf=mfNear();if(mf)return mf}{const cb=cbNear();if(cb)return cb}{const rn=raceNear();if(rn)return rn}{const dn=doorNear();if(dn)return dn}
+  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const um=ultmNear();if(um)return um}{const bk=bkNear();if(bk)return bk}{const rf=rpstNear();if(rf)return rf}{const pv=pavNear();if(pv)return pv}{const ln=lanNear();if(ln)return ln}{const bt=bthNear();if(bt)return bt}{const ic=iceNear();if(ic)return ic}{const ch=chairNear();if(ch)return ch}{const ny=nyNear();if(ny)return ny}{const pt=potNear();if(pt)return pt}{const sn=snmNear();if(sn)return sn}{const mf=mfNear();if(mf)return mf}{const cb=cbNear();if(cb)return cb}{const rn=raceNear();if(rn)return rn}{const dn=doorNear();if(dn)return dn}
   if(WK){const w=walkAct();if(w)return w;const pt=nearPet();if(pt&&pt.p.id==='ruby'&&wishReady())return{type:'wish',label:'냄새<br>맡게 하기'};if(pt)return{type:'pet',pet:pt,label:'쓰다듬기'};return null}
   if(P.aboard!=null){if(SAIL&&SAIL.me)return null;if(PTY&&PTY.isLeader&&PTY.state==='lobby'&&PTY.members.length>=PT_MIN)return{type:'sail',label:'출항!'};/* 12-07 조돌맹: 항구에 떠 있는 어선 위에선 낚시 안 돼요 (출항한 뒤 바다에서만) */return{type:'unboard',label:'내리기'}}
   if(P.y>=100*TS&&P.y<RY0*TS){const c=findCast();if(c)return{type:'fish',label:'낚시',cast:c}}   // 배 위에선 낚시가 먼저 (펫 산책 버튼이 낚시를 가리지 않게)
@@ -6381,6 +6385,58 @@ function santaDraw(){const d=SURP.santa;if(!d)return;const dt=Math.min(.05,FXDT|
 function drgStart(o){o=o||{};if(SURP.drag)return;SURP.drag={t:o.t||0,dir:o.dir||(Math.random()<.5?1:-1),tr:[],s:0,sl:0,g:0,gs:0,fl:[],bolt:null,seed:o.seed!=null?o.seed:Math.random()*99};if(!o.t)Snd.sfx('wave')}
 const DRG_T=16;
 function drgPath(d,s){const W=VW,H=VH,x=d.dir>0?-W*.6+s:W*1.6-s,y=H*.34+Math.sin(s*.022+d.seed)*H*.07+Math.sin(s*.051)*H*.025;return[x,y]}
+/* 🐸 12-26 꽝 친구 (조돌맹 「꽝일 때 개구리가 화면으로 확 · 놀라지 않게 귀엽게 · 아주 가끔 · 다양하게」)
+   흔함 · 보통을 끌어올릴 때 CRT_P로 물고기 대신 꽝 친구가 걸려요 · 놓쳤을 때도 CRT_MISS로 가끔 · 한 번 본 뒤 CRT_CD 동안은 안 와요
+   화면 좌표로 2~3초 · 흔들림 · 어두워짐 없음 · 민물은 개구리 · 오리 인형 · 아기 거북 / 바다는 장화 속 게 · 해파리 · 불가사리 */
+const CRT_P=1/250,CRT_MISS=1/5,CRT_CD=20*60e3;
+let CRT=null;
+const CRT_SPR={
+ frog:{pal:{o:'#2f5a2a',G:'#7cd070',L:'#d8f0a0',W:'#ffffff',K:'#1e2a1e',P:'#ff9aa8',M:'#2f5a2a'},m:1,rows:['.ooo....','oWWWo...','oWKWo...','oWWWoooo','.oGGGGGG','oGGGGGGG','oGPGGGGG','oGGGMMMM','.oGGLLLL','GoGLLLLL','GGoLLLLL','.GoGGLLL','..oGGGGG','GGGooooo','G.G.....'],
+   blink:{1:'oGGGo...',2:'oKKKo...',3:'oGGGoooo'}},
+ duck:{pal:{o:'#a86a10',Y:'#ffd34d',K:'#2a2a2a',O:'#ff8a30',W:'#fff2b0'},rows:['....ooo.......','...oYYYo......','..oYYKYYo.....','..oYYYYYoOO...','...oYYYYoOOO..','....oYYYYoo...','.oooYYYYYYooo.','oYYYYYYYYYYYYo','oYYYYYYWWYYYYo','.oYYYYYYYYYYo.','..oooooooooo..'],blink:{2:'..oYYoYYo.....'}},
+ turtle:{pal:{o:'#2a4a2a',S:'#5a9a4a',D:'#3a6a3a',H:'#9ad07a',W:'#ffffff',K:'#1e2a1e',B:'#e8d8a0'},m:1,rows:['.....ooo','....oHHH','....oHWK','....oHHH','.ooooooo','oDSSDSSD','oSDSSDSS','oSSDSSSD','oDSSSDSS','.oSSDSSS','HooBBBBB','HH.ooooo'],blink:{2:'....oHHH',1:'....oHKK'}},
+ crab:{pal:{o:'#7a2a1a',R:'#ff6a50',L:'#ffb0a0',K:'#1a1a1a',W:'#ffffff'},m:1,rows:['oo......','oRo.....','oRRo..W.','.oRo..K.','..oRooRR','...oRRRR','..oRRRRR','.oRRRRRR','.oRRLLRR','..ooRRRR','.o.o.ooo'],open:{0:'o.o.....',1:'.oRo....'}},
+ boot:{pal:{o:'#3a2414',D:'#2a1a10',B:'#8a5a3a',H:'#a8784e',S:'#4a4040'},rows:['.oooooooo....','.oDDDDDDo....','.oBHBBBBo....','.oBHBBBBo....','.oBHBBBBo....','.oBHBBBBo....','.oBBBBBBo....','.oBBBBBBooooo','.oBBBBBBBBBBo','.oBBBBBBBBBBo','.oSSSSSSSSSSo','..oooooooooo.']},
+ jelly:{pal:{o:'#7a5aa8',J:'#c8a8f0',H:'#f4ecff',K:'#2a1a4a',P:'#ff9ac8',T:'#b090e0'},m:1,rows:['..oooo.','.oJJJJJ','oJHJJJJ','oJJJJJJ','oJJKJJJ','oJJJJPJ','oJJJJJJ','.ooJoJo','..T.T.T','.T..T.T','..T.T..','.T...T.'],blink:{4:'oJJoJJJ'}},
+ star:{pal:{o:'#a85a20',S:'#ffa050',K:'#3a1a10',M:'#c04030',W:'#ffe0b0'},rows:['.......o.......','......oSo......','......oWo......','.....oSSSo.....','ooooooSSSoooooo','oSSSSSSSSSSSSSo','.oSSSKSSSKSSSo.','..oSSSSSSSSSo..','...oSSSMMSSo...','...oSSSSSSSo...','..oSSSoooSSSo..','..oSSo...oSSo..','.oSSo.....oSSo.','.oSo.......oSo.','.oo.........oo.'],blink:{6:'.oSSSoSSSoSSSo.'}}
+};
+function crtCan(k,v){const key=k+(v||'');crtCan.c=crtCan.c||{};if(crtCan.c[key])return crtCan.c[key];const d=CRT_SPR[k];let rows=d.rows.slice();const ov=v&&d[v];if(ov)for(const i in ov)rows[i]=ov[i];
+  if(d.m)rows=rows.map(r=>r+r.split('').reverse().join(''));const w=Math.max(...rows.map(r=>r.length)),h=rows.length,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const col=d.pal[r[x]];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}});return crtCan.c[key]=c}
+const CRT_TX={frog:['물고기인 줄 알았는데 개구리가 폴짝… 꽝!','개구리가 인사하고 갔어요 · 꽝!'],duck:['오리 인형이 떠올랐어요 · 꽝!','삑! 누가 잃어버린 오리 인형이에요 · 꽝'],turtle:['아기 거북이 고개를 내밀었다 쏙 · 꽝!'],crab:['장화 속에서 게가 짤깍짤깍 · 꽝!','낡은 장화에 게가 살고 있었어요 · 꽝'],jelly:['해파리가 둥실 붙었다 갔어요 · 꽝!'],star:['불가사리가 착 달라붙었다 떨어졌어요 · 꽝!']};
+function crtSea(z){return!!(ICE_NO[z]||(z>=9&&z<=19)||z===23||z===33||z===34||z===35||z===11)}
+function crtStart(miss,force){if(CRT||!P)return false;if(!force&&Date.now()-(S.crT||0)<CRT_CD)return false;const sea=crtSea(F.zone|0),L=sea?['crab','crab','jelly','star']:['frog','frog','frog','duck','turtle'],k=force&&typeof force==='string'?force:L[(Math.random()*L.length)|0];
+  const b=bobberPos();CRT={k,t:0,miss:!!miss,sx:b[0]-(render.cX|0),sy:b[1]-(render.cY|0),dir:Math.random()<.5?1:-1,snd:{}};S.crT=Date.now();return true}
+/* 끌어올릴 때 꽝 (흔함 · 보통 · 손으로 · 특별한 판이 아닐 때만) */
+function crtCatch(){const f=F.fish;if(!f||f.rar>1||f.boss||f.cel!=null||F.auto||F.afk||F.shOk||F.reelSh||F.slowFish||F.giant||P.aboard||(typeof SEAV!=='undefined'&&SEAV)||inRealm()||(typeof SHD!=='undefined'&&SHD.on))return false;
+  if(Math.random()>=CRT_P)return false;if(!crtStart(false))return false;F.mode='idle';F.fish=null;try{splashFx(CRT.sx+(render.cX|0),CRT.sy+(render.cY|0))}catch(e){}return true}
+function crtSnd(n,at){const c=CRT;if(c.t>=at&&!c.snd[at]){c.snd[at]=1;Snd.sfx(n)}}
+function crtDraw(){const c=CRT;if(!c)return;const dt=Math.min(.05,FXDT||.016);c.t+=dt;const T=c.t,k=c.k,cxp=VW/2,cyp=VH*.42,S0=Math.max(4,Math.min(VW*.42,VH*.32)/16);
+  let img=crtCan(k),x=cxp,y=cyp,sx=S0,sy=S0,rot=0,a=1,end=2.7,ex=null;const ease=p=>1-Math.pow(1-p,3),lp=(p,a0,b0)=>a0+(b0-a0)*p;
+  const blinkAt=(t0)=>T>=t0&&T<t0+.12;
+  if(k==='frog'||k==='duck'||k==='turtle'||k==='star'){
+    if(T<.45){const p=ease(T/.45);x=lp(p,c.sx,cxp);y=lp(p,c.sy,cyp)-Math.sin(Math.PI*T/.45)*VH*.16;sx=sy=lp(Math.pow(T/.45,1.5),1.1,S0);rot=(k==='star'?1:.25)*c.dir*(1-p)*6.28*(k==='star'?1:.08)}
+    else if(T<.7){const q=(T-.45)/.25,w=Math.sin(q*Math.PI)*(1-q*.4);sx=S0*(1+.24*w);sy=S0*(1-.18*w);y=cyp+S0*2*w;crtSnd(k==='duck'?'squeak':'boing',.45)}
+    else if(T<1.65){const w=Math.sin((T-.7)*7)*.03*(k==='duck'?2:1);sx=S0*(1+w);sy=S0*(1-w);if(k==='duck')rot=Math.sin((T-.7)*5)*.12;if(blinkAt(.95)||blinkAt(1.3))img=crtCan(k,'blink');if(k==='frog')crtSnd('croak',1.05)}
+    else if(T<2.35){const q=T-1.65;if(k==='star'){y=cyp+q*q*VH*1.6;rot=q*3*c.dir;}else if(k==='duck'){y=cyp+q*q*VH*1.8;rot=q*6*c.dir}else{y=cyp+q*q*VH*.9;sy=S0*(1+q*.12);sx=S0*(1-q*.06)}}
+    else{const q=T-2.35;if(k==='frog'||k==='turtle'){x=cxp+c.dir*q*VW*1.6;y=cyp+.49*VH*.9-Math.sin(Math.min(1,q/.35)*Math.PI)*VH*.12+q*VH*.4;sx=sy=S0*(1-q)}else{y=cyp+(.49+q)*VH*1.6;a=Math.max(0,1-q*3)}}
+  }else if(k==='crab'){end=2.8;const bimg=crtCan('boot'),bs=S0*1.05;let by=VH+bs*12;
+    if(T<.5)by=lp(ease(T/.5),VH+bs*12,cyp+bs*5);else if(T<2.2)by=cyp+bs*5+Math.sin((T-.5)*3)*1.5;else by=lp(ease((T-2.2)/.6),cyp+bs*5,VH+bs*14);
+    const cr=Math.min(1,Math.max(0,(T-.55)/.25));let cxx=cxp,cyy=by-bs*6-cr*bs*5;
+    if(T>=.8&&T<1.75){const ph=((T-.8)/.3)|0;if(ph%2===0)img=crtCan('crab','open');if(ph%2===0)crtSnd('clack',.8+ph*.3)}
+    if(T>=1.75){const q=T-1.75;cxx=cxp+c.dir*q*VW*.9;cyy=by-bs*11+Math.abs(Math.sin(q*22))*-2+q*q*VH*.3;crtSnd('boing',1.75)}
+    ex=()=>{cx.drawImage(bimg,Math.round(cxp-bimg.width*bs/2),Math.round(by-bimg.height*bs/2),Math.round(bimg.width*bs),Math.round(bimg.height*bs))};
+    if(T>=.55){x=cxx;y=cyy;sx=sy=bs}else{x=-999}
+  }else if(k==='jelly'){end=2.9;
+    if(T<.9){const p=ease(T/.9);x=lp(p,cxp+c.dir*VW*.2,cxp);y=lp(p,VH+40,cyp)+Math.sin(T*9)*3;sx=sy=lp(p,S0*.6,S0)}
+    else if(T<2){const q=T-.9,w=Math.sin(q*9)*Math.exp(-q*1.5)*.18;sx=S0*(1+w);sy=S0*(1-w);crtSnd('jelly',.9);if(blinkAt(1.35)||blinkAt(1.65))img=crtCan(k,'blink')}
+    else{const q=T-2;y=cyp-q*q*VH*1.4-q*20;x=cxp+Math.sin(q*6)*6;a=Math.max(0,1-q*1.3)}
+  }
+  if(T>end){const L=CRT_TX[k]||['꽝!'],m=c.miss?'놓친 자리에서 '+({frog:'개구리',duck:'오리 인형',turtle:'아기 거북',crab:'게',jelly:'해파리',star:'불가사리'}[k])+'가 인사했어요':L[(Math.random()*L.length)|0];CRT=null;toast(m);return}
+  cx.save();cx.imageSmoothingEnabled=false;if(ex)ex();
+  if(x>-900){cx.globalAlpha=a;/* 둘레 옅은 그림자 (붙었을 때만) */if(T>.45&&T<1.7&&k!=='crab'){cx.fillStyle='rgba(30,30,60,.12)';cx.beginPath();cx.ellipse(x+3,y+4,img.width*sx*.5,img.height*sy*.5,0,0,6.283);cx.fill()}
+    cx.translate(Math.round(x),Math.round(y));if(rot)cx.rotate(rot);cx.drawImage(img,-img.width*sx/2,-img.height*sy/2,img.width*sx,img.height*sy)}
+  cx.restore()}
 function drgDraw(scr){const d=SURP.drag;if(!d)return;const dt=Math.min(.05,FXDT||.016);d.t+=dt;const T=d.t;if(T>DRG_T){SURP.drag=null;showBanner('🐉 안개 용이 지나갔어요 · 잠깐 동안 물속 옛 찌 · 염색약이 더 잘 걸려요');return}
   const cX=render.cX|0,cY=render.cY|0;cx.save();if(!scr)cx.translate(cX,cY);   /* 화면 좌표 (창문 · 가로등 빛보다 위에 그려요) */
   const k=Math.min(1,T/2.5,(DRG_T-T)/2.5);   /* 어둠 · 안개 세기 */
@@ -8312,11 +8368,12 @@ function stepReel(dt){
   else if(r.prog<=0){reelLost(r)}
   else updateReelUI(inBar);
 }
-function reelLost(r){if(F.reelSh&&!r.snap&&Math.random()<.04){F.shOk=true;F.reelSh=false;F.mode='pull';F.t=0;F.from=bobberPos();showReel(false);Snd.setIntense(false);toast('✨ 어라? 반짝이가 지쳐서 스스로 올라왔어요!');return}RM.snap={t:0,b:reelBob()||bobberPos(),cut:!!r.snap};F.reelSh=false;F.mode='idle';showReel(false);startFlop();Snd.setIntense(false);Snd.sfx('escape');inp.hold=false;S.combo=0;if(F.slowFish){slowAgain('놓쳤지만 물고기가 아직 근처에 있어요… 조금만 더 기다려요');return}
+function reelLost(r){if(F.reelSh&&!r.snap&&Math.random()<.04){F.shOk=true;F.reelSh=false;F.mode='pull';F.t=0;F.from=bobberPos();showReel(false);Snd.setIntense(false);toast('✨ 어라? 반짝이가 지쳐서 스스로 올라왔어요!');return}RM.snap={t:0,b:reelBob()||bobberPos(),cut:!!r.snap};F.reelSh=false;F.mode='idle';showReel(false);startFlop();Snd.setIntense(false);Snd.sfx('escape');inp.hold=false;S.combo=0;if(!r.snap&&!F.slowFish&&Math.random()<CRT_MISS)setTimeout(()=>{try{if(F.mode==='idle')crtStart(true)}catch(e){}},700);if(F.slowFish){slowAgain('놓쳤지만 물고기가 아직 근처에 있어요… 조금만 더 기다려요');return}
   if(F.fish.rar>=2)F.mpity={rar:F.fish.rar,n:2};   // 놓친 만큼 다음 입질에서 다시 만날 확률 ↑
   toast(r.snap?'줄이 끊어졌어요! 물고기가 당길 때는 손을 살짝 풀어요':r.gap?'앗, 놓쳤어요… 「'+zoneNm(F.zone)+'」 권장 강화 +'+REC_ENH[F.zone]+' (지금 +'+S.enh.lv+')':'앗, 놓쳤어요… '+(F.fish.rar>=2?'다음엔 또 만날 거예요':'다시 던져 봐요'))}
 
 function finishCatch(){
+  try{if(crtCatch())return}catch(e){}
   try{if(!F.auto)eggCatch()}catch(e){}
   if(ENH_LV()>=39&&P){for(let i=0;i<12;i++){const a=i/12*6.28;parts.push({x:P.x+Math.cos(a)*14,y:P.y-26+Math.sin(a)*7,vx:Math.cos(a)*8,vy:Math.sin(a)*4,life:.9,t:0,c:'#fff6c0',g:0,s:2})}}
   if(ENH_LV()>=14&&P)sparkFx(P.x,P.y-26,ENH_LV()>=27?14:8,ENH_LV()>=27?['#ffd34d','#fff2b0','#ffffff']:['#ffffff','#c8f0ff']);
@@ -9703,9 +9760,9 @@ const rdcLv=n=>{let l=0;RDC_T.forEach((t,i)=>{if(n>=t[0])l=i+1});return l};
 const rdcName=id=>{const l=rdcLv(rdcN(id));return l?RDC_T[l-1][1]+' ':''};
 function rdcGrip(g,x0,y0,x1,y1,l){if(!l)return;const C=[null,['#8a5a3a','#a8784e'],['#5e3c26','#8a5a3a'],['#4a2e1c','#c09040'],['#3a2414','#ffd870']][l],L=Math.max(1,Math.round(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))),n=Math.max(2,Math.round(L*.2));for(let i=0;i<=n;i++){const t=i/L;g.fillStyle=i%3===1&&l>=2?C[1]:C[0];g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),1,1)}if(l>=3){const t=n/L;g.fillStyle=C[1];g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),1,1)}}
 function rdcTick(){if(!S)return;const id=(S.cos&&S.cos.look&&S.cos.look.rod)||'bamboo',r=S.rdc||(S.rdc={}),a=r[id]|0,b=a+1;r[id]=b;const l0=rdcLv(a),l1=rdcLv(b);if(l1>l0)toast('🪵 「'+RDC_T[l1-1][1]+'」 낚싯대가 됐어요 · 이 낚싯대로 '+fmt(b)+'마리')}
-function rdWear(){try{if(!F.afk&&!autoOn())rdcTick()}catch(e){}if(F.afk||autoOn()||isAdmin())return;const a=rdNow(),b=Math.max(0,a-1);S.rdur=b;if(a>20&&b<=20)toast('🔧 낚싯대가 많이 닳았어요 ('+b+'/'+rdMax()+') · 물결 상점에서 고칠 수 있어요');else if(a>0&&b===0)toast('🔧 낚싯대가 다 닳았어요 · 물결 상점에서 고쳐요')}
+function rdWear(){try{if(!F.afk&&!autoOn())rdcTick()}catch(e){}if(F.afk||autoOn()||isAdmin())return;const a=rdNow(),b=Math.max(0,a-1);S.rdur=b;if(a>20&&b<=20)toast('🔧 낚싯대가 많이 닳았어요 ('+b+'/'+rdMax()+') · '+(P&&P.x>=OLDW*TS?'동쪽 큰길 수리 좌판이나 ':'')+'물결 상점에서 고칠 수 있어요');else if(a>0&&b===0)toast('🔧 낚싯대가 다 닳았어요 · '+(P&&P.x>=OLDW*TS?'동쪽 큰길 수리 좌판이나 ':'')+'물결 상점에서 고쳐요')}
 function rdCard(){const d=rdNow(),c=rfCost(),pc=Math.round(d/rdMax()*100);return'<div class="wishc" style="background:linear-gradient(#f4fbfc,#fff);border-color:#cfe8ee;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>🔧 내 낚싯대</b>'+(()=>{const id=(S.cos.look&&S.cos.look.rod)||'bamboo',n=rdcN(id),c=COS_BY[id];return' <span style="font-size:12px">'+esc(rdcName(id)+((c&&c.name)||'대나무 낚싯대'))+(n?' · 함께 '+fmt(n)+'마리':'')+'</span>'})()+' <span class="muted" style="font-size:12px">내구도 '+d+' / '+rdMax()+'</span><div class="muted" style="font-size:11px">좋은 낚싯대를 살수록 최대 내구도가 늘어요'+(behindX()>1?' · 🌊 뒤따르는 물결로 수리비가 '+Math.round(100/behindX())+'%만 들어요':'')+'</div><div style="height:7px;border-radius:4px;background:#e6f0f2;margin-top:5px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(d<=20?'#f08a8a':'#7ccfda')+'"></div></div></div>'+(d<rdMax()?'<button class="btn xs pink" data-rfix="1"'+(S.gold>=c?'':' disabled')+'>고치기 · '+fmt(c)+'</button>':'<span class="muted" style="font-size:12px">튼튼해요</span>')+'</div>'}
-function rdGot(m){if(m.d!=null)S.rdur=m.d|0;if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;if(m.note)toast(m.note);if(m.ok){Snd.sfx('gate');if(P)sparkFx(P.x,P.y-20,14,['#bfe8ff','#ffffff']);toast('🔧 낚싯대를 고쳤어요 · 내구도 '+rdMax())}if(typeof refreshMe==='function')refreshMe();try{if((PLACE_K==='shop'||PLACE_K==='isleshop'||PLACE_K==='isleforge')&&document.querySelector('[data-rfix],.wishc'))renderShop()}catch(e){}}
+function rdGot(m){if(m.d!=null)S.rdur=m.d|0;if(m.dgold)S.gold=Math.max(0,S.gold+m.dgold);if(Number.isInteger(m.rev))S.rev=m.rev;if(m.note)toast(m.note);if(m.ok){Snd.sfx('gate');if(P)sparkFx(P.x,P.y-20,14,['#bfe8ff','#ffffff']);toast('🔧 낚싯대를 고쳤어요 · 내구도 '+rdMax())}try{if(RPSTO)rpstSheet()}catch(e){}if(typeof refreshMe==='function')refreshMe();try{if((PLACE_K==='shop'||PLACE_K==='isleshop'||PLACE_K==='isleforge')&&document.querySelector('[data-rfix],.wishc'))renderShop()}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfix]');if(!t)return;Snd.sfx('tap');const c=rfCost();if(c<=0||S.gold<c)return;
   if(!ONLINE||!Net.me){S.gold-=c;S.rdur=rdMax();saveState(true);rdGot({ok:1});return}
   Net.flushSave(true);setTimeout(()=>Net.send({t:'rod_fix'}),300)});
@@ -11422,6 +11479,7 @@ function render(dt){
   try{skyGlint(cX,cY,x0,x1,y0,y1);drawSkyFront();skyDraw(cX,cY);riftDraw()}catch(e){}
   if(SURP.drag&&!RLM)try{drgDraw(true)}catch(e){SURP.drag=null}
   if(SURP.santa&&!RLM)try{santaDraw()}catch(e){SURP.santa=null}
+  if(CRT)try{crtDraw()}catch(e){CRT=null}
   if(!RLM)try{nyDraw()}catch(e){}
   if(DARK.t>0){DARK.t-=dt;cx.fillStyle='rgba(20,18,60,'+Math.min(.32,DARK.t*.25)+')';cx.fillRect(0,0,VW,VH)}
   if(!RLM){hdSky(cX,cY,dtn,night);hdBloom(night,dtn.ph>.62&&dtn.ph<.8,cX,cY);hdPost(dtn,night)}
@@ -13362,6 +13420,7 @@ function openAdmin(){
      '<div class="muted" style="font-size:12px;margin-top:6px">🧭 길잡이 미끼: 이 낚시터에서 아직 손맛을 못 본 물고기가 꼭 걸려요 · 운영자 모드에서만 · 지금 '+itN('b_compass')+'개</div><div class="warps"><button data-adm="compass" data-v="10">🧭 10개 받기</button></div>');
    if(ONLINE&&Net.me)h+=G('bal','🔧 시험 (강화 단계 · 펫 · 통발)','<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0"><input class="tin" id="admLv" type="number" min="0" max="40" value="'+ENH_LV()+'" style="flex:1 1 30%"><button class="btn sm" data-adm="setlv" style="flex:1 1 60%">고른 친구 낚싯대 +N으로</button></div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0"><input class="tin" id="admPl" type="number" min="1" max="99" value="'+petLv(partnerId())+'" style="flex:1 1 30%"><button class="btn sm" data-adm="petlv" style="flex:1 1 60%">내 짝꿍 펫 레벨 맞추기</button></div>'+
+    '<button class="btn sm ghost" data-adm="crt" style="width:100%;margin:4px 0">🐸 꽝 친구 불러 보기 (나만)</button>'+
     '<button class="btn sm ghost" data-adm="drg" style="width:100%;margin:4px 0">🐉 안개 용 불러 보기 (나만)</button>'+
     '<div class="warps"><button data-adm="traphurry" data-v="3">내 통발 3시간 당기기</button><button data-adm="traphurry" data-v="24">내 통발 24시간 당기기</button></div>');
 }
@@ -13476,6 +13535,7 @@ function admClick(t){
    if(a==='givechip'){Net.send({t:'adm',op:'givechip',to,n:+val('admChip')});return true}
    if(a==='setsize'){Net.send({t:'adm',op:'setsize',to,kind:val('admSzK'),n:+val('admSz')});return true}}
   if(a==='setlv'){const to=($('admTo')&&$('admTo').value)||ADM.to;Net.send({t:'adm',op:'setlv',to,n:+$('admLv').value|0});return true}
+  if(a==='crt'){closeSheet();setTimeout(()=>{const L=['frog','duck','turtle','crab','jelly','star'];crtStart(false,L[(crtStart.i=((crtStart.i|0)+1))%6])},400);return true}
   if(a==='drg'){closeSheet();setTimeout(()=>drgStart(),400);return true}
   if(a==='petlv'){const L=Math.max(1,Math.min(99,+$('admPl').value|0)),st=petSt(partnerId());st.xp=PLV_CUM[L];saveState(true);toast('짝꿍 펫을 Lv'+L+'(으)로 맞췄어요');openAdmin();return true}
   if(a==='traphurry'){Net.send({t:'adm',op:'traphurry',h:+v});return true}
@@ -14493,7 +14553,7 @@ function natDrawables(list,x0,x1,y0,y1){
   HIVE_AT.forEach(([x,y])=>{if(!inV(x,y))return;for(let k=0;k<2;k++){const a=wt*3+k*3.1+x,bx=x*TS+8+Math.cos(a)*7,by=y*TS+2+Math.sin(a*1.3)*4;list.push({y:y*TS+16,fn:()=>{cx.fillStyle='#ffc020';cx.fillRect(Math.round(bx),Math.round(by),2,1);cx.fillStyle='#302010';cx.fillRect(Math.round(bx)+1,Math.round(by),1,1)}})}});
   BUGS.forEach(b=>list.push({y:b.y+30,fn:()=>drawBug(b)}));
   if(GLEAF.length)list.push({y:-1e9,fn:()=>GLEAF.forEach(q=>{if(q[0]>x0*TS-20&&q[0]<(x1+1)*TS+20&&q[1]>y0*TS-20&&q[1]<(y1+1)*TS+20)gLeaf(q[0],q[1],q[2])})});
-  drawArkShip(list);edenDraw(list,x0,x1,y0,y1);plazaDraw(list,x0,x1,y0,y1);goSignDraw(list,x0,x1,y0,y1);mmDraw(list,x0,x1,y0,y1);ultmDraw(list,x0,x1,y0,y1);bkDraw(list,x0,x1,y0,y1);pavDraw(list,x0,x1,y0,y1);lanDraw(list,x0,x1,y0,y1);doorDraw(list,x0,x1,y0,y1);swDraw(list,x0,x1,y0,y1);ruinsDraw(list,x0,x1,y0,y1);alofSignDraw(list,x0,x1,y0,y1);drawIce(list,x0,x1,y0,y1);iddDraw(list,x0,x1,y0,y1);drawTrc(list,x0,x1,y0,y1);drawFlags(list,x0,x1,y0,y1);edDraw(list,x0,x1,y0,y1);
+  drawArkShip(list);edenDraw(list,x0,x1,y0,y1);plazaDraw(list,x0,x1,y0,y1);goSignDraw(list,x0,x1,y0,y1);mmDraw(list,x0,x1,y0,y1);ultmDraw(list,x0,x1,y0,y1);bkDraw(list,x0,x1,y0,y1);rpstDraw(list,x0,x1,y0,y1);pavDraw(list,x0,x1,y0,y1);lanDraw(list,x0,x1,y0,y1);doorDraw(list,x0,x1,y0,y1);swDraw(list,x0,x1,y0,y1);ruinsDraw(list,x0,x1,y0,y1);alofSignDraw(list,x0,x1,y0,y1);drawIce(list,x0,x1,y0,y1);iddDraw(list,x0,x1,y0,y1);drawTrc(list,x0,x1,y0,y1);drawFlags(list,x0,x1,y0,y1);edDraw(list,x0,x1,y0,y1);
 }
 /* ===== 🌳 물결 정원 그리기 (2026-11-13): 두 나무 · 정원 문 · 샘의 물고기 · 평화의 들판 동물들 ===== */
 const ED_ANI=[{k:'rabbit',x:112,y:20},{k:'rabbit',x:118,y:8},{k:'deer',x:128,y:24},{k:'sheep',x:176,y:26},{k:'deer',x:166,y:6},{k:'rabbit',x:181,y:9},{k:'sheep',x:120,y:26},{k:'sheep',x:170,y:22},{k:'lion',x:172,y:22,lie:1},{k:'lamb',x:174,y:22.4,lie:1},{k:'deer',x:160,y:24},{k:'sheep',x:180,y:19},{k:'rabbit',x:150,y:25},{k:'rabbit',x:124,y:8},{k:'deer',x:182,y:25},{k:'sheep',x:164,y:19}];
@@ -15345,7 +15405,7 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1226e',PN_L=[['🎄','창고 장식도 트리에','창고에 맡겨 둔 트리 장식도 광장 트리 · 마을 나무 창에 같이 보여요. 고르면 창고에서 하나 꺼내 바로 걸어요.'],['🎨','나만의 찌 공방','강화소 · 섬 대장간의 「찌 공방」에서 9×11칸에 점을 찍어 세상에 하나뿐인 찌를 만들어요. 은은한 빛 · 물결 고리 · 반짝이 · 무지개 빛 · 별가루 오라를 붙일 수 있어요 (아주 비싸요). 같은 그림은 다시 못 만들고, 만든 찌는 이웃에게 팔 수도 있어요.'],['🏠','업데이트하면 마을 귀환권','놀다가 왼쪽 위 「새 버전」 줄을 눌러 새로고침하면 새 버전마다 마을 귀환권 한 장을 받아요. 가방 맨 위에서 쓰면 마을 광장으로 바로 가요.'],['🧺','마을 동물 배달 친구','돌아다니는 마을 동물들은 미르 가게의 배달 친구예요. 곁에서 「배달 부탁」을 누르면 가방 물고기를 가게 값 그대로 맡길 수 있어요. 반려동물이 Lv40이 되면 반려동물을 눌러 「친구 부르기」로 곁에 불러요.'],['🏪','판매 부스','가방 맨 위 「여기에 판매 부스 펴기」로 지금 선 자리에 부스를 펴요. 부스 위 간판에 물건 그림 · 희귀도 빛깔 · 값이 보여요. 물고기 · 치장을 값을 정해 올려 두면 내가 없을 때 누가 사 가도 골드가 저절로 들어와요. 다시 들어오면 무엇이 팔렸는지 알려 줘요.'],['💬','채팅 기록','오른쪽 위 지도 아래에 마을 사람들의 말과 확성기가 잠깐 남아요. 누르면 크게 볼 수 있어요.'],['🎁','받은 물건 그림','낚시 · 나무에서 보물 · 장식 · 소장품 · 표본 같은 걸 받으면 그 그림이 화면 위에 잠깐 떠요.'],['👏','박수가 잘 보여요','누군가 내 신화 · 반짝에 박수를 치면 왼쪽 위에 누가 쳐 줬는지 잠깐 남아요. 낚은 결과 창이 떠 있어도 보여요.'],['🐾','반려동물을 톡','곁에 있는 내 반려동물을 누르면 기분 · 레벨 · 한마디 카드가 떠요. 쓰다듬기 · 간식도 바로. 친구 반려동물도 눌러 볼 수 있어요.'],['🪣','우물에 비친 밤','늦은 밤 우물을 들여다보면 마을이 거꾸로 비칠 때가 있대요. 그런 밤엔 우물에서 무언가 낚싯줄을 당긴다는 소문이…'],['🪑','낚시 자리 의자 여러 개','같은 자리에서 다섯 마리 낚으면 생기는 의자가 이제 여러 개 남아요. 같은 물가에는 두 개까지, 새로 생기면 가장 오래된 것이 사라져요.'],
+const PN_V='1226f',PN_L=[['🔧','동쪽 큰길 수리 좌판','새벽 들판 · 먼 동쪽 큰길 끝에 쇠돌이의 수리 좌판이 생겼어요. 마을까지 가지 않아도 낚싯대를 고칠 수 있어요 (출장비로 마을 대장간보다 조금 더 받아요).'],['🐸','가끔 꽝','아주 가끔 물고기 대신 엉뚱한 친구가 걸려 올라와요.'],['🎄','창고 장식도 트리에','창고에 맡겨 둔 트리 장식도 광장 트리 · 마을 나무 창에 같이 보여요. 고르면 창고에서 하나 꺼내 바로 걸어요.'],['🎨','나만의 찌 공방','강화소 · 섬 대장간의 「찌 공방」에서 9×11칸에 점을 찍어 세상에 하나뿐인 찌를 만들어요. 은은한 빛 · 물결 고리 · 반짝이 · 무지개 빛 · 별가루 오라를 붙일 수 있어요 (아주 비싸요). 같은 그림은 다시 못 만들고, 만든 찌는 이웃에게 팔 수도 있어요.'],['🏠','업데이트하면 마을 귀환권','놀다가 왼쪽 위 「새 버전」 줄을 눌러 새로고침하면 새 버전마다 마을 귀환권 한 장을 받아요. 가방 맨 위에서 쓰면 마을 광장으로 바로 가요.'],['🧺','마을 동물 배달 친구','돌아다니는 마을 동물들은 미르 가게의 배달 친구예요. 곁에서 「배달 부탁」을 누르면 가방 물고기를 가게 값 그대로 맡길 수 있어요. 반려동물이 Lv40이 되면 반려동물을 눌러 「친구 부르기」로 곁에 불러요.'],['🏪','판매 부스','가방 맨 위 「여기에 판매 부스 펴기」로 지금 선 자리에 부스를 펴요. 부스 위 간판에 물건 그림 · 희귀도 빛깔 · 값이 보여요. 물고기 · 치장을 값을 정해 올려 두면 내가 없을 때 누가 사 가도 골드가 저절로 들어와요. 다시 들어오면 무엇이 팔렸는지 알려 줘요.'],['💬','채팅 기록','오른쪽 위 지도 아래에 마을 사람들의 말과 확성기가 잠깐 남아요. 누르면 크게 볼 수 있어요.'],['🎁','받은 물건 그림','낚시 · 나무에서 보물 · 장식 · 소장품 · 표본 같은 걸 받으면 그 그림이 화면 위에 잠깐 떠요.'],['👏','박수가 잘 보여요','누군가 내 신화 · 반짝에 박수를 치면 왼쪽 위에 누가 쳐 줬는지 잠깐 남아요. 낚은 결과 창이 떠 있어도 보여요.'],['🐾','반려동물을 톡','곁에 있는 내 반려동물을 누르면 기분 · 레벨 · 한마디 카드가 떠요. 쓰다듬기 · 간식도 바로. 친구 반려동물도 눌러 볼 수 있어요.'],['🪣','우물에 비친 밤','늦은 밤 우물을 들여다보면 마을이 거꾸로 비칠 때가 있대요. 그런 밤엔 우물에서 무언가 낚싯줄을 당긴다는 소문이…'],['🪑','낚시 자리 의자 여러 개','같은 자리에서 다섯 마리 낚으면 생기는 의자가 이제 여러 개 남아요. 같은 물가에는 두 개까지, 새로 생기면 가장 오래된 것이 사라져요.'],
  ['🎁','물결 보물','손으로 낚다 보면 아주 가끔 보물이 함께 걸려 올라와요. 찌 210 · 낚싯대 210 · 염색약 36 · 머리 10 · 얼굴 장식 48 · 이름표 30 · 발자국 30 · 칭호 60가지, 소박부터 미스틱까지 6단계예요. 상점에서는 살 수 없고, 거래 게시판에서 이웃과 바꿀 수 있어요.'],
  ['💎','물결 보물관','축제 광장 동쪽 끝에 보물관이 생겼어요. 마을 누군가 처음 찾은 보물은 칸이 채워지고 처음 찾은 이웃의 이름이 남아요. 아직 아무도 못 찾은 칸은 비어 있어요.'],
  ['🏅','보상이 보물로','트리 · 반려동물 레벨 · 손맛 도감 · 구름 도감 · 배낚시 같은 보상은 이제 뽑기권 대신 물결 보물이에요 (등급은 낚을 때처럼 운). 낚시왕 · 주간 대회 · 깃발은 순위 보상 없이 기록과 칭호만 남아요.'],
@@ -16818,6 +16878,30 @@ function bkCan(){if(bkCan.c)return bkCan.c;const c=document.createElement('canva
 function bkDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm())return;const[tx,ty]=bkPos();if(tx<x0-2||tx>x1+2||ty<y0-2||ty>y1+2)return;const X=tx*TS+8,Y=ty*TS+14;
   list.push({y:Y,fn:()=>{cx.fillStyle='rgba(40,40,70,.18)';cx.beginPath();cx.ellipse(X,Y,8,2.5,0,0,6.283);cx.fill();cx.drawImage(bkCan(),Math.round(X-9),Math.round(Y-15))}})}
 function bkNear(){if(HUNT.on||CEL.on||inRealm()||!P)return null;const[tx,ty]=bkPos();if(Math.hypot(tx*TS+8-P.x,ty*TS+14-P.y)<20)return{type:'x',label:'🧺<br>바구니',fn:()=>{if(ONLINE&&Net.me)Net.send({t:'bk_get'});bkSheet()}};return null}
+/* 🔧 12-26 먼 물가 수리 좌판 (조돌맹 「오른쪽 끝은 맵이 커서 금방 수리 · 마을까지 너무 멀어 · 탈것 의미는 남게」)
+   무쇠의 제자 쇠돌이가 동쪽 큰길에 좌판 두 곳 · 수리는 마을과 같지만 출장비 RPST_K (server rod_fix far와 같아요) · 순간이동은 없어요 */
+const RPST_K=1.3;let RPSTP=null,RPSTO=false;
+const rpstPos=()=>RPSTP||(RPSTP=[spotNear(301,56),spotNear(584,56)]);
+const rpstCost=()=>Math.ceil(rfCost()*RPST_K);
+function rpstCan(){if(rpstCan.c)return rpstCan.c;const c=document.createElement('canvas');c.width=26;c.height=26;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  /* 기둥 */R(3,6,2,16,'#6a4424');R(21,6,2,16,'#6a4424');R(4,6,1,16,'#8a5a34');
+  /* 차양 (갈색 · 주황 줄) */for(let i=0;i<11;i++)R(1+i*2,3,2,4,i%2?'#e08a3a':'#8a5030');R(1,2,24,1,'#5a3018');R(1,7,24,1,'#5a3018');for(let i=0;i<6;i++)R(1+i*4,8,3,1,i%2?'#e08a3a':'#8a5030');
+  /* 판 · 받침 */R(2,15,22,2,'#b07a44');R(2,15,22,1,'#d8a468');R(3,17,20,5,'#8a5a34');for(let x=5;x<22;x+=4)R(x,17,1,5,'#6a4424');R(3,22,20,1,'#4a2e18');
+  /* 모루 */R(8,11,8,2,'#5a6070');R(7,11,1,1,'#5a6070');R(10,13,4,2,'#4a4e5a');R(9,11,6,1,'#9aa4b8');
+  /* 망치 */R(17,12,4,2,'#7a808e');R(18,14,1,1,'#8a5a34');R(17,12,4,1,'#b8c0cc');
+  /* 낚싯대 두 자루 */R(5,9,1,6,'#c09060');R(6,8,1,1,'#c09060');R(20,9,1,6,'#a07040');
+  return rpstCan.c=c}
+function rpstDraw(list,x0,x1,y0,y1){if(HUNT.on||CEL.on||inRealm()||(typeof SHD!=='undefined'&&SHD.on))return;rpstPos().forEach(([tx,ty])=>{if(tx<x0-2||tx>x1+2||ty<y0-2||ty>y1+2)return;const X=tx*TS+8,Y=ty*TS+15;
+  list.push({y:Y,fn:()=>{cx.fillStyle='rgba(40,40,70,.18)';cx.beginPath();cx.ellipse(X,Y,13,3,0,0,6.283);cx.fill();cx.drawImage(rpstCan(),Math.round(X-13),Math.round(Y-24))}})})}
+function rpstNear(){if(HUNT.on||CEL.on||inRealm()||!P||(typeof SHD!=='undefined'&&SHD.on))return null;for(const[tx,ty]of rpstPos())if(Math.hypot(tx*TS+8-P.x,ty*TS+14-P.y)<22)return{type:'x',label:'🔧<br>수리 좌판',fn:()=>rpstSheet()};return null}
+function rpstSheet(){const d=rdNow(),M=rdMax(),c=rpstCost(),pc=Math.round(d/M*100);RPSTO=true;
+  const h='<div class="muted" style="font-size:12.5px;line-height:1.7;margin-bottom:8px">무쇠 아저씨의 제자 <b>쇠돌이</b>예요. 마을까지 멀잖아요, 여기서 고쳐 드릴게요. 대신 망치랑 모루를 지고 온 값만큼 조금 더 받아요 (마을 대장간 값의 '+Math.round(RPST_K*100)+'%).</div>'+
+   '<div class="wishc" style="background:linear-gradient(#f4fbfc,#fff);border-color:#cfe8ee"><b>🔧 내 낚싯대</b> <span class="muted" style="font-size:12px">내구도 '+d+' / '+M+'</span><div style="height:7px;border-radius:4px;background:#e6f0f2;margin:6px 0;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(pc>40?'#7fc8d8':pc>15?'#f0b860':'#f07a7a')+'"></div></div>'+
+   (d>=M?'<div class="muted" style="font-size:12.5px">아직 멀쩡해요! 낚시 잘하세요.</div>':'<button class="btn" data-rpst="1" style="width:100%"'+(S.gold<c?' disabled':'')+'>고치기 · '+fmt(c)+'골드</button>'+(S.gold<c?'<div class="muted" style="font-size:11.5px;margin-top:4px">골드가 모자라요</div>':''))+'</div>';
+  openSheet('🔧 쇠돌이의 수리 좌판',h,()=>{RPSTO=false})}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rpst]');if(!t)return;const c=rpstCost();if(c<=0||S.gold<c)return;
+  if(!ONLINE||!Net.me){S.gold-=c;S.rdur=rdMax();saveState(true);rdGot({ok:1});return}
+  Net.flushSave(true);setTimeout(()=>Net.send({t:'rod_fix',far:1}),300)});
 const BK_TX={g:['바구니에 골드를 조금 두고 왔다. 누군가 다음 물가를 조금 일찍 보겠지.','주머니가 가벼워졌다. 발걸음도 같이.','바구니에 동전을 내려놓았다. 짤랑, 소리가 맑았다.','오늘 번 것 조금을 바구니에. 내일 또 낚으면 되지.'],
   f:['바구니에 {f}를 두고 왔다. 누군가 저녁을 먹었겠지.','{f} 한 마리를 바구니에 눕혔다. 잘 가.','낚은 {f}를 바구니에 두었다. 손에 물 냄새만 남았다.','{f}가 바구니 안에서 꼬리를 한 번 쳤다.']};
 function bkLine(e){const t=e[0],A=BK_TX[e[1]]||BK_TX.g,s=A[Math.floor(t/1000)%A.length],f=e[2]!=null&&FISH[e[2]]?FISH[e[2]].name:'물고기',d=new Date(t);return'<div class="bkl"><small>'+(d.getMonth()+1)+'/'+d.getDate()+'</small>'+esc(s.replace('{f}를',josa(f,'을','를')).replace('{f}가',josa(f,'이','가')).replace('{f}',f))+'</div>'}

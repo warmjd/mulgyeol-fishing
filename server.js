@@ -2007,7 +2007,7 @@ function onMsg(ws, me, m) {
       const s = me.save; if (!s) return; const RM = rdMaxOf(s), d = s.rdur == null ? RM : Math.max(0, Math.min(RM, s.rdur | 0));
       if (d >= RM) return send(ws, { t: 'rdur', d });
       const bn = me.admin ? 0 : (() => { const P = V.pave || {}; let n = 0; for (const k in P) { const q = P[k]; if (Array.isArray(q) && q.length && !q.includes(me.key)) n++; } return n; })(), bx = bn >= 10 ? 4 : bn >= 6 ? 3 : bn >= 3 ? 2 : bn >= 1 ? 1.5 : 1;   /* 12-23 뒤따르는 물결 (index.html behindX와 같아요) */
-      const cost = Math.ceil((RM - d) * rfUnit(s) / bx), have = Number(s.gold) || 0; if (have < cost) return send(ws, { t: 'rdur', d, note: '골드가 모자라요 (' + cost.toLocaleString() + ')' });
+      const cost0 = Math.ceil((RM - d) * rfUnit(s) / bx), cost = m.far ? Math.ceil(cost0 * 1.3) : cost0, have = Number(s.gold) || 0; if (have < cost) return send(ws, { t: 'rdur', d, note: '골드가 모자라요 (' + cost.toLocaleString() + ')' });
       s.gold = have - cost; s.rdur = RM; s.rev = (s.rev | 0) + 1; queueSave(me.key, s); await flushSave(me.key);
       return send(ws, { t: 'rdur', d: RM, dgold: -cost, rev: s.rev, ok: 1 });
     }).catch(e => console.error('rod', e.message)); break;
