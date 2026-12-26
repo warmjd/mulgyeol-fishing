@@ -5243,7 +5243,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   {const cp=campNear();if(cp)return cp}
   {const ph=phNear();if(ph)return ph}
   {const dm=duoNear();if(dm)return dm}   /* 🤝 12-14 친구 곁에서 같이 걷기 · 짝이면 곁에 서 있을 때 혼자 걷기 */
-  const pt=nearPet();if(pt)return{type:'pet',pet:pt,label:'쓰다듬기'};
+  const pt=nearPet();if(pt){if(courOk()&&!pt.boat)return{type:'cour',pet:pt,label:'배달<br>부탁'};return{type:'pet',pet:pt,label:'쓰다듬기'}}
   const tr=nearTree();if(tr&&!treeCut(tr))return{type:'tree',tree:tr,label:(ONLINE&&Net.me&&(torHas(tr)||torMayHang()))?'나무':'흔들기'};
   {const b=nearBug();if(b)return{type:'nat_bug',b,label:'잡기'}}
   {const ve=vgEditNear(tx,ty);if(ve)return ve}
@@ -7441,6 +7441,7 @@ function pressAct(){
     else if(a.type==='boat'){if(boatReady())boardBoat(true);else openBoat()}
     else if(a.type==='sailhome')openBoat();
     else if(a.type==='pet')petPet(a.pet);
+    else if(a.type==='cour')courSheet(a.pet);
     else if(a.type==='wow')sendWow(a.o);
     else if(a.type==='board')hbBoard();
     else if(a.type==='unboard')hbLeave();
@@ -8572,6 +8573,7 @@ function drawPet(a){
   const sk=a.shake>0?Math.round((Math.random()-.5)*3):0;
   const hop=a.react>0?Math.round(Math.abs(Math.sin(a.react*11))*4):0;
   cx.drawImage(img,Math.round(a.x-img.width/2)+sk,Math.round(a.y-img.height)-(sk?Math.abs(sk):0)-hop);
+  if(a.state!=='sleep'){const bx=Math.round(a.x+(L?1:-5))+sk,by=Math.round(a.y-img.height*.55)-hop;cx.fillStyle='#8a5a32';cx.fillRect(bx,by,5,4);cx.fillStyle='#c8945a';cx.fillRect(bx+1,by+1,3,2);cx.fillStyle='#6a4428';cx.fillRect(bx,by-1,5,1)}   /* 12-26 배달 바구니 */
   if(a.p.id==='ruby')drawWishBubble(a,img);catBubble(a,img);
   if(a.state==='sleep'){const ph=(wt*.7+a.x*.01)%1;[0,.5].forEach(o=>{const k=(ph+o)%1;cx.globalAlpha=Math.sin(k*Math.PI)*.9;cx.fillStyle='#8a80d8';cx.font='bold '+(5+k*3|0)+'px sans-serif';cx.textAlign='left';cx.fillText('z',a.x+img.width/2-2+k*5,a.y-img.height-1-k*9)});cx.globalAlpha=1}
   else if(a.state!=='walk'&&/cat|kitten/.test(a.p.kind)){if(!a.p._tc){try{const d=img.getContext('2d').getImageData(img.width>>1,img.height-4,1,1).data;a.p._tc='rgb('+d[0]+','+d[1]+','+d[2]+')'}catch(e){a.p._tc='#d8873e'}}const tx=Math.round(a.x-(L?-1:1)*(img.width/2-1)),ty=Math.round(a.y-3),sw=Math.sin(wt*(a.p.sleepy>.2?2:4)+a.x)*2;cx.fillStyle=a.p._tc;cx.fillRect(tx,ty-1,1,2);cx.fillRect(tx+(L?1:-1),ty-3,1,2);cx.fillRect(tx+(L?1:-1)+Math.round(sw*.5),ty-5,1,2);cx.fillRect(tx+(L?2:-2)+Math.round(sw),ty-6,1,1)}
@@ -13967,12 +13969,12 @@ function cpInfoHtml(){const c=cpS();if(!c)return'';const L=cpLv(),md=Math.round(
    '<div style="margin:8px auto 6px;max-width:260px;background:#fff6fa;border-radius:12px;padding:7px 10px;font-size:13px">「'+esc(say)+'」</div>'+
    '<div style="text-align:left;font-size:12px;margin-top:6px">기분</div><div class="trbar"><i style="width:'+md+'%;background:'+(md>=80?'#ff8ab0':md>0?'#ffc0d0':'#c8c0d0')+'"></i><span>'+md+' / 100</span></div>'+
    '<div style="text-align:left;font-size:12px;margin-top:6px">다음 레벨</div><div class="trbar"><i style="width:'+(L>=99?100:Math.min(100,cur/need*100))+'%"></i><span>'+(L>=99?'최고 레벨!':cur+' / '+need+'분')+'</span></div>'+
-   '<div style="display:flex;gap:6px;margin-top:10px"><button class="btn pink" style="flex:1" data-cpi="pat"'+(w>0?' disabled':'')+'>쓰다듬기'+(w>0?' ('+Math.ceil(w/60000)+'분)':'')+'</button><button class="btn mint" style="flex:1" data-cpi="treat"'+(tn>=CPM.TREAT?' disabled':'')+'>간식 ('+(CPM.TREAT-tn)+')</button><button class="btn ghost" style="flex:1" data-cpi="more">자세히</button></div></div>'}
+   '<div style="display:flex;gap:6px;margin-top:10px"><button class="btn pink" style="flex:1" data-cpi="pat"'+(w>0?' disabled':'')+'>쓰다듬기'+(w>0?' ('+Math.ceil(w/60000)+'분)':'')+'</button><button class="btn mint" style="flex:1" data-cpi="treat"'+(tn>=CPM.TREAT?' disabled':'')+'>간식 ('+(CPM.TREAT-tn)+')</button><button class="btn ghost" style="flex:1" data-cpi="more">자세히</button></div>'+(cpCallOk()?'<button class="btn mint" style="width:100%;margin-top:6px" data-cpi="call"'+(cpCallLeft()>0?' disabled':'')+'>🐾 친구 부르기'+(cpCallLeft()>0?' ('+Math.ceil(cpCallLeft()/60000)+'분)':' · 근처 마을 동물이 바구니를 메고 와요')+'</button>':'<div class="muted" style="font-size:11.5px;margin-top:6px">Lv'+CALL_LV+'이 되면 「친구 부르기」를 배워요 · 마을 동물 배달 친구를 곁으로 불러요</div>')+'</div>'}
 function cpInfo(){if(!cpS())return;Snd.sfx('ui');openSheet('🐾 내 반려동물',cpInfoHtml());try{if(CPA.me)for(let i=0;i<5;i++)parts.push({x:CPA.me.x,y:CPA.me.y-10,vx:(Math.random()-.5)*20,vy:-16,life:.9,t:0,heart:true,g:10})}catch(e){}}
 function cpFriendInfo(o){const q=String(o.look.cp).split('|'),k=q[0].slice(0,3),cc=+q[0].slice(3)|0,L=+q[2]|0,nm=q[1]||'반려동물';let img='';try{img=cpSprites(k,cc).sit.toDataURL()}catch(e){}
   openSheet('🐾 '+esc(o.name)+' 님의 반려동물','<div class="cpbox" style="text-align:center"><img src="'+img+'" style="height:'+Math.round(54+L*.3)+'px;image-rendering:pixelated" alt=""><div style="font-size:18px;margin-top:4px">'+esc(nm)+' <b>Lv'+L+'</b></div><div class="muted" style="font-size:12px">'+CP_STG[cpStg(L)][1]+' · '+esc(o.name)+' 님과 함께</div><div style="margin:8px auto;max-width:260px;background:#fff6fa;border-radius:12px;padding:7px 10px;font-size:13px">「꼬리를 살랑 흔들며 인사해요」</div></div>');
   try{if(o.cpa)for(let i=0;i<4;i++)parts.push({x:o.cpa.x,y:o.cpa.y-10,vx:(Math.random()-.5)*20,vy:-16,life:.9,t:0,heart:true,g:10})}catch(e){}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cpi]');if(!t)return;e.stopPropagation();const v=t.dataset.cpi;if(v==='more'){openCp();return}cpPlay(v);if(!$('sheetwrap').hidden&&/내 반려동물/.test(sheetTT()))body().innerHTML=cpInfoHtml()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cpi]');if(!t)return;e.stopPropagation();const v=t.dataset.cpi;if(v==='more'){openCp();return}if(v==='call'){cpCall();return}cpPlay(v);if(!$('sheetwrap').hidden&&/내 반려동물/.test(sheetTT()))body().innerHTML=cpInfoHtml()});
 function openCp(){Snd.sfx('ui');openSheet('반려동물',cpSheet())}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cpp],[data-cpa],[data-cpacc],[data-cpplay],[data-cpx]');if(!t)return;e.stopPropagation();Snd.sfx('tap');
   if(t.dataset.cpplay){cpPlay(t.dataset.cpplay);return}
@@ -15209,6 +15211,44 @@ function onBthMsg(m){
   if(m.t==='bth_sold'){const q=[m.k,m.id];toast(m.by+' 님이 내 부스에서 '+bthItemName(q)+(m.k==='f'?' '+m.n+'마리':'')+'를 사 갔어요 +'+fmt(m.g)+'골드');return}
   if(m.t==='bth_log'){const L=m.l||[];if(!L.length)return;const g=L.reduce((a,q)=>a+(+q[5]||0),0);
     setTimeout(()=>openSheet('🏪 내가 없는 동안','<div class="parch" data-bk="one" style="padding:12px 14px;font-size:13.5px;line-height:1.7"><b>판매 부스에서 '+L.length+'번 팔렸어요 · +'+fmt(g)+'골드</b><br>'+L.slice(-12).reverse().map(q=>esc(q[1])+' 님 · '+esc(bthItemName([q[2],q[3]]))+(q[2]==='f'?' '+q[4]+'마리':'')+' · '+fmt(q[5])+'골드').join('<br>')+'</div>'),3800);return}}
+/* 🧺 12-26 마을 동물 배달부 (조돌맹 「돌아다니는 동물을 우연히 만나면 가진 물고기를 다 팔게 · 동물이 사는 게 난해하니 이야기로 · 맵이 커서 만나기 어려우니 펫 Lv40 「친구 부르기」」)
+   이야기: 마을 동물들은 미르 가게의 배달 친구들 · 등에 작은 바구니를 메고 다녀요 · 물고기를 맡기면 미르 가게로 날라 주고, 미르는 가게와 같은 값을 그 자리에서 쳐 줘요(값은 가게 sell 그대로 · 서버 checkSave 그대로) · 동물은 수고비로 쓰다듬어 달래요(돈 · 물고기 안 가져가요)
+   만나기: 곁에서 행동 버튼 「배달 부탁」(가방에 물고기가 있을 때 · 없으면 예전처럼 「쓰다듬기」) · 처음 한 번 미르의 쪽지 · 반려동물 Lv40부터 「친구 부르기」(CALL_LV · 8분에 한 번 S.cpCall · 가장 가까운 마을 동물이 내 곁으로 달려와요 · 화면마다 따로라 서버 데이터 없음) */
+const COUR_SAY={
+ cat:['냥! 바구니 비었다냥. 얼른 채워 달라냥','미르 언니가 생선 냄새 맡고 기다린대냥','맡겨만 달라냥. 한 마리도 안 먹는다냥… 아마도','오늘 배달 실적 꼴찌라냥. 도와 달라냥','바구니가 무거울수록 꼬리가 신난다냥'],
+ kitten:['나도 배달할 수 있어요! 진짜예요!','바구니가 나보다 큰데… 괜찮아요!','첫 배달이에요. 떨려요…'],
+ dog:['멍! 배달 출동 준비 완료!','미르 가게까지 3초면 간다멍!','바구니 꽉 채워 주면 꼬리 프로펠러 돌린다멍'],
+ pup:['왕! 맡겨 주세요! (꼬리 붕붕)','이번엔 길 안 잃어요… 아마도요','배달 다녀오면 칭찬해 주는 거죠?']};
+const COUR_DONE=['총총총… 미르 가게로 달려가요!','바구니를 물고 신나게 뛰어가요','「다녀오겠습니다!」 하고 꼬리를 흔들어요','바구니가 무거워서 비틀비틀… 그래도 씩씩하게!','중간에 나비를 쫓다가 다시 가게 쪽으로 달려가요'];
+const COUR_TIP=['수고비는 쓰다듬 한 번이면 돼요','미르가 「같은 값」이라고 약속했대요','바구니 속 물고기는 무사히 도착해요'];
+const COUR={a:null},CALL_LV=40,CALL_CD=8*60e3;
+function courFish(){const res=reservedMats();let n=0,g=0;Object.keys(S.inv||{}).forEach(k=>{const q=(S.inv[k]||0)-(res[k]||0);if(q>0&&FISH[k]){n+=q;try{g+=tideQuote(+k,q,Infinity)}catch(e){}}});return[n,g]}
+function courOk(){return ONLINE&&!SHD.on&&!inRealm()&&!(typeof inSea==='function'&&inSea())&&courFish()[0]>0}
+function courPetImg(a){try{return SP.pet[a.p.id].sit.toDataURL()}catch(e){return''}}
+function courSheet(a){COUR.a=a;const [n,g]=courFish(),kind=/kitten/.test(a.p.kind)?'kitten':/pup/.test(a.p.kind)?'pup':/dog/.test(a.p.kind)?'dog':'cat',pool=COUR_SAY[kind],say=pool[(Math.random()*pool.length)|0];
+  let h='';if(!S.courSeen){S.courSeen=1;saveState();h+='<div class="parch" data-bk="one" style="padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:10px">「마을 동물들은 우리 가게 배달 친구들이에요. 등에 멘 바구니에 물고기를 넣어 주면 제가 가게랑 <b>같은 값</b>을 바로 쳐 드릴게요. 수고비는 쓰다듬 한 번이면 된대요.」<br><span style="float:right">— 물결 상점 미르</span><br style="clear:both"></div>'}
+  h+='<div style="text-align:center"><img src="'+courPetImg(a)+'" alt="" style="height:64px;image-rendering:pixelated"><div style="font-size:16px;margin-top:2px"><b>'+esc(a.p.name)+'</b> <span class="muted" style="font-size:12px">미르 가게 배달 친구</span></div>'+
+   '<div style="margin:8px auto;max-width:270px;background:#fff6fa;border-radius:12px;padding:7px 10px;font-size:13px">「'+esc(say)+'」</div>'+
+   '<div class="muted" style="font-size:12px;margin-bottom:8px">가방 물고기 '+n+'마리 · 가게 값 그대로 '+fmt(g)+'골드 · '+COUR_TIP[(Math.random()*COUR_TIP.length)|0]+'</div>'+
+   '<div style="display:flex;gap:6px"><button class="btn pink" style="flex:2" data-cour="all"'+(n?'':' disabled')+'>'+(n?n+'마리 모두 맡기기':'맡길 물고기가 없어요')+'</button><button class="btn ghost" style="flex:1" data-cour="pat">쓰다듬기</button></div></div>';
+  openSheet('🧺 '+a.p.name+'의 배달 바구니',h)}
+function courSell(){const a=COUR.a;if(!a)return;const res=reservedMats();let p=0,top=null;tideOrder(Object.keys(S.inv)).forEach(k=>{const q=(S.inv[k]||0)-(res[k]||0);if(q<=0)return;const f=FISH[k];if(!f)return;if(!top||(f.myth?9:f.rar)>(top.myth?9:top.rar))top=f;p+=sell(+k,q);soldMark(+k)});
+  if(!p)return toast('맡길 물고기가 없어요');Snd.sfx('buy');saveState();coinRain(p);closeSheet();
+  showBanner('🧺 '+a.p.name+'에게 맡겼어요 · 미르 가게 값 그대로 +'+fmt(p)+'골드');toast(a.p.name+': '+COUR_DONE[(Math.random()*COUR_DONE.length)|0]);
+  for(let i=0;i<4;i++)parts.push({x:a.x-3+i*2,y:a.y-14,vx:(Math.random()-.5)*12,vy:-14,life:1,t:0,heart:true,g:0});
+  a.react=1.4;setTimeout(()=>{try{if(!isFollower(a)&&!a.forced)catNewDest(a)}catch(e){}},900)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cour]');if(!t)return;const k=t.dataset.cour;if(k==='all')courSell();else if(k==='pat'&&COUR.a){petPet(COUR.a);courSheet(COUR.a)}});
+function cpCallLeft(){return Math.max(0,(+S.cpCall||0)+CALL_CD-Date.now())}
+function cpCallOk(){const c=cpS();return !!c&&cpLv()>=CALL_LV}
+function cpCall(){if(!cpCallOk())return toast('반려동물이 Lv'+CALL_LV+'이 되면 배울 수 있어요');if(cpCallLeft()>0)return toast('조금 쉬었다가 다시 불러요 · '+Math.ceil(cpCallLeft()/60000)+'분');
+  if(SHD.on||inRealm())return toast('여기선 친구들 목소리가 닿지 않아요');
+  let best=null,bd=1e9;pets.forEach(a=>{if(isFollower(a)||a.boat)return;const d=Math.hypot(a.x-P.x,a.y-P.y);if(d>TS*3&&d<bd){bd=d;best=a}});if(!best)return toast('지금은 근처에 친구가 없어요');
+  const sp=spotNear(Math.floor(P.x/TS)+(P.dir==='left'?-2:2),Math.floor(P.y/TS));if(!sp)return toast('친구가 올 자리가 없어요');
+  S.cpCall=Date.now();saveState();closeSheet();const c=cpS();
+  best.x=sp[0]*TS+8;best.y=sp[1]*TS+12;best.state='sit';best.t=40;best.path=null;best.dest=null;best.react=1.6;best.meetCD=30;
+  for(let i=0;i<8;i++)parts.push({x:best.x+(Math.random()-.5)*16,y:best.y-6,vx:(Math.random()-.5)*30,vy:-10-Math.random()*10,life:.7,t:0,c:'#e8dcc8',g:20,s:1});
+  parts.push({x:best.x-3,y:best.y-14,vx:0,vy:-14,life:1,t:0,heart:true,g:0});Snd.sfx('pop');
+  showBanner('🐾 '+(c?c.name:'반려동물')+'가 멍냥 신호를 보냈어요 · '+best.p.name+'가 바구니를 메고 달려왔어요!')}
 function leftStack(){try{const hud=document.querySelector('.hud');if(!hud)return;let y=Math.round(hud.getBoundingClientRect().bottom)+8;
   for(const id of ['verpill','nypill','rcpill','megapill','ticker','hbpill','sapill','drpill','shdpill','dkpill','wfpill','celeb','clpill','qpanel']){const e=$(id);if(!e)continue;if(e.hidden||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height<12){continue}e.style.top=y+'px';y+=Math.round(e.getBoundingClientRect().height)+6}}catch(e){}}
 setInterval(leftStack,400);
@@ -15233,7 +15273,7 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1226',PN_L=[['🏪','판매 부스','가방 맨 위 「여기에 판매 부스 펴기」로 지금 선 자리에 부스를 펴요. 부스 위 간판에 물건 그림 · 희귀도 빛깔 · 값이 보여요. 물고기 · 치장을 값을 정해 올려 두면 내가 없을 때 누가 사 가도 골드가 저절로 들어와요. 다시 들어오면 무엇이 팔렸는지 알려 줘요.'],['💬','채팅 기록','오른쪽 위 지도 아래에 마을 사람들의 말과 확성기가 잠깐 남아요. 누르면 크게 볼 수 있어요.'],['🎁','받은 물건 그림','낚시 · 나무에서 보물 · 장식 · 소장품 · 표본 같은 걸 받으면 그 그림이 화면 위에 잠깐 떠요.'],['👏','박수가 잘 보여요','누군가 내 신화 · 반짝에 박수를 치면 왼쪽 위에 누가 쳐 줬는지 잠깐 남아요. 낚은 결과 창이 떠 있어도 보여요.'],['🐾','반려동물을 톡','곁에 있는 내 반려동물을 누르면 기분 · 레벨 · 한마디 카드가 떠요. 쓰다듬기 · 간식도 바로. 친구 반려동물도 눌러 볼 수 있어요.'],['🪣','우물에 비친 밤','늦은 밤 우물을 들여다보면 마을이 거꾸로 비칠 때가 있대요. 그런 밤엔 우물에서 무언가 낚싯줄을 당긴다는 소문이…'],['🪑','낚시 자리 의자 여러 개','같은 자리에서 다섯 마리 낚으면 생기는 의자가 이제 여러 개 남아요. 같은 물가에는 두 개까지, 새로 생기면 가장 오래된 것이 사라져요.'],
+const PN_V='1226b',PN_L=[['🧺','마을 동물 배달 친구','돌아다니는 마을 동물들은 미르 가게의 배달 친구예요. 곁에서 「배달 부탁」을 누르면 가방 물고기를 가게 값 그대로 맡길 수 있어요. 반려동물이 Lv40이 되면 반려동물을 눌러 「친구 부르기」로 곁에 불러요.'],['🏪','판매 부스','가방 맨 위 「여기에 판매 부스 펴기」로 지금 선 자리에 부스를 펴요. 부스 위 간판에 물건 그림 · 희귀도 빛깔 · 값이 보여요. 물고기 · 치장을 값을 정해 올려 두면 내가 없을 때 누가 사 가도 골드가 저절로 들어와요. 다시 들어오면 무엇이 팔렸는지 알려 줘요.'],['💬','채팅 기록','오른쪽 위 지도 아래에 마을 사람들의 말과 확성기가 잠깐 남아요. 누르면 크게 볼 수 있어요.'],['🎁','받은 물건 그림','낚시 · 나무에서 보물 · 장식 · 소장품 · 표본 같은 걸 받으면 그 그림이 화면 위에 잠깐 떠요.'],['👏','박수가 잘 보여요','누군가 내 신화 · 반짝에 박수를 치면 왼쪽 위에 누가 쳐 줬는지 잠깐 남아요. 낚은 결과 창이 떠 있어도 보여요.'],['🐾','반려동물을 톡','곁에 있는 내 반려동물을 누르면 기분 · 레벨 · 한마디 카드가 떠요. 쓰다듬기 · 간식도 바로. 친구 반려동물도 눌러 볼 수 있어요.'],['🪣','우물에 비친 밤','늦은 밤 우물을 들여다보면 마을이 거꾸로 비칠 때가 있대요. 그런 밤엔 우물에서 무언가 낚싯줄을 당긴다는 소문이…'],['🪑','낚시 자리 의자 여러 개','같은 자리에서 다섯 마리 낚으면 생기는 의자가 이제 여러 개 남아요. 같은 물가에는 두 개까지, 새로 생기면 가장 오래된 것이 사라져요.'],
  ['🎁','물결 보물','손으로 낚다 보면 아주 가끔 보물이 함께 걸려 올라와요. 찌 210 · 낚싯대 210 · 염색약 36 · 머리 10 · 얼굴 장식 48 · 이름표 30 · 발자국 30 · 칭호 60가지, 소박부터 미스틱까지 6단계예요. 상점에서는 살 수 없고, 거래 게시판에서 이웃과 바꿀 수 있어요.'],
  ['💎','물결 보물관','축제 광장 동쪽 끝에 보물관이 생겼어요. 마을 누군가 처음 찾은 보물은 칸이 채워지고 처음 찾은 이웃의 이름이 남아요. 아직 아무도 못 찾은 칸은 비어 있어요.'],
  ['🏅','보상이 보물로','트리 · 반려동물 레벨 · 손맛 도감 · 구름 도감 · 배낚시 같은 보상은 이제 뽑기권 대신 물결 보물이에요 (등급은 낚을 때처럼 운). 낚시왕 · 주간 대회 · 깃발은 순위 보상 없이 기록과 칭호만 남아요.'],
