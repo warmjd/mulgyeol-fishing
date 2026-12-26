@@ -5196,7 +5196,7 @@ function nearAction0(){{const fa=farmNear();if(fa)return fa}if(VFX.f&&CFM[VFX.f]
   if(EAST.SCOPE&&Math.abs(tx-EAST.SCOPE[0])<=1&&Math.abs(ty-EAST.SCOPE[1])<=1)return{type:'x',fn:openWorldMap,label:'🔭 전망대'};
   if(Math.abs(tx-295)<=2&&ty>=EAST.road-3&&ty<=EAST.road)return{type:'x',fn:fountWish,label:'⛲ 소원<br>동전'};
   {const sw=swNear();if(sw)return sw}
-  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const um=ultmNear();if(um)return um}{const bk=bkNear();if(bk)return bk}{const rf=rpstNear();if(rf)return rf}{const pv=pavNear();if(pv)return pv}{const ln=lanNear();if(ln)return ln}{const bt=bthNear();if(bt)return bt}{const ic=iceNear();if(ic)return ic}{const ch=chairNear();if(ch)return ch}{const ny=nyNear();if(ny)return ny}{const pt=potNear();if(pt)return pt}{const sn=snmNear();if(sn)return sn}{const mf=mfNear();if(mf)return mf}{const cb=cbNear();if(cb)return cb}{const rn=raceNear();if(rn)return rn}{const dn=doorNear();if(dn)return dn}
+  {const fl=flagNear();if(fl&&(findCast()||{}).dir!==P.dir)return fl}{const hf=mmNear();if(hf)return hf}{const um=ultmNear();if(um)return um}{const bk=bkNear();if(bk)return bk}{const rf=rpstNear();if(rf)return rf}{const pk=parkNear();if(pk)return pk}{const pv=pavNear();if(pv)return pv}{const ln=lanNear();if(ln)return ln}{const bt=bthNear();if(bt)return bt}{const ic=iceNear();if(ic)return ic}{const ch=chairNear();if(ch)return ch}{const ny=nyNear();if(ny)return ny}{const pt=potNear();if(pt)return pt}{const sn=snmNear();if(sn)return sn}{const mf=mfNear();if(mf)return mf}{const cb=cbNear();if(cb)return cb}{const rn=raceNear();if(rn)return rn}{const dn=doorNear();if(dn)return dn}
   if(WK){const w=walkAct();if(w)return w;const pt=nearPet();if(pt&&pt.p.id==='ruby'&&wishReady())return{type:'wish',label:'냄새<br>맡게 하기'};if(pt)return{type:'pet',pet:pt,label:'쓰다듬기'};return null}
   if(P.aboard!=null){if(SAIL&&SAIL.me)return null;if(PTY&&PTY.isLeader&&PTY.state==='lobby'&&PTY.members.length>=PT_MIN)return{type:'sail',label:'출항!'};/* 12-07 조돌맹: 항구에 떠 있는 어선 위에선 낚시 안 돼요 (출항한 뒤 바다에서만) */return{type:'unboard',label:'내리기'}}
   if(P.y>=100*TS&&P.y<RY0*TS){const c=findCast();if(c)return{type:'fish',label:'낚시',cast:c}}   // 배 위에선 낚시가 먼저 (펫 산책 버튼이 낚시를 가리지 않게)
@@ -11403,7 +11403,7 @@ function render(dt){
   render.cX=cX;render.cY=cY;cx.save();cx.translate(-cX,-cY);
   const x0=Math.max(0,Math.floor(cX/TS)),x1=Math.min(MW-1,Math.floor((cX+VW)/TS)),y0=Math.max(0,Math.floor(cY/TS)),y1=Math.min(MH-1,Math.floor((cY+VH)/TS));
   hdBegin(cX,cY,dt);
-  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);brgGround(x0,x1,y0,y1);cloudGround(x0,x1,y0,y1);springGround(x0,x1,y0,y1);medGround();mpFogDraw(x0,x1,y0,y1);
+  if(RLM)realmGround(x0,x1,y0,y1);drawBG(x0,x1,y0,y1);hdEdges2(x0,x1,y0,y1);hdWater(x0,x1,y0,y1);hdCoast(x0,x1,y0,y1);iceEdge(x0,x1,y0,y1);if(HD.on){hdBanks(x0,x1,y0,y1);hdGrass(x0,x1,y0,y1);hdGlint(x0,x1,y0,y1,isNight(dayTint().ph));hdRain(x0,x1,y0,y1,dt)}if(RLM)realmShore(x0,x1,y0,y1);try{skyWater(x0,x1,y0,y1)}catch(e){}drawPlates();farmGround(x0,x1,y0,y1);vgGround(x0,x1,y0,y1);wellGround(x0,x1,y0,y1);try{parkGround(x0,x1,y0,y1)}catch(e){}brgGround(x0,x1,y0,y1);cloudGround(x0,x1,y0,y1);springGround(x0,x1,y0,y1);medGround();mpFogDraw(x0,x1,y0,y1);
   const SEAV=atSeaView();if(SEAV)drawSeaUnder(dt,cX,cY);
   shWater(x0,x1,y0,y1);sdWater(x0,x1,y0,y1);gtWater();
   // 물 위 연잎 · 파문
@@ -11426,7 +11426,7 @@ function render(dt){
   W.props.forEach(p=>{if(p.x<x0-5||p.x>x1+5||p.y<y0-3||p.y>y1+7)return;   /* 2026-11-30 화면 밖 소품은 안 그려요 (버벅임) */if(p.kind==='peak'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>propBaked(p,peakDraw)});return}if(p.kind==='scope'||p.kind==='fountain'||p.kind==='palm'||p.kind==='wfall'||p.kind==='mill'||p.kind==='volc'||p.kind==='lhouse'||p.kind==='whrock'||p.kind==='shellp'||p.kind==='vfsign'||p.kind==='fbed'||p.kind==='fsign'){propCast(p);drawables.push({y:p.y*TS+15,fn:()=>PBK[p.kind]?propBaked(p,eastPropDraw):eastPropDraw(p)});return}if(p.kind==='stop'){drawables.push({y:p.y*TS+15,fn:()=>stopDraw(p)});return}if(p.kind==='evb'){drawables.push({y:p.y*TS+15,fn:()=>evbDraw(p.x*TS,p.y*TS)});return}if(p.kind==='kst'){drawables.push({y:p.y*TS+15,fn:()=>kstDraw(p.x*TS,p.y*TS)});return}if(p.kind==='cst'){drawables.push({y:p.y*TS+15,fn:()=>cstDraw(p.x*TS,p.y*TS,p.ck)});return}const s=p.kind==='litter'?SP.litter[litterDirty()?1:0]:SP[p.kind];if(!s)return;if(s.height>14&&p.kind!=='litter')hdCast(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height,p.x*TS+8,p.y*TS+15,.8);drawables.push({y:p.y*TS+15,fn:()=>{cx.drawImage(s,p.x*TS+(TS-s.width)/2,p.y*TS+16-s.height);if(p.kind==='litter'&&litterDirty())litterFlies(p.x*TS+8,p.y*TS+6)}})});
   natDrawables(drawables,x0,x1,y0,y1);trapDrawables(drawables,x0,x1,y0,y1);smDrawables(drawables);npcDrawables(drawables);keepDrawables(drawables,x0,x1,y0,y1);bthDrawables(drawables,x0,x1,y0,y1);phDrawables(drawables,x0,x1,y0,y1);sstDrawables(drawables,x0,x1,y0,y1);f5Fog(drawables,x0,x1,y0,y1);wellDrawables(drawables,x0,x1,y0,y1);jejuDrawables(drawables);decoDrawables(drawables,x0,x1,y0,y1);critDrawables(drawables);drawables.push({y:20*TS+12,fn:drawPortal});wedDrawables(drawables);boatDrawables(drawables);painterDraw(drawables);npcZ(drawables);evDrawables(drawables,x0,x1,y0,y1);vfDrawables(drawables,x0,x1,y0,y1);
   if(!P.sit&&!P.onBoat)try{hdCast(SP.pl[P.dir][0],P.x-8,P.y-21,P.x,P.y-1,.7)}catch(e){}
-  drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});if(P.sit&&P.sit.mate){const m=P.sit.mate;drawables.push({y:P.y+6,fn:()=>heartAt((P.x+m.x)/2,P.y-34)})}try{duoDraws(drawables,dt)}catch(e){}try{eaveDraws(drawables,dt)}catch(e){}try{gtrDraws(drawables)}catch(e){}try{xtDraws(drawables)}catch(e){}try{brgDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mpDraws(drawables,x0,x1,y0,y1)}catch(e){}try{raceDraws(drawables,x0,x1,y0,y1)}catch(e){}try{nyDraws(drawables,x0,x1,y0,y1)}catch(e){}try{potDraws(drawables,x0,x1,y0,y1)}catch(e){}try{snmDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mfDraws(drawables,x0,x1,y0,y1)}catch(e){}try{cbDraws(drawables,x0,x1,y0,y1)}catch(e){}try{if(rideOnNow())ducklings(drawables,ME,rideMine());for(const o of others.values()){const q=o.look&&o.look.rd?rideParse(o.look.rd):null;if(q)ducklings(drawables,o,q.id)}}catch(e){}try{campDraws(drawables,x0,x1,y0,y1)}catch(e){}drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
+  drawables.push({y:P.y+(P.sit?4:0)+(rideOnNow()&&blockedAt(P.x,P.y)?1e6:0),fn:drawPlayer});if(P.sit&&P.sit.mate){const m=P.sit.mate;drawables.push({y:P.y+6,fn:()=>heartAt((P.x+m.x)/2,P.y-34)})}try{duoDraws(drawables,dt)}catch(e){}try{eaveDraws(drawables,dt)}catch(e){}try{gtrDraws(drawables)}catch(e){}try{xtDraws(drawables)}catch(e){}try{brgDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mpDraws(drawables,x0,x1,y0,y1)}catch(e){}try{raceDraws(drawables,x0,x1,y0,y1)}catch(e){}try{nyDraws(drawables,x0,x1,y0,y1)}catch(e){}try{potDraws(drawables,x0,x1,y0,y1)}catch(e){}try{snmDraws(drawables,x0,x1,y0,y1)}catch(e){}try{parkDraws(drawables,x0,x1,y0,y1)}catch(e){}try{mfDraws(drawables,x0,x1,y0,y1)}catch(e){}try{cbDraws(drawables,x0,x1,y0,y1)}catch(e){}try{if(rideOnNow())ducklings(drawables,ME,rideMine());for(const o of others.values()){const q=o.look&&o.look.rd?rideParse(o.look.rd):null;if(q)ducklings(drawables,o,q.id)}}catch(e){}try{campDraws(drawables,x0,x1,y0,y1)}catch(e){}drawables.push({y:P.y+(P.sit?4:0)+.1,fn:lampDraw});   /* 앉으면 벤치(칸+15)보다 뒤에 그려 벤치 앞에 앉은 모습 */try{hidDraw(drawables,dt,x0,x1,y0,y1)}catch(e){}
   drawOthers(dt,drawables);
   updatePets(dt);updateSparks(dt);
   drawables.push({y:-1e9,fn:hsDraw});drawables.push({y:1e7-2,fn:chgDraw});
@@ -15405,7 +15405,7 @@ function clapFx(to,v){if(S.celOff)return;let x,y;if(Net.me&&Net.me.name===to&&P)
   if(v===-1){for(let i=0;i<6;i++)parts.push({x:x+(Math.random()-.5)*14,y:y-36,vx:(Math.random()-.5)*8,vy:-4-Math.random()*4,life:1,t:0,c:i%2?'#a8a4b4':'#c8c4d4',g:0,s:3});floats.push({x,y:y-40,t:0,img:{txt:'👎 우~',col:'#d8d4e4'}});return}
   sparkFx(x,y-34,14,['#ffd34d','#ff8fb8','#9edce6','#ffffff','#b9a6ee']);floats.push({x,y:y-40,t:0,img:{txt:'👏',col:'#fff6b0'}})}
 /* 📜 12-19 조돌맹 「바뀐 걸 유저들이 몰라 · 최근 기준으로 다 알려 줘」: 요즘 바뀐 것 — 접속 뒤 한 번만 (PN_V가 바뀔 때) · 설정 「📜 요즘 바뀐 것」에서 다시 볼 수 있어요 · 바뀐 걸 알려야 하면 PN_L을 고치고 PN_V를 올려요 */
-const PN_V='1226f',PN_L=[['🔧','동쪽 큰길 수리 좌판','새벽 들판 · 먼 동쪽 큰길 끝에 쇠돌이의 수리 좌판이 생겼어요. 마을까지 가지 않아도 낚싯대를 고칠 수 있어요 (출장비로 마을 대장간보다 조금 더 받아요).'],['🐸','가끔 꽝','아주 가끔 물고기 대신 엉뚱한 친구가 걸려 올라와요.'],['🎄','창고 장식도 트리에','창고에 맡겨 둔 트리 장식도 광장 트리 · 마을 나무 창에 같이 보여요. 고르면 창고에서 하나 꺼내 바로 걸어요.'],['🎨','나만의 찌 공방','강화소 · 섬 대장간의 「찌 공방」에서 9×11칸에 점을 찍어 세상에 하나뿐인 찌를 만들어요. 은은한 빛 · 물결 고리 · 반짝이 · 무지개 빛 · 별가루 오라를 붙일 수 있어요 (아주 비싸요). 같은 그림은 다시 못 만들고, 만든 찌는 이웃에게 팔 수도 있어요.'],['🏠','업데이트하면 마을 귀환권','놀다가 왼쪽 위 「새 버전」 줄을 눌러 새로고침하면 새 버전마다 마을 귀환권 한 장을 받아요. 가방 맨 위에서 쓰면 마을 광장으로 바로 가요.'],['🧺','마을 동물 배달 친구','돌아다니는 마을 동물들은 미르 가게의 배달 친구예요. 곁에서 「배달 부탁」을 누르면 가방 물고기를 가게 값 그대로 맡길 수 있어요. 반려동물이 Lv40이 되면 반려동물을 눌러 「친구 부르기」로 곁에 불러요.'],['🏪','판매 부스','가방 맨 위 「여기에 판매 부스 펴기」로 지금 선 자리에 부스를 펴요. 부스 위 간판에 물건 그림 · 희귀도 빛깔 · 값이 보여요. 물고기 · 치장을 값을 정해 올려 두면 내가 없을 때 누가 사 가도 골드가 저절로 들어와요. 다시 들어오면 무엇이 팔렸는지 알려 줘요.'],['💬','채팅 기록','오른쪽 위 지도 아래에 마을 사람들의 말과 확성기가 잠깐 남아요. 누르면 크게 볼 수 있어요.'],['🎁','받은 물건 그림','낚시 · 나무에서 보물 · 장식 · 소장품 · 표본 같은 걸 받으면 그 그림이 화면 위에 잠깐 떠요.'],['👏','박수가 잘 보여요','누군가 내 신화 · 반짝에 박수를 치면 왼쪽 위에 누가 쳐 줬는지 잠깐 남아요. 낚은 결과 창이 떠 있어도 보여요.'],['🐾','반려동물을 톡','곁에 있는 내 반려동물을 누르면 기분 · 레벨 · 한마디 카드가 떠요. 쓰다듬기 · 간식도 바로. 친구 반려동물도 눌러 볼 수 있어요.'],['🪣','우물에 비친 밤','늦은 밤 우물을 들여다보면 마을이 거꾸로 비칠 때가 있대요. 그런 밤엔 우물에서 무언가 낚싯줄을 당긴다는 소문이…'],['🪑','낚시 자리 의자 여러 개','같은 자리에서 다섯 마리 낚으면 생기는 의자가 이제 여러 개 남아요. 같은 물가에는 두 개까지, 새로 생기면 가장 오래된 것이 사라져요.'],
+const PN_V='1226g',PN_L=[['🅿️','탈것 주차장','별빛 광장 풀밭에 탈것 주차장이 생겼어요. 아끼는 탈것을 세워 두면 지나가는 이웃이 구경해요 (한 사람 한 칸).'],['🔧','동쪽 큰길 수리 좌판','새벽 들판 · 먼 동쪽 큰길 끝에 쇠돌이의 수리 좌판이 생겼어요. 마을까지 가지 않아도 낚싯대를 고칠 수 있어요 (출장비로 마을 대장간보다 조금 더 받아요).'],['🐸','가끔 꽝','아주 가끔 물고기 대신 엉뚱한 친구가 걸려 올라와요.'],['🎄','창고 장식도 트리에','창고에 맡겨 둔 트리 장식도 광장 트리 · 마을 나무 창에 같이 보여요. 고르면 창고에서 하나 꺼내 바로 걸어요.'],['🎨','나만의 찌 공방','강화소 · 섬 대장간의 「찌 공방」에서 9×11칸에 점을 찍어 세상에 하나뿐인 찌를 만들어요. 은은한 빛 · 물결 고리 · 반짝이 · 무지개 빛 · 별가루 오라를 붙일 수 있어요 (아주 비싸요). 같은 그림은 다시 못 만들고, 만든 찌는 이웃에게 팔 수도 있어요.'],['🏠','업데이트하면 마을 귀환권','놀다가 왼쪽 위 「새 버전」 줄을 눌러 새로고침하면 새 버전마다 마을 귀환권 한 장을 받아요. 가방 맨 위에서 쓰면 마을 광장으로 바로 가요.'],['🧺','마을 동물 배달 친구','돌아다니는 마을 동물들은 미르 가게의 배달 친구예요. 곁에서 「배달 부탁」을 누르면 가방 물고기를 가게 값 그대로 맡길 수 있어요. 반려동물이 Lv40이 되면 반려동물을 눌러 「친구 부르기」로 곁에 불러요.'],['🏪','판매 부스','가방 맨 위 「여기에 판매 부스 펴기」로 지금 선 자리에 부스를 펴요. 부스 위 간판에 물건 그림 · 희귀도 빛깔 · 값이 보여요. 물고기 · 치장을 값을 정해 올려 두면 내가 없을 때 누가 사 가도 골드가 저절로 들어와요. 다시 들어오면 무엇이 팔렸는지 알려 줘요.'],['💬','채팅 기록','오른쪽 위 지도 아래에 마을 사람들의 말과 확성기가 잠깐 남아요. 누르면 크게 볼 수 있어요.'],['🎁','받은 물건 그림','낚시 · 나무에서 보물 · 장식 · 소장품 · 표본 같은 걸 받으면 그 그림이 화면 위에 잠깐 떠요.'],['👏','박수가 잘 보여요','누군가 내 신화 · 반짝에 박수를 치면 왼쪽 위에 누가 쳐 줬는지 잠깐 남아요. 낚은 결과 창이 떠 있어도 보여요.'],['🐾','반려동물을 톡','곁에 있는 내 반려동물을 누르면 기분 · 레벨 · 한마디 카드가 떠요. 쓰다듬기 · 간식도 바로. 친구 반려동물도 눌러 볼 수 있어요.'],['🪣','우물에 비친 밤','늦은 밤 우물을 들여다보면 마을이 거꾸로 비칠 때가 있대요. 그런 밤엔 우물에서 무언가 낚싯줄을 당긴다는 소문이…'],['🪑','낚시 자리 의자 여러 개','같은 자리에서 다섯 마리 낚으면 생기는 의자가 이제 여러 개 남아요. 같은 물가에는 두 개까지, 새로 생기면 가장 오래된 것이 사라져요.'],
  ['🎁','물결 보물','손으로 낚다 보면 아주 가끔 보물이 함께 걸려 올라와요. 찌 210 · 낚싯대 210 · 염색약 36 · 머리 10 · 얼굴 장식 48 · 이름표 30 · 발자국 30 · 칭호 60가지, 소박부터 미스틱까지 6단계예요. 상점에서는 살 수 없고, 거래 게시판에서 이웃과 바꿀 수 있어요.'],
  ['💎','물결 보물관','축제 광장 동쪽 끝에 보물관이 생겼어요. 마을 누군가 처음 찾은 보물은 칸이 채워지고 처음 찾은 이웃의 이름이 남아요. 아직 아무도 못 찾은 칸은 비어 있어요.'],
  ['🏅','보상이 보물로','트리 · 반려동물 레벨 · 손맛 도감 · 구름 도감 · 배낚시 같은 보상은 이제 뽑기권 대신 물결 보물이에요 (등급은 낚을 때처럼 운). 낚시왕 · 주간 대회 · 깃발은 순위 보상 없이 기록과 칭호만 남아요.'],
@@ -16030,6 +16030,7 @@ const Net={ws:null,me:null,state:'off',creds:null,retry:0,kicked:false,waking:fa
     else if(/^race/.test(m.t))onRace(m);
     else if(m.t==='ny'||m.t==='nys')onNy(m);
     else if(m.t==='pot')onPot(m);
+    else if(m.t==='park')onPark(m);
     else if(m.t==='snm')onSnm(m);
     else if(m.t==='mf')onMf(m);
     else if(m.t==='cb')onCb(m);
@@ -17048,6 +17049,51 @@ function nyDraw(){if(!P)return;const T=nyShowT()/1000;let big='';try{nyPill(T)}c
 /* 🍲 12-25 마을 큰 솥 (server potMsg): 축제 광장 솥에 가방 물고기를 한 마리씩 (하루 2마리) · 12마리 · 이웃 3명이면 국이 끓어 두 시간 동안 누구나 한 그릇 · 넣은 물고기에 따라 국 이름 */
 const POT_POS=[47,30];let POTS={r:1,f:[],st:'fill',fe:0,off:0,e:[],nm:'',h:[],n:12,pp:3,td:0,tdm:2,eat:0},POTB=0;
 const potNow=()=>Date.now()+POTS.off,potFeast=()=>POTS.st==='feast'&&potNow()<POTS.fe;
+/* 🅿️ 12-26 탈것 주차장 (조돌맹 「땅도 넓은데 어딘가에 탈것 주차장」): 별빛 광장 풀밭 PARK 12칸 (위 6 · 아래 6 · 가운데 길)
+   한 사람 한 칸 · 세우면 내려요 · 남의 탈것도 보여요 (이름은 곁에 가면) · server parkMsg · 7일 뒤 저절로 빠져요 · 돈 · 보상 없음 */
+const PARK={x:80,y:21,w:12,h:6},PARKS={s:{},got:0};
+const parkSlot=i=>{const top=i<6,c=i%6;return[(PARK.x+c*2+1)*TS,(PARK.y+(top?2:6))*TS-2,top]};
+function parkCan(){if(parkCan.c)return parkCan.c;const W2=PARK.w*TS,H2=PARK.h*TS,c=document.createElement('canvas');c.width=W2+8;c.height=H2+8;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  R(0,0,W2+8,H2+8,'#8e8aa6');R(1,1,W2+6,H2+6,'#b9b5cc');R(4,4,W2,H2,'#a9a6bd');
+  /* 돌 보도 이음 (가만히) */for(let y=4;y<H2+4;y+=8)for(let x=4+((y/8)%2?4:0);x<W2+4;x+=8){R(x,y,8,1,'#9d9ab2');R(x,y,1,8,'#9d9ab2');R(x+1,y+1,6,1,'#b4b1c7')}
+  /* 주차 선 (흰 선 · 칸마다) */for(let k=0;k<=6;k++){const x=4+k*TS*2;R(x-1,4,2,TS*2+6,'#f6f4fb');R(x-1,H2+4-TS*2-6,2,TS*2+6,'#f6f4fb')}
+  R(4,4+TS*2+6,W2,1,'#f6f4fb');R(4,H2+4-TS*2-7,W2,1,'#f6f4fb');
+  /* 가운데 길 화살표 */for(let k=0;k<3;k++){const x=4+TS*2+k*TS*4,y=4+H2/2-1;R(x,y,8,2,'#e8e4f2');R(x+6,y-2,2,6,'#e8e4f2');R(x+8,y,1,2,'#e8e4f2')}
+  /* 바퀴 멈춤 턱 */for(let k=0;k<6;k++){R(4+k*TS*2+8,6,16,2,'#d9c27a');R(4+k*TS*2+8,H2,16,2,'#d9c27a')}
+  return parkCan.c=c}
+function parkSignCan(){if(parkSignCan.c)return parkSignCan.c;const c=document.createElement('canvas');c.width=16;c.height=26;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  R(7,10,2,16,'#5a5a6e');R(1,0,14,12,'#2f5fae');R(1,0,14,1,'#5f8ad8');R(1,11,14,1,'#203f78');R(3,2,10,8,'#3a6cc0');
+  /* P 글자 */R(5,3,2,6,'#fff');R(7,3,3,1,'#fff');R(9,4,1,2,'#fff');R(7,6,3,1,'#fff');return parkSignCan.c=c}
+function parkGround(x0,x1,y0,y1){if(inRealm()||(typeof SHD!=='undefined'&&SHD.on))return;if(PARK.x+PARK.w<x0-1||PARK.x>x1+1||PARK.y+PARK.h<y0-1||PARK.y>y1+1)return;cx.drawImage(parkCan(),PARK.x*TS-4,PARK.y*TS-4)}
+function parkDraws(list,x0,x1,y0,y1){if(inRealm()||(typeof SHD!=='undefined'&&SHD.on))return;if(PARK.x+PARK.w<x0-2||PARK.x>x1+2||PARK.y+PARK.h<y0-2||PARK.y>y1+2)return;
+  const sx=(PARK.x-1)*TS+4,sy=(PARK.y+3)*TS+14;list.push({y:sy,fn:()=>cx.drawImage(parkSignCan(),sx-8,sy-26)});
+  if(P&&Math.hypot(P.x-sx,P.y-sy)<TS*2.4)worldTag([['탈것 주차장',null,1]],sx,sy-30);
+  for(const i in PARKS.s){const e=PARKS.s[i],r=rideParse(e[1]);if(!r)continue;const[X,Y,top]=parkSlot(+i);
+    list.push({y:Y,fn:()=>{cx.fillStyle='rgba(40,40,70,.16)';cx.beginPath();cx.ellipse(X,Y,11,3,0,0,6.283);cx.fill();try{rideDraw(r.id,X,Y,top?'right':'left',false,r.st)}catch(err){}}});
+    if(P&&Math.hypot(P.x-X,P.y-Y)<TS*1.4)worldTag([[e[0]+' 님의 '+((rideDef(r.id)||[])[1]||'탈것'),null,1]],X,Y-30)}}
+const inPark=()=>P&&P.x>=(PARK.x-1)*TS&&P.x<(PARK.x+PARK.w+1)*TS&&P.y>=(PARK.y-1)*TS&&P.y<(PARK.y+PARK.h+1.5)*TS;
+function parkNear(){if(!P||F.mode!=='idle'||P.sit||inRealm()||(typeof SHD!=='undefined'&&SHD.on)||!inPark())return null;{const c=findCast();if(c&&c.dir===P.dir)return null}return{type:'x',label:'주차장',fn:()=>parkSheet()}}
+const parkOpen=()=>!$('sheetwrap').hidden&&/탈것 주차장$/.test(sheetTT());
+const parkMine=()=>Object.keys(PARKS.s).find(i=>PARKS.s[i][0]===(Net.me&&Net.me.name||S.name));
+function parkSheet(){if(!ONLINE||!Net.me){toast('탈것 주차장은 온라인에서 함께 써요');return}Net.send({t:'park_get'});parkRender(1)}
+function parkRender(open){const mi=parkMine(),cur=rideMine()||rideQuick();let h='<div class="parch" data-bk="one" style="padding:12px 12px 10px"><div class="muted" style="font-size:12.5px;line-height:1.65;margin-bottom:8px">마음에 드는 탈것을 세워 두면 마을 사람들이 지나가다 구경해요. 한 사람 한 칸 · 일주일이 지나면 저절로 빠져요.</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">';
+  for(let i=0;i<12;i++){const e=PARKS.s[i],r=e&&rideParse(e[1]),me=i==mi,d=r&&rideDef(r.id);
+    h+='<div style="border:1.5px '+(e?'solid':'dashed')+' '+(me?'#ff9ac8':'#cfe8ee')+';border-radius:12px;padding:6px 4px;text-align:center;background:'+(me?'#fff3f8':'#fbfdfe')+';min-height:104px">';
+    if(e&&r){let src='';try{src=rideCardCan(r.id)}catch(err){}h+='<img src="'+src+'" alt="" style="width:60px;height:51px;image-rendering:pixelated"><div style="font-size:11.5px;font-weight:700;line-height:1.25">'+(d?d[1]:'탈것')+(r.st>1?' ★'+r.st:'')+'</div><div class="muted" style="font-size:10.5px">'+esc(e[0])+(me?' · 내 칸':'')+'</div>';
+      if(me)h+='<div style="display:flex;gap:3px;justify-content:center;margin-top:4px"><button class="btn sm" data-pk="ride">타기</button><button class="btn sm ghost" data-pk="take">빼기</button></div>'}
+    else h+='<div class="muted" style="font-size:11px;margin:14px 0 6px">'+(i+1)+'번 빈 칸</div>'+(cur?'<button class="btn sm" data-pk="put" data-pki="'+i+'">'+(mi!=null?'여기로 옮기기':'세우기')+'</button>':'');
+    h+='</div>'}
+  h+='</div>'+(cur?'':'<div class="muted" style="font-size:12px;margin-top:8px">탈것이 생기면 세울 수 있어요 · 마구간에서 만나요</div>')+'</div>';
+  if(open||!parkOpen())openSheet('🅿️ 탈것 주차장',h);else $('sheetbody').innerHTML=h;
+}
+function onPark(m){PARKS.s=m.s||{};PARKS.got=1;if(m.note)toast(m.note);
+  if(m.put!=null){RIDE.on='';toast('탈것을 '+(+m.put+1)+'번 칸에 세웠어요');Snd.sfx('ui')}
+  if(m.took){if(m.on){RIDE.on=m.on;toast('다시 올라탔어요')}else toast('탈것을 뺐어요')}
+  if(parkOpen())parkRender()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk]');if(!t)return;e.preventDefault();const k=t.dataset.pk;
+  if(k==='put'){const id=rideMine()||rideQuick();if(!id)return;if(P&&typeof blockedAt==='function'&&blockedAt(P.x,P.y)){toast('땅 위에서 세워요');return}Net.send({t:'park_put',i:+t.dataset.pki,id})}
+  else if(k==='ride')Net.send({t:'park_take',ride:1});else if(k==='take')Net.send({t:'park_take'})});
 function potNear(){if(!P||F.mode!=='idle'||P.sit||inRealm())return null;{const c=findCast();if(c&&c.dir===P.dir)return null}const[x,y]=POT_POS;if(Math.hypot(P.x-(x*TS+8),P.y-(y*TS+12))<TS*1.7)return{type:'x',label:potFeast()?'국 한 그릇':'마을 솥',fn:()=>potSheet()};return null}
 const potOpen=()=>!$('sheetwrap').hidden&&/마을 큰 솥$/.test(sheetTT());
 function potSheet(){if(!ONLINE||!Net.me){toast('마을 솥은 온라인에서 함께 끓여요');return}Net.send({t:'pot_get'});potRender()}
@@ -17704,7 +17750,7 @@ function doLogin(){
 function onLoggedIn(m){
   S=m.save?fromSave(m.save):defaultState();
   if(!m.save||!m.save.cos)S.cos.look.s=(m.color|0)%SHIRTS.length; // 처음엔 서버가 정해 준 옷 색
-  grantRewards();refreshMe();setTimeout(()=>{try{Net.send({t:'shd_get'});Net.send({t:'bth_get'});Net.send({t:'bun_get'});Net.send({t:'lan_get'});Net.send({t:'xt_get'});Net.send({t:'xc_get'});Net.send({t:'sto_get'});Net.send({t:'tor_get'});TOR.got=1;lanNow.t=Date.now()}catch(e){}},1500);
+  grantRewards();refreshMe();setTimeout(()=>{try{Net.send({t:'shd_get'});Net.send({t:'bth_get'});Net.send({t:'bun_get'});Net.send({t:'park_get'});Net.send({t:'lan_get'});Net.send({t:'xt_get'});Net.send({t:'xc_get'});Net.send({t:'sto_get'});Net.send({t:'tor_get'});TOR.got=1;lanNow.t=Date.now()}catch(e){}},1500);
   recalc();newPlayer();lastGold=-1;
   $('tStart').disabled=false;startGame();
   /* 12-08 조돌맹 「켜면 나오는 알림 없이 · 조용하게」: 환영 알림 없음 */

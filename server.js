@@ -1314,7 +1314,7 @@ function vgMsg(ws, me, m) {
 function seasonReset(s, key) { const tst = key && V && Array.isArray(V.tsl) && V.tsl.includes(key) ? 1 : 0, ol = s.cos && s.cos.look || {}, look = {};
   for (const k of ['h', 'k', 's']) if (Number.isInteger(ol[k])) look[k] = ol[k]; if (tst) look.ti = 't_tester';
   return { season: V.season, gold: 60, inv: {}, dex: {}, zones: [1], rev: (s.rev | 0) + 100000, rn: s.rn || '', cmp: [], tst,   /* 2026-12-02 저녁: 이웃 마을 이름(vg)도 지워요 · 남는 건 이름 · 비밀번호 · 머리/피부/옷 색 · 지명된 테스트 칭호뿐 */ cos: { own: tst ? ['t_tester'] : [], look }, bkl: Array.isArray(s.bkl) ? s.bkl.slice(-100) : [] }; }   /* 🧺 12-21 물결 바구니에 두고 온 기록만은 처음부터 해도 남아요 */
-const S2_RESET_V = ['diy', 'diyN', 'bth', 'tdx', 'cb', 'cbT', 'mf', 'mfT', 'snm', 'snmT', 'pot', 'ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
+const S2_RESET_V = ['park', 'diy', 'diyN', 'bth', 'tdx', 'cb', 'cbT', 'mf', 'mfT', 'snm', 'snmT', 'pot', 'ny', 'race', 'mp', 'brg', 'tor', 'xg', 'kwf', 'xt', 'hb', 'idd', 'pgf', 'f5o', 'sst', 'bun', 'lan', 'bk', 'pave', 'flag', 'fpend', 'fpend2', 'fgpend', 'trc', 'plq', 'vgl', 'vgwin', 'vgwk', 'cus', 'cbl', 'cth', 'e30', 'e40f', 'gf', 'gr', 'gse', 'pk', 'skyc', 'shcf', 'shcl', 'shf', 'cmpTop', 'ice', 'hof',
   /* 2026-12-02 저녁 조돌맹 「초기화하면 모든 것 · 처음부터」: 마을 기록도 모두 */ 'dk', 'dkLast', 'wfHist', 'auc', 'rrec', 'rec', 'myth', 'fund', 'wf', 'wed', 'marEnd', 'wend', 'wring', 'snowmen', 'don', 'ships', 'isp', 'isw', 'wk', 'gw', 'gwq', 'ebTop', 'ebLog', 'ebn', 'stw', 'kt', 'kgA', 'traps', 'sts', 'boom', 'ark', 'jp', 'gann', 'bt', 'lan', 's1hof'];
 /* 🌅 새 출발 (2026-11-30 · 조돌맹 「날짜 없이 내가 버튼으로」): 운영자가 누르면 번호 4로 · 모두 처음부터 (이름 · 코드 · 머리/피부/옷 색 · 지명된 테스트 칭호는 남아요)
    그 전(3)은 미리 놀기 · 운영자 op 'launch' {at: ms | 0=끄기} 로 시간 바꾸기 (V.lnAt) · 환경 변수 LAUNCH_AT도 돼요 */
@@ -1988,6 +1988,7 @@ function onMsg(ws, me, m) {
     case 'mf_get': send(ws, mfPub(me.name)); break;
     case 'cb_get': case 'cb_plant': case 'cb_water': try { cbMsg(ws, me, m); } catch (e) { console.error('cb', e.message); } break;
     case 'snm_get': case 'snm_push': case 'snm_put': try { snmMsg(ws, me, m); } catch (e) { console.error('snm', e.message); } break;
+    case 'park_get': case 'park_put': case 'park_take': try { parkMsg(ws, me, m); } catch (e) { console.error('park', e.message); } break;
     case 'pot_get': case 'pot_put': case 'pot_eat': try { potMsg(ws, me, m); } catch (e) { console.error('pot', e.message); } break;
     case 'ny_get': case 'ny_put': try { nyMsg(ws, me, m); } catch (e) { console.error('ny', e.message); } break;
     case 'xt_get': case 'xt_put': case 'xt_take': try { xtMsg(ws, me, m); } catch (e) { console.error('xt', e.message); } break;   /* 🎄 12-23 */
@@ -4573,6 +4574,29 @@ function potOf() { if (!V) return null; V.pot = V.pot && typeof V.pot === 'objec
 function potName(f) { const ids = [...new Set(f.map(q => q[0]))], k = ids.length, top = Math.max(...f.map(q => fishRar(q[0]))); const base = k >= 10 ? '물결마을 잔치 국' : k >= 7 ? '알록달록 어죽' : k >= 4 ? '얼큰한 매운탕' : '맑은 생선국'; return (top >= 4 ? '전설 한 숟갈 ' : top >= 3 ? '귀한 ' : '') + base; }
 function potPub(s) { const p = potOf(); const d = kstDay(), td = s && s.potd && s.potd.d === d ? s.potd.n | 0 : 0; return { t: 'pot', r: p.r, f: p.f, st: p.st, fe: p.fe || 0, now: Date.now(), e: p.e, nm: p.nm || '', h: p.h, n: POT_N, pp: POT_P, td, tdm: POT_DAY, eat: s ? s.pote | 0 : 0 }; }
 function potBroadcast() { for (const [w2, o] of players) if (o.save && w2.readyState === 1) send(w2, potPub(o.save)); }
+/* 🅿️ 12-26 탈것 주차장 (조돌맹 「땅도 넓은데 어딘가에 탈것 주차장」): 별빛 광장 풀밭 12칸 (index.html PARK)
+   V.park {칸: [키, 이름, 탈것+★, 때]} · 한 사람 한 칸 (다른 칸에 세우면 옮겨요) · 가진 탈것만 · 세우면 내려요 · 7일 뒤 저절로 빠져요 · 돈 · 보상 없음 */
+const PARK_N = 12, PARK_MS = 7 * 864e5;
+function parkOf() { if (!V) return {}; const o = V.park && typeof V.park === 'object' ? V.park : (V.park = {}); const now = Date.now();
+  for (const i of Object.keys(o)) { const e = o[i]; if (!Array.isArray(e) || !(+i >= 0 && +i < PARK_N) || now - (+e[3] || 0) > PARK_MS) delete o[i]; } return o; }
+const parkPub = () => { const o = parkOf(), s = {}; for (const i in o) s[i] = [o[i][1], o[i][2], o[i][3]]; return { t: 'park', s }; };
+function parkMsg(ws, me, m) {
+  if (!V) return; const s = me.save; if (!s) return; const o = parkOf();
+  if (m.t === 'park_get') return send(ws, parkPub());
+  const now = Date.now(); if (now - (me.parkT || 0) < 700) return; me.parkT = now;
+  const no = w => send(ws, Object.assign(parkPub(), { note: w }));
+  const mine = Object.keys(o).find(i => o[i][0] === me.key);
+  if (m.t === 'park_take') { if (mine == null) return no('세워 둔 탈것이 없어요'); const e = o[mine]; delete o[mine]; vMark();
+    const r = rideOf(s), id = String(e[2] || '').replace(/\d+$/, ''); let on = '';
+    if (m.ride && r.own[id]) { r.on = id; r.last = id; on = id; queueSave(me.key, s); }
+    if (on) { lookChanged(ws, me); send(ws, { t: 'ride', ride: r }); }
+    send(ws, Object.assign(parkPub(), { took: 1, on })); broadcast(parkPub(), ws); return; }
+  if (m.t === 'park_put') { const i = m.i | 0; if (!(i >= 0 && i < PARK_N)) return; if (o[i] && o[i][0] !== me.key) return no('다른 이웃 탈것이 세워져 있어요');
+    const r = rideOf(s), id = String(m.id || r.on || ''); const st = r.own[id] | 0; if (!st || !RIDES.some(q => q[0] === id)) return no('가진 탈것만 세울 수 있어요');
+    if (mine != null) delete o[mine]; o[i] = [me.key, me.name, id + Math.min(5, st), now]; if (r.on === id) r.on = ''; r.last = id; queueSave(me.key, s); vMark();
+    lookChanged(ws, me); send(ws, { t: 'ride', ride: r });
+    send(ws, Object.assign(parkPub(), { put: i, off: 1 })); broadcast(parkPub(), ws); return; }
+}
 function potMsg(ws, me, m) {
   if (!V) return; const s = me.save; if (!s) return; const p = potOf(); if (!p) return;
   if (m.t === 'pot_get') return send(ws, potPub(s));
